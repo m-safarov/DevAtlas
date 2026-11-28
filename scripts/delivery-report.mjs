@@ -80,57 +80,9 @@ const delivery=[
  'Repository changes, environment configuration drafts and production publication are separate operations. Preserve existing useful work; correct factual errors without regenerating completed courses. Do not force-push or bypass failed CI.',
  '',
 ];
-const continuation=[
- '# DevAtlas — актуальная точка продолжения (generated)',
- '',
- 'Генератор: `node scripts/delivery-report.mjs`; проверка: `--check`. Последние прямые инструкции пользователя имеют приоритет над историческими документами. Не начинайте проект заново и не объявляйте весь план выполненным по наличию файлов.',
- '',
- `Зафиксированный main: \`${state.currentCheckpoint?.mainSha??state.baselineCommit}\`. Фактический каталог: ${rows.length} IDs, ${tracks.length} направлений, ${total} календарных дней, ${matrix.length} стадий. Источник чисел — действующие loaders, не старый текст отчёта. Полный статус: [DEVATLAS-DELIVERY.md](DEVATLAS-DELIVERY.md), [delivery-state.json](delivery-state.json), [coverage-matrix.json](coverage-matrix.json).`,
- '',
- '## Сначала',
- '',
- 'Проверьте текущий локальный main и сохраните незавершённые изменения. Продолжайте работу через владельцев курсов и независимую проверку. Публикацию выполняет шеф отдельно.',
- '',
- 'Текущие задачи и результаты проверок находятся в [реестре курсов](audits/course-register-2026-11-17.md). Порядок работы указан в [плане продолжения](CURRICULUM-AGENT-PACK-2026-11-17.md).',
- '',
- '## Что сохранить',
- '',
- 'Существующие расширенные курсы, IDs, уроки, проекты, XP, прогресс, заметки, черновики, два ассистента, Aurora, Sidebar и четыре UI-языка (EN, RU, TG, ES). Kotlin уже 30 дней; не генерировать повторно. Исправления фактических ошибок и переводов допустимы с проверками; не переписывать работающие курсы без причины.',
- '',
- 'HTML day 1: optional learningFlow, восемь типов вопросов, две RU/TG/EN формы, реальная практика и отдельный защищённый журнал. SQLite day 1: локальный WASM worker; статус публикации смотреть в delivery-state.json. Эти пилоты не означают завершение всех учебных программ. Миграция assessment ledger не подтверждена на live Supabase.',
- '',
- '## Обязательные незавершённые программы',
- '',
- ...short.map(row=>`- ${row.courseId}: в каталоге ${row.publishedDays} из ${row.plannedDays} запланированных дней. Осталось подготовить ${row.plannedDays-row.publishedDays} дней, включая самостоятельную практику и итоговый проект.`),
- '',
- `Углубить все 14-дневные курсы: ${fourteen.map(row=>row.courseId).join(', ')}. Создать ${stageCount('pro')} Pro, ${stageCount('expert')} Expert и ${stageCount('beginner')} отсутствующий Beginner, сохраняя отдельные программы и прогресс. Опубликованная карточка или Coming Soon не является готовым курсом.`,
- '',
- '## Контракты качества',
- '',
- '- Новые уроки публикуются только с полными RU/TG/EN объяснениями, реальными источниками/лицензиями, самостоятельной практикой и оценкой. Не копировать старые дни под новыми номерами и не публиковать пустой syllabus.',
- '- Поток: Learn → Understand → Watch → Try → Practice → Test → Review → Master. Объяснять термины, важные строки, изменения входных данных, ошибки и самостоятельное решение. Сохранять полезную старую теорию.',
- '- Для полноценных дней — 5–10 содержательных проверок, разные варианты повторной попытки, подсказки и ссылки на теорию. Mastered: реальная успешная практика, ≥80%, все критические вопросы. Self Reviewed даёт продолжение, но не Auto Verified; AI Feedback не является Human Reviewed.',
- '- Subjective capstone требует объективных проверок и настоящего уполномоченного human review. Старые checkbox-записи нельзя повышать до новых подтверждённых результатов.',
- `- По текущему правилу доступа ${free.length} курсов бесплатны и ${paid.length} требуют подписку. Pro и Expert в каталоге обозначают уровень обучения.`,
- '- Не исполнять недоверенный код в основном серверном процессе, не имитировать компиляторы и не утверждать, что установленный Docker означает готовый изолированный runner.',
- '- Не создавать третьего помощника. Объединить архитектуру существующих TutorDrawer/Site Agent: per-account multi-chat, серверная история, guest-local, поиск/удаление, устойчивые квоты и лимиты стоимости. Сохранить бесплатные детерминированные ответы.',
- '- Не подключать новые платные сервисы без разрешения. Billing fail-closed; online AI требует согласованного провайдера и cost caps. Отсутствующие credentials — объективный blocker, а не повод выдумать успешную интеграцию.',
- '',
- '## Остальные обязательные этапы',
- '',
- 'Углубить HTML/JS1/JS2/Git/C++; расширить предметные visualizers и безопасные runtimes; завершить AI Mentor, весь premium design update, мобильную доступность и шрифты (включая ӣ ӯ ҳ қ ҷ ғ), персональную траекторию/placement/repetition, проекты/портфолио, community/study groups и честные completion records. Точный полный перечень фаз и решений хранится в delivery-state.json. Не подменять реализацию очередным аудитом.',
- '',
- '## Проверки и сдача',
- '',
- '`node scripts/coverage-matrix.mjs --check`; `node scripts/delivery-report.mjs --check`; `node scripts/course-content-quality-report.mjs`; typecheck/lint; тесты по изменениям; production build; browser desktop/mobile и auth-регрессии. Запускайте реальные примеры в доступных безопасных средах. Незапущенный runtime не считается проверенным.',
- '',
- 'Текущая работа выполняется только локально в существующем main. Не создавайте ветку, commit, push, PR, merge или deploy; не используйте stash/reset/clean. Шеф сам отправляет изменения. Сохраняйте реальные результаты проверок и оставшуюся очередь. Продолжайте через настоящих авторов и независимых reviewer; coordinator не пишет скрытые исправления сам.',
- '',
-];
-for(const [relative,lines] of [['docs/DEVATLAS-DELIVERY.md',delivery],['docs/CONTINUATION-PROMPT.md',continuation]]){
- const filename=path.join(root,relative),contents=lines.join('\n');
- if(process.argv.includes('--check')){
-  if(!reportMatches(await readFile(filename,'utf8'),contents))throw new Error(`Stale delivery report: ${relative}. Run node scripts/delivery-report.mjs.`);
- }else await writeFile(filename,contents);
-}
+const relative='docs/DEVATLAS-DELIVERY.md';
+const filename=path.join(root,relative),contents=delivery.join('\n');
+if(process.argv.includes('--check')){
+ if(!reportMatches(await readFile(filename,'utf8'),contents))throw new Error(`Stale delivery report: ${relative}. Run node scripts/delivery-report.mjs.`);
+}else await writeFile(filename,contents);
 console.log(JSON.stringify({courses:rows.length,tracks:tracks.length,days:total,freeDays:days(free),premiumDays:days(paid),missingStages:missing.length,staleDurationClaims:stale}));
