@@ -56,6 +56,7 @@ export function AnswersLibrary(props: Props) {
     return '/answers' + (params.size ? '?' + params.toString() : '');
   }
   const currentFilters = href({ page }).slice('/answers'.length);
+  const hasLibrarySelection = source !== 'all' || group > 0 || page > 1;
   return (
     <>
       <PageHeading title={text.title} subtitle={text.subtitle}>
@@ -158,9 +159,9 @@ export function AnswersLibrary(props: Props) {
             <Link
               className="answer-topic-card"
               key={topic.id}
-              href={'/answers/' + topic.id}
+              href={'/answers/' + topic.id + (hasLibrarySelection ? currentFilters : '')}
               onNavigate={
-                currentFilters
+                !hasLibrarySelection && currentFilters
                   ? (event) => {
                       event.preventDefault();
                       router.push('/answers/' + topic.id + currentFilters);

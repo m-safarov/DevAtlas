@@ -256,6 +256,7 @@ export function AccountProvider({
       throw new Error('Имя должно содержать от 2 до 60 символов.');
     const path = avatarPath === undefined ? profile?.avatarPath || null : avatarPath;
     if (path && !path.startsWith(active.user.id + '/')) throw new Error('Недопустимое фото.');
+    const run = generation.current;
     const { error: saveError } = await client.from('react_mentor_profiles').upsert({
       user_id: active.user.id,
       display_name: trimmed,
@@ -263,7 +264,19 @@ export function AccountProvider({
       updated_at: new Date().toISOString(),
     });
     if (saveError) throw new Error('Не удалось сохранить профиль. Попробуйте ещё раз.');
-    if (currentSession.current?.user.id === active.user.id) await reload();
+    if (run !== generation.current || currentSession.current?.user.id !== active.user.id) return;
+    if (!profile) {
+      await reload();
+      return;
+    }
+    let avatarUrl = path === profile.avatarPath ? profile.avatarUrl : null;
+    if (path && !avatarUrl) {
+      const signed = await client.storage.from('react-mentor-avatars').createSignedUrl(path, 3600);
+      avatarUrl = signed.data?.signedUrl ?? null;
+    }
+    if (run === generation.current && currentSession.current?.user.id === active.user.id) {
+      setProfile({ displayName: trimmed, avatarPath: path, avatarUrl });
+    }
   }
   async function signOut() {
     setLoading(true);
