@@ -176,8 +176,7 @@
       "data-analytics",
       "business-foundations"
     ],
-    "publicationRule": "Drafts are not published lessons; source-only availability is never Verified",
-    "continuationPrompt": "docs/CURRICULUM-RESUME-PROMPT-2026-11-17.md"
+    "publicationRule": "Drafts are not published lessons; source-only availability is never Verified"
   },
   "deploymentEvidence": {
     "assessmentPr": 11,
@@ -474,7 +473,6 @@
     "managementFoundationsDays": 23,
     "unloadedManagementDraftDays": 7,
     "audit": "docs/audits/continuation-quality-2026-11-17.json",
-    "checkpoint": "docs/CURRICULUM-CHECKPOINT-2026-11-17.md",
     "validation": {
       "focusedPassed": 66,
       "fullPassed": 879,
