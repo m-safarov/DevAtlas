@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowRight, CheckCircle2, LockKeyhole } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole } from 'lucide-react';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
@@ -13,41 +13,22 @@ import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { cn } from '@/lib/utils';
 import { useLearningStore } from '@/stores/learning-store';
 import { LearnStep, PracticeStep } from './lesson-flow-steps';
-import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { DayExam } from './day-exam';
+import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { usePracticeAccess } from './use-practice-access';
 import type { PracticeAccess } from '@/lib/billing/practice-access';
-export const DAY_COPY = {
-  ru: {
-    blocked: (day: number) => `Сначала изучите урок и отправьте тест за день ${day}.`,
-    notice: 'Сегодня экзамен: тест и письменное интервью.',
-    learn: 'Прочитайте урок и отметьте его как пройденный.',
-    practice: 'Откройте задание и примените знания из урока.',
-  },
-  en: {
-    blocked: (day: number) => `Study day ${day} and submit its test first.`,
-    notice: 'Today’s exam includes a test and a written interview.',
-    learn: 'Read the lesson and mark it complete.',
-    practice: 'Open the task and apply what you learned.',
-  },
-  tg: {
-    blocked: (day: number) => `Аввал дарси рӯзи ${day}-ро хонед ва тесташро супоред.`,
-    notice: 'Имрӯз имтиҳон: тест ва мусоҳибаи хаттӣ.',
-    learn: 'Дарсро хонед ва анҷомашро қайд кунед.',
-    practice: 'Машқро кушоед ва чизҳои омӯхтаатонро дар амал санҷед.',
-  },
-  es: {
-    blocked: (day: number) => `Estudia el día ${day} y envía su prueba primero.`,
-    notice: 'Hoy hay un examen: prueba y entrevista escrita.',
-    learn: 'Lee la lección y márcala como completada.',
-    practice: 'Abre la tarea y aplica lo aprendido.',
-  },
-};
+import { DAY_COPY } from './course-day-copy';
+
+export { DAY_COPY } from './course-day-copy';
 
 function subscribeHash(notify: () => void) {
   window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  window.addEventListener('popstate', notify);
+  return () => {
+    window.removeEventListener('hashchange', notify);
+    window.removeEventListener('popstate', notify);
+  };
 }
 
 function DayStrip({
@@ -165,12 +146,14 @@ export function CourseDay({
     () => window.location.hash,
     () => '',
   );
-  const [tabOverride, setTab] = useState<'learn' | 'practice' | null>(null);
-  const tab =
-    tabOverride ?? (section === 'practice' || hash === '#day-practice' ? 'practice' : 'learn');
+  const [tabOverride, setTab] = useState<{ hash: string; tab: 'learn' | 'practice' } | null>(null);
+  if (tabOverride && tabOverride.hash !== hash) setTab(null);
+  const manualTab = tabOverride?.hash === hash ? tabOverride.tab : null;
+  const practiceAnchor = hash === '#day-practice';
+  const tab = manualTab ?? (section === 'practice' || practiceAnchor ? 'practice' : 'learn');
   const labels = DAY_COPY[language];
 
-  // A locked practice never blocks the day: the lesson and quiz stay free.
+  // A practice load failure must not block working on the lesson and quiz.
   const accountPracticeAccess = usePracticeAccess();
   const practiceAccess = accessOverride ?? accountPracticeAccess;
   const studied = !!lesson && progress.completedTopics.includes(lesson.id);
@@ -178,9 +161,43 @@ export function CourseDay({
     !!lesson && (!lesson.practice || progress.completedPractice.includes(lesson.id));
   const blocker = blockingCourseDay(days, day, progress.confirmedDays);
   const item = plan.find((entry) => entry.day === day);
+  const lessonAnchor = !blocker && item && lesson && hash === '#' + lesson.id;
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!lessonAnchor) return;
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash === hash) article.current?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, lessonAnchor]);
   const lockedPractice =
     practiceAccess === 'locked' && Boolean(lesson?.practice || lesson?.practiceAvailable);
+  const dayIndex = days.findIndex((entry) => entry.day === day);
+  const previousDay = dayIndex > 0 ? days[dayIndex - 1]?.day : undefined;
+  const nextDay = dayIndex >= 0 ? days[dayIndex + 1]?.day : undefined;
+  const previousOpen = previousDay !== undefined && !blockingCourseDay(days, previousDay, progress.confirmedDays);
+  const nextOpen = nextDay !== undefined && !blockingCourseDay(days, nextDay, progress.confirmedDays);
+  const hasPractice = Boolean(lesson?.practice || lesson?.practiceAvailable);
   const copy = COPY[language];
+
+  function followLessonFragment(event: MouseEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const link = event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+      : null;
+    if (!link?.hash || link.target || link.hasAttribute('download')) return;
+
+    event.preventDefault();
+    const oldURL = window.location.href;
+    if (window.location.hash !== link.hash) {
+      // Next.js preserves its routing state for pushState entries used by Back.
+      window.history.pushState(null, '', link.hash);
+      window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: window.location.href }));
+    }
+    if (link.hash === '#day-practice' || link.hash.startsWith(`#${lesson?.id}-section-`)) setTab(null);
+    document.getElementById(link.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }
 
   return (
     <>
@@ -191,23 +208,14 @@ export function CourseDay({
         selectedDay={day}
         confirmed={progress.confirmedDays}
       />
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <span className="badge">
-          {ui.day} {day}
-        </span>
-        <Link
-          className="text-link inline-flex items-center gap-1"
-          href={courseSectionHref(courseId, 'plan', day)}
-        >
-          {ui.studyPlan} <ArrowRight size={15} />
-        </Link>
-      </div>
+      <p className="badge mb-4 w-fit">{ui.day} {day}</p>
 
       {blocker ? (
         <div className="grid justify-items-start gap-3 rounded-2xl border border-border bg-card p-5">
           <p role="alert">{labels.blocked(blocker.day)}</p>
           <Link
             className="button primary"
+            prefetch={false}
             href={courseSectionHref(courseId, 'home', blocker.day)}
             transitionTypes={['nav-back']}
           >
@@ -216,7 +224,9 @@ export function CourseDay({
         </div>
       ) : lesson && item ? (
         <article
-          className="grid min-w-0 grid-cols-1 gap-6 rounded-2xl border border-border bg-card p-4 sm:p-7 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-code [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:leading-6 [&_pre]:text-code-foreground"
+          ref={article}
+          onClick={followLessonFragment}
+          className="grid min-w-0 scroll-mt-24 grid-cols-1 gap-6 rounded-2xl border border-border bg-card p-4 sm:p-7 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-code [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:leading-6 [&_pre]:text-code-foreground"
           id={lesson.id}
           key={lesson.id}
         >
@@ -260,7 +270,7 @@ export function CourseDay({
                   type="button"
                   aria-pressed={tab === 'learn'}
                   className={cn('button', tab === 'learn' ? 'primary' : 'subtle')}
-                  onClick={() => setTab('learn')}
+                  onClick={() => setTab({ hash, tab: 'learn' })}
                 >
                   {copy.learn}
                 </button>
@@ -268,7 +278,7 @@ export function CourseDay({
                   type="button"
                   aria-pressed={tab === 'practice'}
                   className={cn('button', tab === 'practice' ? 'primary' : 'subtle')}
-                  onClick={() => setTab('practice')}
+                  onClick={() => setTab({ hash, tab: 'practice' })}
                   title={lockedPractice ? PRACTICE_LOCK_COPY[language].title : undefined}
                 >
                   {lockedPractice && <LockKeyhole size={17} aria-hidden="true" />}
@@ -283,23 +293,71 @@ export function CourseDay({
                     : labels.practice}
               </p>
               {tab === 'learn' ? (
-                <LearnStep courseId={courseId} lesson={lesson} plan={plan} studied={studied} />
+                <LearnStep
+                  courseId={courseId}
+                  lesson={lesson}
+                  plan={plan}
+                  studied={studied}
+                  hash={manualTab ? '' : hash}
+                />
               ) : (
                 <PracticeStep
                   courseId={courseId}
                   lesson={lesson}
                   practiced={practiced}
                   access={practiceAccess}
+                  scrollToPractice={practiceAnchor && !manualTab}
                 />
               )}
-              <Link
-                className="button subtle w-fit"
-                href={courseSectionHref(courseId, 'answers', day)}
-                transitionTypes={['nav-forward']}
-              >
-                {ui.answersInterview}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                {tab === 'learn' && hasPractice && !lockedPractice && (
+                  <a
+                    className={cn('button', studied ? 'primary' : 'subtle')}
+                    href="#day-practice"
+                  >
+                    {labels.goToPractice}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+                <Link
+                  className={cn(
+                    'button',
+                    studied && (tab === 'practice' || !hasPractice || lockedPractice) ? 'primary' : 'subtle',
+                  )}
+                  prefetch={false}
+                  href={courseSectionHref(courseId, 'answers', day)}
+                  transitionTypes={['nav-forward']}
+                >
+                  {ui.answersInterview}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              {(previousOpen || nextOpen) && (
+                <nav aria-label={labels.dayNavigation} className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3">
+                  {previousOpen && (
+                    <Link
+                      className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm"
+                      prefetch={false}
+                      href={courseSectionHref(courseId, 'home', previousDay)}
+                      transitionTypes={['nav-back']}
+                    >
+                      <ArrowLeft size={16} aria-hidden="true" />
+                      {labels.previousDay(previousDay)}
+                    </Link>
+                  )}
+                  {nextOpen && (
+                    <Link
+                      className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm"
+                      prefetch={false}
+                      href={courseSectionHref(courseId, 'home', nextDay)}
+                      transitionTypes={['nav-forward']}
+                    >
+                      {labels.nextDay(nextDay)}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  )}
+                </nav>
+              )}
             </>
           )}
         </article>

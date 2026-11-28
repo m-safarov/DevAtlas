@@ -9,6 +9,10 @@ export function courseSectionHref(courseId: ImportedCourseId, section: string, d
   return `/courses/${courseId}/${section}?day=${day}`;
 }
 
+export function coursePlanDayAnchor(day: number) {
+  return `course-plan-day-${day}`;
+}
+
 /** Where a course is introduced: React has its own entry page, every other course opens its plan. */
 export function coursePath(courseId: CourseId) {
   return courseId === 'react' ? '/courses/react' : `/courses/${courseId}/plan`;

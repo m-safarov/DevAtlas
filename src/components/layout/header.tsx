@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   Menu,
@@ -19,6 +19,7 @@ import { COPY } from '@/lib/i18n';
 import { courseName } from '@/content/courses/catalog';
 import { useAccount } from '@/components/account/account-provider';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
+import { workspaceCourse, workspaceParent, workspaceReactMonth } from '@/lib/workspace-navigation';
 import { Brand } from './brand';
 import { LanguageMenu } from './language-menu';
 import { AccountMenu } from './account-menu';
@@ -32,6 +33,8 @@ const PLAN_LABELS = {
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams();
   const account = useAccount();
   const membership = useMembershipStatus();
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -41,7 +44,11 @@ export function Header() {
   const toggleDesktop = useAppStore((state) => state.toggleDesktopSidebar);
   const seconds = useAppStore((state) => state.activeSecondsToday);
   const language = useLearningStore((state) => state.language);
-  const course = useLearningStore((state) => state.selectedCourse);
+  const selected = useLearningStore((state) => state.selectedCourse);
+  const chosen = useLearningStore((state) => state.courseChosen);
+  const activeMonth = useLearningStore((state) => state.activeMonth);
+  const course = workspaceCourse(pathname, selected, query);
+  const reactMonth = workspaceReactMonth(pathname, query, activeMonth);
   const copy = COPY[language];
   const rulesCopy = RULES_COPY[language];
   const openMenu = {
@@ -50,17 +57,6 @@ export function Header() {
     tg: 'Кушодани меню',
     es: 'Abrir menú',
   }[language];
-  function goBack() {
-    const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
-    let previousOnSite = false;
-    try {
-      previousOnSite = new URL(document.referrer).origin === window.location.origin;
-    } catch {
-      // Direct entries have no referrer.
-    }
-    if (navigation ? navigation.canGoBack : previousOnSite) router.back();
-    else router.push(window.location.pathname === '/courses' ? '/' : '/courses');
-  }
   const closeMenu = {
     ru: 'Свернуть меню',
     en: 'Collapse menu',
@@ -99,19 +95,31 @@ export function Header() {
         >
           {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
         </button>
-        <button
+        <Link
           className="icon-button workspace-back"
-          type="button"
-          onClick={goBack}
+          href={workspaceParent(pathname, course, chosen, course !== selected ? reactMonth : undefined)}
+          replace
+          prefetch={false}
+          onNavigate={(event) => {
+            // This history list only exposes same-origin entries. Direct visits use the link.
+            const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
+            if (navigation?.canGoBack) {
+              event.preventDefault();
+              router.back();
+            }
+          }}
+          transitionTypes={['nav-back']}
           aria-label={copy.back}
           title={copy.back}
         >
           <ArrowLeft size={18} aria-hidden="true" />
-        </button>
-        <span className="header-caption">
-          <ChevronRight size={15} />
-          {courseName(course)}
-        </span>
+        </Link>
+        {chosen && (
+          <span className="header-caption">
+            <ChevronRight size={15} aria-hidden="true" />
+            {courseName(course)}
+          </span>
+        )}
         <div className="header-tools">
           {account.user && !membership.loading && (
             <Link

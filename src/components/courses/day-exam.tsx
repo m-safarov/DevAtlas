@@ -246,6 +246,7 @@ function DayExamSession({
               'options' in question && answer.answer
                 ? question.options[Number(answer.answer)]
                 : null;
+            const reactTopicId = react?.topicIds[answer.id];
             return (
               <div
                 key={answer.id}
@@ -270,6 +271,15 @@ function DayExamSession({
                       {text(lesson.sections[question.relatedSection].title)}
                     </Link>
                   )}
+                {reactTopicId && (
+                  <Link
+                    className="text-link w-fit text-sm"
+                    prefetch={false}
+                    href={`/lesson/${encodeURIComponent(reactTopicId)}?reviewDay=${day}`}
+                  >
+                    {copy.openLesson}
+                  </Link>
+                )}
               </div>
             );
           })}

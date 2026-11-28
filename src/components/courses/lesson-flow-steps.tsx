@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { CodeOrderGame } from '@/components/games/code-order-game';
 import { buildPuzzle } from '@/lib/games/code-order';
@@ -34,11 +34,13 @@ export function LearnStep({
   lesson,
   plan,
   studied,
+  hash = '',
 }: {
   courseId: ImportedCourseId;
   lesson: CourseLesson;
   plan: CoursePlanDay[];
   studied: boolean;
+  hash?: string;
 }) {
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
@@ -50,6 +52,19 @@ export function LearnStep({
   const flow = lesson.learningFlow;
   const sections = useRef<HTMLDivElement>(null);
   const [allOpen, setAllOpen] = useState(false);
+
+  useEffect(() => {
+    if (!hash.startsWith(`#${lesson.id}-section-`)) return;
+    // The lesson can mount after the browser has tried to resolve the fragment.
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash !== hash) return;
+      const target = document.getElementById(hash.slice(1));
+      if (!(target instanceof HTMLDetailsElement) || !sections.current?.contains(target)) return;
+      target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, lesson.id]);
 
   // The order game only exists when the lesson has enough code lines or steps.
   const locale = contentLanguage === 'tg' || contentLanguage === 'en' ? contentLanguage : 'ru';
@@ -140,15 +155,28 @@ export function PracticeStep({
   lesson,
   practiced,
   access = 'open',
+  scrollToPractice = false,
 }: {
   courseId: ImportedCourseId;
   lesson: CourseLesson;
   practiced: boolean;
   /** The task and editor render only when the plan includes practice. */
   access?: PracticeAccess;
+  scrollToPractice?: boolean;
 }) {
   const t = useDayCopy();
   const flow = lesson.learningFlow;
+
+  useEffect(() => {
+    if (!scrollToPractice) return;
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash === '#day-practice') {
+        document.getElementById('day-practice')?.scrollIntoView({ block: 'start' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scrollToPractice, lesson.id]);
+
   return (
     <StepCard step="practice" title={t('practice')} done={practiced}>
       {flow && access === 'open' && <FlowGuided flow={flow} />}

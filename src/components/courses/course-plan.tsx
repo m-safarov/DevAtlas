@@ -1,17 +1,17 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, LockKeyhole } from 'lucide-react';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
-import { courseSectionHref } from '@/lib/courses/links';
+import { coursePlanDayAnchor, courseSectionHref } from '@/lib/courses/links';
 import type { CourseDayItem } from '@/lib/courses/plan';
 import { blockingCourseDay } from '@/lib/courses/strict-attempt';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useLearningStore } from '@/stores/learning-store';
 import { MASTERY_LABELS } from './course-workspace-copy';
-import { DAY_COPY } from './course-day';
+import { DAY_COPY } from './course-day-copy';
 
 /** Days from 15 onwards are marked as the harder half of a course. */
 const HARDER_FROM_DAY = 15;
@@ -31,6 +31,7 @@ export function CoursePlan({
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
   const ui = LEARNING_UI_COPY[language];
+  const labels = DAY_COPY[language];
   const text = (value: CourseLesson['title']) => courseText(value, contentLanguage);
   const [blocked, setBlocked] = useState<number | null>(null);
 
@@ -42,13 +43,27 @@ export function CoursePlan({
     0,
   );
   const percentDone = (doneDays / Math.max(1, days.length)) * 100;
+  const currentDay = days.find((entry) => entry.status === 'current');
+  const nextLesson = currentDay && !blockingCourseDay(days, currentDay.day, progress.confirmedDays)
+    ? currentDay
+    : null;
+
+  useEffect(() => {
+    const id = coursePlanDayAnchor(selectedDay);
+    if (window.location.hash !== `#${id}`) return;
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash === `#${id}`)
+        document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selectedDay]);
 
   return (
     <>
       <div className="panel learning-overview">
         <BookOpen size={22} />
         <div>
-          <h2>{ui.firstFile}</h2>
+          <h2>{ui.courseProgress}</h2>
           <p>
             {doneDays} / {days.length} {ui.completedDays} · {MASTERY_LABELS.quiz[language]}{' '}
             {masteredQuestions} / {totalQuestions}
@@ -56,11 +71,24 @@ export function CoursePlan({
           <div className="progress-track">
             <span style={{ width: `${percentDone}%` }} />
           </div>
+          {nextLesson && (
+            <Link
+              className="button primary mt-4"
+              href={courseSectionHref(courseId, 'home', nextLesson.day)}
+              prefetch={false}
+              transitionTypes={['nav-forward']}
+            >
+              {doneDays || progress.completedTopics.includes(nextLesson.lesson.id)
+                ? labels.continueDay(nextLesson.day)
+                : labels.startDay(nextLesson.day)}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
       {blocked !== null && (
         <p role="status" className="panel mb-4 p-4">
-          {DAY_COPY[language].blocked(blocked)}
+          {labels.blocked(blocked)}
         </p>
       )}
 
@@ -70,10 +98,11 @@ export function CoursePlan({
           const questions = entry.lesson.questions;
           const allMastered = questions.length > 0 && questions.every((q) => isMastered(q.id));
           const className =
-            'panel day-card ' +
+            'panel day-card scroll-mt-24 ' +
             (selectedDay === entry.day ? 'is-current' : '') +
             (entry.status === 'done' ? ' is-done' : '') +
-            (entry.status === 'current' ? ' is-next' : '');
+            (entry.status === 'current' ? ' is-next' : '') +
+            (blocker ? ' is-locked' : '');
 
           const contents = (
             <>
@@ -100,23 +129,32 @@ export function CoursePlan({
               </div>
               <h2>{text(entry.lesson.title)}</h2>
               <p>{text(entry.lesson.summary)}</p>
-              <span className="text-link">
-                {ui.openDay} <ArrowRight size={15} />
-              </span>
+              {blocker ? (
+                <span className="mt-auto text-sm text-muted-foreground">
+                  {labels.prerequisite(blocker.day)}
+                </span>
+              ) : (
+                <span className="text-link">
+                  {ui.openDay} <ArrowRight size={15} aria-hidden="true" />
+                </span>
+              )}
             </>
           );
           return blocker ? (
             <button
+              id={coursePlanDayAnchor(entry.day)}
               key={entry.day}
               type="button"
               className={className + ' text-left'}
-              title={DAY_COPY[language].blocked(blocker.day)}
+              title={labels.blocked(blocker.day)}
+              aria-current={selectedDay === entry.day ? 'step' : undefined}
               onClick={() => setBlocked(blocker.day)}
             >
               {contents}
             </button>
           ) : (
             <Link
+              id={coursePlanDayAnchor(entry.day)}
               prefetch={false}
               key={entry.day}
               href={courseSectionHref(courseId, 'home', entry.day)}

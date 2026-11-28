@@ -1,6 +1,7 @@
 import { coursePublishedDays } from '@/content/courses/catalog';
 import type { Progress } from '@/lib/account/progress';
 import { isCourseId } from '@/lib/courses/ids';
+import { courseSectionHref } from '@/lib/courses/links';
 import type { ProgressSource } from '@/lib/progress/weekly-report';
 
 const REACT_MONTHS = [1, 2];
@@ -12,6 +13,14 @@ export function reactDayNumber(id: string): number | null {
   if (!REACT_MONTHS.includes(month)) return null;
   if (!Number.isInteger(day) || day < 1 || day > REACT_DAYS_PER_MONTH) return null;
   return (month - 1) * REACT_DAYS_PER_MONTH + day;
+}
+
+export function progressDayHref(courseId: string, day: number | null): string | null {
+  if (day === null || !isCourseId(courseId)) return null;
+  if (courseId !== 'react') return courseSectionHref(courseId, 'home', day);
+  const month = Math.ceil(day / REACT_DAYS_PER_MONTH);
+  const dayInMonth = day - (month - 1) * REACT_DAYS_PER_MONTH;
+  return `/home?month=${month}&day=${dayInMonth}`;
 }
 
 /**

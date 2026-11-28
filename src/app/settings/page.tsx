@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Download, Globe2, Palette, Database, ListChecks } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
+import { ACCOUNT_COPY } from '@/lib/account-copy';
 import { PageHeading } from '@/components/learning/page-heading';
 import { AccountSettings } from '@/components/account/account-settings';
 import { OnboardingBanner } from '@/components/onboarding/onboarding-banner';
@@ -60,7 +61,12 @@ export default function SettingsPage() {
   return (
     <PageTransition>
       <>
-        <PageHeading title={copy.settings} subtitle={copy.settingsSubtitle} />
+        <PageHeading
+          title={copy.settings}
+          subtitle={copy.settingsSubtitle}
+          back="/profile"
+          backLabel={ACCOUNT_COPY[state.language].profile}
+        />
         <AccountSettings />
         <OnboardingBanner />
         <section className="panel settings-panel">

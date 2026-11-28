@@ -108,13 +108,13 @@ export function AccountSettings() {
   if (!account.user)
     return (
       <>
-        <section id="account-profile" className="panel account-panel">
+        <section id="account-profile" className="panel account-panel scroll-mt-24">
           <div className="section-heading">
             <h2>{copy.account}</h2>
             <span className="account-badge">{copy.guestMode}</span>
           </div>
           <p>{copy.guestDescription}</p>
-          <Link className="button primary" href="/login">
+          <Link className="button primary" href="/login?next=%2Fsettings%23account-profile">
             {copy.guestLogin}
           </Link>
         </section>
@@ -123,7 +123,7 @@ export function AccountSettings() {
     );
   return (
     <>
-      <section id="account-profile" className="panel account-panel">
+      <section id="account-profile" className="panel account-panel scroll-mt-24">
         <div className="section-heading">
           <h2>{copy.profile}</h2>
           <span className="account-badge">{copy.account}</span>

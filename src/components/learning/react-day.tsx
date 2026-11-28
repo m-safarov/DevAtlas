@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, ListChecks, LockKeyhole, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, ListChecks, LockKeyhole, Sparkles } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { awardedXP } from '@/lib/learning';
@@ -94,15 +94,18 @@ const DAY_UI = {
 export function ReactDay({
   requestedDay,
   requestedMonth,
+  initialPractice = false,
 }: {
   requestedDay?: number;
   requestedMonth?: number;
+  initialPractice?: boolean;
 }) {
   const state = useLearningStore(),
     copy = COPY[state.language],
     labels = DAY_UI[state.language as keyof typeof DAY_UI] || DAY_UI.en;
   const account = useAccount();
-  const [tab, setTab] = useState<'learn' | 'practice'>('learn');
+  const [tab, setTab] = useState<'learn' | 'practice'>(initialPractice ? 'practice' : 'learn');
+  const practiceTab = useRef<HTMLButtonElement>(null);
   const practiceAccess = usePracticeAccess();
   const flow = DAY_COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
@@ -144,8 +147,24 @@ export function ReactDay({
       saveDraft('react-selected-day', `${month}:${day}`);
     if (state.activeMonth !== month) setPreferences({ activeMonth: month });
   }, [blocker, day, month, state.drafts, state.activeMonth, saveDraft, setPreferences]);
+  function selectTab(next: 'learn' | 'practice') {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === 'practice') url.searchParams.set('view', 'practice');
+    else url.searchParams.delete('view');
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }
   return (
     <div className="dashboard">
+      <Link
+        className="back-link w-fit"
+        href={`/plan/${month}${day > 0 ? `#react-day-${day}` : ''}`}
+        prefetch={false}
+        transitionTypes={['nav-back']}
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        {copy.plan}
+      </Link>
       <div className="dashboard-heading">
         <div>
           <span className="eyebrow">
@@ -157,32 +176,6 @@ export function ReactDay({
             {account.profile?.displayName ? account.profile.displayName + ', ' : ''}
             {labels.intro}
           </p>
-        </div>
-        <Link className="button subtle" href={`/plan/${month}`}>
-          {copy.plan} <ArrowRight size={17} />
-        </Link>
-      </div>
-      <div className="stats-grid">
-        <div className="stat">
-          <BookOpen size={19} />
-          <span>{copy.progress}</span>
-          <strong>
-            {learned}
-            <small> / {reactTopics.length}</small>
-          </strong>
-        </div>
-        <div className="stat">
-          <ListChecks size={19} />
-          <span>{copy.readCount}</span>
-          <strong>{state.studied.length}</strong>
-        </div>
-        <div className="stat">
-          <Sparkles size={19} />
-          <span>{copy.totalXP}</span>
-          <strong>
-            {awardedXP(state.awards)}
-            <small> XP</small>
-          </strong>
         </div>
       </div>
       <div className="react-day-content">
@@ -235,24 +228,25 @@ export function ReactDay({
             <div
               role="group"
               aria-label={copy.home}
-              className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted p-1"
+              className="grid scroll-mt-24 grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted p-1"
             >
               <button
                 type="button"
                 className={`button ${tab === 'learn' ? 'primary' : 'subtle'}`}
                 aria-pressed={tab === 'learn'}
-                onClick={() => setTab('learn')}
+                onClick={() => selectTab('learn')}
               >
                 {copy.learn}
               </button>
               <button
                 type="button"
                 className={`button ${tab === 'practice' ? 'primary' : 'subtle'}`}
+                ref={practiceTab}
                 aria-pressed={tab === 'practice'}
                 title={
                   practiceAccess === 'locked' ? PRACTICE_LOCK_COPY[state.language].title : undefined
                 }
-                onClick={() => setTab('practice')}
+                onClick={() => selectTab('practice')}
               >
                 {practiceAccess === 'locked' && <LockKeyhole size={16} aria-hidden="true" />}
                 {copy.practice}
@@ -266,12 +260,15 @@ export function ReactDay({
                 <div className="grid gap-2">
                   {entry.topics.map((topic) => (
                     <Link
-                      className="button subtle w-fit"
+                      className="button subtle h-auto! min-h-11 w-fit max-w-full py-2!"
+                      prefetch={false}
                       key={topic.id}
                       href={`/practice?month=${month}&topic=${topic.id}&day=${day}`}
                     >
-                      {topicTitle(topic, state.language)}
-                      <ArrowRight size={16} />
+                      <span className="min-w-0 whitespace-normal text-start [overflow-wrap:anywhere]">
+                        {topicTitle(topic, state.language)}
+                      </span>
+                      <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
@@ -317,16 +314,56 @@ export function ReactDay({
                   </div>
                 </article>
               ))}
-            <Link
-              className="button subtle w-fit"
-              href={`/answers?month=${month}&day=${day}`}
-              transitionTypes={['nav-forward']}
-            >
-              {ui.answersInterview}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {tab === 'learn' && (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => {
+                    selectTab('practice');
+                    practiceTab.current?.focus({ preventScroll: true });
+                    practiceTab.current?.parentElement?.scrollIntoView({ block: 'start' });
+                  }}
+                >
+                  {ui.dayPractice}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              )}
+              <Link
+                className={`button ${tab === 'practice' ? 'primary' : 'subtle'}`}
+                prefetch={false}
+                href={`/answers?month=${month}&day=${day}`}
+                transitionTypes={['nav-forward']}
+              >
+                {ui.answersInterview}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </>
         ) : null}
+      </div>
+      <div className="stats-grid">
+        <div className="stat">
+          <BookOpen size={19} aria-hidden="true" />
+          <span>{copy.progress}</span>
+          <strong>
+            {learned}
+            <small> / {reactTopics.length}</small>
+          </strong>
+        </div>
+        <div className="stat">
+          <ListChecks size={19} aria-hidden="true" />
+          <span>{copy.readCount}</span>
+          <strong>{state.studied.length}</strong>
+        </div>
+        <div className="stat">
+          <Sparkles size={19} aria-hidden="true" />
+          <span>{copy.totalXP}</span>
+          <strong>
+            {awardedXP(state.awards)}
+            <small> XP</small>
+          </strong>
+        </div>
       </div>
     </div>
   );

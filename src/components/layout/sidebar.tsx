@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   CalendarCheck,
   Route,
   RotateCcw,
+  BookOpen,
   BookOpenCheck,
   BarChart3,
   Bookmark,
@@ -34,15 +35,44 @@ import { CourseIcon } from '@/components/courses/course-icon';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { useCourseProgress } from '@/lib/use-course-progress';
 import { BOOKMARKS_COPY } from '@/lib/bookmarks';
+import { studyHome, workspaceCourse, workspaceReactMonth } from '@/lib/workspace-navigation';
 // "Мой день" holds the lesson and its practice, "Повторение" holds revision and weak topics.
 // Tests and interviews are not a separate section: each day opens its own strict attempt.
 const items = [
-  { key: 'plan', href: '/plan', icon: Route },
   { key: 'home', href: '/home', icon: CalendarCheck },
+  { key: 'plan', href: '/plan', icon: Route },
   { key: 'revision', href: '/revision', icon: RotateCcw },
   { key: 'answers', href: '/answers', icon: BookOpenCheck },
   { key: 'progress', href: '/progress', icon: BarChart3 },
   { key: 'bookmarks', href: '/bookmarks', icon: Bookmark },
+] as const;
+
+const extraGroups = [
+  {
+    key: 'tools',
+    links: [
+      { key: 'workshops', href: '/workshops', icon: Flame },
+      { key: 'sandbox', href: '/sandbox', icon: Terminal },
+      { key: 'arena', href: '/arena', icon: Swords },
+    ],
+  },
+  {
+    key: 'career',
+    links: [
+      { key: 'careerTest', href: '/career-test', icon: Compass },
+      { key: 'programs', href: '/programs', icon: GraduationCap },
+      { key: 'portfolio', href: '/portfolio', icon: Briefcase },
+      { key: 'certificates', href: '/certificates', icon: Award },
+    ],
+  },
+  {
+    key: 'platform',
+    links: [
+      { key: 'community', href: '/community', icon: MessagesSquare },
+      { key: 'ultraStudio', href: '/ultra-studio', icon: Sparkles },
+      { key: 'plans', href: '/plans', icon: Crown },
+    ],
+  },
 ] as const;
 
 function NavIcon({ icon: Icon, active }: { icon: typeof CalendarCheck; active?: boolean }) {
@@ -116,49 +146,61 @@ const NAV_LABELS = {
 };
 const EXTRA_NAV = {
   ru: {
+    tools: 'Практика и инструменты',
+    career: 'Карьера',
+    platform: 'Платформа',
     plans: 'Тарифы',
     community: 'Сообщество',
-    workshops: 'Воркшопы (6 новых)',
+    workshops: 'Воркшопы',
     sandbox: 'Code Sandbox',
     arena: 'Арена 1v1',
     programs: 'Буткемпы и B2B',
-    certificates: 'Сертификаты (Pro)',
+    certificates: 'Сертификаты',
     portfolio: 'Портфолио / CV',
     ultraStudio: 'Ultra Студия',
     careerTest: 'Тест профессии',
   },
   en: {
+    tools: 'Practice & tools',
+    career: 'Career',
+    platform: 'Platform',
     plans: 'Plans',
     community: 'Community',
-    workshops: 'Workshops (6 New)',
+    workshops: 'Workshops',
     sandbox: 'Code Sandbox',
     arena: 'Arena 1v1',
     programs: 'Bootcamps & B2B',
-    certificates: 'Certificates (Pro)',
+    certificates: 'Certificates',
     portfolio: 'Portfolio / CV',
     ultraStudio: 'Ultra Studio',
     careerTest: 'Career Finder',
   },
   tg: {
+    tools: 'Машқ ва абзорҳо',
+    career: 'Касб',
+    platform: 'Платформа',
     plans: 'Тарифҳо',
     community: 'Ҷомеа',
-    workshops: 'Воркшопҳо (6 нав)',
+    workshops: 'Воркшопҳо',
     sandbox: 'Code Sandbox',
     arena: 'Арена 1v1',
     programs: 'Марафонҳо & B2B',
-    certificates: 'Сертификатҳо (Pro)',
+    certificates: 'Сертификатҳо',
     portfolio: 'Портфолио / CV',
     ultraStudio: 'Студияи Ultra',
     careerTest: 'Тести касб',
   },
   es: {
+    tools: 'Práctica y herramientas',
+    career: 'Carrera',
+    platform: 'Plataforma',
     plans: 'Planes',
     community: 'Comunidad',
-    workshops: 'Talleres (6 nuevos)',
+    workshops: 'Talleres',
     sandbox: 'Code Sandbox',
     arena: 'Arena 1v1',
     programs: 'Bootcamps y B2B',
-    certificates: 'Certificados (Pro)',
+    certificates: 'Certificados',
     portfolio: 'Portafolio / CV',
     ultraStudio: 'Estudio Ultra',
     careerTest: 'Test de carrera',
@@ -169,9 +211,13 @@ export function Sidebar() {
   const account = useAccount();
   const membership = useMembershipStatus();
   const pathname = usePathname();
+  const query = useSearchParams();
   const open = useAppStore((state) => state.sidebarOpen);
   const collapsed = useAppStore((state) => state.desktopSidebarCollapsed);
   const reactSelection = useLearningStore((state) => state.drafts['react-selected-day']);
+  const courseChosen = useLearningStore((state) => state.courseChosen);
+  const selected = useLearningStore((state) => state.selectedCourse);
+  const activeMonth = useLearningStore((state) => state.activeMonth);
   const setOpen = useAppStore((state) => state.setSidebarOpen);
   const [mobile, setMobile] = useState(false);
   const drawer = useRef<HTMLElement>(null);
@@ -227,7 +273,7 @@ export function Sidebar() {
     reactMonth,
     percent: progressPercent,
     label: progressLabel,
-  } = useCourseProgress();
+  } = useCourseProgress(workspaceCourse(pathname, selected, query), workspaceReactMonth(pathname, query, activeMonth));
   const copy = COPY[language];
   const labels = NAV_LABELS[language];
   const [savedMonth, savedDay] = (reactSelection ?? '').split(':').map(Number);
@@ -264,7 +310,7 @@ export function Sidebar() {
         <Link
           transitionTypes={['nav-fade']}
           href="/courses"
-          aria-current={pathname === '/courses' ? 'page' : undefined}
+          aria-current={pathname === '/courses' || pathname.startsWith('/courses/category/') ? 'page' : undefined}
           className="group relative mx-1 mb-3 block shrink-0 overflow-hidden rounded-2xl border border-indigo-400/20 !bg-[linear-gradient(145deg,#0f172a_0%,#1e1b4b_100%)] p-4 !text-white no-underline shadow-[0_18px_34px_-20px_rgba(15,23,42,0.85)] transition-transform duration-300 hover:-translate-y-0.5"
           onClick={() => setOpen(false)}
         >
@@ -274,38 +320,48 @@ export function Sidebar() {
           />
           <span className="relative flex items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/10">
-              <CourseIcon courseId={course} size={30} />
+              {courseChosen ? (
+                <CourseIcon courseId={course} size={30} />
+              ) : (
+                <BookOpen size={23} aria-hidden="true" />
+              )}
             </span>
             <span className="grid min-w-0">
-              <small className="text-xs text-slate-300/75">{labels.choose}</small>
+              {courseChosen && <small className="text-xs text-slate-300/75">{labels.choose}</small>}
               <strong className="truncate text-sm font-semibold text-white">
-                {courseDisplayName(course, language)}
+                {courseChosen ? courseDisplayName(course, language) : labels.choose}
               </strong>
             </span>
             <ChevronsUpDown size={16} aria-hidden="true" className="ml-auto text-slate-300/60" />
           </span>
-          <span
-            role="progressbar"
-            aria-label={progressLabel}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progressPercent)}
-            className="relative mt-4 block h-1.5 overflow-hidden rounded-full bg-white/12"
-          >
-            <span
-              className="block h-full rounded-full bg-gradient-to-r from-[#6366f1] to-[#38bdf8]"
-              style={{ width: `${Math.round(progressPercent)}%` }}
-            />
-          </span>
-          <small className="relative mt-2 block font-mono text-xs tabular-nums text-slate-300/75">
-            {progressLabel}
-          </small>
+          {courseChosen && (
+            <>
+              <span
+                role="progressbar"
+                aria-label={progressLabel}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progressPercent)}
+                className="relative mt-4 block h-1.5 overflow-hidden rounded-full bg-white/12"
+              >
+                <span
+                  className="block h-full rounded-full bg-gradient-to-r from-[#6366f1] to-[#38bdf8]"
+                  style={{ width: `${Math.round(progressPercent)}%` }}
+                />
+              </span>
+              <small className="relative mt-2 block font-mono text-xs tabular-nums text-slate-300/75">
+                {progressLabel}
+              </small>
+            </>
+          )}
         </Link>
-        <nav>
+        <nav aria-label={labels.navigation}>
           {items.map((item) => {
             const Icon = item.icon;
             const href =
-              course === 'react' && item.key === 'plan'
+              item.key === 'home'
+                ? studyHome(course, course !== selected ? reactMonth : undefined)
+                : course === 'react' && item.key === 'plan'
                 ? `/plan/${reactMonth}`
                 : course === 'react' && item.key === 'answers'
                   ? answersHref
@@ -313,7 +369,10 @@ export function Sidebar() {
                     ? item.href
                     : `/courses/${course}${item.href}`;
             const active =
-              pathname === href ||
+              pathname === href.split('?')[0] ||
+              (item.key === 'home' && pathname === '/home') ||
+              (item.key === 'home' && course !== 'react' && pathname === `/courses/${course}/tests`) ||
+              (item.key === 'home' && course === 'react' && pathname === '/practice') ||
               (course === 'react' &&
                 item.href === '/answers' &&
                 (pathname === '/answers' || pathname.startsWith('/answers/'))) ||
@@ -344,105 +403,28 @@ export function Sidebar() {
             );
           })}
         </nav>
-        <nav className="sidebar-extra" aria-label={EXTRA_NAV[language].community}>
-          <span className="eyebrow">{EXTRA_NAV[language].community}</span>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/workshops"
-            className={
-              'nav-item group/nav gap-3 ' +
-              (pathname === '/workshops' || pathname.startsWith('/workshops/') ? 'active' : '')
-            }
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon
-              icon={Flame}
-              active={pathname === '/workshops' || pathname.startsWith('/workshops/')}
-            />
-            <span>{EXTRA_NAV[language].workshops}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/sandbox"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/sandbox' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Terminal} active={pathname === '/sandbox'} />
-            <span>{EXTRA_NAV[language].sandbox}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/arena"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/arena' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Swords} active={pathname === '/arena'} />
-            <span>{EXTRA_NAV[language].arena}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/programs"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/programs' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={GraduationCap} active={pathname === '/programs'} />
-            <span>{EXTRA_NAV[language].programs}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/certificates"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/certificates' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Award} active={pathname === '/certificates'} />
-            <span>{EXTRA_NAV[language].certificates}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/portfolio"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/portfolio' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Briefcase} active={pathname === '/portfolio'} />
-            <span>{EXTRA_NAV[language].portfolio}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/ultra-studio"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/ultra-studio' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Sparkles} active={pathname === '/ultra-studio'} />
-            <span>{EXTRA_NAV[language].ultraStudio}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/career-test"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/career-test' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Compass} active={pathname === '/career-test'} />
-            <span>{EXTRA_NAV[language].careerTest}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/community"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/community' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={MessagesSquare} active={pathname === '/community'} />
-            <span>{EXTRA_NAV[language].community}</span>
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/plans"
-            className={'nav-item group/nav gap-3 ' + (pathname === '/plans' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Crown} active={pathname === '/plans'} />
-            <span>{EXTRA_NAV[language].plans}</span>
-          </Link>
-        </nav>
+        {extraGroups.map((group) => (
+          <nav key={group.key} className="sidebar-extra" aria-label={EXTRA_NAV[language][group.key]}>
+            <span className="eyebrow" aria-hidden="true">{EXTRA_NAV[language][group.key]}</span>
+            {group.links.map(({ key, href, icon }) => {
+              const active = pathname === href || pathname.startsWith(href + '/');
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  transitionTypes={['nav-fade']}
+                  aria-current={active ? 'page' : undefined}
+                  className={'nav-item group/nav gap-3 ' + (active ? 'active' : '')}
+                  onClick={() => setOpen(false)}
+                >
+                  <NavIcon icon={icon} active={active} />
+                  <span>{EXTRA_NAV[language][key]}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        ))}
         <div className="sidebar-bottom">
           {/* Only a shortcut for the owner. The server checks the role and 2FA on every request. */}
           {account.user?.app_metadata?.app_role === 'admin' && (
@@ -469,7 +451,8 @@ export function Sidebar() {
           </Link>
           <Link
             transitionTypes={['nav-fade']}
-            href="/settings"
+            href="/profile"
+            aria-current={pathname === '/profile' || pathname.startsWith('/profile/') ? 'page' : undefined}
             className="profile-row"
             onClick={() => setOpen(false)}
           >

@@ -15,11 +15,13 @@ import { CourseIcon } from './course-icon';
 export function CourseWorkspaceHeader({
   courseId,
   title,
+  backLink,
   totalDays,
   doneDays,
 }: {
   courseId: ImportedCourseId;
   title: string;
+  backLink: { href: string; label: string };
   totalDays: number;
   doneDays: number;
 }) {
@@ -30,7 +32,8 @@ export function CourseWorkspaceHeader({
   return (
     <header className="mb-5 grid gap-3">
       <Link
-        href="/courses"
+        href={backLink.href}
+        prefetch={false}
         transitionTypes={['nav-back']}
         className="group inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground no-underline transition-colors hover:bg-muted hover:text-foreground"
       >
@@ -39,7 +42,7 @@ export function CourseWorkspaceHeader({
           aria-hidden="true"
           className="transition-transform motion-safe:group-hover:-translate-x-0.5"
         />
-        {ui.allCourses}
+        {backLink.label}
       </Link>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
         <CourseIcon courseId={courseId} size={48} shared />

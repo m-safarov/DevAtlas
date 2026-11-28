@@ -10,6 +10,7 @@ import { COURSE_MATERIAL_LABEL } from '@/lib/course-copy';
 import { courseAccessTier } from '@/lib/courses/access';
 import { fetchCourseContent } from '@/lib/courses/fetch-course';
 import type { ImportedCourseId } from '@/lib/courses/ids';
+import { coursePlanDayAnchor, courseSectionHref } from '@/lib/courses/links';
 import { courseDayProgress, courseMonthPlan } from '@/lib/courses/plan';
 import { blockingCourseDay } from '@/lib/courses/strict-attempt';
 import { courseTextLanguage } from '@/lib/courses/schema';
@@ -23,6 +24,7 @@ import { PREMIUM_COPY } from '@/lib/premium-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CourseDay } from './course-day';
+import { DAY_COPY } from './course-day-copy';
 import { CourseHeader } from './course-header';
 import { JavaScriptMonths, TrackPath } from './course-navigation';
 import { CoursePlan } from './course-plan';
@@ -40,7 +42,11 @@ const ACCESS_STATUSES = [401, 403, 503];
 // Old links point to a lesson with "#lesson-id". Read that id from the URL hash.
 const subscribeHash = (notify: () => void) => {
   window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  window.addEventListener('popstate', notify);
+  return () => {
+    window.removeEventListener('hashchange', notify);
+    window.removeEventListener('popstate', notify);
+  };
 };
 const readHash = () => {
   try {
@@ -257,12 +263,14 @@ export function CourseWorkspace({
   const remembered = blockingCourseDay(plan, rememberedDay, progress.confirmedDays)
     ? undefined
     : statuses.days.find((entry) => entry.day === rememberedDay);
-  const day = requestedDay ?? remembered?.day ?? statuses.current?.day ?? plan.at(-1)?.day ?? 1;
-
-  const legacyLesson = legacyLessonId
-    ? content?.lessons.find((lesson) => lesson.id === legacyLessonId)
-    : null;
-  const lesson = legacyLesson || plan.find((item) => item.day === day)?.lesson;
+  const legacyTarget = legacyLessonId.replace(/-section-\d+$/, '');
+  const legacyLesson = requestedDay === undefined && legacyTarget
+    ? content?.lessons.find(({ id }) => id === legacyTarget)
+    : undefined;
+  const legacyDay = legacyLesson ? plan.find(({ lesson }) => lesson.id === legacyLesson.id)?.day : undefined;
+  const day = requestedDay ?? legacyDay ?? remembered?.day ?? statuses.current?.day ?? plan.at(-1)?.day ?? 1;
+  // Old fragment-only links also open unscheduled reference lessons.
+  const lesson = legacyLesson ?? plan.find((item) => item.day === day)?.lesson;
 
   const saveCourseDraft = state.saveCourseDraft;
   const lockedDay = Boolean(blockingCourseDay(plan, day, progress.confirmedDays));
@@ -287,6 +295,14 @@ export function CourseWorkspace({
     revision: copy.revision,
     'weak-topics': copy.revision,
   };
+
+  const labels = DAY_COPY[state.language];
+  const backLink = ['answers', 'tests', 'interview'].includes(section)
+    ? { href: courseSectionHref(courseId, 'home', day), label: labels.backToLesson }
+    : {
+        href: `${courseSectionHref(courseId, 'plan', day)}#${coursePlanDayAnchor(day)}`,
+        label: labels.backToPlan,
+      };
 
   function renderSection(content: CourseDelivery) {
     // Revision and weak topics are one page: everything worth repeating, in one list.
@@ -343,6 +359,7 @@ export function CourseWorkspace({
           courseId={courseId}
           title={titles[section]}
           totalDays={plan.length}
+          backLink={backLink}
           doneDays={doneDays}
         />
       )}

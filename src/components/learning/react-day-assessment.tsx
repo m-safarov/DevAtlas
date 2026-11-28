@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { DayExam } from '@/components/courses/day-exam';
 import { DAY_COPY } from '@/components/courses/course-day';
 import { reactAssessmentPlan } from '@/lib/courses/react-assessment-day';
@@ -30,10 +31,12 @@ export function ReactDayAssessment({ month, day }: { month: number; day: number 
   return (
     <section className="grid gap-4">
       <Link
-        className="button subtle w-fit"
+        className="back-link w-fit"
+        prefetch={false}
         href={`/home?month=${currentMonth}&day=${day}`}
         transitionTypes={['nav-back']}
       >
+        <ArrowLeft size={16} aria-hidden="true" />
         {ui.day} {day}
       </Link>
       <h1>

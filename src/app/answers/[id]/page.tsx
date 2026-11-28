@@ -11,13 +11,18 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: topic ? `${topic.title} · ${answers}` : answers };
 }
 
-export default async function AnswerPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function AnswerPage({ params, searchParams }: PageProps<'/answers/[id]'>) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const topic = getAnswerTopic(id);
   if (!topic) notFound();
+  const filters = new URLSearchParams();
+  for (const key of ['source', 'group', 'q', 'page']) {
+    const value = query[key];
+    if (typeof value === 'string') filters.set(key, value.slice(0, 200));
+  }
   return (
     <PageTransition>
-      <AnswerReader topic={topic} />
+      <AnswerReader topic={topic} libraryQuery={filters.toString()} />
     </PageTransition>
   );
 }

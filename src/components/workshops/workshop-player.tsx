@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Copy, Terminal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Copy, Terminal } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
 import type { WorkshopCourse } from '@/content/workshops/workshops-data';
 import type { InterfaceLocale } from '@/lib/locale';
@@ -21,6 +21,8 @@ const PLAYER_COPY: Record<
     correct: string;
     wrong: string;
     completedBadge: string;
+    lessonList: string;
+    previousLesson: string;
     nextLesson: string;
     allDone: string;
   }
@@ -36,7 +38,9 @@ const PLAYER_COPY: Record<
     correct: '✅ Дуруст! Дарс хатм шуд.',
     wrong: '❌ Нодуруст — бори дигар интихоб кунед.',
     completedBadge: 'Хатмшуда',
-    nextLesson: 'Дарси навбатӣ →',
+    lessonList: 'Дарсҳои воркшоп',
+    previousLesson: 'Дарси пешина',
+    nextLesson: 'Дарси навбатӣ',
     allDone: '🎉 Табрик! Шумо ҳамаи дарсҳои ин воркшопро хатм кардед!',
   },
   ru: {
@@ -50,7 +54,9 @@ const PLAYER_COPY: Record<
     correct: '✅ Верно! Урок засчитан.',
     wrong: '❌ Неверно — попробуйте другой вариант.',
     completedBadge: 'Пройдено',
-    nextLesson: 'Следующий урок →',
+    lessonList: 'Уроки воркшопа',
+    previousLesson: 'Предыдущий урок',
+    nextLesson: 'Следующий урок',
     allDone: '🎉 Поздравляем! Вы прошли все уроки этого воркшопа!',
   },
   en: {
@@ -64,7 +70,9 @@ const PLAYER_COPY: Record<
     correct: '✅ Correct! Lesson completed.',
     wrong: '❌ Not quite — try another answer.',
     completedBadge: 'Done',
-    nextLesson: 'Next lesson →',
+    lessonList: 'Workshop lessons',
+    previousLesson: 'Previous lesson',
+    nextLesson: 'Next lesson',
     allDone: '🎉 Great job! You completed every lesson in this workshop!',
   },
   es: {
@@ -78,7 +86,9 @@ const PLAYER_COPY: Record<
     correct: '✅ ¡Correcto! Lección completada.',
     wrong: '❌ Inténtalo de nuevo.',
     completedBadge: 'Hecho',
-    nextLesson: 'Siguiente lección →',
+    lessonList: 'Lecciones del taller',
+    previousLesson: 'Lección anterior',
+    nextLesson: 'Siguiente lección',
     allDone: '🎉 ¡Completaste todas las lecciones de este taller!',
   },
 };
@@ -92,6 +102,8 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const lessonHeading = useRef<HTMLHeadingElement>(null);
+  const focusLesson = useRef(false);
 
   useEffect(() => {
     try {
@@ -109,6 +121,20 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
 
   const lesson = workshop.lessons[activeIndex] ?? workshop.lessons[0];
   const isAllDone = workshop.lessons.every((item) => completedIds.includes(item.id));
+
+  useEffect(() => {
+    if (!focusLesson.current) return;
+    focusLesson.current = false;
+    lessonHeading.current?.focus();
+  }, [activeIndex]);
+
+  function openLesson(index: number) {
+    if (index === activeIndex) return;
+    focusLesson.current = true;
+    setSelectedOption(null);
+    setCopied(false);
+    setActiveIndex(index);
+  }
 
   function answerQuiz(optionIdx: number) {
     setSelectedOption(optionIdx);
@@ -135,15 +161,12 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
 
   return (
     <section className="space-y-6">
-      <Link
-        href="/workshops"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand no-underline hover:underline"
-      >
-        <ArrowLeft size={14} aria-hidden="true" />
-        {copy.back}
-      </Link>
-
-      <PageHeading title={workshop.title[locale]} subtitle={workshop.summary[locale]} />
+      <PageHeading
+        title={workshop.title[locale]}
+        subtitle={workshop.summary[locale]}
+        back="/workshops"
+        backLabel={copy.back}
+      />
 
       {isAllDone && (
         <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
@@ -151,9 +174,8 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[0.34fr_0.66fr]">
-        {/* Lesson Sidebar */}
-        <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]">
+        <nav aria-label={copy.lessonList} className="min-w-0 space-y-2">
           {workshop.lessons.map((item, idx) => {
             const done = completedIds.includes(item.id);
             const active = idx === activeIndex;
@@ -161,10 +183,8 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setActiveIndex(idx);
-                  setSelectedOption(null);
-                }}
+                aria-current={active ? 'step' : undefined}
+                onClick={() => openLesson(idx)}
                 className={
                   'flex w-full items-center justify-between gap-2 rounded-2xl border p-3.5 text-left text-xs font-semibold transition-colors ' +
                   (active
@@ -177,12 +197,13 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Lesson Content */}
-        <div className="space-y-5 rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
+        <div className="min-w-0 space-y-5 rounded-3xl border border-border bg-card p-4 shadow-[var(--depth-1)] sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="m-0 text-xl font-bold text-foreground">{lesson.title[locale]}</h2>
+            <h2 ref={lessonHeading} tabIndex={-1} className="m-0 scroll-mt-24 text-xl font-bold text-foreground">
+              {lesson.title[locale]}
+            </h2>
             {completedIds.includes(lesson.id) && (
               <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 {copy.completedBadge}
@@ -197,25 +218,25 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
               <span className="font-mono text-sky-300">
                 {copy.templateLabel}: {lesson.templateTitle}
               </span>
-              <div className="flex gap-2">
+              <div className="flex min-w-0 flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void copyTemplate()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-white hover:bg-white/10"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-white hover:bg-white/10"
                 >
                   <Copy size={12} aria-hidden="true" />
                   {copied ? copy.copied : copy.copyCode}
                 </button>
                 <Link
                   href="/sandbox"
-                  className="inline-flex items-center gap-1 rounded-lg border border-sky-400/35 bg-sky-500/15 px-2.5 py-1 text-xs text-sky-200 no-underline hover:bg-sky-500/25"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-sky-400/35 bg-sky-500/15 px-2.5 py-1 text-xs text-sky-200 no-underline hover:bg-sky-500/25"
                 >
                   <Terminal size={12} aria-hidden="true" />
                   {copy.trySandbox}
                 </Link>
               </div>
             </div>
-            <pre className="m-0 overflow-x-auto p-4 font-mono text-xs leading-6">
+            <pre tabIndex={0} className="m-0 overflow-x-auto p-4 font-mono text-xs leading-6">
               {lesson.templateCode}
             </pre>
           </div>
@@ -237,7 +258,7 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
                   type="button"
                   onClick={() => answerQuiz(idx)}
                   className={
-                    'rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ' +
+                    'min-h-11 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ' +
                     (selectedOption === idx
                       ? idx === lesson.quiz.correctIndex
                         ? 'border-emerald-500 bg-emerald-500/15 text-foreground'
@@ -256,18 +277,24 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
             )}
           </div>
 
-          {activeIndex + 1 < workshop.lessons.length && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveIndex((prev) => prev + 1);
-                setSelectedOption(null);
-              }}
-              className="button primary text-xs"
-            >
-              {copy.nextLesson}
-            </button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {activeIndex > 0 && (
+              <button type="button" onClick={() => openLesson(activeIndex - 1)} className="button subtle text-xs">
+                <ArrowLeft size={16} aria-hidden="true" />
+                {copy.previousLesson}
+              </button>
+            )}
+            {activeIndex + 1 < workshop.lessons.length ? (
+              <button type="button" onClick={() => openLesson(activeIndex + 1)} className="button primary text-xs">
+                {copy.nextLesson}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              <Link href="/workshops" className="button subtle text-xs">
+                {copy.back}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </section>

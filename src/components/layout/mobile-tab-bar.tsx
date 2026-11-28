@@ -1,48 +1,81 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BookOpen, CalendarCheck, UserRound } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { BarChart3, BookOpen, CalendarCheck, UserRound } from 'lucide-react';
 import { COPY } from '@/lib/i18n';
 import type { InterfaceLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 import { useLearningStore } from '@/stores/learning-store';
+import { studyHome, workspaceCourse, workspaceReactMonth } from '@/lib/workspace-navigation';
 
-const LABELS: Record<InterfaceLocale, { courses: string; profile: string; nav: string }> = {
-  ru: { courses: 'Курсы', profile: 'Профиль', nav: 'Основные разделы' },
-  tg: { courses: 'Курсҳо', profile: 'Профил', nav: 'Бахшҳои асосӣ' },
-  en: { courses: 'Courses', profile: 'Profile', nav: 'Main sections' },
-  es: { courses: 'Cursos', profile: 'Perfil', nav: 'Secciones principales' },
+const LABELS: Record<
+  InterfaceLocale,
+  { courses: string; progress: string; profile: string; nav: string }
+> = {
+  ru: { courses: 'Курсы', progress: 'Прогресс', profile: 'Профиль', nav: 'Основные разделы' },
+  tg: { courses: 'Курсҳо', progress: 'Пешрафт', profile: 'Профил', nav: 'Бахшҳои асосӣ' },
+  en: { courses: 'Courses', progress: 'Progress', profile: 'Profile', nav: 'Main sections' },
+  es: { courses: 'Cursos', progress: 'Progreso', profile: 'Perfil', nav: 'Secciones principales' },
 };
 
-/** Phone navigation: My day (lesson + practice on one page), Courses, Profile. */
 export function MobileTabBar() {
   const pathname = usePathname();
+  const query = useSearchParams();
   const language = useLearningStore((state) => state.language);
-  const course = useLearningStore((state) => state.selectedCourse);
+  const selected = useLearningStore((state) => state.selectedCourse);
+  const activeMonth = useLearningStore((state) => state.activeMonth);
   const copy = COPY[language];
   const labels = LABELS[language];
-  const homeHref = course === 'react' ? '/home' : `/courses/${course}/home`;
+  const course = workspaceCourse(pathname, selected, query);
+  const reactMonth = workspaceReactMonth(pathname, query, activeMonth);
+  const homeHref = studyHome(course, course !== selected ? reactMonth : undefined);
+  const learningActive =
+    pathname === '/home' ||
+    pathname === homeHref ||
+    pathname === '/practice' ||
+    pathname === '/answers' ||
+    pathname.startsWith('/answers/') ||
+    pathname.startsWith('/lesson/') ||
+    pathname === `/courses/${course}/tests` ||
+    pathname === `/courses/${course}/answers`;
 
   const tabs = [
-    { href: homeHref, label: copy.home, icon: CalendarCheck, active: pathname === homeHref },
+    { href: homeHref, label: copy.home, icon: CalendarCheck, active: learningActive },
     {
       href: '/courses',
       label: labels.courses,
       icon: BookOpen,
       active:
-        pathname === '/courses' || (pathname.startsWith('/courses/') && pathname !== homeHref),
+        !learningActive &&
+        (pathname === '/courses' ||
+          pathname.startsWith('/courses/') ||
+          pathname === '/plan' ||
+          pathname.startsWith('/plan/')),
     },
-    { href: '/settings', label: labels.profile, icon: UserRound, active: pathname === '/settings' },
+    {
+      href: '/progress',
+      label: labels.progress,
+      icon: BarChart3,
+      active: pathname === '/progress',
+    },
+    {
+      href: '/profile',
+      label: labels.profile,
+      icon: UserRound,
+      active:
+        pathname === '/profile' || pathname.startsWith('/profile/') || pathname === '/settings',
+    },
   ];
 
   return (
     <nav
       aria-label={labels.nav}
-      className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-card/88 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.22)] backdrop-blur-xl min-[861px]:hidden"
+      className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card/88 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(15,23,42,0.22)] backdrop-blur-xl min-[861px]:hidden"
     >
       {tabs.map(({ href, label, icon: Icon, active }) => (
         <Link
-          key={label}
+          key={href}
+          prefetch={false}
           href={href}
           transitionTypes={['nav-fade']}
           aria-current={active ? 'page' : undefined}

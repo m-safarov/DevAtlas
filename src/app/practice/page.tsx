@@ -19,10 +19,17 @@ export function generateMetadata() {
 export default async function PracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; topic?: string; day?: string; course?: string }>;
+  searchParams: Promise<{
+    month?: string;
+    topic?: string;
+    day?: string;
+    course?: string;
+    reviewDay?: string;
+  }>;
 }) {
   const params = await searchParams;
   const month = Number(params.month);
+  const reviewDay = typeof params.reviewDay === 'string' ? Number(params.reviewDay) : NaN;
   if (params.course && !isCourseId(params.course)) notFound();
   if (params.course && isCourseId(params.course) && params.course !== 'react') {
     const day = params.day !== undefined ? Number(params.day) : undefined;
@@ -36,8 +43,7 @@ export default async function PracticePage({
     );
   }
   if (month === 3 || getTopic(params.topic || '')?.month === 3) {
-    const day =
-      params.day !== undefined && params.day !== '' ? Number(params.day) : undefined;
+    const day = params.day !== undefined && params.day !== '' ? Number(params.day) : undefined;
     if (
       day !== undefined &&
       (!Number.isInteger(day) || day < 1 || day > coursePublishedDays('nextjs'))
@@ -54,9 +60,13 @@ export default async function PracticePage({
   return (
     <PageTransition>
       <PracticeHub
+        key={`${params.month ?? ''}:${params.topic ?? ''}:${params.day ?? ''}:${params.reviewDay ?? ''}`}
         initialMonth={[1, 2, 3].includes(month) ? month : undefined}
         initialTopic={params.topic}
         initialDay={Number(params.day) || undefined}
+        reviewDay={
+          Number.isInteger(reviewDay) && reviewDay >= 1 && reviewDay <= 30 ? reviewDay : undefined
+        }
       />
     </PageTransition>
   );
