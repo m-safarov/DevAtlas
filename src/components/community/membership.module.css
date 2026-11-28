@@ -23,6 +23,15 @@
   min-height: 44px;
   text-decoration: none;
 }
+.growthActions > :is(a, button) {
+  max-width: 100%;
+  height: auto;
+  padding-block: 10px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
 .note {
   font-size: 0.9rem;
   margin-top: 24px;

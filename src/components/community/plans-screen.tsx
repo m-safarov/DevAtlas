@@ -601,14 +601,14 @@ export function PlansScreen() {
       </div>
 
       {/* Referral Invite + Local Payment Info */}
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 text-brand">
             <Gift size={18} aria-hidden="true" />
             <h3 className="m-0 text-base font-semibold text-foreground">{growth.referralTitle}</h3>
           </div>
           <p className="mt-2 mb-4 text-xs leading-5 text-muted-foreground">{growth.referralText}</p>
-          <div className="flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 ${styles.growthActions}`}>
             <button
               type="button"
               onClick={() => void copyInviteLink()}
@@ -653,7 +653,7 @@ export function PlansScreen() {
               </span>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className={`mt-3 flex flex-wrap gap-2 ${styles.growthActions}`}>
             <button
               type="button"
               onClick={() => setLocalFormOpen((prev) => !prev)}
