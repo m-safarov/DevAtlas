@@ -9,7 +9,13 @@ export async function generateMetadata({ params }: { params: Promise<{ topicId: 
   return topic ? { title: topicTitle(topic, await getRequestLocale()) } : {};
 }
 
-export default async function LessonPage({ params, searchParams }: PageProps<'/lesson/[topicId]'>) {
+export default async function LessonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ topicId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [{ topicId }, query] = await Promise.all([params, searchParams]);
   const topic = getTopic(topicId);
   if (!topic) notFound();

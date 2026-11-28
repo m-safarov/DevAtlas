@@ -11,7 +11,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: topic ? `${topic.title} · ${answers}` : answers };
 }
 
-export default async function AnswerPage({ params, searchParams }: PageProps<'/answers/[id]'>) {
+export default async function AnswerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const topic = getAnswerTopic(id);
   if (!topic) notFound();
