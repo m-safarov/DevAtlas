@@ -21,6 +21,7 @@ export function MonthPlan({ month }: { month: number }) {
     <>
       <PageHeading
         back="/courses/react"
+        backLabel="React"
         title={`${copy.plan} · ${copy.month} ${month}`}
         subtitle={copy.flow}
       />
@@ -30,6 +31,7 @@ export function MonthPlan({ month }: { month: number }) {
             key={n}
             href={`/plan/${n}`}
             className={month === n ? 'active' : ''}
+            aria-current={month === n ? 'page' : undefined}
             onClick={() => state.setPreferences({ activeMonth: n })}
           >
             {copy.month} {n}
@@ -37,14 +39,15 @@ export function MonthPlan({ month }: { month: number }) {
         ))}
       </div>
       <div className="day-card-grid">
-        {/* Every day is open: no locked cards. */}
         {days.map((day) => (
           <Link
             prefetch={false}
             href={`/home?month=${month}&day=${day.day}`}
             key={day.day}
+            id={`react-day-${day.day}`}
+            aria-current={selected === `${month}:${day.day}` ? 'step' : undefined}
             className={
-              'panel day-card ' +
+              'panel day-card scroll-mt-24 ' +
               (selected === `${month}:${day.day}` ? 'is-current' : '') +
               (day.status === 'done' ? ' is-done' : '')
             }
@@ -54,12 +57,11 @@ export function MonthPlan({ month }: { month: number }) {
               <span className="eyebrow">
                 {copy.day} {day.day}
               </span>
-              {day.status === 'done' ? <CheckCircle2 size={18} /> : null}
+              {day.status === 'done' ? <CheckCircle2 size={18} aria-hidden="true" /> : null}
             </div>
             <h2>{day.title}</h2>
-            <p>{copy.flow}</p>
             <span className="text-link">
-              {copy.open} <ArrowRight size={15} />
+              {copy.open} <ArrowRight size={15} aria-hidden="true" />
             </span>
           </Link>
         ))}

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowRight, CheckCircle2, Copy, Layers, Code2, Search } from 'lucide-react';
@@ -7,6 +7,7 @@ import { LEARNING_TOPICS, getTopic, topicTitle } from '@/content/course';
 import { exercisesForTopic, createProjectPrompt, FUNCTION_LABS } from '@/content/practice';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
+import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { tr } from '@/lib/translate';
 import { PracticeLock } from '@/components/courses/practice-lock';
 import { usePracticeAccess } from '@/components/courses/use-practice-access';
@@ -19,15 +20,40 @@ type PracticeHubProps = {
   initialMonth?: number;
   initialTopic?: string;
   initialDay?: number;
+  reviewDay?: number;
 };
 
 export function PracticeHub(props: PracticeHubProps) {
   const access = usePracticeAccess();
-  if (access !== 'open') return <PracticeLock access={access} />;
-  return <PracticeHubContent {...props} />;
+  const language = useLearningStore((state) => state.language);
+  const activeMonth = useLearningStore((state) => state.activeMonth);
+  const { initialDay, initialMonth, initialTopic, reviewDay } = props;
+  const copy = COPY[language];
+  const ui = LEARNING_UI_COPY[language];
+  const topic = getTopic(initialTopic || '');
+  const month = topic?.month ?? initialMonth ?? (activeMonth === 2 ? 2 : 1);
+  const lessonHref = topic ? lessonLink(topic.id, reviewDay) : undefined;
+  return (
+    <>
+      <PageHeading
+        title={copy.practice}
+        back={
+          initialDay
+            ? `/home?month=${month}&day=${initialDay}&view=practice`
+            : (lessonHref ?? `/plan/${month}`)
+        }
+        backLabel={initialDay ? `${ui.day} ${initialDay}` : lessonHref ? copy.lesson : copy.plan}
+        subtitle={`${copy.month} ${month}${initialDay ? ` · ${ui.day} ${initialDay}` : ''}`}
+      />
+      {access === 'open' ? <PracticeHubContent {...props} /> : <PracticeLock access={access} />}
+    </>
+  );
 }
 
-function PracticeHubContent({ initialMonth, initialTopic, initialDay }: PracticeHubProps) {
+function lessonLink(topicId: string, reviewDay?: number) {
+  return `/lesson/${encodeURIComponent(topicId)}${reviewDay ? `?reviewDay=${reviewDay}` : ''}`;
+}
+function PracticeHubContent({ initialMonth, initialTopic, reviewDay }: PracticeHubProps) {
   const state = useLearningStore();
   const copy = COPY[state.language];
   const [month, setMonth] = useState(
@@ -45,6 +71,14 @@ function PracticeHubContent({ initialMonth, initialTopic, initialDay }: Practice
   const [prompt, setPrompt] = useState('');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const exerciseTarget = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!topicId) return;
+    const frame = requestAnimationFrame(() => {
+      exerciseTarget.current?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [topicId]);
   const topic = getTopic(topicId);
   const exercises = topic ? exercisesForTopic(topic, state.contentLanguage) : [];
   const topics = LEARNING_TOPICS.filter(
@@ -77,17 +111,6 @@ function PracticeHubContent({ initialMonth, initialTopic, initialDay }: Practice
   }
   return (
     <>
-      <PageHeading
-        title={copy.practice}
-        back={
-          initialDay
-            ? `/home?month=${month}&day=${initialDay}`
-            : topic
-              ? '/lesson/' + topic.id
-              : '/plan/' + month
-        }
-        subtitle={copy.month + ' ' + month + (initialDay ? ' · День ' + initialDay : '')}
-      />
       <div className="month-tabs">
         {[1, 2].map((value) => (
           <button
@@ -99,7 +122,7 @@ function PracticeHubContent({ initialMonth, initialTopic, initialDay }: Practice
           </button>
         ))}
       </div>
-      <div className="tabs" role="tablist" aria-label={copy.practice}>
+      <div className="tabs max-w-full flex-wrap" role="tablist" aria-label={copy.practice}>
         <button role="tab" aria-selected={tab === 'topics'} onClick={() => setTab('topics')}>
           <Code2 size={17} />
           {copy.topics}
@@ -171,11 +194,17 @@ function PracticeHubContent({ initialMonth, initialTopic, initialDay }: Practice
                 </button>
               ))}
             </div>
-            <PracticeWorkspace
-              key={exercises[exerciseIndex].id}
-              exercise={exercises[exerciseIndex]}
-            />
-            <Link className="text-link" href={'/lesson/' + topic.id}>
+            <div ref={exerciseTarget} className="min-w-0 scroll-mt-24">
+              <PracticeWorkspace
+                key={exercises[exerciseIndex].id}
+                exercise={exercises[exerciseIndex]}
+              />
+            </div>
+            <Link
+              className="text-link"
+              prefetch={false}
+              href={lessonLink(topic.id, topic.id === initialTopic ? reviewDay : undefined)}
+            >
               {copy.openLesson}
               <ArrowRight size={16} />
             </Link>

@@ -92,7 +92,7 @@ export function AccountMenu() {
           ref={menu}
           onKeyDown={handleKey}
         >
-          <Link role="menuitem" href="/settings#account-profile" onClick={close}>
+          <Link role="menuitem" href="/profile" onClick={close}>
             {copy.profile}
           </Link>
           <Link role="menuitem" href="/settings" onClick={close}>

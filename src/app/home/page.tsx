@@ -9,7 +9,7 @@ export function generateMetadata() {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; month?: string }>;
+  searchParams: Promise<{ day?: string; month?: string; view?: string }>;
 }) {
   const query = await searchParams,
     day = query.day === undefined ? undefined : Number(query.day),
@@ -22,7 +22,12 @@ export default async function HomePage({
   if (month === 3) redirect(`/courses/nextjs/${day === undefined ? 'plan' : `home?day=${day}`}`);
   return (
     <PageTransition>
-      <ReactDay requestedDay={day} requestedMonth={month} />
+      <ReactDay
+        key={`${month ?? ''}:${day ?? ''}`}
+        requestedDay={day}
+        requestedMonth={month}
+        initialPractice={query.view === 'practice'}
+      />
     </PageTransition>
   );
 }

@@ -30,7 +30,7 @@ const ru = {
   jsApps: 'API и приложения',
   courseUnavailable: 'Не удалось загрузить курс.',
   retry: 'Повторить',
-  firstFile: 'От первого файла до проекта',
+  courseProgress: 'Прогресс курса',
   completedDays: 'дней завершено · теория + практика каждый день',
   day: 'День',
   startZero: 'Начать с нуля',

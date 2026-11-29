@@ -20,23 +20,48 @@ const SOURCE_FILES: Record<string, string> = {
 const sourceFile = (source: string) => SOURCE_FILES[source] ?? 'react-interview.html';
 
 /** One answers topic: explanation, code, questions with answers and a link to practice. */
-export function AnswerReader({ topic }: { topic: AnswerTopic }) {
+export function AnswerReader({
+  topic,
+  libraryQuery = '',
+}: {
+  topic: AnswerTopic;
+  libraryQuery?: string;
+}) {
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
   const studied = useLearningStore((state) => state.studied);
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<'read' | 'test' | 'interview'>('read');
   useEffect(() => {
+    let frame = 0;
     function revealAnswer() {
-      const target = document.getElementById(window.location.hash.slice(1));
-      if (target instanceof HTMLDetailsElement) target.open = true;
+      cancelAnimationFrame(frame);
+      const hash = window.location.hash;
+      const target = document.getElementById(hash.slice(1));
+      if (
+        !(target instanceof HTMLDetailsElement) ||
+        !target.classList.contains('answer-reading-question')
+      )
+        return;
+      target.open = true;
+      frame = requestAnimationFrame(() => {
+        if (target.isConnected && window.location.hash === hash)
+          target.scrollIntoView({ block: 'start' });
+      });
     }
     revealAnswer();
     window.addEventListener('hashchange', revealAnswer);
-    return () => window.removeEventListener('hashchange', revealAnswer);
+    window.addEventListener('popstate', revealAnswer);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', revealAnswer);
+      window.removeEventListener('popstate', revealAnswer);
+    };
   }, [topic.id]);
   const copy = COPY[language];
   const text = ANSWER_READER_COPY[language];
+  const filterSuffix = libraryQuery ? '?' + libraryQuery : '';
+  const libraryHref = '/answers' + filterSuffix;
   const translate = (value: string) => tr(value, contentLanguage);
   const count = topic.questions.filter((question) =>
     question.aliases.some((id) => studied.includes(id)),
@@ -65,7 +90,12 @@ export function AnswerReader({ topic }: { topic: AnswerTopic }) {
   );
   return (
     <>
-      <PageHeading title={translate(topic.title)} subtitle={topic.chapter} back="/answers">
+      <PageHeading
+        title={translate(topic.title)}
+        subtitle={topic.chapter}
+        back={libraryHref}
+        backLabel={text.allAnswers}
+      >
         <span className="badge">
           <BookOpen size={15} />
           {topic.sources.includes('deep') ? copy.recommended : copy.interview} · {count}/
@@ -91,7 +121,10 @@ export function AnswerReader({ topic }: { topic: AnswerTopic }) {
       )}
       {mode === 'read' && (
         <div className={'answer-reader-grid ' + (!topic.flow.length ? 'without-flow' : '')}>
-          <article className="panel lesson-article" lang={contentLanguage}>
+          <article
+            className="panel lesson-article min-w-0 [overflow-wrap:anywhere]"
+            lang={contentLanguage}
+          >
             {topic.context && (
               <section className="answer-context">
                 <h2>{text.context}</h2>
@@ -153,7 +186,10 @@ export function AnswerReader({ topic }: { topic: AnswerTopic }) {
                     id={reference.id}
                     className="answer-related-link"
                     key={reference.id}
-                    href={'/answers/' + reference.topicId + '#' + reference.questionId}
+                    href={
+                      '/answers/' + reference.topicId + filterSuffix + '#' + reference.questionId
+                    }
+                    prefetch={false}
                   >
                     <span>{translate(reference.question)}</span>
                     <ArrowRight size={16} />
@@ -165,7 +201,7 @@ export function AnswerReader({ topic }: { topic: AnswerTopic }) {
               {copy.source}: {topic.sources.map(sourceFile).join(' + ')} · {topic.sourceId}
             </p>
           </article>
-          <aside className="lesson-aside">
+          <aside className="lesson-aside min-w-0 [overflow-wrap:anywhere]">
             {topic.questions.length > 0 && (
               <nav className="panel answer-toc" aria-label={copy.questions}>
                 <h2>{copy.questions}</h2>
@@ -211,7 +247,7 @@ export function AnswerReader({ topic }: { topic: AnswerTopic }) {
                 </Link>
               </section>
             )}
-            <Link className="button subtle full-width" href="/answers">
+            <Link className="button subtle full-width" href={libraryHref}>
               {text.allAnswers}
             </Link>
           </aside>

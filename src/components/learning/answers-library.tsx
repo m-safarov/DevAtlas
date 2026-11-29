@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, Download, Search, CheckCircle2 } from 'lucide-react';
 import type { AnswerSource, AnswerSummary } from '@/content/answers';
 import { useLearningStore } from '@/stores/learning-store';
@@ -22,6 +23,7 @@ type Props = {
   groups: { id: number; count: number }[];
 };
 export function AnswersLibrary(props: Props) {
+  const router = useRouter();
   const {
     topics,
     source,
@@ -53,6 +55,8 @@ export function AnswersLibrary(props: Props) {
     if (values.page && values.page > 1) params.set('page', String(values.page));
     return '/answers' + (params.size ? '?' + params.toString() : '');
   }
+  const currentFilters = href({ page }).slice('/answers'.length);
+  const hasLibrarySelection = source !== 'all' || group > 0 || page > 1;
   return (
     <>
       <PageHeading title={text.title} subtitle={text.subtitle}>
@@ -72,7 +76,7 @@ export function AnswersLibrary(props: Props) {
             79 {text.topics} · {deepAnswers} {copy.questionsOf}
           </span>
         </div>
-        <Link className="button primary" href="/answers/deep-1">
+        <Link className="button primary" href={'/answers/deep-1' + currentFilters} prefetch={false}>
           {text.startReading}
           <ArrowRight size={17} />
         </Link>
@@ -155,7 +159,15 @@ export function AnswersLibrary(props: Props) {
             <Link
               className="answer-topic-card"
               key={topic.id}
-              href={'/answers/' + topic.id}
+              href={'/answers/' + topic.id + (hasLibrarySelection ? currentFilters : '')}
+              onNavigate={
+                !hasLibrarySelection && currentFilters
+                  ? (event) => {
+                      event.preventDefault();
+                      router.push('/answers/' + topic.id + currentFilters);
+                    }
+                  : undefined
+              }
               prefetch={false}
             >
               <span className="eyebrow">

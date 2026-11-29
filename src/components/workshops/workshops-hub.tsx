@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Flame, Sparkles } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
-import { WORKSHOPS } from '@/content/workshops/workshops-data';
+import type { WorkshopCourse } from '@/content/workshops/workshops-data';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
@@ -12,6 +12,7 @@ const HUB_COPY: Record<
   {
     title: string;
     subtitle: string;
+    back: string;
     lessonsCount: (n: number) => string;
     startBtn: string;
     bannerText: string;
@@ -20,9 +21,10 @@ const HUB_COPY: Record<
   }
 > = {
   tg: {
-    title: 'Дарсҳои нав бо талаботи баланд (Воркшопҳо)',
+    title: 'Воркшопҳо',
     subtitle:
       '6 самти пурхаридортарин дар бозори имрӯза: Telegram-ботҳо, Фриланс, AI барои бизнес, No-Code сайтҳо, Excel+AI ва Барномасозӣ барои кӯдакон.',
+    back: 'Ҳамаи курсҳо',
     lessonsCount: (n) => `${n} дарси интерактивӣ`,
     startBtn: 'Оғози дарс',
     bannerText: 'Ҳар дарс дорои шаблон/коди тайёр, тест ва супориши амалӣ мебошад.',
@@ -30,9 +32,10 @@ const HUB_COPY: Record<
     openPrograms: 'Марафонҳо ва B2B',
   },
   ru: {
-    title: 'Новые востребованные курсы (Воркшопы)',
+    title: 'Воркшопы',
     subtitle:
       '6 самых актуальных направлений рынка: Telegram-боты, Фриланс, AI для бизнеса, No-Code сайты, Excel+AI и Программирование для детей.',
+    back: 'Все курсы',
     lessonsCount: (n) => `${n} интерактивных урока`,
     startBtn: 'Открыть курс',
     bannerText: 'В каждом уроке: готовые шаблоны кода/промптов, мини-тест и практическая задача.',
@@ -40,9 +43,10 @@ const HUB_COPY: Record<
     openPrograms: 'Буткемпы и B2B',
   },
   en: {
-    title: 'High-Demand Express Workshops',
+    title: 'Workshops',
     subtitle:
       '6 market-ready practical tracks: Telegram Bots, Freelancing, No-Code AI Automation, Fast Websites, Excel+AI, and Coding for Kids.',
+    back: 'All courses',
     lessonsCount: (n) => `${n} interactive lessons`,
     startBtn: 'Start workshop',
     bannerText: 'Every lesson includes copyable templates/code, an instant quiz check, and a real task.',
@@ -50,9 +54,10 @@ const HUB_COPY: Record<
     openPrograms: 'Bootcamps & B2B',
   },
   es: {
-    title: 'Talleres Express de Alta Demanda',
+    title: 'Talleres',
     subtitle:
       '6 rutas prácticas listas para el mercado: Bots de Telegram, Freelance, IA para negocios, Sitios No-Code, Excel+IA y Niños.',
+    back: 'Todos los cursos',
     lessonsCount: (n) => `${n} lecciones interactivas`,
     startBtn: 'Empezar taller',
     bannerText: 'Cada lección incluye plantillas copiables, test interactivo y reto práctico.',
@@ -61,14 +66,17 @@ const HUB_COPY: Record<
   },
 };
 
-export function WorkshopsHub() {
+export type WorkshopSummary = Pick<WorkshopCourse, 'slug' | 'badge' | 'durationLabel' | 'title' | 'summary'> & {
+  lessonCount: number;
+};
+
+export function WorkshopsHub({ workshops }: { workshops: WorkshopSummary[] }) {
   const locale = useLearningStore((s) => s.language);
   const copy = HUB_COPY[locale];
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageHeading title={copy.title} subtitle={copy.subtitle} />
+      <PageHeading title={copy.title} subtitle={copy.subtitle} back="/courses" backLabel={copy.back}>
         <div className="flex flex-wrap gap-2">
           <Link href="/sandbox" className="button subtle text-xs no-underline">
             {copy.openSandbox}
@@ -77,20 +85,20 @@ export function WorkshopsHub() {
             {copy.openPrograms}
           </Link>
         </div>
-      </div>
+      </PageHeading>
 
       <div className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary-soft/40 px-4 py-3 text-xs font-medium text-foreground">
         <Flame size={16} className="shrink-0 text-brand" aria-hidden="true" />
         <span>{copy.bannerText}</span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {WORKSHOPS.map((workshop) => (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {workshops.map((workshop) => (
           <div
             key={workshop.slug}
-            className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)] transition-colors hover:border-primary/45"
+            className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)] transition-colors hover:border-primary/45"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-brand">
                 <Sparkles size={12} aria-hidden="true" />
                 {workshop.badge[locale]}
@@ -105,10 +113,10 @@ export function WorkshopsHub() {
               {workshop.summary[locale]}
             </p>
 
-            <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3.5">
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5">
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <BookOpen size={14} aria-hidden="true" />
-                {copy.lessonsCount(workshop.lessons.length)}
+                {copy.lessonsCount(workshop.lessonCount)}
               </span>
               <Link
                 href={`/workshops/${workshop.slug}`}

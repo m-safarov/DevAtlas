@@ -5,12 +5,14 @@ import { ArrowRight, CheckCircle2, Code2, BookOpen, MessageSquareText } from 'lu
 import { getTopic, questionsForTopic, topicTitle } from '@/content/course';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
+import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { tr } from '@/lib/translate';
 import { PageHeading } from './page-heading';
 import { QuestionAnswer } from './question-answer';
-export function LessonView({ topicId }: { topicId: string }) {
+export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?: number }) {
   const state = useLearningStore();
   const copy = COPY[state.language];
+  const ui = LEARNING_UI_COPY[state.language];
   const [tab, setTab] = useState('lesson');
   const [query, setQuery] = useState('');
   const topic = getTopic(topicId)!;
@@ -23,7 +25,8 @@ export function LessonView({ topicId }: { topicId: string }) {
       <PageHeading
         title={topicTitle(topic, state.language)}
         subtitle={copy.month + ' ' + topic.month}
-        back={'/plan/' + topic.month}
+        back={reviewDay ? `/answers?month=${topic.month}&day=${reviewDay}` : `/plan/${topic.month}`}
+        backLabel={reviewDay ? `${ui.answersInterview} · ${ui.day} ${reviewDay}` : copy.plan}
       >
         <button
           className="button primary"
@@ -34,7 +37,7 @@ export function LessonView({ topicId }: { topicId: string }) {
           {state.completedTopics.includes(topicId) ? copy.completed : copy.complete}
         </button>
       </PageHeading>
-      <div className="tabs" role="tablist" aria-label={copy.lesson}>
+      <div className="tabs max-w-full flex-wrap" role="tablist" aria-label={copy.lesson}>
         {[
           ['lesson', copy.lesson, BookOpen],
           ['questions', copy.questions, MessageSquareText],
@@ -44,6 +47,7 @@ export function LessonView({ topicId }: { topicId: string }) {
           return (
             <button
               role="tab"
+              className="min-h-11"
               aria-selected={tab === id}
               key={String(id)}
               onClick={() => setTab(String(id))}
@@ -57,7 +61,7 @@ export function LessonView({ topicId }: { topicId: string }) {
       </div>
       {tab === 'lesson' && (
         <div className="lesson-grid">
-          <article className="panel lesson-article">
+          <article className="panel lesson-article min-w-0 [overflow-wrap:anywhere]">
             {topic.explanation.map((section, index) => (
               <section key={index} lang={state.contentLanguage}>
                 <h2>{tr(section.title, state.contentLanguage)}</h2>
@@ -78,7 +82,7 @@ export function LessonView({ topicId }: { topicId: string }) {
               {copy.source}: {topic.source}
             </p>
           </article>
-          <aside className="lesson-aside">
+          <aside className="lesson-aside min-w-0 [overflow-wrap:anywhere]">
             <section className="panel">
               <h3>{copy.flow}</h3>
               <ol className="flow-steps">
@@ -126,7 +130,7 @@ export function LessonView({ topicId }: { topicId: string }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <div className="question-list">
+          <div className="question-list [overflow-wrap:anywhere]">
             {filtered.map((question, index) => (
               <details key={question.id}>
                 <summary>
@@ -154,7 +158,8 @@ export function LessonView({ topicId }: { topicId: string }) {
           </p>
           <Link
             className="button primary"
-            href={'/practice?topic=' + topicId + '&month=' + topic.month}
+            prefetch={false}
+            href={`/practice?topic=${encodeURIComponent(topicId)}&month=${topic.month}${reviewDay ? '&reviewDay=' + reviewDay : ''}`}
           >
             {copy.practice}
             <ArrowRight size={17} />

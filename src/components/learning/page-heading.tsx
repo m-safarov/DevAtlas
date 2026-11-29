@@ -8,19 +8,21 @@ export function PageHeading({
   title,
   subtitle,
   back = '/home',
+  backLabel,
   children,
 }: {
   title: string;
   subtitle?: string;
   back?: string;
+  backLabel?: string;
   children?: React.ReactNode;
 }) {
   const language = useLearningStore((state) => state.language);
   return (
     <>
       <Link className="back-link" href={back} transitionTypes={['nav-back']}>
-        <ArrowLeft size={16} />
-        {COPY[language].back}
+        <ArrowLeft size={16} aria-hidden="true" />
+        {backLabel ?? COPY[language].back}
       </Link>
       <div className="page-heading">
         <div>

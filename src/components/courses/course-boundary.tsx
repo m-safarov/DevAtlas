@@ -43,6 +43,16 @@ export function CourseBoundary({ children }: { children: React.ReactNode }) {
       Object.keys(state.answers).length +
       Object.keys(state.drafts).length,
   );
+  // A direct React month or personal-page URL must take priority over a remembered course.
+  if (
+    (pathname === '/home' && params.has('month')) ||
+    pathname === '/login' ||
+    pathname === '/auth/callback' ||
+    pathname === '/profile' ||
+    pathname === '/profile/edit' ||
+    pathname === '/settings'
+  )
+    return children;
   if (
     !chosen &&
     !previousWork &&

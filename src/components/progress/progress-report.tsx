@@ -13,7 +13,7 @@ import { buildProgressReport } from '@/lib/progress/weekly-report';
 import { useLearningStore } from '@/stores/learning-store';
 import { CourseProgressCard } from './course-progress-card';
 import { durationParts, formatDay, progressCopy, type ProgressCopy } from './progress-copy';
-import { buildReportSources } from './report-sources';
+import { buildReportSources, progressDayHref } from './report-sources';
 import { useCoursePlans } from './use-course-plans';
 import { StudyCalendar } from './study-calendar';
 import { WeekCard, type ReportLabels } from './week-card';
@@ -149,6 +149,7 @@ export function ProgressReport() {
                 course={course}
                 name={nameOf(course.id)}
                 nextTitle={nextTitle}
+                nextHref={progressDayHref(course.id, course.nextDay)}
                 copy={copy}
               />
             );

@@ -9,12 +9,21 @@ import { useAccount } from './account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import { AUTH_COPY } from '@/lib/auth-copy';
 import { ACCOUNT_COPY, accountErrorKey, localizedAuthError } from '@/lib/account-copy';
+import { WORKSPACE_AUTH_RETURN, workspaceReturnPath } from '@/lib/workspace-navigation';
 import { GoogleMark } from './google-mark';
 import { Brand } from '@/components/layout/brand';
 import { AuthShowcase, AuthShowcaseMobile } from './auth-showcase';
 import { authFormSchema, type AuthFormValues, type AuthMode } from '@/lib/account/form-schemas';
 
 export { FirstProfileScreen, MfaChallengeScreen, PasswordRecoveryScreen } from './account-gates';
+
+function authEntryDestination() {
+  const { pathname, search, hash, origin } = window.location;
+  if (pathname === '/login' || pathname === '/auth/callback') {
+    return workspaceReturnPath(new URLSearchParams(search).get('next'), origin);
+  }
+  return workspaceReturnPath(pathname + search + hash, origin);
+}
 
 /** Sign in, sign up or reset the password. Guests can skip it. */
 export function AuthScreen() {
@@ -60,13 +69,23 @@ export function AuthScreen() {
   }
   function continueAsGuest() {
     account.continueAsGuest();
-    if (window.location.pathname !== '/home') window.location.assign('/home');
+    const { pathname } = window.location;
+    if (pathname === '/login' || pathname === '/auth/callback') {
+      window.location.replace(authEntryDestination() ?? '/home');
+    }
   }
   async function signInWithProvider(provider: 'google' | 'github' | 'facebook') {
     const client = getSupabaseBrowserClient();
     if (!client || busy) return;
     setBusy(true);
     setError(null);
+    try {
+      const next = authEntryDestination();
+      if (next) sessionStorage.setItem(WORKSPACE_AUTH_RETURN, next);
+      else sessionStorage.removeItem(WORKSPACE_AUTH_RETURN);
+    } catch {
+      // The provider can still sign in when session storage is blocked.
+    }
     try {
       const { error } = await client.auth.signInWithOAuth({
         provider,
@@ -77,6 +96,11 @@ export function AuthScreen() {
       });
       if (error) throw error;
     } catch {
+      try {
+        sessionStorage.removeItem(WORKSPACE_AUTH_RETURN);
+      } catch {
+        // Storage can be unavailable in the sign-in window.
+      }
       setError({ kind: 'oauth', provider });
       setBusy(false);
     }
