@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAccount } from './account-provider';
+import { AuthScreen } from './auth-screen';
 import { Header } from '@/components/layout/header';
 import { Sidebar } from '@/components/layout/sidebar';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
@@ -27,9 +28,6 @@ function AccountGateLoading() {
   );
 }
 
-const AuthScreen = dynamic(() => import('./auth-screen').then((module) => module.AuthScreen), {
-  loading: AccountGateLoading,
-});
 const FirstProfileScreen = dynamic(() => import('./account-gates').then((module) => module.FirstProfileScreen), {
   loading: AccountGateLoading,
 });
