@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,6 +17,7 @@ import { useAccount } from './account-provider';
 
 /** First sign-in: the learner chooses the name shown on the profile. */
 export function FirstProfileScreen() {
+  const router = useRouter();
   const account = useAccount();
   const language = useLearningStore((state) => state.language);
   const copy = AUTH_COPY[language];
@@ -30,7 +32,10 @@ export function FirstProfileScreen() {
     setBusy(true);
     setError('');
     try {
+      const { pathname, hash } = window.location;
       await account.saveProfile(name);
+      // The first-time setup button starts learning. Explicit profile and account links return there.
+      if (pathname === '/settings' && !hash) router.replace('/home');
     } catch (cause) {
       setError(accountErrorKey(cause, 'nameError'));
     } finally {
