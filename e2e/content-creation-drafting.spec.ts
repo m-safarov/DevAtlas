@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/content-creation.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamQuiz } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -31,14 +30,10 @@ test('content author can study drafting, learn from a wrong choice and retain an
   const lesson = parsedCourse.lessons.find(item => item.day === endDay)!;
 
   await page.goto(`/practice?course=content-creation&day=${endDay}`);
-  if (productionPracticeGate) {
-    await expectGuestPracticeGate(page, 'content-creation');
-  } else {
-    const answer = 'Талонро ба китобдор диҳед. Китобдор қайд мегузорад. Баъди қайд китобро гиред. Таърихи китобхона ба ин амал дахл надорад. Агар талон нест, қоидаро аз китобдор мепурсам ва бофтан намегирам.';
-    await page.locator('.written-practice textarea').fill(answer);
-    await page.reload();
-    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-  }
+  const answer = 'Талонро ба китобдор диҳед. Китобдор қайд мегузорад. Баъди қайд китобро гиред. Таърихи китобхона ба ин амал дахл надорад. Агар талон нест, қоидаро аз китобдор мепурсам ва бофтан намегирам.';
+  await page.locator('.written-practice textarea').fill(answer);
+  await page.reload();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation']);
   expect(progress.confirmedDays).not.toContain(String(endDay));
   expect(progress.completedPractice).not.toContain(lesson.id);

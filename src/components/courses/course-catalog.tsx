@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Compass, Search } from 'lucide-react';
 import {
@@ -12,35 +12,20 @@ import {
 } from '@/content/course-categories';
 import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catalog';
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
-import { isCourseId, type CourseId } from '@/lib/courses/ids';
+import type { CourseStatus } from '@/lib/courses/catalog-status';
+import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CatalogCategoryGrid } from './catalog-filters';
 import { CatalogOverview } from './catalog-overview';
 import { CATEGORY_ICONS } from './category-icons';
-import { CourseCard, type CourseStatus } from './course-card';
+import { CourseCard } from './course-card';
 import { MyCourses } from './my-courses';
 import { BROWSE_COPY, CATALOG_UI, courseCountLabel } from './course-catalog-copy';
 
 // JavaScript month 2 is reached through the month tabs on the JS1 card.
 export const CATALOG_COURSES = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
-
-function isCourseStatusList(data: unknown): data is CourseStatus[] {
-  return (
-    Array.isArray(data) &&
-    data.every(
-      (item) =>
-        item &&
-        isCourseId(item.id) &&
-        typeof item.ready === 'boolean' &&
-        Number.isInteger(item.lessons) &&
-        item.lessons >= 0 &&
-        Number.isInteger(item.files) &&
-        item.files >= 0,
-    )
-  );
-}
 
 /** Search looks through names, descriptions and direction labels. */
 export function matchesSearch(
@@ -83,30 +68,9 @@ export function groupCourses(courses: CourseCatalogEntry[]): CourseGroup[] {
   }).filter((group) => group.courses.length > 0);
 }
 
-/** Ready-lesson statuses from the server and the "open this course" action. */
-export function useCourseChoice() {
+function useCourseChoice() {
   const router = useRouter();
   const selected = useLearningStore((state) => (state.courseChosen ? state.selectedCourse : null));
-  const [statuses, setStatuses] = useState<CourseStatus[] | null>(null);
-  const [statusFailed, setStatusFailed] = useState(false);
-
-  // How many lessons each course has ready on the server.
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/courses', {
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Unavailable');
-        const data: unknown = await response.json();
-        if (!isCourseStatusList(data)) throw new Error('Invalid course status');
-        if (!controller.signal.aborted) setStatuses(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setStatusFailed(true);
-      });
-    return () => controller.abort();
-  }, []);
 
   function choose(id: CourseId) {
     useLearningStore.getState().chooseCourse(id);
@@ -117,19 +81,21 @@ export function useCourseChoice() {
     });
   }
 
-  return { statuses, statusFailed, selected, choose };
+  return { selected, choose };
 }
 
 /** Course groups with a heading each; programming shows its specializations. */
 export function CourseGroupList({
   courses,
+  statuses,
   showCategory = true,
 }: {
   courses: CourseCatalogEntry[];
+  statuses: readonly CourseStatus[];
   showCategory?: boolean;
 }) {
   const language = useLearningStore((state) => state.language);
-  const { statuses, statusFailed, selected, choose } = useCourseChoice();
+  const { selected, choose } = useCourseChoice();
   const groups = groupCourses(courses);
 
   return (
@@ -173,7 +139,6 @@ export function CourseGroupList({
                   key={course.id}
                   course={course}
                   statuses={statuses}
-                  statusFailed={statusFailed}
                   selectedCourse={selected}
                   onChoose={choose}
                 />
@@ -187,7 +152,7 @@ export function CourseGroupList({
 }
 
 /** The course catalog: direction cards and a search across every course. */
-export function CourseCatalog() {
+export function CourseCatalog({ statuses }: { statuses: readonly CourseStatus[] }) {
   const language = useLearningStore((state) => state.language);
   const labels = CATALOG_UI[language];
   const browse = BROWSE_COPY[language];
@@ -235,7 +200,7 @@ export function CourseCatalog() {
       </div>
 
       {!searching && <CatalogCategoryGrid courses={CATALOG_COURSES} />}
-      <CourseGroupList courses={found} />
+      <CourseGroupList courses={found} statuses={statuses} />
       {found.length === 0 && (
         <div role="status" className="catalog-empty">
           <Search size={25} />

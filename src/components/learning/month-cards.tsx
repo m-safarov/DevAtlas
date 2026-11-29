@@ -1,11 +1,27 @@
 'use client';
 import Link from 'next/link';
 import { ArrowUpRight, Code2, Layers3, Globe2 } from 'lucide-react';
-import { MONTHS, LEARNING_TOPICS } from '@/content/course';
+import type { MONTHS } from '@/content/course';
+import { REACT_TOPICS } from '@/lib/react-day-index';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
+import { PageHeading } from './page-heading';
+
+const PLAN_DURATION = { ru: 'React · 2 месяца', tg: 'React · 2 моҳ', en: 'React · 2 months' };
+
+export function ReactPlanHeading() {
+  const language = useLearningStore((state) => state.language);
+  return <PageHeading title={COPY[language].plan} subtitle={PLAN_DURATION[language]} />;
+}
+
 const icons = [Code2, Layers3, Globe2];
-export function MonthCards({ compact = false }: { compact?: boolean }) {
+export function MonthCards({
+  months,
+  compact = false,
+}: {
+  months: typeof MONTHS;
+  compact?: boolean;
+}) {
   const language = useLearningStore((state) => state.language);
   const completed = useLearningStore((state) => state.completedTopics);
   const activeMonth = useLearningStore((state) => state.activeMonth);
@@ -13,8 +29,8 @@ export function MonthCards({ compact = false }: { compact?: boolean }) {
   const copy = COPY[language];
   return (
     <div className={compact ? 'month-stack' : 'month-grid'}>
-      {MONTHS.filter((month) => month.id <= 2).map((month, index) => {
-        const topics = LEARNING_TOPICS.filter((topic) => topic.month === month.id);
+      {months.map((month, index) => {
+        const topics = REACT_TOPICS.filter((topic) => topic.month === month.id);
         const count = topics.filter((topic) => completed.includes(topic.id)).length;
         const Icon = icons[index];
         return (

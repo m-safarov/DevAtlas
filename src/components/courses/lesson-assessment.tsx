@@ -271,7 +271,7 @@ function AssessmentSession({
             hintsShown={hints[question.id] ?? 0}
             disabled={busy}
             language={language}
-            reviewHref={`/courses/${courseId}/home?day=1#${lessonId}-section-${feedback?.relatedSection}`}
+            reviewHref={`#${lessonId}-section-${feedback?.relatedSection}`}
             onAnswer={(answer) => update(question.id, answer)}
             onHint={() =>
               setHints((old) => ({ ...old, [question.id]: (old[question.id] ?? 0) + 1 }))

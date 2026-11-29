@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import type { CourseProgress } from '@/lib/account/progress';
-import { LEARNING_TOPICS, QUIZ_QUESTIONS, topicTitle } from '@/content/course';
+import type { LearningTopic } from '@/content/course';
 import { dateKey } from '@/lib/learning';
 import { reviewPlan, type ReviewLesson } from '@/lib/progress/review-plan';
 import { useLearningStore } from '@/stores/learning-store';
 import { PageHeading } from './page-heading';
-import { reactAssessmentPlan } from '@/lib/courses/react-assessment-day';
-import { courseText } from '@/lib/courses/schema';
+import { courseText, type CourseLesson } from '@/lib/courses/schema';
+import { localizedReactLessonTitle, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { WrittenAnswer } from './written-answer';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
 export { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
@@ -58,32 +58,36 @@ export function ReviewBoard({
   );
 }
 
+export type ReactReviewIndex = {
+  topics: (Pick<LearningTopic, 'id' | 'title' | 'titleRu'> & { questionIds: string[] })[];
+  translations: ReactLessonTranslations;
+  written: {
+    month: number;
+    day: number;
+    lessonId: string;
+    question: NonNullable<CourseLesson['interview']>;
+    topicId: string;
+  }[];
+};
+
 /** React review: one page with mistakes and due questions of both months. */
-export function ReactRevision() {
+export function ReactRevision({ index }: { index: ReactReviewIndex }) {
   const state = useLearningStore();
   const today = dateKey();
-  const lessons = LEARNING_TOPICS.filter((topic) => topic.month <= 2).map((topic) => ({
+  const lessons = index.topics.map((topic) => ({
     id: topic.id,
-    title: topicTitle(topic, state.language),
-    questionIds: QUIZ_QUESTIONS.filter((question) => question.topicId === topic.id).map(
-      (question) => question.id,
-    ),
+    title: localizedReactLessonTitle(index.translations, topic, state.language),
+    questionIds: topic.questionIds,
     lessonHref: `/lesson/${topic.id}`,
     quizHref: `/revision?start=1&topic=${topic.id}`,
   }));
-  const written = [1, 2].flatMap((month) => {
-    const { plan, topicIds } = reactAssessmentPlan(month);
-    return plan.flatMap(({ day, lesson }) => {
-      const question = lesson.interview;
-      if (
-        !question ||
-        !state.daySubmissions?.[lesson.id]?.answers.some((answer) => answer.id === question.id)
-      )
-        return [];
-      const review = state.reviews[question.id];
-      if (!review || (review.repetitions > 0 && review.due > today)) return [];
-      return [{ month, day, lesson, question, topicId: topicIds[question.id] }];
-    });
+  const written = index.written.filter(({ lessonId, question }) => {
+    const review = state.reviews[question.id];
+    return Boolean(
+      state.daySubmissions?.[lessonId]?.answers.some((answer) => answer.id === question.id) &&
+        review &&
+        !(review.repetitions > 0 && review.due > today),
+    );
   });
   const unique = [...new Map(written.map((item) => [item.question.id, item])).values()];
   const text = (value: (typeof unique)[number]['question']['answer']) =>

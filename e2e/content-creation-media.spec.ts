@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/content-creation.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamQuiz } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -31,14 +30,10 @@ test('author can study source-based editing and accessibility, receive feedback 
   const lesson = parsedCourse.lessons.find(item => item.day === endDay)!;
 
   await page.goto(`/practice?course=content-creation&day=${endDay}`);
-  if (productionPracticeGate) {
-    await expectGuestPracticeGate(page, 'content-creation');
-  } else {
-    const answer = 'А: схемаи худро месанҷам. Б: рухсат номаълум, то ҷавоб истифода намекунам. В: муаллиф, манбаъ, иҷозатнома ва тағйирро бояд сабт кунам. Корт нопурра аст; ҳуқуқи файли воқеӣ ҳоло тасдиқ нашуд.';
-    await page.locator('.written-practice textarea').fill(answer);
-    await page.reload();
-    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-  }
+  const answer = 'А: схемаи худро месанҷам. Б: рухсат номаълум, то ҷавоб истифода намекунам. В: муаллиф, манбаъ, иҷозатнома ва тағйирро бояд сабт кунам. Корт нопурра аст; ҳуқуқи файли воқеӣ ҳоло тасдиқ нашуд.';
+  await page.locator('.written-practice textarea').fill(answer);
+  await page.reload();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation']);
   expect(progress.confirmedDays).not.toContain(String(endDay));
   expect(progress.completedPractice).not.toContain(lesson.id);

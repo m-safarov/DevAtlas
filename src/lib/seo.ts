@@ -2,7 +2,7 @@ import type { Metadata, MetadataRoute } from 'next';
 import { COURSE_CATEGORY_IDS } from '@/content/course-categories';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { coursePath } from '@/lib/courses/links';
-import type { InterfaceLocale } from '@/lib/locale';
+import type { ActiveInterfaceLocale } from '@/lib/locale';
 
 export const SITE_NAME = 'DevAtlas';
 
@@ -59,16 +59,15 @@ export function sitemapEntries(base: URL): MetadataRoute.Sitemap {
   ];
 }
 
-const OPEN_GRAPH_LOCALES: Record<InterfaceLocale, string> = {
+const OPEN_GRAPH_LOCALES: Record<ActiveInterfaceLocale, string> = {
   en: 'en_US',
   ru: 'ru_RU',
   tg: 'tg_TJ',
-  es: 'es_ES',
 };
 
 /** Title, description, canonical address and social preview of a public page. */
 export function publicPageMetadata(
-  locale: InterfaceLocale,
+  locale: ActiveInterfaceLocale,
   title: string,
   description: string,
   canonicalPath?: string,
@@ -83,7 +82,7 @@ export function publicPageMetadata(
 
 /** A page's openGraph replaces its parent's, so each page repeats the shared fields. */
 export function socialMetadata(
-  locale: InterfaceLocale,
+  locale: ActiveInterfaceLocale,
   title: string,
   description: string,
 ): Pick<Metadata, 'openGraph' | 'twitter'> {

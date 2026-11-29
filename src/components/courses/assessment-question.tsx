@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import type { ContentLocale } from '@/lib/locale';
 import type {
   AssessmentAnswer,
@@ -134,7 +133,7 @@ export function AssessmentQuestionField({
             {feedback.passed ? label('correct') : label('needsReview')}:{' '}
             {feedback.explanation[language]}
           </p>
-          <Link href={reviewHref}>{label('review')}</Link>
+          <a href={reviewHref}>{label('review')}</a>
         </div>
       )}
     </fieldset>

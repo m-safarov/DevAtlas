@@ -38,11 +38,9 @@ describe('Tutor feature and course authorization', () => {
     const { POST } = await import('@/app/api/tutor/route');
     const response = await POST(request({ courseId, channel }));
     const featureAllowed = channel === 'voice' ? tier === 'expert' : tier !== 'starter';
-    const courseAllowed = courseId !== 'architecture-expert' || tier === 'expert';
-    expect(response.status).toBe(featureAllowed && courseAllowed ? 200 : 403);
+    expect(response.status).toBe(featureAllowed ? 200 : 403);
     expect(response.headers.get('cache-control')).toBe('private, no-store');
     if (!featureAllowed) expect(await response.json()).toEqual({ error: 'membership_required', requiredPlan: channel === 'voice' ? 'ultra' : 'pro' });
-    else if (!courseAllowed) expect(await response.json()).toEqual({ error: 'membership_required', requiredTier: 'expert' });
     else expect(await response.json()).toMatchObject({ mode: 'local', usage: { totalTokens: 0 } });
     expect(mocks.server).toHaveBeenCalledWith('Bearer verified-session');
     expect(mocks.membership).toHaveBeenCalledWith(expect.anything(), 'verified-user');
@@ -88,11 +86,11 @@ describe('Tutor feature and course authorization', () => {
     expect((await POST(request({ action: 'grade_interview', questionId: 'missing', userText: 'Answer' }, ''))).status).toBe(404);
   });
 
-  it('keeps the paid-course content guard even for a deterministic grading request', async () => {
+  it('returns the self-assessment response for advanced courses without a membership check', async () => {
     const { POST } = await import('@/app/api/tutor/route');
     const response = await POST(request({ action: 'grade_interview', courseId: 'javascript-pro', questionId: CORE_INTERVIEW_QUESTIONS[0].id }, ''));
-    expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'authentication_required' });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ error: 'Интервью этого курса использует самооценку по исходному ответу.' });
     expect(mocks.membership).not.toHaveBeenCalled();
     expect(mocks.fetch).not.toHaveBeenCalled();
   });

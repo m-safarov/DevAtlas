@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
     const courseIds = COURSE_IDS.filter((id) => id !== 'react').join('|');
     return [
       { source: '/practice-local-global.html', destination: '/courses/react/practice-library?view=full', permanent: false },
+      // These aliases can redirect before the streamed account shell renders.
+      { source: '/notes', destination: '/progress', permanent: false },
+      { source: '/devices', destination: '/settings', permanent: false },
+      { source: '/dictionary', destination: '/plan', permanent: false },
+      { source: '/roadmap', destination: '/plan', permanent: false },
+      { source: '/code-analysis', destination: '/practice', permanent: false },
+      { source: '/weak-topics', destination: '/revision', permanent: false },
       { source: `/courses/:courseId(${courseIds})`, destination: '/courses/:courseId/plan', permanent: false },
     ];
   },

@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, CheckCircle2, LockKeyhole } from 'lucide-react';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { coursePlanDayAnchor, courseSectionHref } from '@/lib/courses/links';
-import type { CourseDayItem } from '@/lib/courses/plan';
+import type { CourseDayItem, CoursePlanLesson } from '@/lib/courses/plan';
 import { blockingCourseDay } from '@/lib/courses/strict-attempt';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
@@ -24,7 +24,7 @@ export function CoursePlan({
   progress,
 }: {
   courseId: ImportedCourseId;
-  days: CourseDayItem[];
+  days: CourseDayItem<CoursePlanLesson>[];
   selectedDay: number;
   progress: CourseProgress;
 }) {

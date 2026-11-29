@@ -1,15 +1,16 @@
 'use client';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { reactDayProgress } from '@/lib/react-plan';
+import { reactDayIndexProgress, type ReactDayIndex } from '@/lib/react-day-index';
 import { useLearningStore } from '@/stores/learning-store';
 import { PageHeading } from './page-heading';
 import { PROGRESSION_COPY } from '@/lib/progression-copy';
 
-export function MonthPlan({ month }: { month: number }) {
+export function MonthPlan({ month, plan }: { month: number; plan: ReactDayIndex[] }) {
   const state = useLearningStore(),
-    days = reactDayProgress(
+    days = reactDayIndexProgress(
       month,
+      plan,
       state.completedTopics,
       state.completedPractice,
       state.confirmedDays,
@@ -43,9 +44,9 @@ export function MonthPlan({ month }: { month: number }) {
           <Link
             prefetch={false}
             href={`/home?month=${month}&day=${day.day}`}
-            key={day.day}
             id={`react-day-${day.day}`}
             aria-current={selected === `${month}:${day.day}` ? 'step' : undefined}
+            key={day.day}
             className={
               'panel day-card scroll-mt-24 ' +
               (selected === `${month}:${day.day}` ? 'is-current' : '') +

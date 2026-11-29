@@ -18,7 +18,6 @@ const labels = [
   { locale:'ru', instructions:'Условие задания', verify:'Проверить решение', rubric:'У html указан язык lang', failed:'Неверно. Исправьте:', passed:'Верно. Практика сохранена.', verified:'Решение подтверждено сервером. XP начислен в защищённом журнале.', unavailable:'Серверная проверка недоступна. Учебный результат сохранён только локально; попробуйте позже.' },
   { locale:'tg', instructions:'Шарти супориш', verify:'Санҷидани ҳалли масъала', rubric:'Забони lang дар html навишта шудааст', failed:'Нодуруст. Ислоҳ кунед:', passed:'Дуруст. Практика сабт шуд.', verified:'Ҳалли масъала аз тарафи сервер тасдиқ шуд. XP дар сабти муҳофизатшуда нигоҳ дошта шуд.', unavailable:'Санҷиши серверӣ дастрас нест. Натиҷаи омӯзишӣ танҳо маҳаллӣ сабт шуд; баъдтар санҷед.' },
   { locale:'en', instructions:'Task instructions', verify:'Check solution', rubric:'Set the html lang attribute', failed:'Incorrect. Fix:', passed:'Correct. Practice saved.', verified:'Server verified. XP recorded in the protected ledger.', unavailable:'Server assessment unavailable. Your learning result is local only; retry later.' },
-  { locale:'es', instructions:'Enunciado de la tarea', verify:'Comprobar la solución', rubric:'Indica el idioma con el atributo lang en html', failed:'Incorrecto. Corrige:', passed:'Correcto. Práctica guardada.', verified:'El servidor verificó la solución. El XP se registró en el libro protegido.', unavailable:'La comprobación del servidor no está disponible. El resultado de estudio solo se guardó en local; inténtalo más tarde.' },
 ] as const;
 const text = (ru: string) => ({ ru, tg:'Тоҷикӣ', en:'English' });
 const lesson: CourseLesson = {
@@ -92,10 +91,10 @@ it('updates existing diagnostics on interface-language change and preserves the 
   render(<CoursePractice courseId="html" lesson={lesson} />);
   fireEvent.click(screen.getByRole('button',{ name:'Check solution' }));
   expect(await screen.findByRole('status')).toHaveTextContent(labels[2].failed);
-  act(() => useLearningStore.getState().setPreferences({ language:'es' }));
-  expect(screen.getByRole('button',{ name:'Comprobar la solución' })).toBeVisible();
-  expect(screen.getByText(labels[3].rubric)).toBeVisible();
-  expect(screen.getByRole('status')).toHaveTextContent(labels[3].failed);
+  act(() => useLearningStore.getState().setPreferences({ language:'tg' }));
+  expect(screen.getByRole('button',{ name:labels[1].verify })).toBeVisible();
+  expect(screen.getByText(labels[1].rubric)).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent(labels[1].failed);
   expect(useLearningStore.getState().courses.html?.drafts[lesson.id]).toBe('<h1>My draft</h1>');
   expect(useLearningStore.getState().contentLanguage).toBe('ru');
 });

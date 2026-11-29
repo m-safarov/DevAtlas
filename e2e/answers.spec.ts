@@ -37,9 +37,10 @@ test('answers library filters, searches, exports and preserves reading progress 
   await slow(page).toHaveURL('/answers');
   await page.getByRole('searchbox').fill('/products/:id');
   await page.getByRole('button', { name: 'Найти', exact: true }).click();
-  await slow(page.locator('.answer-topic-card[href="/answers/deep-71"]')).toBeVisible();
+  const matchedTopic = page.locator('.answer-topic-card[href^="/answers/deep-71?"]');
+  await slow(matchedTopic).toBeVisible();
   await slow(page.getByRole('searchbox')).toHaveValue('/products/:id');
-  await page.locator('.answer-topic-card[href="/answers/deep-71"]').click();
+  await matchedTopic.click();
   await slow(page.locator('.lesson-article pre')).toContainText('// Route: /products/:id');
   await slow(page.locator('.flow-steps')).toContainText('UI update');
   await page.goto('/answers/deep-1');

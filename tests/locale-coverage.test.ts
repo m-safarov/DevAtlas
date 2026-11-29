@@ -5,7 +5,7 @@ import { AUTH_COPY } from '@/lib/auth-copy';
 import { ACCOUNT_COPY, localizedAuthError } from '@/lib/account-copy';
 import { LEARNING_UI_COPY, contentFallbackNotice, lessonTranslationNotice } from '@/lib/learning-ui-copy';
 import { courseText, courseTextLanguage } from '@/lib/courses/schema';
-import { contentLocaleFor, INTERFACE_LOCALES, INTERFACE_LANGUAGE_NAMES } from '@/lib/locale';
+import { INTERFACE_LOCALES, INTERFACE_LANGUAGE_NAMES } from '@/lib/locale';
 
 function shape(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(shape);
@@ -24,17 +24,14 @@ describe('supported interface languages', () => {
     });
   }
 
-  it('offers exactly English, Russian, Tajik and Spanish', () => {
-    expect([...INTERFACE_LOCALES]).toEqual(['en', 'ru', 'tg', 'es']);
-    expect(Object.keys(INTERFACE_LANGUAGE_NAMES).sort()).toEqual(['en', 'es', 'ru', 'tg']);
+  it('offers exactly English, Russian and Tajik under their native names', () => {
+    expect([...INTERFACE_LOCALES]).toEqual(['en', 'ru', 'tg']);
+    expect(INTERFACE_LANGUAGE_NAMES).toEqual({ en: 'English', ru: 'Русский', tg: 'Тоҷикӣ' });
   });
 
-  it('names each locale in its own language and identifies untranslated lesson coverage', () => {
-    expect(INTERFACE_LANGUAGE_NAMES.es).toBe('Español');
-    expect(INTERFACE_LANGUAGE_NAMES.tg).toBe('Тоҷикӣ');
+  it('identifies untranslated lessons when rendering older Spanish copy', () => {
     expect(lessonTranslationNotice('es')).toContain('Aún no hay traducción al español');
     expect(lessonTranslationNotice('en')).toBeNull();
-    expect(contentLocaleFor('es')).toBe('en');
   });
 
   it('names the language that really shows in the untranslated-lesson note', () => {

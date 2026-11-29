@@ -1,26 +1,21 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { CodeOrderGame } from '@/components/games/code-order-game';
 import { buildPuzzle } from '@/lib/games/code-order';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
-import type { CoursePlanDay } from '@/lib/courses/plan';
+import type { CoursePlanDay, CoursePlanLesson } from '@/lib/courses/plan';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useLearningStore } from '@/stores/learning-store';
-import type { PracticeAccess } from '@/lib/billing/practice-access';
-import { CoursePractice } from './course-practice';
-import { PracticeLock } from './practice-lock';
 import { CourseQuestion } from './course-question';
 import {
   Extra,
-  FlowChallenge,
   FlowDemo,
-  FlowGuided,
   FlowNotes,
   FlowPrediction,
   FlowRecap,
@@ -28,19 +23,29 @@ import {
 } from './lesson-flow';
 import { useDayCopy, useFlowText } from './lesson-flow-copy';
 
+function OrderGameLoading() {
+  const language = useLearningStore((state) => state.language);
+  return <p role="status">{COPY[language].loading}</p>;
+}
+
+const CodeOrderGame = dynamic(
+  () => import('@/components/games/code-order-game').then((module) => module.CodeOrderGame),
+  { loading: OrderGameLoading },
+);
+
 /** Step 1: the short lesson. The first section is open, everything else is one click away. */
 export function LearnStep({
   courseId,
   lesson,
   plan,
   studied,
-  hash = '',
+  hash,
 }: {
   courseId: ImportedCourseId;
   lesson: CourseLesson;
-  plan: CoursePlanDay[];
+  plan: CoursePlanDay<CoursePlanLesson>[];
   studied: boolean;
-  hash?: string;
+  hash: string;
 }) {
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
@@ -52,6 +57,7 @@ export function LearnStep({
   const flow = lesson.learningFlow;
   const sections = useRef<HTMLDivElement>(null);
   const [allOpen, setAllOpen] = useState(false);
+  const [gameOpened, setGameOpened] = useState(false);
 
   useEffect(() => {
     if (!hash.startsWith(`#${lesson.id}-section-`)) return;
@@ -111,8 +117,8 @@ export function LearnStep({
       {flow && <FlowDemo flow={flow} />}
       {flow && <FlowPrediction flow={flow} lessonId={lesson.id} />}
       {hasGame && (
-        <Extra summary={t('game')}>
-          <CodeOrderGame sections={lesson.sections} seed={lesson.id} />
+        <Extra summary={t('game')} onOpen={() => setGameOpened(true)}>
+          {gameOpened && <CodeOrderGame sections={lesson.sections} seed={lesson.id} />}
         </Extra>
       )}
 
@@ -126,6 +132,7 @@ export function LearnStep({
               <Link
                 key={previous}
                 className="text-link"
+                prefetch={false}
                 href={courseSectionHref(courseId, 'home', previous)}
               >
                 {ui.day} {previous} — {text(previousDay.lesson.title)}
@@ -145,51 +152,6 @@ export function LearnStep({
           {studied ? copy.completed : copy.markLearned}
         </button>
       </div>
-    </StepCard>
-  );
-}
-
-/** Step 2: the task of the day, right under the lesson. */
-export function PracticeStep({
-  courseId,
-  lesson,
-  practiced,
-  access = 'open',
-  scrollToPractice = false,
-}: {
-  courseId: ImportedCourseId;
-  lesson: CourseLesson;
-  practiced: boolean;
-  /** The task and editor render only when the plan includes practice. */
-  access?: PracticeAccess;
-  scrollToPractice?: boolean;
-}) {
-  const t = useDayCopy();
-  const flow = lesson.learningFlow;
-
-  useEffect(() => {
-    if (!scrollToPractice) return;
-    const frame = requestAnimationFrame(() => {
-      if (window.location.hash === '#day-practice') {
-        document.getElementById('day-practice')?.scrollIntoView({ block: 'start' });
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [scrollToPractice, lesson.id]);
-
-  return (
-    <StepCard step="practice" title={t('practice')} done={practiced}>
-      {flow && access === 'open' && <FlowGuided flow={flow} />}
-      {flow && access === 'open' && <FlowChallenge flow={flow} />}
-      {lesson.practice || lesson.practiceAvailable ? (
-        access === 'open' && lesson.practice ? (
-          <CoursePractice courseId={courseId} lesson={lesson} />
-        ) : (
-          <PracticeLock access={access === 'open' ? 'loading' : access} />
-        )
-      ) : (
-        <p className="text-sm text-muted-foreground">{t('noPractice')}</p>
-      )}
     </StepCard>
   );
 }
@@ -257,10 +219,10 @@ export function CheckStep({
             {label('test')}
           </a>
         )}
-        <Link className="text-link" href={courseSectionHref(courseId, 'answers', day)}>
+        <Link className="text-link" prefetch={false} href={courseSectionHref(courseId, 'answers', day)}>
           {t('qa')}
         </Link>
-        <Link className="text-link" href={courseSectionHref(courseId, 'tests', day)}>
+        <Link className="text-link" prefetch={false} href={courseSectionHref(courseId, 'tests', day)}>
           {ui.testsInterview}
         </Link>
       </div>

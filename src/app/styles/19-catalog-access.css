@@ -20,15 +20,6 @@
   .catalog-section-heading h2 {
     font-size: 16px;
   }
-  .category-reset {
-    font-size: 12px;
-    padding: 4px 0;
-    text-align: right;
-    gap: 5px;
-  }
-  .category-reset svg {
-    flex: none;
-  }
   .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
@@ -58,18 +49,6 @@
     top: 18px;
     width: 13px;
   }
-  .programming-filters {
-    padding: 16px 13px;
-    margin-bottom: 25px;
-  }
-  .subtrack-filters {
-    gap: 5px;
-  }
-  .subtrack-filters button {
-    font-size: 12px;
-    padding: 8px;
-    min-height: 44px;
-  }
   .catalog-toolbar > div {
     gap: 10px;
   }
@@ -95,28 +74,6 @@
   .category-card {
     transition: none;
   }
-}
-
-.course-access-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 24px 0 12px;
-}
-.course-access-filters button {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 9px 15px;
-  color: var(--text);
-  background: var(--card);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.course-access-filters button[aria-pressed='true'] {
-  color: var(--text-on-accent);
-  background: var(--accent-solid);
-  border-color: var(--accent-solid);
 }
 
 .course-access-gate {

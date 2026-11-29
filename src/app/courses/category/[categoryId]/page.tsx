@@ -8,6 +8,7 @@ import {
 } from '@/content/course-categories';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
+import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
 import { PUBLIC_COPY } from '@/lib/public-copy';
 import { getRequestLocale } from '@/lib/request-locale';
 import { publicPageMetadata } from '@/lib/seo';
@@ -41,9 +42,10 @@ export default async function CourseCategoryPage({
 }) {
   const { categoryId } = await params;
   if (!isCategoryId(categoryId)) notFound();
+  const courses = COURSE_CATALOG.filter((course) => course.category === categoryId);
   return (
     <PageTransition>
-      <CategoryCatalog categoryId={categoryId} />
+      <CategoryCatalog categoryId={categoryId} statuses={catalogCourseStatuses(courses)} />
     </PageTransition>
   );
 }

@@ -56,7 +56,7 @@ export function DayFinish({
   isDone: boolean;
   /** Lesson is marked as learned and practice is done. */
   ready: boolean;
-  /** False when the plan locks practice: the day is then confirmed locally without it. */
+  /** When practice is unavailable, the day can be confirmed locally. */
   practiceRequired?: boolean;
 }) {
   const language = useLearningStore((state) => state.language);
@@ -78,7 +78,6 @@ export function DayFinish({
     try {
       // Study can continue even when the server is down; verified mastery is
       // simply not granted in that case.
-      // Server evidence needs verified practice, which a locked plan cannot have.
       if (practiceRequired) await recordServerConfirmation(courseId, day);
     } catch {
       if (sameAccount()) setError(SERVER_CONFIRMATION_FAILED[language]);
@@ -111,6 +110,7 @@ export function DayFinish({
         {isDone && hasNextDay && (
           <Link
             className="button subtle"
+            prefetch={false}
             href={courseSectionHref(courseId, 'home', day + 1)}
             transitionTypes={['nav-forward']}
           >

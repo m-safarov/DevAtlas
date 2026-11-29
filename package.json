@@ -2,9 +2,6 @@
   "name": "devatlas",
   "version": "1.0.0",
   "private": true,
-  "bin": {
-    "react-scripts": "./bin/react-scripts.js"
-  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +9,7 @@
     "lint": "eslint src/",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

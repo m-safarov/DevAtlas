@@ -286,27 +286,27 @@ export function buildTelegramView(params: {
       ru:
         `<b>Тарифы DevAtlas · Start, Pro и Ultra</b>\n\n` +
         `<blockquote><b>Start — Бесплатно</b>\n` +
-        `38 базовых курсов, проверка кода и чат сообщества.\n\n` +
+        `Все курсы, практические задания, проверка кода и чат сообщества.\n\n` +
         `<b>Pro — $5 / месяц</b>\n` +
-        `Курсы Pro, AI Tutor, QR-сертификаты с проверкой, публичное Портфолио и PDF-резюме.\n\n` +
+        `AI Tutor, QR-сертификаты с проверкой, публичное портфолио и PDF-резюме.\n\n` +
         `<b>Ultra — $12 / месяц</b>\n` +
         `Всё из Pro + Ultra Студия (мок-интервью, аудит проектов, спринт 30 дней) и голосовой ассистент.</blockquote>\n\n` +
         `Доступна оплата картой и заявка на локальную оплату (Alif Mobi / Корти Миллӣ / DC Next).`,
       tg:
         `<b>Тарифҳои DevAtlas · Start, Pro ва Ultra</b>\n\n` +
         `<blockquote><b>Start — Ройгон</b>\n` +
-        `38 курси асосӣ, санҷиши код ва чати ҷомеа.\n\n` +
+        `Ҳамаи курсҳо, машқҳо, санҷиши код ва чати ҷомеа.\n\n` +
         `<b>Pro — $5 / моҳ</b>\n` +
-        `Курсҳои Pro, AI Tutor, QR-сертификат, Портфолиои оммавӣ ва PDF-резюме.\n\n` +
+        `AI Tutor, сертификатҳо бо QR, портфолиои оммавӣ ва резюме дар PDF.\n\n` +
         `<b>Ultra — $12 / моҳ</b>\n` +
         `Ҳамаи Pro + Студияи Ultra (мок-мусоҳиба, аудити лоиҳа, спринти 30-рӯза) ва ёрдамчии овозӣ.</blockquote>\n\n` +
         `Пардохт бо корт ва дархости пардохти маҳаллӣ (Alif Mobi / Корти Миллӣ / DC Next).`,
       en:
         `<b>DevAtlas Plans · Start, Pro &amp; Ultra</b>\n\n` +
         `<blockquote><b>Start — Free</b>\n` +
-        `38 starter courses, code editor checks, community chat.\n\n` +
+        `All courses, practice assignments, code editor checks and community chat.\n\n` +
         `<b>Pro — $5 / month</b>\n` +
-        `Pro courses, AI Tutor chat, QR-verified Certificates, Public Portfolio &amp; PDF CV Builder.\n\n` +
+        `AI Tutor chat, QR-verified certificates, public portfolio and PDF CV builder.\n\n` +
         `<b>Ultra — $12 / month</b>\n` +
         `Everything in Pro + Ultra Career Studio (Mock Interviews, Project Audit, 30-Day Job Sprint) &amp; Voice Assistant.</blockquote>`,
     };

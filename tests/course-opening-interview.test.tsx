@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { CourseAnswers } from '@/components/courses/course-answers';
 import { StudySession } from '@/components/learning/study-session';
+import { reactSessionContent } from '@/lib/react-session-content';
 import { INTERVIEW_QUESTIONS } from '@/content/course';
 import { emptyProgress } from '@/lib/account/progress';
 import { loadCourseContent } from '@/lib/courses/content';
@@ -95,7 +96,8 @@ it('grades and saves the React opening interview instead of asking the learner t
     language: 'en',
     contentLanguage: 'en',
   });
-  render(<StudySession config={{ mode: 'interview', topic: 'topic-1' }} embedded />);
+  const config = { mode: 'interview', topic: 'topic-1' } as const;
+  render(<StudySession config={config} content={reactSessionContent(config)} embedded />);
   const draft = screen.getByRole('textbox', { name: 'Your answer' });
   const check = screen.getByRole('button', { name: 'Check' });
   fireEvent.change(draft, { target: { value: 'HTML' } });

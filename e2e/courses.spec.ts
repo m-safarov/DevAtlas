@@ -66,7 +66,7 @@ test('course choice persists and retired Notes preserve existing isolated course
   expect(errors).toEqual([]);
 });
 
-test('HTML day 1 replaces old day 0 URLs and keeps guest practice protected on narrow screens', async ({ page }) => {
+test('HTML day 1 replaces old day 0 URLs and opens guest practice on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/courses/html/plan?day=0');
   await expect(page).toHaveURL('/courses/html/plan?day=1');
@@ -79,8 +79,7 @@ test('HTML day 1 replaces old day 0 URLs and keeps guest practice protected on n
   const tabs = page.getByRole('group', { name: 'Мой день', exact: true });
   await expect(tabs.getByRole('button', { name: 'Изучить', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await tabs.getByRole('button', { name: 'Практика', exact: true }).click();
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.monaco-editor')).toHaveCount(0);
+  await expect(page.locator('#day-practice .practice-instructions')).toBeVisible();
   await page.reload();
   await expect(page.locator('#html-day-01 > header > h2')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses.html.drafts['html-day-01'])).toBeUndefined();
@@ -166,7 +165,7 @@ test('CSS and legacy Sass references stay readable while Tutor access is protect
   expect(saved.answers[0]).toMatchObject({ id: question.id, correct: true });
 });
 
-test('JavaScript stages retain 30 days and legacy practice links expose the real access lock', async ({ page }) => {
+test('JavaScript stages retain 30 days and legacy practice links open the task', async ({ page }) => {
   await page.goto('/courses/category/programming');
   await expect(page.getByRole('heading', { name: 'JavaScript', exact: true })).toHaveCount(1);
   await page.locator('[data-course=javascript-1]').getByRole('button').click();
@@ -180,14 +179,13 @@ test('JavaScript stages retain 30 days and legacy practice links expose the real
   await expect(page.locator('main article h2').first()).toHaveText('Мизоҷ, сервер ва HTTP');
   await page.goto('/courses/javascript-1/practice?day=1');
   await expect(page).toHaveURL('/courses/javascript-1/home?day=1#day-practice');
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.function-practice, .solution')).toHaveCount(0);
+  await expect(page.locator('#day-practice .function-practice')).toBeVisible();
   const response = await page.request.post('/api/tutor', { data: { action: 'ask', courseId: 'javascript-1', questionId: 'js-average-score-q1', userText: 'Миёнаи [80,90,100] чанд аст?', language: 'tg', isDeep: true } });
   expect(response.status()).toBe(503);
   expect(await response.json()).not.toHaveProperty('reply');
 });
 
-test('React day keeps optional practice locked and review aliases expose one working panel', async ({ page }) => {
+test('React day opens optional practice and review aliases expose one working panel', async ({ page }) => {
   await page.addInitScript(() => {
     if (self !== top) return;
     const key = 'react-mentor-learning-v2';
@@ -200,8 +198,7 @@ test('React day keeps optional practice locked and review aliases expose one wor
   await expect(page).toHaveURL('/home?month=1&day=1');
   await expect(page.locator('.react-day-content .course-lesson')).toHaveCount(1);
   await page.getByRole('group', { name: 'Мой день', exact: true }).getByRole('button', { name: 'Практика', exact: true }).click();
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.monaco-editor')).toHaveCount(0);
+  await expect(page.locator('.react-day-content a[href^="/practice?month=1&topic="]')).toHaveCount(1);
   await page.goto('/revision');
   await expect(page.getByRole('heading', { name: 'Повторение', exact: true, level: 1 })).toBeVisible();
   await expect(page.locator('.learning-review')).toContainText('Пока нет тем');
@@ -215,7 +212,7 @@ test('React day keeps optional practice locked and review aliases expose one wor
   expect(labels.indexOf('Учебный план')).toBeLessThan(labels.indexOf('Мой день'));
 });
 
-test('React has two month plans and protects later lessons and the private library', async ({ page }) => {
+test('React has two month plans, keeps prerequisites and opens the practice library', async ({ page }) => {
   await page.goto('/courses/category/programming');
   await page.locator('[data-course=react]').getByRole('button').click();
   await expect(page).toHaveURL('/courses/react');
@@ -229,13 +226,11 @@ test('React has two month plans and protects later lessons and the private libra
   await expect(page.getByRole('alert').filter({ hasText: 'Сначала изучите урок и отправьте тест за день 1.' })).toBeVisible();
   await expect(page.locator('.react-day-content .section-heading')).toHaveCount(0);
   await expect(page.locator('.react-day-content').getByRole('link', { name: 'День 1', exact: true })).toHaveAttribute('href', '/home?month=1&day=1');
-  await page.goto('/practice?course=react');
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.monaco-editor')).toHaveCount(0);
+  await page.goto('/practice?course=react&month=1');
+  await expect(page.getByRole('tab', { name: 'Функции: тесты', exact: true })).toBeVisible();
   await page.goto('/practice-local-global.html');
   await expect(page).toHaveURL('/courses/react/practice-library?view=full');
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.state-practice-frame')).toHaveCount(0);
+  await expect(page.locator('.state-practice-frame')).toBeVisible();
 });
 
 test('Next.js has its own course, 20 real published days, and old React month 3 links redirect',async({page})=>{

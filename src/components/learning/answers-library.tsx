@@ -1,16 +1,16 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, Download, Search, CheckCircle2 } from 'lucide-react';
 import type { AnswerSource, AnswerSummary } from '@/content/answers';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
-import { tr } from '@/lib/translate';
+import { translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { ANSWERS_LIBRARY_COPY } from './answers-library-copy';
 import { PageHeading } from './page-heading';
 
 type Props = {
   topics: AnswerSummary[];
+  translations: ReactLessonTranslations;
   source: AnswerSource;
   group: number;
   query: string;
@@ -23,9 +23,9 @@ type Props = {
   groups: { id: number; count: number }[];
 };
 export function AnswersLibrary(props: Props) {
-  const router = useRouter();
   const {
     topics,
+    translations,
     source,
     group,
     query,
@@ -56,7 +56,6 @@ export function AnswersLibrary(props: Props) {
     return '/answers' + (params.size ? '?' + params.toString() : '');
   }
   const currentFilters = href({ page }).slice('/answers'.length);
-  const hasLibrarySelection = source !== 'all' || group > 0 || page > 1;
   return (
     <>
       <PageHeading title={text.title} subtitle={text.subtitle}>
@@ -159,15 +158,7 @@ export function AnswersLibrary(props: Props) {
             <Link
               className="answer-topic-card"
               key={topic.id}
-              href={'/answers/' + topic.id + (hasLibrarySelection ? currentFilters : '')}
-              onNavigate={
-                !hasLibrarySelection && currentFilters
-                  ? (event) => {
-                      event.preventDefault();
-                      router.push('/answers/' + topic.id + currentFilters);
-                    }
-                  : undefined
-              }
+              href={'/answers/' + topic.id + currentFilters}
               prefetch={false}
             >
               <span className="eyebrow">
@@ -178,8 +169,10 @@ export function AnswersLibrary(props: Props) {
                     : 'Interview'}{' '}
                 · {copy.group} {topic.group}
               </span>
-              <h3>{tr(topic.title, contentLanguage)}</h3>
-              <p lang={contentLanguage}>{tr(topic.preview, contentLanguage)}</p>
+              <h3>{translateReactLesson(translations, topic.title, contentLanguage)}</h3>
+              <p lang={contentLanguage}>
+                {translateReactLesson(translations, topic.preview, contentLanguage)}
+              </p>
               <span>
                 {topic.count
                   ? topic.count + ' ' + copy.questionsOf

@@ -18,8 +18,7 @@ const review = z.object({
   due: z.string().max(30),
   repetitions: z.number().int().nonnegative(),
 });
-// A saved Ukrainian, Japanese or Korean choice moves to a supported language
-// (the browser's, otherwise English) instead of making the whole profile unreadable.
+// Migrate removed language choices before validating the saved profile.
 const interfaceLanguage = z.preprocess(
   (value) =>
     migrateSavedLocale(value, typeof navigator === 'undefined' ? [] : navigator.languages) ?? value,

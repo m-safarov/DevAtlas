@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/content-creation.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamInterview, dayExamQuiz } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -31,31 +30,24 @@ test('author can finish publication lessons and save an honest four-criterion ca
   const lesson = parsedCourse.lessons.find(item => item.day === endDay)!;
 
   await page.goto(`/practice?course=content-creation&day=${endDay}`);
-  if (productionPracticeGate) {
-    await expectGuestPracticeGate(page, 'content-creation');
-    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation']);
-    expect(progress.confirmedDays).not.toContain(String(endDay));
-    expect(progress.completedPractice).not.toContain(lesson.id);
-  } else {
-    const answer = 'Бриф: ба навкор шарҳи истилоҳро фаҳмондан. Матн таъриф, мисол ва вазифаи мустақил дорад. Эълон ҳамон ваъдаро нигоҳ медорад. Манбаъ ва ҳуқуқ ҳоло санҷиш мехоҳанд. Ин бастаи маҳаллӣ ва Self Reviewed аст; хонанда ҳоло санҷида нашуд. Нусхаи дигар қадами аввалро аниқ мекунад.';
-    await page.locator('.written-practice textarea').fill(answer);
-    await page.reload();
-    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation']);
-    expect(progress.confirmedDays).not.toContain(String(endDay));
-    expect(progress.completedPractice).not.toContain(lesson.id);
-    const panel = page.locator('.written-rubric-review');
-    await expect(panel.locator('fieldset')).toHaveCount(4);
-    for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
-    await panel.getByRole('textbox').fill('Задача и пример названы, но источник и путь доступа ещё требуют проверки; высокий балл не заменяет её.');
-    await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
-    await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-    await page.reload();
-    await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-    const review = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation'].drafts['written-review-v1:content-creation-day-30']));
-    expect(review.method).toBe('Self Reviewed');
-    expect(review.verified).toBeUndefined();
-  }
+  const answer = 'Бриф: ба навкор шарҳи истилоҳро фаҳмондан. Матн таъриф, мисол ва вазифаи мустақил дорад. Эълон ҳамон ваъдаро нигоҳ медорад. Манбаъ ва ҳуқуқ ҳоло санҷиш мехоҳанд. Ин бастаи маҳаллӣ ва Self Reviewed аст; хонанда ҳоло санҷида нашуд. Нусхаи дигар қадами аввалро аниқ мекунад.';
+  await page.locator('.written-practice textarea').fill(answer);
+  await page.reload();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
+  const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation']);
+  expect(progress.confirmedDays).not.toContain(String(endDay));
+  expect(progress.completedPractice).not.toContain(lesson.id);
+  const panel = page.locator('.written-rubric-review');
+  await expect(panel.locator('fieldset')).toHaveCount(4);
+  for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
+  await panel.getByRole('textbox').fill('Задача и пример названы, но источник и путь доступа ещё требуют проверки; высокий балл не заменяет её.');
+  await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
+  await expect(panel.getByRole('status')).toContainText('Self Reviewed');
+  await page.reload();
+  await expect(panel.getByRole('status')).toContainText('Self Reviewed');
+  const review = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['content-creation'].drafts['written-review-v1:content-creation-day-30']));
+  expect(review.method).toBe('Self Reviewed');
+  expect(review.verified).toBeUndefined();
 
   await page.goto(`/courses/content-creation/home?day=${endDay}`);
   const article = page.locator(`#${lesson.id}`);

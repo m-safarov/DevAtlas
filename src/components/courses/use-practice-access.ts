@@ -8,17 +8,12 @@ import type { PracticeAccess } from '@/lib/billing/practice-access';
 import { planForTier, planIncludes, type PlanFeature } from '@/lib/billing/plans';
 import { MEMBERSHIP_REFRESH_EVENT } from './use-membership-status';
 
-/**
- * Practice state for the signed-in account, read from the database through
- * /api/billing/status. Guests are locked. Without accounts (no Supabase) nothing is
- * sold, so practice stays open. The server checks the plan again on every submission.
- * Automatically refreshes on tab focus and membership-refresh events so admin-granted
- * plans activate immediately without reload.
- */
+/** Course exercises are available before account setup or sign-in. */
 export function usePracticeAccess(): PracticeAccess {
-  return usePlanAccess('practiceTasks');
+  return 'open';
 }
 
+/** Refreshes paid feature access when the tab or membership is refreshed. */
 export function usePlanAccess(feature: PlanFeature, enabled = true): PracticeAccess {
   const { configured, loading, user } = useAccount();
   const userId = user?.id ?? null;

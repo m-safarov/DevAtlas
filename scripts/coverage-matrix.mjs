@@ -14,7 +14,7 @@ const text=[
  '',
  'Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.',
  '',
- `${summary.tracks} tracks × 3 stages = ${summary.stages} stage requirements. ${summary.courses} course IDs; ${summary.publishedDays} actual scheduled days.`,
+ `${summary.tracks} tracks × 2 stages = ${summary.stages} stage requirements. ${summary.courses} course IDs across Beginner and Advanced. ${summary.publishedDays} scheduled days.`,
  '',
  statuses.map(status=>`${status}: ${counts[status]}`).join(' · '),
  '',
@@ -24,7 +24,7 @@ const text=[
  '|---|---|---|---|---:|---|---|',
  ...matrix.map(row=>`| ${row.trackName} (${row.trackId}) | ${row.stage} | ${row.status} | ${row.courseIds.join(', ')||'—'} | ${row.publishedDays} | ${row.proposedCourseId||'—'} | ${row.pendingVerification.join(', ')} |`),
  '',
- 'JavaScript 1 and 2 are existing modules of one Beginner stage. Proposed IDs are planning identifiers, not empty published courses. Missing prerequisites and paid material access are separate concerns; this report does not grant or revoke subscriptions.',
+ 'JavaScript 1 and 2 are modules of one Beginner stage. Proposed IDs are reserved for planned courses. Published courses at both stages are free.',
  '',
 ];
 const outputs=[['docs/coverage-matrix-20261024.md',text.join('\n')],['docs/coverage-matrix.json',JSON.stringify({schemaVersion:1,summary,stages:matrix},null,2)+'\n']];

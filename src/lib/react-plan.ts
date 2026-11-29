@@ -1,4 +1,5 @@
 import { LEARNING_TOPICS, type LearningTopic } from '@/content/course';
+import { reactDayIndexProgress, type ReactDayIndex } from './react-day-index';
 export interface ReactDay {
   day: number;
   title: string;
@@ -49,24 +50,15 @@ export function reactMonthDays(month: number): ReactDay[] {
   });
 }
 
-/** Acknowledging theory alone does not finish a day: apply each topic in practice. */
-export function reactDayReady(
-  day: ReactDay,
-  completedTopics: readonly string[],
-  completedPractice: readonly string[],
-) {
-  return (
-    day.topics.length > 0 &&
-    day.topics.every(
-      (topic) =>
-        (day.practiceOnly || completedTopics.includes(topic.id)) &&
-        completedPractice.some(
-          (id) =>
-            id.startsWith(topic.id + '-exercise-') ||
-            (topic.id === 'local-practice' && id.startsWith('local-project-')),
-        ),
-    )
-  );
+export function reactMonthDayIndex(month: number): ReactDayIndex[] {
+  return reactMonthDays(month).map((entry) => ({
+    ...entry,
+    topics: entry.topics.map(({ id }) => ({ id })),
+  }));
+}
+
+export function reactDayTopics(month: number, day: number) {
+  return reactMonthDays(month).find((entry) => entry.day === day)?.topics;
 }
 
 /**
@@ -80,16 +72,14 @@ export function reactDayProgress(
   confirmedDays: readonly string[],
   daySubmissions: Readonly<Record<string, unknown>> = {},
 ) {
-  let currentFound = false;
-  return reactMonthDays(month).map((day) => {
-    const done =
-      confirmedDays.includes(`${month}:${day.day}`) &&
-      (Object.hasOwn(daySubmissions, `react-month-${month}-day-${day.day}`) ||
-        reactDayReady(day, completedTopics, completedPractice));
-    const status: 'done' | 'current' | 'open' = done ? 'done' : currentFound ? 'open' : 'current';
-    if (!done) currentFound = true;
-    return { ...day, status };
-  });
+  return reactDayIndexProgress(
+    month,
+    reactMonthDays(month),
+    completedTopics,
+    completedPractice,
+    confirmedDays,
+    daySubmissions,
+  );
 }
 
 /** First React day (month 1, then month 2) that is not confirmed yet. */

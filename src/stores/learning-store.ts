@@ -16,9 +16,9 @@ import {
 } from '@/lib/account/progress';
 import type { CourseId, ImportedCourseId } from '@/lib/courses/ids';
 import { bookmarkKey, type BookmarkTarget } from '@/lib/bookmarks';
-import { courseDayReady, type CoursePlanDay } from '@/lib/courses/plan';
+import { courseDayReady, type CoursePlanDay, type CoursePlanLesson } from '@/lib/courses/plan';
 import { blockingCourseDay, gradeCourseDay } from '@/lib/courses/strict-attempt';
-import { contentLocaleFor, persistManualLocale, type InterfaceLocale } from '@/lib/locale';
+import { contentLocaleFor, persistManualLocale, type ActiveInterfaceLocale } from '@/lib/locale';
 import { canConfirmReactDay } from './react-day-progress';
 import { flushPendingStudyTime } from './study-time';
 
@@ -57,7 +57,7 @@ interface LearningState extends Progress {
   submitCourseDay: (
     courseId: CourseId,
     day: number,
-    plan: CoursePlanDay[],
+    plan: CoursePlanDay<CoursePlanLesson>[],
     choices: Record<string, number>,
     written: string,
     react?: { month: number; studied: readonly string[]; topicIds: Record<string, string> },
@@ -230,17 +230,18 @@ export const useLearningStore = create<LearningState>()(
           if (courseId === 'react' && !react) return null;
           const progress = courseId === 'react' ? get() : courseProgress(courseId);
           const item = plan.find((entry) => entry.day === day);
+          if (!item || !('sections' in item.lesson)) return null;
           const completed =
             courseId === 'react' && react
               ? react.studied.every((id) => progress.completedTopics.includes(id))
-              : !!item && progress.completedTopics.includes(item.lesson.id);
+              : progress.completedTopics.includes(item.lesson.id);
           const confirmed =
             courseId === 'react' && react
               ? progress.confirmedDays
                   .filter((id) => id.startsWith(react.month + ':'))
                   .map((id) => id.split(':')[1])
               : progress.confirmedDays;
-          if (!get().ready || !item || !completed || blockingCourseDay(plan, day, confirmed))
+          if (!get().ready || !completed || blockingCourseDay(plan, day, confirmed))
             return null;
           if (
             react?.month === 2 &&
@@ -512,7 +513,7 @@ export const useLearningStore = create<LearningState>()(
 // Flush the current scope, then read the target cache BEFORE resetting it.
 // A reset must never overwrite another
 // account's cache; guest data remains under its original key and is not imported.
-export function switchLearningAccount(userId: string | null, initialLocale?: InterfaceLocale) {
+export function switchLearningAccount(userId: string | null, initialLocale?: ActiveInterfaceLocale) {
   flushPendingStudyTime();
   const name = accountStorageKey(userId);
   let progress = emptyProgress();

@@ -41,22 +41,17 @@ for (const locale of ['ru', 'tg', 'en'] as const) {
     await page.locator('#day-learn').getByRole('button', { name: 'Прочитал и понял', exact: true }).click();
 
     await page.getByRole('button', { name: 'Практика', exact: true }).click();
-    if (process.env.PLAYWRIGHT_PROD_SERVER === 'true') {
-      await expect(page.locator('[data-practice-locked]')).toBeVisible();
-      await expect(page.locator('.practice-instructions')).toHaveCount(0);
-    } else {
-      await expect(page.locator('.practice-instructions')).toContainText(lesson.practice.task[locale]);
-      await expect(page.getByRole('timer')).toBeVisible();
-      await expect(page.locator('.course-criterion')).toHaveCount(3);
-      for (const criterion of lesson.practice.criteria) {
-        await expect(page.locator('.practice-validation')).toContainText(criterion[locale]);
-      }
-      const solution = page.locator('.solution');
-      await expect(solution.locator('pre')).toBeHidden();
-      await solution.locator('summary').click();
-      await expect(solution.locator('pre')).toContainText('// File: todo_test.go');
-      await expect(solution.locator('pre')).toContainText('// Output:');
+    await expect(page.locator('.practice-instructions')).toContainText(lesson.practice.task[locale]);
+    await expect(page.getByRole('timer')).toBeVisible();
+    await expect(page.locator('.course-criterion')).toHaveCount(3);
+    for (const criterion of lesson.practice.criteria) {
+      await expect(page.locator('.practice-validation')).toContainText(criterion[locale]);
     }
+    const solution = page.locator('.solution');
+    await expect(solution.locator('pre')).toBeHidden();
+    await solution.locator('summary').click();
+    await expect(solution.locator('pre')).toContainText('// File: todo_test.go');
+    await expect(solution.locator('pre')).toContainText('// Output:');
 
     await page.goto('/courses/go/tests?day=30'); await page.locator('[data-strict-start]').click();
     const questions = dayExamQuiz(finalLesson, 30);

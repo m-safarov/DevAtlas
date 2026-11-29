@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Maximize2 } from 'luc
 import type { CourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
 import { dayExamInterview, dayExamQuiz, isInterviewDay } from '@/lib/courses/strict-attempt';
-import type { CoursePlanDay } from '@/lib/courses/plan';
+import type { CoursePlanDay, CoursePlanLesson } from '@/lib/courses/plan';
 import { courseText } from '@/lib/courses/schema';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
@@ -83,7 +83,7 @@ function readDraft(value?: string): Draft {
 
 type DayExamProps = {
   courseId: CourseId;
-  plan: CoursePlanDay[];
+  plan: CoursePlanDay<CoursePlanLesson>[];
   item: CoursePlanDay;
   react?: { month: number; studied: readonly string[]; topicIds: Record<string, string> };
 };
@@ -155,7 +155,8 @@ function DayExamSession({
   }
   function complete() {
     if (accountScope !== (useLearningStore.persist.getOptions().name ?? '')) return;
-    const result = state.submitCourseDay(courseId, day, plan, draft.choices, draft.written, react);
+    const examPlan = plan.map((entry) => entry.day === day ? item : entry);
+    const result = state.submitCourseDay(courseId, day, examPlan, draft.choices, draft.written, react);
     if (!result) return;
     setRunning(false);
     if (document.fullscreenElement === box.current) void document.exitFullscreen().catch(() => {});
@@ -266,6 +267,7 @@ function DayExamSession({
                   lesson.sections[question.relatedSection] && (
                     <Link
                       className="text-link w-fit text-sm"
+                      prefetch={false}
                       href={`${href('home', day)}#${lesson.id}-section-${question.relatedSection}`}
                     >
                       {text(lesson.sections[question.relatedSection].title)}
@@ -284,12 +286,13 @@ function DayExamSession({
             );
           })}
         <div className="flex flex-wrap gap-2">
-          <Link className="button subtle" href={href('revision', day)}>
+          <Link className="button subtle" prefetch={false} href={href('revision', day)}>
             {review}
           </Link>
           {next && (
             <Link
               className="button primary"
+              prefetch={false}
               href={href('home', next.day)}
               transitionTypes={['nav-forward']}
             >

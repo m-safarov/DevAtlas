@@ -1,26 +1,37 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole } from 'lucide-react';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
-import type { CourseDayItem, CoursePlanDay } from '@/lib/courses/plan';
+import type { CourseDayItem, CoursePlanDay, CoursePlanLesson } from '@/lib/courses/plan';
 import { blockingCourseDay, dayExamInterview, isInterviewDay } from '@/lib/courses/strict-attempt';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { cn } from '@/lib/utils';
 import { useLearningStore } from '@/stores/learning-store';
-import { LearnStep, PracticeStep } from './lesson-flow-steps';
-import { DayExam } from './day-exam';
+import { LearnStep } from './lesson-flow-steps';
 import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { usePracticeAccess } from './use-practice-access';
 import type { PracticeAccess } from '@/lib/billing/practice-access';
+import { LoadingState } from '@/components/learning/loading-state';
 import { DAY_COPY } from './course-day-copy';
 
-export { DAY_COPY } from './course-day-copy';
+function DaySectionLoading() {
+  const language = useLearningStore((state) => state.language);
+  return <LoadingState label={COPY[language].loading} />;
+}
+
+const PracticeStep = dynamic(() => import('./lesson-practice-step').then((module) => module.PracticeStep), {
+  loading: DaySectionLoading,
+});
+const DayExam = dynamic(() => import('./day-exam').then((module) => module.DayExam), {
+  loading: DaySectionLoading,
+});
 
 function subscribeHash(notify: () => void) {
   window.addEventListener('hashchange', notify);
@@ -40,7 +51,7 @@ function DayStrip({
 }: {
   courseId: ImportedCourseId;
   section: string;
-  days: CourseDayItem[];
+  days: CourseDayItem<CoursePlanLesson>[];
   selectedDay: number;
   confirmed: readonly string[];
 }) {
@@ -125,15 +136,17 @@ export function CourseDay({
   lesson,
   progress,
   practiceAccess: accessOverride,
+  loadingLesson = false,
 }: {
   courseId: ImportedCourseId;
   section: string;
-  plan: CoursePlanDay[];
-  days: CourseDayItem[];
+  plan: CoursePlanDay<CoursePlanLesson>[];
+  days: CourseDayItem<CoursePlanLesson>[];
   day: number;
   lesson: CourseLesson | undefined;
   progress: CourseProgress;
   practiceAccess?: PracticeAccess;
+  loadingLesson?: boolean;
 }) {
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
@@ -161,7 +174,7 @@ export function CourseDay({
     !!lesson && (!lesson.practice || progress.completedPractice.includes(lesson.id));
   const blocker = blockingCourseDay(days, day, progress.confirmedDays);
   const item = plan.find((entry) => entry.day === day);
-  const lessonAnchor = !blocker && item && lesson && hash === '#' + lesson.id;
+  const lessonAnchor = !blocker && !loadingLesson && item && lesson && hash === '#' + lesson.id;
   const article = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!lessonAnchor) return;
@@ -173,8 +186,8 @@ export function CourseDay({
   const lockedPractice =
     practiceAccess === 'locked' && Boolean(lesson?.practice || lesson?.practiceAvailable);
   const dayIndex = days.findIndex((entry) => entry.day === day);
-  const previousDay = dayIndex > 0 ? days[dayIndex - 1]?.day : undefined;
-  const nextDay = dayIndex >= 0 ? days[dayIndex + 1]?.day : undefined;
+  const previousDay = days[dayIndex - 1]?.day;
+  const nextDay = days[dayIndex + 1]?.day;
   const previousOpen = previousDay !== undefined && !blockingCourseDay(days, previousDay, progress.confirmedDays);
   const nextOpen = nextDay !== undefined && !blockingCourseDay(days, nextDay, progress.confirmedDays);
   const hasPractice = Boolean(lesson?.practice || lesson?.practiceAvailable);
@@ -222,6 +235,8 @@ export function CourseDay({
             {ui.day} {blocker.day}
           </Link>
         </div>
+      ) : loadingLesson ? (
+        <LoadingState label={COPY[language].loading} />
       ) : lesson && item ? (
         <article
           ref={article}
@@ -248,7 +263,11 @@ export function CourseDay({
           </header>
 
           {testsPage ? (
-            <DayExam courseId={courseId} item={item} plan={plan} />
+            <DayExam
+              courseId={courseId}
+              item={{ ...item, lesson: 'sections' in item.lesson ? item.lesson : lesson }}
+              plan={plan}
+            />
           ) : (
             <>
               {isInterviewDay(day) &&

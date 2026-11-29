@@ -2,35 +2,67 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getSessionWithTimeout } from '@/lib/supabase/session';
 import type { CourseAccessTier } from './access';
 import type { ImportedCourseId } from './ids';
-import { courseDeliverySchema, type CourseDelivery } from './schema';
+import {
+  courseDayDeliverySchema,
+  courseIndexSchema,
+  type CourseDayDelivery,
+  type CourseIndex,
+} from './schema';
 
-/** Either the course content, or the HTTP status the server refused with. */
-export type CourseLoadResult = { content: CourseDelivery } | { status: number };
+type CourseRequestOptions = { expectedUserId?: string | null };
 
 /**
  * Loads course content in the browser. Paid courses send the learner's
  * access token so the server can check the membership.
  * Network, timeout and invalid-data problems are thrown as errors.
  */
-export async function fetchCourseContent(
+async function requestCourse(
   courseId: ImportedCourseId,
   requiredTier: CourseAccessTier | null,
   signal: AbortSignal,
-  options: { includePractice?: boolean; expectedUserId?: string | null } = {},
-): Promise<CourseLoadResult> {
+  query: string,
+  options: CourseRequestOptions,
+) {
   const headers: Record<string, string> = {};
-  if (requiredTier !== 'starter' || options.includePractice) {
+  if (requiredTier !== 'starter') {
     const client = getSupabaseBrowserClient();
     if (client) {
       const { data } = await getSessionWithTimeout(client);
       if ('expectedUserId' in options && (data.session?.user.id ?? null) !== options.expectedUserId)
-        return { status: 401 };
+        return new Response(null, { status: 401 });
       if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`;
     }
   }
 
   if (signal.aborted) throw signal.reason;
-  const response = await fetch(`/api/courses/${courseId}${options.includePractice ? '?practice=1' : ''}`, { signal, headers, cache: 'no-store' });
+  return fetch(`/api/courses/${courseId}${query}`, { signal, headers, cache: 'no-store' });
+}
+
+export async function fetchCourseIndex(
+  courseId: ImportedCourseId,
+  tier: CourseAccessTier | null,
+  signal: AbortSignal,
+  options: CourseRequestOptions = {},
+): Promise<{ index: CourseIndex } | { status: number }> {
+  const response = await requestCourse(courseId, tier, signal, '?view=index', options);
   if (!response.ok) return { status: response.status };
-  return { content: courseDeliverySchema.parse(await response.json()) };
+  return { index: courseIndexSchema.parse(await response.json()) };
+}
+
+export async function fetchCourseDay(
+  courseId: ImportedCourseId,
+  tier: CourseAccessTier | null,
+  signal: AbortSignal,
+  day: number,
+  options: CourseRequestOptions & { includePractice?: boolean; lessonId?: string } = {},
+): Promise<{ selected: CourseDayDelivery } | { status: number }> {
+  const query = new URLSearchParams({ day: String(day) });
+  if (options.includePractice) query.set('practice', '1');
+  if (options.lessonId) query.set('lesson', options.lessonId);
+  const response = await requestCourse(courseId, tier, signal, `?${query}`, options);
+  if (!response.ok) return { status: response.status };
+  const selected = courseDayDeliverySchema.parse(await response.json());
+  if (selected.day !== day || (options.lessonId && selected.lesson.id !== options.lessonId))
+    throw new Error('Unexpected course lesson');
+  return { selected };
 }

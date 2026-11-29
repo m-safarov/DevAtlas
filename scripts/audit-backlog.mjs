@@ -21,13 +21,20 @@ const state=JSON.parse(await readFile(path.join(root,'docs/delivery-state.json')
 for(const phase of [4,5])for(const course of state.phases.find(item=>item.id===phase).courses){
  if(!ids.has((phase===4?'expand-':'deepen-')+course))throw new Error('Lost course requirement: '+course);
 }
-for(const stage of matrix)if(!ids.has(`stage-${stage.trackId}-${stage.stage}`))throw new Error('Lost track/stage requirement');
+for(const {trackId,stage} of matrix){
+ // The dated source register retains both sets of Advanced curriculum requirements.
+ const sourceStages=stage==='advanced'?['pro','expert']:[stage];
+ for(const sourceStage of sourceStages){
+  const id=`stage-${trackId}-${sourceStage}`;
+  if(!ids.has(id))throw new Error('Lost track/stage requirement: '+id);
+ }
+}
 const count=Object.fromEntries(statuses.map(status=>[status,audit.tasks.filter(task=>task.status===status).length]));
 const cell=value=>String(value).replaceAll('|','\\|').replaceAll('\n',' ');
 const text=[
  '# DevAtlas: audit and remaining delivery register', '',
  `Baseline: \`${audit.baselineCommit}\`. Every one of its ${audit.inventory.files} tracked files is indexed in [baseline-files.json](2026-10-26-baseline-files.json). Text indexing, binary hashes, schema checks and numeric scans do **not** establish complete semantic, security or editorial review. That work stays PARTIAL. Newly changed files are inspected through the PR diff and named task evidence.`, '',
- 'This is the current actionable register. Older audits and launch-checklist.md retain historical evidence, not current completion claims. No original requirement is dropped. Draft syllabi are not lessons. Existing publication is not independently verified mastery.', '',
+ 'The register preserves the original task IDs and evidence. The Pro and Expert rows record the two source curricula for the current Advanced stage. Use the [current coverage matrix](../coverage-matrix-20261024.md) for published courses and access.', '',
  `Actual source: ${rows.length} course IDs, ${rows.reduce((n,row)=>n+row.publishedDays,0)} scheduled days, ${matrix.filter(stage=>stage.status==='Missing').length} missing stages. ${audit.tasks.length} tracked tasks: ${statuses.map(status=>`${status} ${count[status]}`).join(', ')}.`, '',
  'P0: privacy, authorization and cost exposure. P1: broken functionality, teaching quality and complete learning programs. P2: remaining interface/typography polish. Dependencies may be developed before content, but a pilot never completes a rollout task.', '',
  '| Task | Before / observed evidence | Fixed / files | Validation | Status |',

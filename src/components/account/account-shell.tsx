@@ -1,26 +1,14 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { useAccount } from './account-provider';
-import {
-  AuthScreen,
-  FirstProfileScreen,
-  MfaChallengeScreen,
-  PasswordRecoveryScreen,
-} from './auth-screen';
+import { AuthScreen } from './auth-screen';
 import { Header } from '@/components/layout/header';
 import { Sidebar } from '@/components/layout/sidebar';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { ActivityTracker } from '@/components/providers/activity-tracker';
-import dynamic from 'next/dynamic';
 import { useAppStore } from '@/stores/app-store';
-const TutorDrawer = dynamic(() =>
-  import('@/components/layout/tutor-drawer').then((module) => module.TutorDrawer),
-);
-const NotificationToaster = dynamic(
-  () => import('./notification-toaster').then((module) => module.NotificationToaster),
-  { ssr: false },
-);
 import { CourseBoundary } from '@/components/courses/course-boundary';
 import { useLearningStore } from '@/stores/learning-store';
 import { ACCOUNT_COPY, accountErrorKey } from '@/lib/account-copy';
@@ -30,6 +18,32 @@ import { Brand } from '@/components/layout/brand';
 import { PageTransition } from '@/components/layout/page-transition';
 import { LoadingState } from '@/components/learning/loading-state';
 import { GrowthBootstrap } from '@/components/providers/growth-bootstrap';
+
+function AccountGateLoading() {
+  const language = useLearningStore((state) => state.language);
+  return (
+    <div className="account-screen flex min-h-[100dvh] items-center justify-center">
+      <LoadingState label={ACCOUNT_COPY[language].opening} size="lg" />
+    </div>
+  );
+}
+
+const FirstProfileScreen = dynamic(() => import('./account-gates').then((module) => module.FirstProfileScreen), {
+  loading: AccountGateLoading,
+});
+const MfaChallengeScreen = dynamic(() => import('./account-gates').then((module) => module.MfaChallengeScreen), {
+  loading: AccountGateLoading,
+});
+const PasswordRecoveryScreen = dynamic(() => import('./account-gates').then((module) => module.PasswordRecoveryScreen), {
+  loading: AccountGateLoading,
+});
+const TutorDrawer = dynamic(() =>
+  import('@/components/layout/tutor-drawer').then((module) => module.TutorDrawer),
+);
+const NotificationToaster = dynamic(
+  () => import('./notification-toaster').then((module) => module.NotificationToaster),
+  { ssr: false },
+);
 
 export function AccountShell({
   children,

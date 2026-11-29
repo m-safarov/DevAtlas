@@ -3,12 +3,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Layers } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
-import { LEARNING_TOPICS } from '@/content/course';
+import { REACT_TOPICS } from '@/lib/react-day-index';
 import { useAccount } from '@/components/account/account-provider';
 import { PracticeLock } from '@/components/courses/practice-lock';
-import { usePracticeAccess } from '@/components/courses/use-practice-access';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { getSessionWithTimeout } from '@/lib/supabase/session';
 
 const labels = {
   ru: {
@@ -115,12 +112,10 @@ function restorePracticeFrame(frame: HTMLIFrameElement | null) {
 
 export function ReactPracticeLibrary({ full = false }: { full?: boolean }) {
   const { user } = useAccount();
-  const access = usePracticeAccess();
-  if (access !== 'open') return <PracticeLock access={access} />;
-  return <ReactPracticeFrame key={user?.id ?? 'local'} owner={user?.id} full={full} />;
+  return <ReactPracticeFrame key={user?.id ?? 'local'} full={full} />;
 }
 
-function ReactPracticeFrame({ owner, full }: { owner?: string; full: boolean }) {
+function ReactPracticeFrame({ full }: { full: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const language = useLearningStore((state) => state.language);
   const month = useLearningStore((state) => state.activeMonth) === 2 ? 2 : 1;
@@ -134,15 +129,10 @@ function ReactPracticeFrame({ owner, full }: { owner?: string; full: boolean }) 
   useEffect(() => {
     const controller = new AbortController();
     async function loadPractice() {
-      const client = getSupabaseBrowserClient();
-      const session = client ? (await getSessionWithTimeout(client)).data.session : null;
-      if (owner && session?.user.id !== owner) return 'denied';
       const response = await fetch('/api/practice/react-library', {
-        headers: session ? { Authorization: `Bearer ${session.access_token}` } : undefined,
         cache: 'no-store',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
       });
-      if (response.status === 401 || response.status === 403) return 'denied';
       if (!response.ok) return 'unavailable';
       const { html } = await response.json();
       return typeof html === 'string' && html.startsWith('<!doctype html>') ? html : 'unavailable';
@@ -155,7 +145,7 @@ function ReactPracticeFrame({ owner, full }: { owner?: string; full: boolean }) 
         if (!controller.signal.aborted) setPracticeHtml('unavailable');
       });
     return () => controller.abort();
-  }, [owner, attempt]);
+  }, [attempt]);
   useEffect(() => {
     function onPracticeMessage(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
@@ -195,7 +185,6 @@ function ReactPracticeFrame({ owner, full }: { owner?: string; full: boolean }) 
   }, []);
   const ui = labels[language];
   if (!practiceHtml) return <PracticeLock access="loading" />;
-  if (practiceHtml === 'denied') return <PracticeLock access="locked" />;
   if (practiceHtml === 'unavailable')
     return (
       <div className="panel">
@@ -280,7 +269,7 @@ export function ReactCourseEntry() {
       </h2>
       <div className="react-month-grid">
         {months.map((item) => {
-          const topics = LEARNING_TOPICS.filter((topic) => topic.month === item.number);
+          const topics = REACT_TOPICS.filter((topic) => topic.month === item.number);
           const done = topics.filter((topic) => completed.includes(topic.id)).length;
           return (
             <Link

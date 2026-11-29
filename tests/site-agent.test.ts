@@ -89,6 +89,7 @@ describe('site agent guide brain', () => {
     const fresh = guideContext({ language: 'en', selectedCourse: 'go', progress: { completedTopics: [], completedPractice: [], confirmedDays: [], masteredQuestions: [] } });
     expect(siteGuideAnswer('what should I do next?', fresh)?.reply).toContain('day 1');
     expect(agentTrackLine('python', 'ru')).toContain('Python');
-    expect(agentTrackLine('javascript', 'ru')).toContain('JavaScript · Pro');
+    expect(agentTrackLine('javascript', 'ru')).toContain('JavaScript · Продвинутый');
+    expect(agentTrackLine('architecture', 'tg')).toContain('Пешрафта · ройгон');
   });
 });

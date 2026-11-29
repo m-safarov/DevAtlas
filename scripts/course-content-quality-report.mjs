@@ -14,11 +14,11 @@ const line=[
   '',
   `Coverage: ${rows.length} catalog courses, including the TypeScript-backed React and Next.js curricula. A missing loader, invalid course or catalog/day mismatch fails the report instead of silently omitting the course.`,
   '',
-  '| Course | Tier | Days | Avg/min/max theory words | Quiz/day | Code days | Written days | Project days | Library | Flags |',
+  '| Course | Level | Days | Avg/min/max theory words | Quiz/day | Code days | Written days | Project days | Library | Flags |',
   '|---|---|---:|---|---:|---:|---:|---:|---:|---|',
 ];
 for(const row of rows){
-  line.push(`| ${row.courseId} | ${row.tier} | ${row.publishedDays} | ${row.avgTheoryWords}/${row.minTheoryWords}/${row.maxTheoryWords} | ${row.questionsPerDay} | ${row.codeDays} | ${row.writtenDays} | ${row.projectDays} | ${row.libraryLessons} | ${row.flags.join(', ')||'—'} |`);
+  line.push(`| ${row.courseId} | ${row.learningStage} | ${row.publishedDays} | ${row.avgTheoryWords}/${row.minTheoryWords}/${row.maxTheoryWords} | ${row.questionsPerDay} | ${row.codeDays} | ${row.writtenDays} | ${row.projectDays} | ${row.libraryLessons} | ${row.flags.join(', ')||'—'} |`);
 }
 const staleTotal=rows.reduce((sum,row)=>sum+row.staleHits.length,0);
 line.push('',`## Stale scope copy (§3.7): ${staleTotal} hits`,'');

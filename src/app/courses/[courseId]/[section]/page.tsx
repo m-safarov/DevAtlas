@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { isCourseId } from '@/lib/courses/ids';
 import { CourseWorkspace } from '@/components/courses/course-workspace';
 import { loadCourseContent } from '@/lib/courses/content';
-import { publicCourseContent } from '@/lib/courses/delivery';
+import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { coursePublishedDays } from '@/content/courses/catalog';
 import { redirect } from 'next/navigation';
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
@@ -21,11 +21,11 @@ const SECTION_TITLES: Record<string, PageTitleKey> = {
   revision: 'revision',
 };
 
+type CoursePageProps = PageProps<'/courses/[courseId]/[section]'>;
+
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ courseId: string; section: string }>;
-}) {
+}: Pick<CoursePageProps, 'params'>) {
   const { courseId, section } = await params;
   if (!isCourseId(courseId) || courseId === 'react' || !Object.hasOwn(SECTION_TITLES, section))
     return {};
@@ -42,10 +42,7 @@ export async function generateMetadata({
 export default async function CoursePage({
   params,
   searchParams,
-}: {
-  params: Promise<{ courseId: string; section: string }>;
-  searchParams: Promise<{ day?: string }>;
-}) {
+}: CoursePageProps) {
   const { courseId, section } = await params;
   if (
     !isCourseId(courseId) ||
@@ -62,8 +59,9 @@ export default async function CoursePage({
     ].includes(section)
   )
     notFound();
-  const query = await searchParams;
-  const day = query.day !== undefined ? Number(query.day) : undefined;
+  const { day: dayParam } = await searchParams;
+  if (Array.isArray(dayParam)) notFound();
+  const day = dayParam !== undefined ? Number(dayParam) : undefined;
   // The bound is the course's real published schedule, not a fixed calendar cap.
   if (
     day !== undefined &&
@@ -76,6 +74,8 @@ export default async function CoursePage({
   // Old links: practice lives on the day page, weak topics are part of the review page.
   if (section === 'practice') redirect(`/courses/${courseId}/home${dayQuery}#day-practice`);
   if (section === 'weak-topics') redirect(`/courses/${courseId}/revision`);
+  const publicCourse = courseAccessTier(courseId) === 'starter';
+  const content = publicCourse ? await loadCourseContent(courseId).catch(() => undefined) : undefined;
   return (
     <PageTransition>
       <CourseWorkspace
@@ -83,11 +83,7 @@ export default async function CoursePage({
         courseId={courseId}
         section={section}
         day={day}
-        initialContent={
-          courseAccessTier(courseId) === 'starter'
-            ? await loadCourseContent(courseId).then(publicCourseContent, () => undefined)
-            : undefined
-        }
+        initialWorkspace={content ? courseWorkspaceDelivery(content, section, day) : undefined}
       />
     </PageTransition>
   );

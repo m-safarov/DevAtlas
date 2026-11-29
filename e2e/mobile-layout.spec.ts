@@ -6,7 +6,7 @@ test.beforeEach(async ({page})=>{
 test('settings controls fit small phones in every interface language', async ({page}) => {
   await page.goto('/settings');
   const interfaceLanguage=page.locator('.settings-panel select').first();
-  for (const [locale,title] of [['ru','Настройки'],['en','Settings'],['tg','Танзимот'],['es','Ajustes']] as const) {
+  for (const [locale,title] of [['ru','Настройки'],['en','Settings'],['tg','Танзимот']] as const) {
     await interfaceLanguage.selectOption(locale);
     await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang',locale);

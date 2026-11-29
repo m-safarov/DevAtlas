@@ -118,6 +118,7 @@ export function Extra({
   open,
   id,
   section,
+  onOpen,
   children,
 }: {
   summary: ReactNode;
@@ -125,12 +126,16 @@ export function Extra({
   id?: string;
   /** Marks a lesson theory section, so the "open all" button can find it. */
   section?: boolean;
+  onOpen?: () => void;
   children: ReactNode;
 }) {
   return (
     <details
       id={id}
       open={open}
+      onToggle={onOpen && ((event) => {
+        if (event.currentTarget.open) onOpen();
+      })}
       data-lesson-section={section ? '' : undefined}
       className="group min-w-0 scroll-mt-24 rounded-xl border border-border bg-muted/40"
     >

@@ -1,8 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
-vi.mock('@/lib/courses/content', () => ({
-  loadCourseContent: vi.fn().mockResolvedValue({ lessons: [] }),
-}));
+import { describe, expect, it } from 'vitest';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { MEMBERSHIP_COPY } from '@/lib/billing/copy';
 import { planName } from '@/lib/billing/plans';
@@ -10,28 +7,27 @@ import { courseAccessTier } from '@/lib/courses/access';
 import { GET } from '@/app/api/courses/[courseId]/route';
 
 describe('published course access tiers', () => {
-  it('protects only the catalog courses explicitly assigned to Pro or Ultra', () => {
-    expect(
-      COURSE_CATALOG.filter((course) => courseAccessTier(course.id) === 'pro').map(
-        (course) => course.id,
-      ),
-    ).toEqual(['javascript-pro', 'backend-pro', 'ux-pro', 'business-pro']);
-    expect(
-      COURSE_CATALOG.filter((course) => courseAccessTier(course.id) === 'expert').map(
-        (course) => course.id,
-      ),
-    ).toEqual(['architecture-expert']);
-    expect(courseAccessTier('html')).toBe('starter');
+  it('includes every catalog course in free access', () => {
+    for (const course of COURSE_CATALOG) {
+      expect(courseAccessTier(course.id), course.id).toBe('starter');
+    }
     expect(courseAccessTier('unknown')).toBeNull();
   });
 
-  it('does not send Pro or Ultra lessons to a signed-out request', async () => {
-    for (const courseId of ['javascript-pro', 'architecture-expert']) {
-      const response = await GET(new Request('https://example.test/api/courses/' + courseId), {
+  it('serves every Advanced course with practice to signed-out learners', async () => {
+    const advanced = COURSE_CATALOG.filter((course) => course.learningStage === 'advanced');
+    expect(advanced.map((course) => course.id)).toEqual([
+      'javascript-pro', 'backend-pro', 'architecture-expert', 'ux-pro', 'business-pro',
+    ]);
+    for (const { id: courseId } of advanced) {
+      const response = await GET(new Request(`https://example.test/api/courses/${courseId}?practice=1`), {
         params: Promise.resolve({ courseId }),
       });
-      expect(response.status).toBe(401);
-      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(response.status, courseId).toBe(200);
+      const { lessons } = await response.json();
+      expect(lessons, courseId).toEqual(expect.arrayContaining([
+        expect.objectContaining({ practice: expect.any(Object) }),
+      ]));
     }
   });
 

@@ -4,7 +4,6 @@ const expected = [
   {country:'RU',lang:'ru',heading:'От нового интереса',policy:'Конфиденциальность'},
   {country:'US',lang:'en',heading:'Turn your curiosity',policy:'Privacy'},
   {country:'TJ',lang:'tg',heading:'Аз шавқи нав',policy:'Махфият'},
-  {country:'ES',lang:'es',heading:'De la curiosidad',policy:'Privacidad'},
 ] as const;
 
 for (const item of expected) {
@@ -18,29 +17,32 @@ for (const item of expected) {
     await page.goto('/settings');
     await expect(page.locator('.language-link')).toHaveText(item.lang.toUpperCase());
     await expect(page.locator('select').first()).toHaveValue(item.lang);
-    const expectedContentLanguage=item.lang==='es'?'en':item.lang;
-    await expect(page.locator('select').nth(1)).toHaveValue(expectedContentLanguage);
+    await expect(page.locator('select').nth(1)).toHaveValue(item.lang);
     await page.reload();
     await expect(page.locator('select').first()).toHaveValue(item.lang);
   });
 }
 
-test('the language selector offers exactly English, Russian, Tajik and Spanish',async({page})=>{
+test('settings and the header offer exactly English, Russian and Tajik',async({page})=>{
   await page.goto('/settings');
-  await expect(page.locator('select').first().locator('option')).toHaveText(['English','Русский','Тоҷикӣ','Español']);
+  await expect(page.locator('select').first().locator('option')).toHaveText(['English','Русский','Тоҷикӣ']);
+  await page.locator('.language-link').click();
+  await expect(page.locator('#language-menu-options').getByRole('menuitemradio')).toHaveText([
+    'English EN','Русский RU','Тоҷикӣ TG',
+  ]);
 });
 
 test('Cloudflare visitor country wins over Vercel proxy IP country',async({page})=>{
-  await page.setExtraHTTPHeaders({'x-vercel-ip-country':'US','cf-ipcountry':'ES'});
+  await page.setExtraHTTPHeaders({'x-vercel-ip-country':'US','cf-ipcountry':'TJ'});
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('lang','es');
-  await expect(page.getByRole('heading',{name:/De la curiosidad/})).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','tg');
+  await expect(page.getByRole('heading',{name:/Аз шавқи нав/})).toBeVisible();
 });
 
 test('manual preference survives refresh, navigation and country changes',async({page})=>{
-  await page.setExtraHTTPHeaders({'x-vercel-ip-country':'ES'});
+  await page.setExtraHTTPHeaders({'x-vercel-ip-country':'US'});
   await page.goto('/settings');
-  await expect(page.locator('select').first()).toHaveValue('es');
+  await expect(page.locator('select').first()).toHaveValue('en');
   await page.locator('select').first().selectOption('tg');
   await expect(page.locator('html')).toHaveAttribute('lang','tg');
   await expect(page.locator('select').first()).toHaveValue('tg');
@@ -64,13 +66,16 @@ test('existing stored account/browser language wins over first-visit geolocation
   await expect(page.locator('.language-link')).toHaveText('EN');
 });
 
-for (const removed of ['uk','ja','ko']) {
-  test(`a saved ${removed} language from an older version moves to English without an error`,async({page})=>{
+for (const removed of ['uk','ja','ko','es']) {
+  test(`a saved ${removed} language moves to English and keeps lesson progress`,async({page})=>{
     const errors:string[]=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.addInitScript(old=>{
-      localStorage.setItem('react-mentor-learning-v2',JSON.stringify({
-        version:2, state:{language:old,contentLanguage:'en',preferenceClock:{language:42}},
+      Object.defineProperty(navigator,'languages',{value:['es-MX','en-US']});
+      const key='react-mentor-learning-v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        version:2, state:{language:old,contentLanguage:'tg',preferenceClock:{language:42},
+          selectedCourse:'html',courseChosen:true,courses:{html:{confirmedDays:['1']}}},
       }));
     },removed);
     await page.context().addCookies([{name:'react-mentor-locale',value:removed,url:'http://127.0.0.1:3100'}]);
@@ -78,34 +83,38 @@ for (const removed of ['uk','ja','ko']) {
     await page.goto('/settings');
     await expect(page.locator('html')).toHaveAttribute('lang','en');
     await expect(page.locator('select').first()).toHaveValue('en');
+    await expect(page.locator('select').nth(1)).toHaveValue('tg');
     await expect(page.locator('.language-link')).toHaveText('EN');
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state,
+    )).toMatchObject({language:'en',selectedCourse:'html',courses:{html:{confirmedDays:['1']}}});
     expect(errors).toEqual([]);
   });
 }
 
-test('a removed-language cookie falls back to the browser language on the server',async({request})=>{
+test('an old Spanish cookie falls back to a supported browser language on the server',async({request})=>{
   const response=await request.get('/',{headers:{
-    'x-vercel-ip-country':'DE',
-    'accept-language':'es-ES,es;q=0.9',
-    cookie:'react-mentor-locale=ja',
+    'x-vercel-ip-country':'ES',
+    'accept-language':'es-ES,es;q=0.9,ru;q=0.8',
+    cookie:'react-mentor-locale=es',
   }});
   expect(response.ok()).toBe(true);
-  expect(await response.text()).toContain('<html lang="es"');
+  expect(await response.text()).toContain('<html lang="ru"');
 });
 
 test('unknown-country initial HTTP requests honor Accept-Language and English fallback',async({request})=>{
   // Use explicit request headers; device profiles can override Accept-Language
   // on browser navigation. This checks the actual Next.js server response.
-  const spanish=await request.get('/',{headers:{
+  const supported=await request.get('/',{headers:{
     'x-vercel-ip-country':'DE',
-    'accept-language':'de-DE,de;q=0.9,es-ES;q=0.7,en;q=0.6',
+    'accept-language':'de-DE,de;q=0.9,es-ES;q=0.7,tg;q=0.6',
   }});
-  expect(spanish.ok()).toBe(true);
-  expect(await spanish.text()).toContain('<html lang="es"');
+  expect(supported.ok()).toBe(true);
+  expect(await supported.text()).toContain('<html lang="tg"');
 
   const english=await request.get('/',{headers:{
-    'x-vercel-ip-country':'BR',
-    'accept-language':'pt-BR,fr-FR;q=0.8',
+    'x-vercel-ip-country':'MX',
+    'accept-language':'es-MX,es;q=0.9',
   }});
   expect(english.ok()).toBe(true);
   expect(await english.text()).toContain('<html lang="en"');

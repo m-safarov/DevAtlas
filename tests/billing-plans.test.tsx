@@ -14,24 +14,20 @@ import { PlansScreen } from '@/components/community/plans-screen';
 import { useLearningStore } from '@/stores/learning-store';
 
 describe('plan feature split', () => {
-  it('puts the intro, basic lessons, editor checks and the community chat in Start', () => {
+  it('includes all lessons, practice and community chat in Start', () => {
     expect(planOwnFeatures('start')).toEqual([
       'platformIntro',
       'basicLessons',
       'editorChecks',
+      'deepStudy',
+      'allCourses',
+      'practiceTasks',
       'privateCommunity',
     ]);
   });
 
-  it('puts deep study, all courses, practice, certificate, portfolio CV and AI Tutor chat in Pro', () => {
-    expect(planOwnFeatures('pro')).toEqual([
-      'deepStudy',
-      'allCourses',
-      'practiceTasks',
-      'certificate',
-      'portfolioCv',
-      'aiTutor',
-    ]);
+  it('puts certificates, portfolio CV and AI Tutor chat in Pro', () => {
+    expect(planOwnFeatures('pro')).toEqual(['certificate', 'portfolioCv', 'aiTutor']);
   });
 
   it('puts the mentor, project review, job preparation, Ultra career studio and voice assistant in Ultra', () => {
@@ -85,6 +81,8 @@ describe('plans page', () => {
     ]);
     const [start, pro, ultra] = cards;
     expect(within(start).getByText(copy.features.editorChecks)).toBeVisible();
+    expect(within(start).getByText(copy.features.allCourses)).toBeVisible();
+    expect(within(start).getByText(copy.features.practiceTasks)).toBeVisible();
     expect(within(start).getByRole('link', { name: copy.start })).toHaveAttribute(
       'href',
       '/courses',

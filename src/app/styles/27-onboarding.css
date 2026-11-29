@@ -298,22 +298,6 @@
   flex: none;
   margin-top: 3px;
 }
-.course-extra-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0 0 16px;
-}
-.course-extra-filters .course-access-filters {
-  margin: 0;
-  align-items: center;
-}
-.course-extra-filters .course-access-filters > span {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-right: 4px;
-}
 /* Placement test and level badge in onboarding */
 .onboarding-level {
   display: flex;

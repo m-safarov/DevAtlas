@@ -11,7 +11,7 @@ async function seed(page: Page, language = 'ru') {
   }, { key: storageKey, language });
 }
 
-test('guest can study and submit one immutable daily result without paid practice', async ({ page }, testInfo) => {
+test('guest can open free practice and submit one immutable daily result', async ({ page }, testInfo) => {
   test.setTimeout(60000);
   await seed(page);
   const errors: string[] = [];
@@ -26,13 +26,12 @@ test('guest can study and submit one immutable daily result without paid practic
   await page.goto('/courses/html/home?day=1');
   await article.getByRole('button', { name: 'Прочитал и понял', exact: true }).click();
   await tabs.getByRole('button', { name: 'Практика', exact: true }).click();
-  await expect(page.locator('#day-practice [data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.monaco-editor, .practice-validation, .lesson-assessment')).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('guest-practice-lock.png'), fullPage: true });
+  await expect(page.locator('#day-practice .practice-instructions')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('guest-practice.png'), fullPage: true });
   await article.getByRole('link', { name: 'Ответы и интервью', exact: true }).click();
   await exam.getByRole('button', { name: 'Начать', exact: true }).click();
   await expect(exam.locator('.course-question')).not.toHaveCount(0);
-  // Blanks are an original submission too; no practice purchase is required.
+  // Blanks are an original submission too.
   await exam.getByRole('button', { name: 'Отправить ответы', exact: true }).click();
   const result = page.getByRole('region', { name: 'Разбор результата', exact: true });
   await expect(result).toContainText('0%');
@@ -90,27 +89,20 @@ test('practice belongs to the selected course, catalog tracks and layouts remain
     }
   }
   await expect(page.locator('#html-day-01')).toBeVisible();
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.monaco-editor')).toHaveCount(0);
+  await expect(page.locator('#day-practice .practice-instructions')).toBeVisible();
   await page.setViewportSize({ width: 360, height: 800 });
   await page.screenshot({ path: testInfo.outputPath('practice-mobile.png'), fullPage: true });
 });
 
-const lockTitles = {
-  ru: 'Практика доступна в тарифе Pro',
-  tg: 'Практика дар тарифи Pro кушода аст',
-  en: 'Practice is part of the Pro plan',
-  es: 'La práctica forma parte del plan Pro',
-};
-for (const locale of ['ru', 'tg', 'en', 'es'] as const) {
-  test('legacy practice link preserves day and localized access lock in ' + locale, async ({ page }) => {
+for (const locale of ['ru', 'tg', 'en'] as const) {
+  test('legacy practice link opens the requested day in ' + locale, async ({ page }) => {
     await seed(page, locale);
     await page.goto('/practice?course=html&day=1');
     await expect(page).toHaveURL('/courses/html/home?day=1#day-practice');
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.locator('#html-day-01')).toBeVisible();
-    await expect(page.locator('#day-practice [data-practice-locked]')).toContainText(lockTitles[locale]);
-    await expect(page.locator('.monaco-editor, .practice-course-tabs')).toHaveCount(0);
+    await expect(page.locator('#day-practice .practice-instructions')).toBeVisible();
+    await expect(page.locator('.practice-course-tabs')).toHaveCount(0);
   });
 }
 
@@ -121,10 +113,11 @@ test('unconfigured paid plans cannot activate subscriptions and guest chat has n
   await page.goto('/plans');
   await expect(page.getByRole('heading', { name: 'Выберите тариф', exact: true })).toBeVisible();
   for (const plan of ['Start', 'Pro', 'Ultra']) await expect(page.getByRole('heading', { name: plan, exact: true })).toBeVisible();
+  await expect(page.locator('[data-plan="start"]').getByText('Доступ ко всем курсам', { exact: true })).toBeVisible();
   const buttons = page.getByRole('button', { name: 'Оплата ещё не подключена', exact: true });
   await expect(buttons).toHaveCount(2);
   for (const button of await buttons.all()) await expect(button).toBeDisabled();
-  await expect(page.getByText('Оплата недоступна, пока не подключён платёжный сервис. Курсы Start остаются доступны.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Оплата недоступна, пока не подключён платёжный сервис.', { exact: true })).toBeVisible();
   expect(checkoutRequests).toEqual([]);
   await page.goto('/community');
   await expect(page.getByRole('status').filter({ hasText: 'Войдите, чтобы открыть чат.' })).toBeVisible();

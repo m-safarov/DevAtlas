@@ -123,7 +123,7 @@ export const TEST_UI = {
       'Шумо худро баландтар баҳо додед, аз он чи санҷиш нишон дод. Аз асос сар кардан баъдтар вақтро сарфа мекунад.',
     higher:
       'Санҷиш нишон дод, ки шумо аз он чи фикр мекардед, бештар медонед — курси мушкилтар пешниҳод шуд.',
-    pro: 'Ин курси Pro аст. Бепул метавонед аз курси пешинааш сар кунед:',
+    prerequisite: 'Барои омодагӣ аввал курси пешинаро гузаред',
   },
   ru: {
     title: 'Короткая проверка знаний',
@@ -139,7 +139,7 @@ export const TEST_UI = {
     lower:
       'Вы оценили себя выше, чем показала проверка. Начать с основ сейчас — значит сэкономить время потом.',
     higher: 'Проверка показала, что вы знаете больше, чем думали, — предложен курс сложнее.',
-    pro: 'Это курс Pro. Бесплатно можно начать с предыдущего курса:',
+    prerequisite: 'Для подготовки пройдите предыдущий курс',
   },
   en: {
     title: 'Quick knowledge check',
@@ -155,7 +155,7 @@ export const TEST_UI = {
     lower:
       'You rated yourself higher than the check showed. Starting with the basics now saves time later.',
     higher: 'The check shows you know more than you thought — a harder course is suggested.',
-    pro: 'This is a Pro course. You can start free with the course before it:',
+    prerequisite: 'To prepare, take the previous course',
   },
   es: {
     title: 'Prueba rápida de conocimientos',
@@ -172,7 +172,7 @@ export const TEST_UI = {
       'Te valoraste por encima de lo que mostró la prueba. Empezar ahora por lo básico te ahorrará tiempo después.',
     higher:
       'La prueba muestra que sabes más de lo que pensabas, por eso se propone un curso más difícil.',
-    pro: 'Este es un curso Pro. Puedes empezar gratis con el curso anterior:',
+    prerequisite: 'Para prepararte, haz el curso anterior',
   },
 };
 

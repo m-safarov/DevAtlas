@@ -14,22 +14,6 @@
   font-size: 18px;
   letter-spacing: -0.025em;
 }
-.category-reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  border: 0;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  padding: 8px 0;
-}
-.category-reset.is-active {
-  color: var(--primary);
-  font-weight: 650;
-}
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -141,46 +125,6 @@
 [data-category='lifestyle'] {
   --category-color: var(--cat-lifestyle);
   --category-tint: var(--cat-lifestyle-tint);
-}
-.programming-filters {
-  margin: 0 0 30px;
-  padding: 18px 20px;
-  background: color-mix(in srgb, var(--well) 65%, var(--card));
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.programming-filters > span {
-  display: block;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-.subtrack-filters {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-.subtrack-filters button {
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 12px;
-  padding: 9px 11px;
-  cursor: pointer;
-  min-height: 44px;
-}
-.subtrack-filters button:hover {
-  background: var(--card);
-}
-.subtrack-filters button[aria-pressed='true'] {
-  background: var(--card);
-  border-color: var(--border);
-  color: var(--primary);
-  font-weight: 650;
-  box-shadow: var(--shadow-1);
 }
 .catalog-toolbar > div {
   display: flex;

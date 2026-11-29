@@ -4,7 +4,7 @@ import {loadAuditData} from './lib/load-course-audit.mjs';
 const {rows,tracks}=await loadAuditData();
 const byId=new Map(rows.map(row=>[row.courseId,row]));
 const seen=new Set();
-const lines=['| Track | Beginner (free) | Pro (paid) | Expert (paid) |','|---|---|---|---|'];
+const lines=['| Track | Beginner | Advanced |','|---|---|---|'];
 for(const track of tracks){
   const cell=stage=>{
     const entries=track.courses.filter(entry=>entry.stage===stage);
@@ -16,7 +16,7 @@ for(const track of tracks){
       return `${entry.course}: ${stats.publishedDays}d · ${stats.libraryLessons} library lessons · ${stats.practices} practice · ${stats.totalQuestions} quiz`;
     }).join('<br>');
   };
-  lines.push(`| ${track.name} (${track.id}) | ${cell('beginner')} | ${cell('pro')} | ${cell('expert')} |`);
+  lines.push(`| ${track.name} (${track.id}) | ${cell('beginner')} | ${cell('advanced')} |`);
 }
 if(seen.size!==rows.length)throw new Error('Track coverage omitted a catalog course.');
 console.log(lines.join('\n'));

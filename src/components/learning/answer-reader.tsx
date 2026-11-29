@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import type { AnswerTopic } from '@/content/answers';
-import { questionsForTopic } from '@/content/course';
+import type { ReactSessionContent } from '@/lib/react-session-content';
 import { COPY } from '@/lib/i18n';
-import { tr } from '@/lib/translate';
+import { translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { useLearningStore } from '@/stores/learning-store';
 import { AnswerCodeBlock, Flow, ReadingQuestion } from './answer-question';
 import { ANSWER_READER_COPY } from './answer-reader-copy';
@@ -22,9 +22,13 @@ const sourceFile = (source: string) => SOURCE_FILES[source] ?? 'react-interview.
 /** One answers topic: explanation, code, questions with answers and a link to practice. */
 export function AnswerReader({
   topic,
+  session,
+  translations,
   libraryQuery = '',
 }: {
   topic: AnswerTopic;
+  session?: ReactSessionContent;
+  translations?: ReactLessonTranslations;
   libraryQuery?: string;
 }) {
   const language = useLearningStore((state) => state.language);
@@ -38,11 +42,7 @@ export function AnswerReader({
       cancelAnimationFrame(frame);
       const hash = window.location.hash;
       const target = document.getElementById(hash.slice(1));
-      if (
-        !(target instanceof HTMLDetailsElement) ||
-        !target.classList.contains('answer-reading-question')
-      )
-        return;
+      if (!(target instanceof HTMLDetailsElement) || !target.classList.contains('answer-reading-question')) return;
       target.open = true;
       frame = requestAnimationFrame(() => {
         if (target.isConnected && window.location.hash === hash)
@@ -62,11 +62,11 @@ export function AnswerReader({
   const text = ANSWER_READER_COPY[language];
   const filterSuffix = libraryQuery ? '?' + libraryQuery : '';
   const libraryHref = '/answers' + filterSuffix;
-  const translate = (value: string) => tr(value, contentLanguage);
+  const translate = (value: string) => translateReactLesson(translations, value, contentLanguage);
   const count = topic.questions.filter((question) =>
     question.aliases.some((id) => studied.includes(id)),
   ).length;
-  const practiceQuestions = topic.lessonId ? questionsForTopic(topic.lessonId) : [];
+  const practiceQuestions = session ? [...session.choices, ...session.written] : [];
   const hasTest = practiceQuestions.some((question) => question.options.length > 1);
   const filtered = topic.questions.filter((question) =>
     [
@@ -90,12 +90,7 @@ export function AnswerReader({
   );
   return (
     <>
-      <PageHeading
-        title={translate(topic.title)}
-        subtitle={topic.chapter}
-        back={libraryHref}
-        backLabel={text.allAnswers}
-      >
+      <PageHeading title={translate(topic.title)} subtitle={topic.chapter} back={libraryHref} backLabel={text.allAnswers}>
         <span className="badge">
           <BookOpen size={15} />
           {topic.sources.includes('deep') ? copy.recommended : copy.interview} · {count}/
@@ -121,10 +116,7 @@ export function AnswerReader({
       )}
       {mode === 'read' && (
         <div className={'answer-reader-grid ' + (!topic.flow.length ? 'without-flow' : '')}>
-          <article
-            className="panel lesson-article min-w-0 [overflow-wrap:anywhere]"
-            lang={contentLanguage}
-          >
+          <article className="panel lesson-article" lang={contentLanguage}>
             {topic.context && (
               <section className="answer-context">
                 <h2>{text.context}</h2>
@@ -167,8 +159,8 @@ export function AnswerReader({
                   <ReadingQuestion
                     key={question.id}
                     question={question}
-                    topic={topic}
                     index={topic.questions.indexOf(question)}
+                    translate={translate}
                   />
                 ))}
               </div>
@@ -186,9 +178,7 @@ export function AnswerReader({
                     id={reference.id}
                     className="answer-related-link"
                     key={reference.id}
-                    href={
-                      '/answers/' + reference.topicId + filterSuffix + '#' + reference.questionId
-                    }
+                    href={'/answers/' + reference.topicId + filterSuffix + '#' + reference.questionId}
                     prefetch={false}
                   >
                     <span>{translate(reference.question)}</span>
@@ -201,7 +191,7 @@ export function AnswerReader({
               {copy.source}: {topic.sources.map(sourceFile).join(' + ')} · {topic.sourceId}
             </p>
           </article>
-          <aside className="lesson-aside min-w-0 [overflow-wrap:anywhere]">
+          <aside className="lesson-aside">
             {topic.questions.length > 0 && (
               <nav className="panel answer-toc" aria-label={copy.questions}>
                 <h2>{copy.questions}</h2>
@@ -225,7 +215,7 @@ export function AnswerReader({
             {topic.flow.length > 0 && (
               <section className="panel">
                 <h2>{copy.flow}</h2>
-                <Flow steps={topic.flow} language={contentLanguage} />
+                <Flow steps={topic.flow} language={contentLanguage} translate={translate} />
               </section>
             )}
             {topic.lessonId && (
@@ -253,10 +243,11 @@ export function AnswerReader({
           </aside>
         </div>
       )}
-      {mode !== 'read' && topic.lessonId && (
+      {mode !== 'read' && topic.lessonId && session && (
         <StudySession
           key={topic.lessonId + mode}
           config={{ mode, topic: topic.lessonId }}
+          content={session}
           embedded
         />
       )}

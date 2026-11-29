@@ -2,14 +2,13 @@
 
 import { useEffect } from 'react';
 import { useLearningStore } from '@/stores/learning-store';
-import { persistManualLocale, type InterfaceLocale } from '@/lib/locale';
+import { persistManualLocale, type ActiveInterfaceLocale } from '@/lib/locale';
 
 /** Shown when saved progress in this browser could not be read. */
-const STORAGE_ERROR: Record<InterfaceLocale, string> = {
+const STORAGE_ERROR: Record<ActiveInterfaceLocale, string> = {
   ru: 'Не удалось прочитать сохранённые данные. Не очищайте браузер.',
   tg: 'Маълумоти нигоҳдошташуда хонда нашуд. Маълумоти браузерро тоза накунед.',
   en: 'Saved data could not be read. Do not clear your browser data.',
-  es: 'No se pudieron leer los datos guardados. No borres los datos del navegador.',
 };
 
 export function LearningProvider({
@@ -17,7 +16,7 @@ export function LearningProvider({
   initialLocale,
 }: {
   children: React.ReactNode;
-  initialLocale: InterfaceLocale;
+  initialLocale: ActiveInterfaceLocale;
 }) {
   const language = useLearningStore((state) => state.language);
   const ready = useLearningStore((state) => state.ready);

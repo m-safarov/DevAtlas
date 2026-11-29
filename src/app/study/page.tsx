@@ -3,6 +3,7 @@ import { titleMetadata } from '@/lib/page-titles';
 import { StudySession } from '@/components/learning/study-session';
 import { SessionHub } from '@/components/learning/session-hub';
 import { sessionConfig } from '@/lib/session-config';
+import { reactSessionContent, REACT_SESSION_COUNTS } from '@/lib/react-session-content';
 export function generateMetadata() {
   return titleMetadata('study');
 }
@@ -16,12 +17,12 @@ export default async function Page({
   if (!config.daily && !config.topic && !config.group && !config.review)
     return (
       <PageTransition>
-        <SessionHub mode="learn" />
+        <SessionHub mode="learn" counts={REACT_SESSION_COUNTS.test} />
       </PageTransition>
     );
   return (
     <PageTransition>
-      <StudySession key={JSON.stringify(config)} config={config} />
+      <StudySession key={JSON.stringify(config)} config={config} content={reactSessionContent(config)} />
     </PageTransition>
   );
 }

@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import nextConfig from '../next.config';
+import CourseError from '@/app/courses/error';
 import GlobalError from '@/app/global-error';
 import { COURSE_IDS } from '@/lib/courses/ids';
 import { ERROR_COPY } from '@/lib/error-copy';
@@ -24,7 +26,7 @@ describe('global error screen', () => {
   it('renders its own document with a title, retry and home actions', () => {
     // A server render reads the store's initial language; the browser then shows the saved one.
     const language = useLearningStore.getInitialState().language;
-    const markup = renderToStaticMarkup(<GlobalError error={new Error('x')} reset={() => {}} />);
+    const markup = renderToStaticMarkup(<GlobalError error={new Error('x')} retry={() => {}} />);
     const copy = ERROR_COPY[language];
     expect(markup.startsWith(`<html lang="${language}"><head><title>${copy.title}</title>`)).toBe(
       true,
@@ -35,4 +37,17 @@ describe('global error screen', () => {
     expect(markup).toContain(copy.retry);
     expect(markup).toContain(`href="/">${copy.home}</a>`);
   });
+});
+
+it('lets a learner retry a failed course without disclosing the original error', () => {
+  const language = useLearningStore.getInitialState().language;
+  const retry = vi.fn();
+  const error = Object.assign(new Error('Private error details'), { digest: 'course_123' });
+  const { container } = render(<CourseError error={error} retry={retry} />);
+  const alert = within(within(container).getByRole('alert'));
+
+  expect(alert.getByText(/course_123/)).toBeVisible();
+  expect(alert.queryByText(/Private error details/)).not.toBeInTheDocument();
+  fireEvent.click(alert.getByRole('button', { name: ERROR_COPY[language].retry }));
+  expect(retry).toHaveBeenCalledOnce();
 });

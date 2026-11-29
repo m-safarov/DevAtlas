@@ -1,7 +1,7 @@
 import type { CourseId } from '@/lib/courses/ids';
 import type { CourseCategoryId, ProgrammingSubtrackId } from '@/content/course-categories';
+import { ADVANCED_COURSES } from './catalog-advanced';
 import { OTHER_COURSES } from './catalog-other';
-import { PAID_COURSES } from './catalog-paid';
 import { PROGRAMMING_COURSES } from './catalog-programming';
 
 export interface CourseCatalogEntry {
@@ -19,7 +19,9 @@ export interface CourseCatalogEntry {
   /** Execution setup guidance, not a claim that the site executes this runtime. */
   runtime?: 'browser' | 'local';
   introductoryDays?: number;
-  /** Learning level and minimum plan (Expert courses require Ultra). */
+  /** Courses default to the beginner stage. */
+  learningStage?: 'advanced';
+  /** Minimum plan for course access. Courses are free by default. */
   accessTier?: 'starter' | 'pro' | 'expert';
   /** Number of real scheduled days; library-only reference lessons are not counted. */
   publishedDays?: number;
@@ -29,7 +31,7 @@ export interface CourseCatalogEntry {
 export const COURSE_CATALOG: CourseCatalogEntry[] = [
   ...PROGRAMMING_COURSES,
   ...OTHER_COURSES,
-  ...PAID_COURSES,
+  ...ADVANCED_COURSES,
 ];
 export function courseName(id: CourseId) {
   return COURSE_CATALOG.find((course) => course.id === id)!.name;
@@ -38,13 +40,8 @@ export function coursePublishedDays(id: CourseId) {
   return COURSE_CATALOG.find((course) => course.id === id)?.publishedDays ?? 0;
 }
 
-/* ============ Learning tracks ============
-   A track is one discipline studied across three levels: Beginner, Pro and
-   Expert. Level membership is derived from accessTier so
-   a course can never claim a level its tier contradicts. Tracks with
-   unpublished stages list only what actually exists — the UI renders missing
-   stages as "not published yet", never as finished courses. */
-export type LearningStage = 'beginner' | 'pro' | 'expert';
+/** A learning track lists the published Beginner and Advanced courses for a discipline. */
+export type LearningStage = 'beginner' | 'advanced';
 export interface TrackStageRef {
   stage: LearningStage;
   course: CourseId;
@@ -55,10 +52,8 @@ export interface LearningTrack {
   courses: TrackStageRef[];
 }
 
-const stageOf = (id: CourseId): LearningStage => {
-  const tier = COURSE_CATALOG.find((course) => course.id === id)?.accessTier;
-  return tier === 'pro' ? 'pro' : tier === 'expert' ? 'expert' : 'beginner';
-};
+const stageOf = (id: CourseId): LearningStage =>
+  COURSE_CATALOG.find((course) => course.id === id)?.learningStage ?? 'beginner';
 
 function track(id: string, name: string, courses: CourseId[]): LearningTrack {
   return { id, name, courses: courses.map((course) => ({ stage: stageOf(course), course })) };

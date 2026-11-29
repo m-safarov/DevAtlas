@@ -9,8 +9,6 @@ import type { BillingStatus } from '@/lib/billing/billing-server';
 import { MEMBERSHIP_COPY, type MembershipCopy } from '@/lib/billing/copy';
 import { isDodoUrl } from '@/lib/billing/dodo-client';
 import { PLAN_PRICE_USD, planName, planOwnFeatures, type PlanId } from '@/lib/billing/plans';
-import { COURSE_CATALOG } from '@/content/courses/catalog';
-import { courseDisplayName } from '@/lib/catalog-copy';
 import type { InterfaceLocale } from '@/lib/locale';
 import styles from './membership.module.css';
 
@@ -27,12 +25,6 @@ const DATE_LOCALE: Record<InterfaceLocale, string> = {
 };
 const POLL_MS = 3000;
 const POLL_TRIES = 20;
-const INCLUDES_COURSES = {
-  ru: 'Курсы по этому тарифу',
-  en: 'Courses in this plan',
-  tg: 'Курсҳои дохили ин тариф',
-  es: 'Cursos incluidos en este plan',
-};
 const GROWTH_COPY: Record<
   InterfaceLocale,
   {
@@ -531,22 +523,6 @@ export function PlansScreen() {
                   </li>
                 ))}
               </ul>
-              {!free && (
-                <div className="mb-5 rounded-xl border border-border bg-muted/40 p-3">
-                  <p className="m-0 text-sm font-semibold text-foreground">
-                    {INCLUDES_COURSES[locale]}
-                  </p>
-                  <ul className="mt-2 space-y-1 pl-4 text-sm text-muted-foreground">
-                    {COURSE_CATALOG.filter(
-                      (course) =>
-                        course.accessTier === 'pro' ||
-                        (plan.id === 'ultra' && course.accessTier === 'expert'),
-                    ).map((course) => (
-                      <li key={course.id}>{courseDisplayName(course.id, locale)}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
               {free ? (
                 <Link href="/courses" className={`button primary mt-auto ${styles.button}`}>
                   {copy.start}
@@ -663,9 +639,7 @@ export function PlansScreen() {
                 ? 'Фиристодани чеки пардохти маҳаллӣ'
                 : locale === 'ru'
                   ? 'Отправить заявку на локальную оплату'
-                  : locale === 'es'
-                    ? 'Enviar solicitud de pago local'
-                    : 'Submit local payment receipt'}
+                  : 'Submit local payment receipt'}
             </button>
             <Link href="/programs" className="button subtle text-xs no-underline">
               B2B / Classroom
