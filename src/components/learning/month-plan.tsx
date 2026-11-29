@@ -45,7 +45,7 @@ export function MonthPlan({ month }: { month: number }) {
             href={`/home?month=${month}&day=${day.day}`}
             key={day.day}
             id={`react-day-${day.day}`}
-            aria-current={selected === `${month}:${day.day}` ? 'location' : undefined}
+            aria-current={selected === `${month}:${day.day}` ? 'step' : undefined}
             className={
               'panel day-card scroll-mt-24 ' +
               (selected === `${month}:${day.day}` ? 'is-current' : '') +
