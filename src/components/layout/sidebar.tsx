@@ -146,7 +146,7 @@ const NAV_LABELS = {
 };
 const EXTRA_NAV = {
   ru: {
-    tools: 'Практика и инструменты',
+    tools: 'Учебные инструменты',
     career: 'Карьера',
     platform: 'Платформа',
     plans: 'Тарифы',
@@ -161,7 +161,7 @@ const EXTRA_NAV = {
     careerTest: 'Тест профессии',
   },
   en: {
-    tools: 'Practice & tools',
+    tools: 'Learning tools',
     career: 'Career',
     platform: 'Platform',
     plans: 'Plans',
@@ -176,7 +176,7 @@ const EXTRA_NAV = {
     careerTest: 'Career Finder',
   },
   tg: {
-    tools: 'Машқ ва абзорҳо',
+    tools: 'Абзорҳои омӯзиш',
     career: 'Касб',
     platform: 'Платформа',
     plans: 'Тарифҳо',
@@ -191,7 +191,7 @@ const EXTRA_NAV = {
     careerTest: 'Тести касб',
   },
   es: {
-    tools: 'Práctica y herramientas',
+    tools: 'Herramientas de aprendizaje',
     career: 'Carrera',
     platform: 'Plataforma',
     plans: 'Planes',
