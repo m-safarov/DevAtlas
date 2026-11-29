@@ -2,6 +2,7 @@
 import {describe,expect,it} from 'vitest';
 import {COURSE_CATEGORIES,PROGRAMMING_SUBTRACKS,categoryLabel,subtrackLabel} from '@/content/course-categories';
 import {COURSE_CATALOG,LEARNING_TRACKS,courseTrack,coursePublishedDays} from '@/content/courses/catalog';
+import {courseAccessTier} from '@/lib/courses/access';
 import {COURSE_IDS} from '@/lib/courses/ids';
 import {INTERFACE_LOCALES} from '@/lib/locale';
 
@@ -23,7 +24,7 @@ describe('published course taxonomy',()=>{
    for(const subtrack of PROGRAMMING_SUBTRACKS)expect(subtrackLabel(subtrack.id,locale).trim().length).toBeGreaterThan(0);
   }
  });
- it('organizes every course into exactly one learning track whose stage matches its access tier',()=>{
+ it('organizes every course into exactly one learning track with its curriculum level',()=>{
   const seen=new Set<string>();
   for(const trackItem of LEARNING_TRACKS){
    expect(new Set(trackItem.courses.map(entry=>entry.course)).size).toBe(trackItem.courses.length);
@@ -32,16 +33,15 @@ describe('published course taxonomy',()=>{
     seen.add(entry.course);
     const course=COURSE_CATALOG.find(item=>item.id===entry.course);
     expect(course,entry.course).toBeTruthy();
-    const tier=course?.accessTier??'starter';
-    expect(entry.stage).toBe(tier==='starter'?'beginner':tier);
+    expect(entry.stage).toBe(course?.learningStage??'beginner');
    }
   }
   expect([...seen].sort()).toEqual([...COURSE_IDS].sort());
  });
- it('keeps every published beginner stage free inside each track',()=>{
+ it('keeps every published stage free inside each track',()=>{
   for(const trackItem of LEARNING_TRACKS){
-   for(const entry of trackItem.courses.filter(entry=>entry.stage==='beginner')){
-    expect(COURSE_CATALOG.find(item=>item.id===entry.course)?.accessTier).toBeUndefined();
+   for(const entry of trackItem.courses){
+    expect(courseAccessTier(entry.course)).toBe('starter');
    }
    expect(courseTrack(trackItem.courses[0].course)?.id).toBe(trackItem.id);
   }
@@ -66,10 +66,10 @@ describe('published course taxonomy',()=>{
    expect(['javascript','typescript']).toContain(course?.editorLanguage);
   }
  });
- it('marks distinct Pro and Expert modules with their actual published scope',()=>{
-  const tiers={'javascript-pro':'pro','backend-pro':'pro','architecture-expert':'expert','ux-pro':'pro','business-pro':'pro'};
-  const days:Record<string,number>={'javascript-pro':30,'backend-pro':30,'architecture-expert':30,'ux-pro':30,'business-pro':30};
-  for(const [id,accessTier] of Object.entries(tiers))expect(COURSE_CATALOG.find(course=>course.id===id)).toMatchObject({accessTier,publishedDays:days[id]});
+ it('groups the five existing advanced modules and preserves their published scope',()=>{
+  const advanced=COURSE_CATALOG.filter(course=>course.learningStage==='advanced');
+  expect(advanced.map(course=>course.id)).toEqual(['javascript-pro','backend-pro','architecture-expert','ux-pro','business-pro']);
+  for(const course of advanced)expect(course.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='css')?.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='nextjs')?.publishedDays).toBe(20);
   expect(COURSE_CATALOG.find(course=>course.id==='mongodb')?.editorLanguage).toBe('javascript');

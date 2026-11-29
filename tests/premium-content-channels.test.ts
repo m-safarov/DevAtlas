@@ -11,7 +11,21 @@ const mocks = vi.hoisted(() => ({
   readFile: vi.fn(),
   courseRelease: vi.fn(),
   downloadObject: vi.fn(),
+  usePaidFixtures: true,
 }));
+vi.mock('@/lib/courses/access', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/courses/access')>();
+  return {
+    ...actual,
+    courseAccessTier: (id: string) => {
+      if (mocks.usePaidFixtures) {
+        if (id === 'javascript-pro') return 'pro';
+        if (id === 'architecture-expert') return 'expert';
+      }
+      return actual.courseAccessTier(id);
+    },
+  };
+});
 vi.mock('@/lib/account/require-user', () => ({ authenticatedUser: mocks.authenticatedUser }));
 vi.mock('@/lib/supabase/server', () => ({ getSupabaseServerClient: mocks.serverClient }));
 vi.mock('@/lib/courses/content', () => ({ loadCourseContent: mocks.load }));
@@ -73,6 +87,7 @@ function download(token?: string) {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.usePaidFixtures = true;
   mocks.authenticatedUser.mockResolvedValue({ id: 'verified-user' });
   mocks.courseAnswer.mockResolvedValue({
     reply: 'PAID_SECTION_SECRET',
@@ -88,7 +103,7 @@ beforeEach(() => {
   mocks.readFile.mockResolvedValue(bytes);
   mocks.courseRelease.mockResolvedValue(null);
 });
-describe('premium local tutor reference protection', () => {
+describe('tutor reference access', () => {
   it('denies unauthenticated premium questions before looking up or returning private sections', async () => {
     const response = await ask('javascript-pro');
     expect(response.status).toBe(401);
@@ -148,8 +163,18 @@ describe('premium local tutor reference protection', () => {
     expect(mocks.courseAnswer).toHaveBeenCalledWith('html', expect.any(String), expect.any(Object));
     expect(mocks.authenticatedUser).not.toHaveBeenCalled();
   });
+
+  it('provides local references for both former paid levels to guests', async () => {
+    mocks.usePaidFixtures = false;
+    for (const id of ['javascript-pro', 'architecture-expert']) {
+      const response = await ask(id);
+      expect(response.status, id).toBe(200);
+      expect(await response.text()).toContain('PAID_SECTION_SECRET');
+    }
+    expect(mocks.authenticatedUser).not.toHaveBeenCalled();
+  });
 });
-describe('premium-only attachments', () => {
+describe('course attachment access', () => {
   it('reads a private remote file only after the same membership check', async () => {
     const object = { sha256: hash, bytes: bytes.length, owners: [{ courseId: 'javascript-pro', title: file.title }] };
     mocks.courseRelease.mockResolvedValue({ files: { [filename]: object } });
@@ -201,6 +226,14 @@ describe('premium-only attachments', () => {
     mocks.load.mockImplementation(async (id: string) => ({
       files: ['javascript-pro', 'html'].includes(id) ? [file] : [],
     }));
+    const response = await download();
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('PAID_ATTACHMENT_SECRET');
+    expect(mocks.authenticatedUser).not.toHaveBeenCalled();
+    expect(response.headers.get('cache-control')).toBe('public, max-age=60');
+  });
+  it('lets guests download attachments belonging to an Advanced course', async () => {
+    mocks.usePaidFixtures = false;
     const response = await download();
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('PAID_ATTACHMENT_SECRET');

@@ -23,8 +23,8 @@ describe('localized course catalog', () => {
         expect(courseDisplayName(course.id, locale)).not.toBe(courseDisplayName(course.id, 'en'));
       }
     }
-    expect(courseDisplayName('javascript-pro', 'ru')).toBe('JavaScript · Pro');
-    expect(courseDisplayName('architecture-expert', 'es')).toBe('Arquitectura · Expert');
+    expect(courseDisplayName('javascript-pro', 'ru')).toBe('JavaScript · Продвинутый');
+    expect(courseDisplayName('architecture-expert', 'es')).toBe('Arquitectura de software avanzada');
     expect(courseDisplayName('digital-marketing', 'ru')).toBe('Цифровой маркетинг');
     expect(courseDisplayName('business-foundations', 'tg')).toBe('Асосҳои соҳибкорӣ');
     expect(courseDisplayName('communication', 'es')).toBe('Comunicación');
@@ -34,7 +34,7 @@ describe('localized course catalog', () => {
   it('keeps technology proper names and labels introductory modules with their current scope', () => {
     for (const course of COURSE_CATALOG) {
       for (const locale of INTERFACE_LOCALES) {
-        if (course.category === 'programming' && !course.accessTier && !['backend', 'mobile'].includes(course.id)) {
+        if (course.category === 'programming' && !course.learningStage && !['backend', 'mobile'].includes(course.id)) {
           expect(courseDisplayName(course.id, locale)).toBe(course.name);
         }
         if (course.introductoryDays) {

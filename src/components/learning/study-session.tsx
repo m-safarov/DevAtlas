@@ -2,11 +2,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, CheckCircle2, CircleAlert, Eye, BookOpen } from 'lucide-react';
-import { ALL_QUESTIONS, INTERVIEW_QUESTIONS, QUIZ_QUESTIONS, getTopic } from '@/content/course';
+import type { ReactSessionContent } from '@/lib/react-session-content';
 import { orderedOptions, dateKey, type StudyMode } from '@/lib/learning';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
-import { tr } from '@/lib/translate';
+import { translateReactLesson } from '@/lib/react-lesson-translations';
 import { PageHeading } from './page-heading';
 import { QuestionAnswer } from './question-answer';
 import { WrittenAnswer } from './written-answer';
@@ -21,13 +21,17 @@ export interface SessionConfig {
 }
 export function StudySession({
   config,
+  content,
   embedded = false,
 }: {
   config: SessionConfig;
+  content: ReactSessionContent;
   embedded?: boolean;
 }) {
   const state = useLearningStore();
   const copy = COPY[state.language];
+  const translate = (value: string) =>
+    translateReactLesson(content.translations, value, state.contentLanguage);
   const today = dateKey();
   const { ready, ensureDailySet } = state;
   const month = config.month || state.activeMonth;
@@ -40,17 +44,16 @@ export function StudySession({
   useEffect(() => {
     if (ready && config.daily) ensureDailySet(month, today);
   }, [ready, config.daily, ensureDailySet, month, today]);
-  let questions =
-    config.mode === 'interview' ? [...INTERVIEW_QUESTIONS, ...QUIZ_QUESTIONS] : QUIZ_QUESTIONS;
+  let questions = config.mode === 'interview'
+    ? [...content.written, ...content.choices]
+    : content.choices;
   if (config.daily) {
     const ids = state.dailySets[`${today}-${month}`] || [];
+    const bank = [...content.choices, ...content.written];
     questions = ids
-      .map((id) => ALL_QUESTIONS.find((question) => question.id === id)!)
+      .map((id) => bank.find((question) => question.id === id)!)
       .filter(Boolean);
-  } else if (config.topic)
-    questions = questions.filter((question) => question.topicId === config.topic);
-  else if (config.group)
-    questions = questions.filter((question) => question.group === config.group);
+  }
   const reviewScope =
     useLearningStore.persist.getOptions().name + ':' + today + ':' + JSON.stringify(config);
   const [reviewQueue, setReviewQueue] = useState<{ scope: string; ids: string[] } | null>(null);
@@ -180,13 +183,13 @@ export function StudySession({
         <div className="progress-track">
           <span style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
         </div>
-        <span>{getTopic(question.topicId)?.[state.language === 'ru' ? 'titleRu' : 'title']}</span>
+        <span>{content.titles[question.topicId]?.[state.language === 'ru' ? 'titleRu' : 'title']}</span>
       </div>
       <section className="panel question-panel">
         <span className="eyebrow">
           {copy.question} {String(index + 1).padStart(2, '0')}
         </span>
-        <h2 lang={state.contentLanguage}>{tr(question.question, state.contentLanguage)}</h2>
+        <h2 lang={state.contentLanguage}>{translate(question.question)}</h2>
         {(config.mode === 'test' || config.mode === 'revision') && (
           <div className="answer-options">
             {orderedOptions(question).map((option, optionIndex) => {
@@ -203,7 +206,7 @@ export function StudySession({
                   onClick={() => setSelection(option)}
                 >
                   <span className="option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                  <span lang={state.contentLanguage}>{tr(option, state.contentLanguage)}</span>
+                  <span lang={state.contentLanguage}>{translate(option)}</span>
                   {status === 'correct' ? (
                     <CheckCircle2 className="option-status" size={18} aria-label={copy.correct} />
                   ) : status === 'incorrect' ? (
@@ -219,9 +222,11 @@ export function StudySession({
         {config.mode === 'interview' && (
           <WrittenAnswer
             key={question.id}
-            reference={tr(question.answer, state.contentLanguage)}
+            reference={translate(question.answer)}
             accepted={[
-              ...(['tg', 'ru', 'en'] as const).map((locale) => tr(question.answer, locale)),
+              ...(['tg', 'ru', 'en'] as const).map((locale) =>
+                translateReactLesson(content.translations, question.answer, locale),
+              ),
               ...(question.acceptedAnswers ?? []),
             ]}
             caseSensitive={question.caseSensitive}
@@ -245,7 +250,7 @@ export function StudySession({
                 {record.correct ? copy.correct : copy.incorrect}
               </div>
             )}
-            <QuestionAnswer question={question} />
+            <QuestionAnswer question={question} translations={content.translations} />
           </div>
         )}
         {error && (

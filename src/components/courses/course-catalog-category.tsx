@@ -2,13 +2,20 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { categoryLabel, type CourseCategoryId } from '@/content/course-categories';
+import type { CourseStatus } from '@/lib/courses/catalog-status';
 import { useLearningStore } from '@/stores/learning-store';
 import { CATALOG_COURSES, CourseGroupList } from './course-catalog';
 import { CATEGORY_ICONS } from './category-icons';
 import { BROWSE_COPY, courseCountLabel } from './course-catalog-copy';
 
 /** One direction's own page: only its courses, programming grouped by specialization. */
-export function CategoryCatalog({ categoryId }: { categoryId: CourseCategoryId }) {
+export function CategoryCatalog({
+  categoryId,
+  statuses,
+}: {
+  categoryId: CourseCategoryId;
+  statuses: readonly CourseStatus[];
+}) {
   const language = useLearningStore((state) => state.language);
   const browse = BROWSE_COPY[language];
   const Icon = CATEGORY_ICONS[categoryId];
@@ -40,7 +47,7 @@ export function CategoryCatalog({ categoryId }: { categoryId: CourseCategoryId }
       </header>
 
       {courses.length > 0 ? (
-        <CourseGroupList courses={courses} showCategory={false} />
+        <CourseGroupList courses={courses} statuses={statuses} showCategory={false} />
       ) : (
         <div role="status" className="catalog-empty">
           <p>{browse.empty}</p>

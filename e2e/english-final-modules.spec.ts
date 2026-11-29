@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/english-foundations.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamInterview, dayExamQuiz, isInterviewDay } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -28,32 +27,25 @@ for (const [start, end] of [[15, 18], [19, 26], [27, 34], [35, 42]]) {
     }
     const lesson = parsedCourse.lessons[end - 1];
     await page.goto(`/practice?course=english-foundations&day=${end}`);
-    if (productionPracticeGate) {
-      await expectGuestPracticeGate(page, 'english-foundations');
-      const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations']);
-      expect(progress.completedPractice).not.toContain(lesson.id);
-      expect(progress.confirmedDays).not.toContain(String(end));
-    } else {
-      const answer = 'My independent written attempt: I selected the facts from the task, checked each question and revised one mistake. This is a draft and self-review. Oral practice has not been performed; no listener feedback is claimed.';
-      await page.locator('.written-practice textarea').fill(answer);
+    const answer = 'My independent written attempt: I selected the facts from the task, checked each question and revised one mistake. This is a draft and self-review. Oral practice has not been performed; no listener feedback is claimed.';
+    await page.locator('.written-practice textarea').fill(answer);
+    await page.reload();
+    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
+    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations']);
+    expect(progress.completedPractice).not.toContain(lesson.id);
+    expect(progress.confirmedDays).not.toContain(String(end));
+    if (end === 42) {
+      const panel = page.locator('.written-rubric-review');
+      await expect(panel.locator('fieldset')).toHaveCount(3);
+      for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
+      await panel.getByRole('textbox').fill('The draft has accurate facts, but I still need to perform the oral role-play. This is my self-review only.');
+      await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
+      await expect(panel.getByRole('status')).toContainText('Self Reviewed');
       await page.reload();
-      await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-      const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations']);
-      expect(progress.completedPractice).not.toContain(lesson.id);
-      expect(progress.confirmedDays).not.toContain(String(end));
-      if (end === 42) {
-        const panel = page.locator('.written-rubric-review');
-        await expect(panel.locator('fieldset')).toHaveCount(3);
-        for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
-        await panel.getByRole('textbox').fill('The draft has accurate facts, but I still need to perform the oral role-play. This is my self-review only.');
-        await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
-        await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-        await page.reload();
-        await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-        const review = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations'].drafts['written-review-v1:english-foundations-day-42']));
-        expect(review.method).toBe('Self Reviewed');
-        expect(review.verified).toBeUndefined();
-      }
+      await expect(panel.getByRole('status')).toContainText('Self Reviewed');
+      const review = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations'].drafts['written-review-v1:english-foundations-day-42']));
+      expect(review.method).toBe('Self Reviewed');
+      expect(review.verified).toBeUndefined();
     }
     await page.goto(`/courses/english-foundations/home?day=${end}`);
     const article = page.locator(`#${lesson.id}`);

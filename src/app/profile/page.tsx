@@ -1,9 +1,8 @@
 import { ProfileOverview } from '@/components/account/profile-overview';
-import { ACCOUNT_COPY } from '@/lib/account-copy';
-import { getRequestLocale } from '@/lib/request-locale';
+import { titleMetadata } from '@/lib/page-titles';
 
-export async function generateMetadata() {
-  return { title: ACCOUNT_COPY[await getRequestLocale()].profile };
+export function generateMetadata() {
+  return titleMetadata('profile');
 }
 
 export default function ProfilePage() {

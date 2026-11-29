@@ -1,6 +1,6 @@
-import { AtlasLoader3D, type AtlasLoaderSize } from './atlas-loader-3d';
+import { AtlasLoaderMark, type AtlasLoaderSize } from './atlas-loader-mark';
 
-/** Clean 3D loading indicator with accessible screen-reader label and no boilerplate text noise. */
+/** The common loading indicator can render without loading WebGL. */
 export function LoadingState({ label, size = 'md' }: { label: string; size?: AtlasLoaderSize }) {
   return (
     <div
@@ -9,7 +9,7 @@ export function LoadingState({ label, size = 'md' }: { label: string; size?: Atl
       aria-live="polite"
       aria-label={label}
     >
-      <AtlasLoader3D size={size} />
+      <AtlasLoaderMark size={size} />
       <span className="sr-only">{label}</span>
     </div>
   );

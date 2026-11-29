@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { CourseIcon } from './course-icon';
 import { TRACK_LABEL } from './course-workspace-copy';
 
-/** The courses of one learning track in order. Every level, Pro and Expert included, is free. */
+/** The courses of one learning track in order. */
 export function TrackPath({
   courseId,
   language,

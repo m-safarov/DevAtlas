@@ -2,7 +2,8 @@
 
 Платформаи омӯзишӣ бо курсҳо, дарсҳо, машқҳои код, тестҳо ва пайгирии пешрафт.
 
-**Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS · Zustand · Supabase.
+**Stack:** Next.js 16 App Router · TypeScript · Tailwind CSS · Zustand · Supabase.
+Next.js React 19-ро барои рендеринг истифода мебарад. Маршрутҳо дар `src/app` ҷойгиранд.
 Desktop-и Login/Register: Embla Carousel ва Three.js (WebGL), гардиши объект бо клик.
 Mobile: блоки статикӣ, бе carousel ва WebGL.
 
@@ -24,6 +25,8 @@ callback URLs ва env-ҳои Vercel бояд алоҳида танзим шав
 кор кардани live login-ро тасдиқ намекунад. Барои профил ва sync мигратсияҳои Supabase лозиманд.
 
 ## Санҷиш
+
+`npm run typecheck` аввал навъҳои маршрутҳои Next.js-ро тавлид мекунад, баъд TypeScript-ро месанҷад.
 
 ```bash
 npm run typecheck

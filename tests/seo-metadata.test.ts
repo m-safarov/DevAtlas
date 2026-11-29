@@ -108,13 +108,18 @@ describe('course links and page titles', () => {
     for (const locale of INTERFACE_LOCALES)
       for (const key of keys) expect(pageTitle(key, locale).trim().length).toBeGreaterThan(0);
     expect(pageTitle('courses', 'tg')).toBe('Ҳамаи курсҳо');
-    expect(pageTitle('start', 'es')).toBe(pageTitle('start', 'en'));
+    expect(pageTitle('start', 'en')).toBe('Day 0: start here');
+    expect(pageTitle('start', 'ru')).toBe('День 0: начните отсюда');
+    expect(pageTitle('start', 'tg')).toBe('Рӯзи 0: аз ин ҷо сар кунед');
   });
 
   it('builds a canonical address only when one is given', () => {
     const withCanonical = publicPageMetadata('en', 'Courses', 'All courses', '/courses');
     expect(withCanonical.alternates).toEqual({ canonical: '/courses' });
     expect(withCanonical.openGraph).toMatchObject({ siteName: 'DevAtlas', locale: 'en_US' });
-    expect(publicPageMetadata('tg', 'Day', 'Text').alternates).toBeUndefined();
+    expect(publicPageMetadata('ru', 'Курсы', 'Все курсы').openGraph).toMatchObject({ locale: 'ru_RU' });
+    const withoutCanonical = publicPageMetadata('tg', 'Курсҳо', 'Ҳамаи курсҳо');
+    expect(withoutCanonical.alternates).toBeUndefined();
+    expect(withoutCanonical.openGraph).toMatchObject({ locale: 'tg_TJ' });
   });
 });

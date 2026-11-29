@@ -1,12 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
 import { COURSE_CATEGORIES } from '@/content/course-categories';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import { CourseCatalog } from '@/components/courses/course-catalog';
 import { CategoryCatalog } from '@/components/courses/course-catalog-category';
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), chooseCourse: vi.fn(), setState: vi.fn() }));
+const statuses = catalogCourseStatuses();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock('@/stores/learning-store', () => ({
   useLearningStore: Object.assign(
@@ -33,7 +35,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('general course catalog navigation', () => {
   it('shows the full course list and keeps direct links to each direction', async () => {
-    const { container } = render(<CourseCatalog />);
+    const { container } = render(<CourseCatalog statuses={statuses} />);
     const cards = container.querySelectorAll('.category-card');
     expect(cards).toHaveLength(COURSE_CATEGORIES.length);
     expect(container.querySelector('.category-card[data-category="design"]')).toHaveAttribute(
@@ -47,7 +49,7 @@ describe('general course catalog navigation', () => {
   });
 
   it('searches across every direction and opens the found course directly', async () => {
-    const { container } = render(<CourseCatalog />);
+    const { container } = render(<CourseCatalog statuses={statuses} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Найти курс' }), {
       target: { value: 'UX/UI' },
     });
@@ -74,7 +76,7 @@ describe('general course catalog navigation', () => {
 
 describe('direction page', () => {
   it('shows only programming courses grouped by specialization with a back link', async () => {
-    const { container } = render(<CategoryCatalog categoryId="programming" />);
+    const { container } = render(<CategoryCatalog categoryId="programming" statuses={statuses} />);
     expect(screen.getByRole('link', { name: /Назад к направлениям/ })).toHaveAttribute(
       'href',
       '/courses',
@@ -89,15 +91,10 @@ describe('direction page', () => {
     await waitFor(() => expect(screen.queryByText('Проверяем материалы…')).not.toBeInTheDocument());
   });
 
-  it('keeps courses usable when the materials endpoint returns an invalid payload', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ error: 'Unavailable' }) }),
-    );
-    const { container } = render(<CategoryCatalog categoryId="design" />);
-    await waitFor(() =>
-      expect(screen.getAllByText('Статус материалов недоступен').length).toBeGreaterThan(0),
-    );
+  it('uses the server-supplied statuses without requesting the materials endpoint', () => {
+    const { container } = render(<CategoryCatalog categoryId="design" statuses={statuses} />);
+    expect(screen.queryByText('Проверяем материалы…')).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
     expect(container.querySelector('[data-course="ux-design"]')).toBeInTheDocument();
     expect(container.querySelector('[data-course="html"]')).not.toBeInTheDocument();
   });

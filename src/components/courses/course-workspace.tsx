@@ -1,6 +1,7 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { FileText } from 'lucide-react';
 import { LoadingState } from '@/components/learning/loading-state';
 import { coursePublishedDays } from '@/content/courses/catalog';
@@ -8,12 +9,11 @@ import { emptyCourseProgress } from '@/lib/account/progress';
 import { planName } from '@/lib/billing/plans';
 import { COURSE_MATERIAL_LABEL } from '@/lib/course-copy';
 import { courseAccessTier } from '@/lib/courses/access';
-import { fetchCourseContent } from '@/lib/courses/fetch-course';
+import { courseFallbackLanguage, type CourseWorkspaceDelivery } from '@/lib/courses/delivery';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { coursePlanDayAnchor, courseSectionHref } from '@/lib/courses/links';
-import { courseDayProgress, courseMonthPlan } from '@/lib/courses/plan';
+import { courseDayProgress } from '@/lib/courses/plan';
 import { blockingCourseDay } from '@/lib/courses/strict-attempt';
-import { courseTextLanguage } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import {
   LEARNING_UI_COPY,
@@ -25,21 +25,25 @@ import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CourseDay } from './course-day';
 import { DAY_COPY } from './course-day-copy';
-import { CourseHeader } from './course-header';
-import { JavaScriptMonths, TrackPath } from './course-navigation';
-import { CoursePlan } from './course-plan';
-import { CourseReview } from './course-review';
 import { MATERIALS_TITLE } from './course-workspace-copy';
 import { CourseWorkspaceHeader } from './course-workspace-header';
 import { useAccount } from '@/components/account/account-provider';
 import { usePracticeAccess } from './use-practice-access';
-import type { CourseDelivery } from '@/lib/courses/schema';
+import type { CourseDayDelivery, CourseIndex } from '@/lib/courses/schema';
+
+const CourseReview = dynamic(() => import('./course-review').then((module) => module.CourseReview));
+const CourseHeader = dynamic(() => import('./course-header').then((module) => module.CourseHeader));
+const TrackPath = dynamic(() => import('./course-navigation').then((module) => module.TrackPath));
+const JavaScriptMonths = dynamic(() =>
+  import('./course-navigation').then((module) => module.JavaScriptMonths),
+);
+const CoursePlan = dynamic(() => import('./course-plan').then((module) => module.CoursePlan));
 
 const EMPTY_PROGRESS = emptyCourseProgress();
 const SELECTED_DAY_KEY = 'selected-day-v3';
 const ACCESS_STATUSES = [401, 403, 503];
 
-// Old links point to a lesson with "#lesson-id". Read that id from the URL hash.
+// Old URLs may identify the lesson or an individual theory section by fragment.
 const subscribeHash = (notify: () => void) => {
   window.addEventListener('hashchange', notify);
   window.addEventListener('popstate', notify);
@@ -56,46 +60,18 @@ const readHash = () => {
   }
 };
 
-/**
- * The language that shows instead of the selected learning language when some text of
- * the course is missing. It comes from the same rule that picks the text, so the note
- * always names the language the learner really reads. Null when nothing is missing.
- */
-function contentFallbackLanguage(content: CourseDelivery, language: 'tg' | 'ru' | 'en') {
-  for (const lesson of content.lessons) {
-    const values = [
-      lesson.title,
-      lesson.summary,
-      ...lesson.sections.flatMap((part) => [part.title, part.body]),
-      ...lesson.questions.flatMap((question) => [
-        question.question,
-        question.answer,
-        ...question.options,
-      ]),
-      ...(lesson.practice
-        ? [lesson.practice.task, lesson.practice.hint, ...lesson.practice.criteria]
-        : []),
-    ];
-    for (const value of values) {
-      const shown = courseTextLanguage(value, language);
-      if (shown !== language) return shown;
-    }
-  }
-  return null;
-}
-
 /** Downloadable files attached to the course. One closed line until the learner opens it. */
-function CourseMaterials({ content }: { content: CourseDelivery }) {
+function CourseMaterials({ files }: { files: CourseIndex['files'] }) {
   const language = useLearningStore((state) => state.language);
-  if (!content.files.length) return null;
+  if (!files.length) return null;
   return (
     <details className="course-materials mt-5 rounded-xl border border-border bg-card">
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2.5 text-[15px] font-medium">
         <FileText size={16} aria-hidden="true" />
-        {MATERIALS_TITLE[language]} · {content.files.length}
+        {MATERIALS_TITLE[language]} · {files.length}
       </summary>
       <ul className="grid gap-2 border-t border-border px-4 py-3">
-        {content.files.map((file, index) => {
+        {files.map((file, index) => {
           const extension = file.title.match(/\.([a-z0-9]{1,8})$/i)?.[1];
           return (
             <li key={file.id}>
@@ -166,43 +142,44 @@ function CourseAccessGate({
 export function CourseWorkspace({
   courseId,
   section,
-  initialContent,
+  initialWorkspace,
   day: requestedDay,
 }: {
   courseId: ImportedCourseId;
   section: string;
-  initialContent?: CourseDelivery;
+  initialWorkspace?: CourseWorkspaceDelivery;
   day?: number;
 }) {
   const state = useLearningStore();
   const copy = COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
   const progress = state.courses[courseId] || EMPTY_PROGRESS;
-  const legacyLessonId = useSyncExternalStore(subscribeHash, readHash, () => '');
+  const lessonFragment = useSyncExternalStore(subscribeHash, readHash, () => '');
   const requiredTier = courseAccessTier(courseId);
   const account = useAccount();
   const practiceAccess = usePracticeAccess();
-  const userId = account.user?.id ?? null;
-  const accountKey = account.configured ? (account.loading ? 'loading' : userId ?? 'guest') : 'offline';
-  const includePractice = practiceAccess === 'open';
-  const requestKey = `${courseId}:${accountKey}:${includePractice ? 'practice' : 'lesson'}`;
-  const [loaded, setLoaded] = useState<{ key: string; content: CourseDelivery } | null>(null);
-  const [publicLoaded, setPublicLoaded] = useState<{ courseId: string; content: CourseDelivery } | null>(null);
+  const publicCourse = requiredTier === 'starter';
+  const userId = publicCourse ? null : account.user?.id ?? null;
+  const accountLoading = !publicCourse && account.loading;
+  const accountKey = publicCourse ? 'public' : accountLoading ? 'loading' : userId ?? 'guest';
+  const ownerKey = `${courseId}:${accountKey}`;
+  const [previousOwner, setPreviousOwner] = useState(ownerKey);
+  const [loadedIndex, setLoadedIndex] = useState<CourseIndex | null>(null);
+  const [loadedDay, setLoadedDay] = useState<{ key: string; selected: CourseDayDelivery } | null>(null);
   const [failure, setFailure] = useState<{ key: string; status: number | null } | null>(null);
   const [retry, setRetry] = useState(0);
-  if (loaded && loaded.key !== requestKey) setLoaded(null);
-  if (failure && failure.key !== requestKey) setFailure(null);
-  const publicContent = requiredTier === 'starter'
-    ? initialContent ?? (publicLoaded?.courseId === courseId ? publicLoaded.content : null)
-    : null;
-  // Owner mismatch hides private material during render, before effect cleanup runs.
-  const content = loaded?.key === requestKey && !account.loading ? loaded.content : publicContent;
-  const activeFailure = failure?.key === requestKey ? failure : null;
-  const error = Boolean(activeFailure && !publicContent);
-  const accessStatus = activeFailure?.status ?? null;
-  const deliveredPracticeAccess = includePractice
-    ? loaded?.key === requestKey && !account.loading ? 'open' : activeFailure ? 'locked' : 'loading'
-    : practiceAccess;
+  if (previousOwner !== ownerKey) {
+    setPreviousOwner(ownerKey);
+    setLoadedIndex(null);
+    setLoadedDay(null);
+    setFailure(null);
+  }
+
+  const readyForContent = !accountLoading && previousOwner === ownerKey;
+  const workspace = publicCourse ? initialWorkspace : undefined;
+  const index = readyForContent ? workspace?.index ?? loadedIndex : null;
+  const reviewPage = section === 'revision' || section === 'weak-topics';
+  const includePractice = practiceAccess === 'open' && (section === 'home' || section === 'practice');
 
   // Opening a course page makes it the selected course and closes side panels.
   const { selectedCourse, courseChosen, chooseCourse } = state;
@@ -212,35 +189,11 @@ export function CourseWorkspace({
     useAppStore.setState({ sidebarOpen: false, tutorDrawerOpen: false, tutorQuestion: null });
   }, [courseId, selectedCourse, courseChosen, chooseCourse]);
 
-  // Free SSR never contains paid tasks. Enrichment is an authenticated, owner-bound request.
-  useEffect(() => {
-    if (account.loading && requiredTier !== 'starter') return;
-    if (requiredTier === 'starter' && initialContent && !includePractice) return;
-    const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
-    fetchCourseContent(courseId, requiredTier, signal, { includePractice, expectedUserId: userId })
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        if ('content' in result) {
-          if (requiredTier === 'starter' && !includePractice)
-            setPublicLoaded({ courseId, content: result.content });
-          else setLoaded({ key: requestKey, content: result.content });
-          setFailure(null);
-          return;
-        }
-        setFailure({ key: requestKey, status: ACCESS_STATUSES.includes(result.status) ? result.status : null });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailure({ key: requestKey, status: null });
-      });
-    return () => controller.abort();
-  }, [courseId, retry, initialContent, requiredTier, includePractice, userId, account.loading, requestKey]);
-
-  const plan = courseMonthPlan(content?.lessons || []);
+  const plan = index?.plan ?? [];
   const statuses = courseDayProgress(
     plan,
     progress.completedTopics,
-    // The optional paid practice is not a prerequisite for a submitted day.
+    // A submitted day remains complete even if practice was unavailable at submission.
     [
       ...progress.completedPractice,
       ...plan
@@ -263,24 +216,68 @@ export function CourseWorkspace({
   const remembered = blockingCourseDay(plan, rememberedDay, progress.confirmedDays)
     ? undefined
     : statuses.days.find((entry) => entry.day === rememberedDay);
-  const legacyTarget = legacyLessonId.replace(/-section-\d+$/, '');
-  const legacyLesson = requestedDay === undefined && legacyTarget
-    ? content?.lessons.find(({ id }) => id === legacyTarget)
-    : undefined;
-  const legacyDay = legacyLesson ? plan.find(({ lesson }) => lesson.id === legacyLesson.id)?.day : undefined;
+  const fragmentLessonId = lessonFragment.replace(/-section-\d+$/, '');
+  const legacyDay = plan.find((entry) => entry.lesson.id === lessonFragment)?.day
+    ?? plan.find((entry) => entry.lesson.id === fragmentLessonId)?.day;
   const day = requestedDay ?? legacyDay ?? remembered?.day ?? statuses.current?.day ?? plan.at(-1)?.day ?? 1;
-  // Old fragment-only links also open unscheduled reference lessons.
-  const lesson = legacyLesson ?? plan.find((item) => item.day === day)?.lesson;
-
   const saveCourseDraft = state.saveCourseDraft;
   const lockedDay = Boolean(blockingCourseDay(plan, day, progress.confirmedDays));
+  const references = index?.referenceIds;
+  const referenceId = references?.includes(lessonFragment) ? lessonFragment
+    : references?.includes(fragmentLessonId) ? fragmentLessonId : undefined;
+  const plannedLesson = plan.find((item) => item.day === day)?.lesson;
+  const initialDay = workspace?.selected;
+  const dayKey = `${ownerKey}:${day}:${referenceId ?? ''}:${includePractice}`;
+  const selected = readyForContent && loadedDay?.key === dayKey ? loadedDay.selected
+    : !referenceId && initialDay?.day === day ? initialDay : null;
+  const lesson = selected?.lesson;
+  const missingPractice = Boolean(includePractice && lesson?.practiceAvailable && !lesson.practice);
+  const needsDay = Boolean(
+    index && section !== 'plan' && !reviewPage && !lockedDay &&
+    (state.ready || requestedDay !== undefined) && plannedLesson && (!lesson || missingPractice),
+  );
+  const requestKey = !readyForContent ? null : !index ? `${ownerKey}:index` : needsDay ? dayKey : null;
+  const activeFailure = failure?.key === requestKey ? failure : null;
+  const error = Boolean(activeFailure && !lesson);
+  const accessStatus = activeFailure?.status ?? null;
+  const deliveredPracticeAccess = missingPractice ? activeFailure ? 'locked' : 'loading' : practiceAccess;
+
+  useEffect(() => {
+    if (requestKey === null) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
+    const options = { expectedUserId: userId };
+    const request = async () => {
+      const { fetchCourseDay, fetchCourseIndex } = await import('@/lib/courses/fetch-course');
+      signal.throwIfAborted();
+      if (requestKey.endsWith(':index')) return fetchCourseIndex(courseId, requiredTier, signal, options);
+      return fetchCourseDay(courseId, requiredTier, signal, day, { ...options, includePractice, lessonId: referenceId });
+    };
+    request().then((result) => {
+      if (controller.signal.aborted) return;
+      if ('index' in result) setLoadedIndex(result.index);
+      else if ('selected' in result) setLoadedDay({ key: requestKey, selected: result.selected });
+      else {
+        setFailure({ key: requestKey, status: ACCESS_STATUSES.includes(result.status) ? result.status : null });
+        return;
+      }
+      setFailure(null);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailure({ key: requestKey, status: null });
+    });
+    return () => controller.abort();
+  }, [requestKey, courseId, requiredTier, userId, day, includePractice, referenceId, retry]);
+
   useEffect(() => {
     const isValidDay = day >= 0 && day <= coursePublishedDays(courseId);
+    if (!index || !state.ready) return;
     if (!lockedDay && isValidDay && progress.drafts[SELECTED_DAY_KEY] !== String(day))
       saveCourseDraft(courseId, SELECTED_DAY_KEY, String(day));
-  }, [courseId, day, lockedDay, progress.drafts, saveCourseDraft]);
+  }, [courseId, day, index, lockedDay, progress.drafts, saveCourseDraft, state.ready]);
 
-  const fallbackLanguage = content ? contentFallbackLanguage(content, state.contentLanguage) : null;
+  const fallbackLanguage = lesson
+    ? courseFallbackLanguage([lesson], state.contentLanguage)
+    : index?.fallback[state.contentLanguage] ? 'ru' : null;
   const translationNotice = fallbackLanguage
     ? contentFallbackNotice(state.language, fallbackLanguage)
     : lessonTranslationNotice(state.language);
@@ -295,7 +292,6 @@ export function CourseWorkspace({
     revision: copy.revision,
     'weak-topics': copy.revision,
   };
-
   const labels = DAY_COPY[state.language];
   const backLink = ['answers', 'tests', 'interview'].includes(section)
     ? { href: courseSectionHref(courseId, 'home', day), label: labels.backToLesson }
@@ -304,26 +300,33 @@ export function CourseWorkspace({
         label: labels.backToPlan,
       };
 
-  function renderSection(content: CourseDelivery) {
+  function renderSection() {
     // Revision and weak topics are one page: everything worth repeating, in one list.
-    if (section === 'revision' || section === 'weak-topics') {
+    if (index && reviewPage) {
       return (
-        <CourseReview
-          courseId={courseId}
-          content={content}
-          progress={progress}
-          currentDay={statuses.current?.day ?? 1}
-        />
+        <Suspense fallback={<LoadingState label={copy.loading} />}>
+          <CourseReview
+            key={ownerKey}
+            courseId={courseId}
+            index={index}
+            tier={requiredTier}
+            userId={userId}
+            progress={progress}
+            currentDay={statuses.current?.day ?? 1}
+          />
+        </Suspense>
       );
     }
     if (section === 'plan') {
       return (
-        <CoursePlan
-          courseId={courseId}
-          days={statuses.days}
-          selectedDay={day}
-          progress={progress}
-        />
+        <Suspense fallback={<LoadingState label={copy.loading} />}>
+          <CoursePlan
+            courseId={courseId}
+            days={statuses.days}
+            selectedDay={day}
+            progress={progress}
+          />
+        </Suspense>
       );
     }
     return (
@@ -336,6 +339,7 @@ export function CourseWorkspace({
         lesson={lesson}
         progress={progress}
         practiceAccess={deliveredPracticeAccess}
+        loadingLesson={!lesson && (needsDay || !state.ready)}
       />
     );
   }
@@ -358,8 +362,8 @@ export function CourseWorkspace({
         <CourseWorkspaceHeader
           courseId={courseId}
           title={titles[section]}
-          totalDays={plan.length}
           backLink={backLink}
+          totalDays={plan.length}
           doneDays={doneDays}
         />
       )}
@@ -379,13 +383,13 @@ export function CourseWorkspace({
             setRetry((count) => count + 1);
           }}
         />
-      ) : !content ? (
+      ) : !index ? (
         <LoadingState label={copy.loading} />
       ) : (
         <>
-          {section === 'plan' && <CourseMaterials content={content} />}
-          {renderSection(content)}
-          {section === 'home' && <CourseMaterials content={content} />}
+          {section === 'plan' && <CourseMaterials files={index.files} />}
+          {renderSection()}
+          {section === 'home' && <CourseMaterials files={index.files} />}
         </>
       )}
     </section>

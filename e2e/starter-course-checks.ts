@@ -1,28 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamInterview, dayExamQuiz, isInterviewDay } from '../src/lib/courses/strict-attempt';
-
-// The base config runs an unconfigured production server in CI and an explicitly
-// offline development server locally. Only the latter opens practice without accounts.
-export const productionPracticeGate = process.env.PLAYWRIGHT_PROD_SERVER === 'true';
-
-export async function expectGuestPracticeGate(page: Page, courseId: string) {
-  const lock = page.locator('[data-practice-locked]');
-  await expect(lock).toBeVisible();
-  await expect(lock.locator('a[href="/plans"]')).toBeVisible();
-  await expect(page.locator('.monaco-editor, .written-practice, .function-practice')).toHaveCount(0);
-  const response = await page.request.get(`/api/courses/${courseId}?practice=1`);
-  expect([401, 503]).toContain(response.status());
-  const body = await response.json();
-  expect(['authentication_required', 'service_unavailable']).toContain(body.error);
-  expect(body).not.toHaveProperty('lessons');
-}
 
 export function checkStarterModules(rawCourse: unknown) {
   const course = courseContentSchema.parse(rawCourse);
   for (const [endDay, locale] of [[16, 'ru'], [23, 'tg'], [30, 'en']] as const) {
     if (!course.lessons.some(lesson => lesson.day === endDay)) continue;
-    test(`${course.courseId} days ${endDay - 6}–${endDay}: ${locale} lessons, feedback and ${productionPracticeGate ? 'guest practice gate' : 'offline independent work'}`, async ({ page }, testInfo) => {
+    test(`${course.courseId} days ${endDay - 6}–${endDay}: ${locale} lessons, feedback and guest independent work`, async ({ page }, testInfo) => {
       test.setTimeout(120000);
       const previous = course.lessons.filter(lesson => lesson.day! < endDay);
       await page.addInitScript(({ courseId, ids, days, locale }) => {
@@ -46,38 +30,27 @@ export function checkStarterModules(rawCourse: unknown) {
 
       const lesson = course.lessons.find(lesson => lesson.day === endDay)!;
       await page.goto(`/practice?course=${course.courseId}&day=${endDay}`);
-      if (productionPracticeGate) {
-        await expectGuestPracticeGate(page, course.courseId);
+      const answer = `My independent ${course.courseId} day ${endDay} draft identifies the requested outcome, one unresolved risk, a check and the next action. This is an incomplete written attempt; no real account settings or team outcomes have been verified.`;
+      await page.locator('.written-practice textarea').fill(answer);
+      await page.reload();
+      await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
+      const progress = await page.evaluate((id) => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses[id], course.courseId);
+      expect(progress.completedPractice).not.toContain(lesson.id);
+      expect(progress.confirmedDays).not.toContain(String(endDay));
+      if (endDay === 30) {
+        const panel = page.locator('.written-rubric-review');
+        await expect(panel.locator('fieldset')).toHaveCount(lesson.practice!.criteria.length);
+        for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
+        await panel.getByRole('textbox').fill('I identified the outcome and an unresolved risk. The draft still needs the checks required by the task. This is self-review only.');
+        await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
+        await expect(panel.getByRole('status')).toContainText('Self Reviewed');
         await page.reload();
-        await expectGuestPracticeGate(page, course.courseId);
-        const progress = await page.evaluate((id) => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses[id], course.courseId);
-        expect(progress.completedPractice).not.toContain(lesson.id);
-        expect(progress.confirmedDays).not.toContain(String(endDay));
-        expect(progress.drafts?.[lesson.id]).toBeUndefined();
-      } else {
-        // This branch exercises the documented offline editor, not a paid entitlement.
-        const answer = `My independent ${course.courseId} day ${endDay} draft identifies the requested outcome, one unresolved risk, a check and the next action. This is an incomplete written attempt; no real account settings or team outcomes have been verified.`;
-        await page.locator('.written-practice textarea').fill(answer);
-        await page.reload();
-        await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-        const progress = await page.evaluate((id) => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses[id], course.courseId);
-        expect(progress.completedPractice).not.toContain(lesson.id);
-        expect(progress.confirmedDays).not.toContain(String(endDay));
-        if (endDay === 30) {
-          const panel = page.locator('.written-rubric-review');
-          await expect(panel.locator('fieldset')).toHaveCount(lesson.practice!.criteria.length);
-          for (const field of await panel.locator('fieldset').all()) await field.getByRole('radio').nth(1).check();
-          await panel.getByRole('textbox').fill('I identified the outcome and an unresolved risk. The draft still needs the checks required by the task. This is self-review only.');
-          await panel.getByRole('button', { name: 'Сохранить Self Reviewed и продолжить' }).click();
-          await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-          await page.reload();
-          await expect(panel.getByRole('status')).toContainText('Self Reviewed');
-          const key = `written-review-v${lesson.practice!.rubric!.version}:${lesson.id}`;
-          const review = await page.evaluate(({ id, key }) => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses[id].drafts[key]), { id: course.courseId, key });
-          expect(review.method).toBe('Self Reviewed');
-          expect(review.verified).toBeUndefined();
-          await page.screenshot({ path: testInfo.outputPath(`${course.courseId}-capstone.png`), fullPage: true });
-        }
+        await expect(panel.getByRole('status')).toContainText('Self Reviewed');
+        const key = `written-review-v${lesson.practice!.rubric!.version}:${lesson.id}`;
+        const review = await page.evaluate(({ id, key }) => JSON.parse(JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses[id].drafts[key]), { id: course.courseId, key });
+        expect(review.method).toBe('Self Reviewed');
+        expect(review.verified).toBeUndefined();
+        await page.screenshot({ path: testInfo.outputPath(`${course.courseId}-capstone.png`), fullPage: true });
       }
 
       await page.goto(`/courses/${course.courseId}/home?day=${endDay}`);

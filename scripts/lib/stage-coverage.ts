@@ -2,7 +2,7 @@ import type {LearningStage,LearningTrack} from '@/content/courses/catalog';
 
 export const COVERAGE_STATUSES=['Missing','Planned','In Progress','Published','Verified'] as const;
 export type CoverageStatus=typeof COVERAGE_STATUSES[number];
-interface CourseAvailability {courseId:string;tier:string;publishedDays:number}
+interface CourseAvailability {courseId:string;learningStage:LearningStage;publishedDays:number}
 export interface StageCoverage {
   trackId:string;
   trackName:string;
@@ -20,7 +20,7 @@ export function buildStageCoverage(courses:CourseAvailability[],tracks:LearningT
   if(byId.size!==courses.length)throw new Error('Duplicate audited course');
   const seen=new Set<string>();
   const trackIds=new Set<string>();
-  const stages:LearningStage[]=['beginner','pro','expert'];
+  const stages:LearningStage[]=['beginner','advanced'];
   const rows:StageCoverage[]=[];
   for(const track of tracks){
     if(trackIds.has(track.id))throw new Error('Duplicate learning track: '+track.id);
@@ -32,8 +32,7 @@ export function buildStageCoverage(courses:CourseAvailability[],tracks:LearningT
         const course=byId.get(ref.course);
         if(!course)throw new Error('Unaudited track course: '+ref.course);
         if(seen.has(ref.course))throw new Error('Repeated track course: '+ref.course);
-        const expected=course.tier==='starter'?'beginner':course.tier;
-        if(expected!==stage)throw new Error('Course access tier contradicts stage: '+ref.course);
+        if(course.learningStage!==stage)throw new Error('Course level contradicts track stage: '+ref.course);
         if(!Number.isInteger(course.publishedDays)||course.publishedDays<1)throw new Error('Invalid published course days: '+ref.course);
         seen.add(ref.course);
         publishedDays+=course.publishedDays;

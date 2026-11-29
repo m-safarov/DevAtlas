@@ -9,7 +9,7 @@ import { switchLearningAccount } from '@/stores/learning-store';
 import { useAppStore } from '@/stores/app-store';
 import { dateKey } from '@/lib/learning';
 import { useLearningStore } from '@/stores/learning-store';
-import { getManualLocale, type InterfaceLocale } from '@/lib/locale';
+import { getManualLocale, type ActiveInterfaceLocale } from '@/lib/locale';
 
 export interface AccountProfile {
   displayName: string;
@@ -45,7 +45,7 @@ export function AccountProvider({
   initialLocale = 'ru',
 }: {
   children: React.ReactNode;
-  initialLocale?: InterfaceLocale;
+  initialLocale?: ActiveInterfaceLocale;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true),
@@ -252,7 +252,9 @@ export function AccountProvider({
     const client = getSupabaseBrowserClient(),
       active = currentSession.current;
     const trimmed = name.trim();
-    if (!client || !active || trimmed.length < 2 || trimmed.length > 60)
+    if (!client || !active || active.user.id !== session?.user.id)
+      throw new Error('Не удалось сохранить профиль. Попробуйте ещё раз.');
+    if (trimmed.length < 2 || trimmed.length > 60)
       throw new Error('Имя должно содержать от 2 до 60 символов.');
     const path = avatarPath === undefined ? profile?.avatarPath || null : avatarPath;
     if (path && !path.startsWith(active.user.id + '/')) throw new Error('Недопустимое фото.');
@@ -271,8 +273,12 @@ export function AccountProvider({
     }
     let avatarUrl = path === profile.avatarPath ? profile.avatarUrl : null;
     if (path && !avatarUrl) {
-      const signed = await client.storage.from('react-mentor-avatars').createSignedUrl(path, 3600);
-      avatarUrl = signed.data?.signedUrl ?? null;
+      // The profile has already been saved. A signing failure only affects its preview.
+      const signed = await client.storage
+        .from('react-mentor-avatars')
+        .createSignedUrl(path, 3600)
+        .catch(() => null);
+      avatarUrl = signed?.data?.signedUrl ?? null;
     }
     if (run === generation.current && currentSession.current?.user.id === active.user.id) {
       setProfile({ displayName: trimmed, avatarPath: path, avatarUrl });

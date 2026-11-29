@@ -2,7 +2,6 @@ import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-libr
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyProgress } from '@/lib/account/progress';
 import type { CourseLesson } from '@/lib/courses/schema';
-import { practiceAccessFromStatus, practiceOpenForTier } from '@/lib/billing/practice-access';
 import { courseDayReady } from '@/lib/courses/plan';
 import { useLearningStore } from '@/stores/learning-store';
 
@@ -17,8 +16,8 @@ vi.mock('@/components/learning/code-editor', () => ({
   CodeEditor: ({ label }: { label: string }) => <textarea aria-label={label} data-editor />,
 }));
 
-import { PracticeStep } from '@/components/courses/lesson-flow-steps';
-import { usePracticeAccess } from '@/components/courses/use-practice-access';
+import { PracticeStep } from '@/components/courses/lesson-practice-step';
+import { usePlanAccess, usePracticeAccess } from '@/components/courses/use-practice-access';
 
 const text = (ru: string) => ({ ru, tg: ru, en: ru });
 const lesson: CourseLesson = {
@@ -51,50 +50,43 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('practice lock card', () => {
-  it('locked: shows the lock, the Pro badge and the plans link, and renders no task or editor', () => {
+  it('shows an unavailable message when practice has failed to load', () => {
     const { container } = render(
       <PracticeStep courseId="html" lesson={lesson} practiced={false} access="locked" />,
     );
-    expect(
-      screen.getByRole('heading', { name: 'Практика доступна в тарифе Pro' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Pro')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Посмотреть тарифы' })).toHaveAttribute(
-      'href',
-      '/plans',
-    );
-    // Not hidden with CSS: the task, editor, solution and check button are not in the DOM.
+    expect(screen.getByRole('alert')).toHaveTextContent('Не удалось загрузить практику');
+    expect(screen.queryByRole('link', { name: 'Посмотреть тарифы' })).toBeNull();
     expect(screen.queryByText('Секретное задание')).toBeNull();
     expect(container.querySelector('[data-editor], textarea, details.solution')).toBeNull();
     expect(screen.queryByRole('button', { name: /Проверить|Отметить/ })).toBeNull();
   });
 
-  it('loading: shows a busy status, never the lock, so a paying learner sees no flash', () => {
+  it('shows a busy status while practice loads', () => {
     render(<PracticeStep courseId="html" lesson={lesson} practiced={false} access="loading" />);
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByText('Проверяем доступ к практике…')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: /тарифе Pro/ })).toBeNull();
+    expect(screen.getByText('Загружаем практику…')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByText('Секретное задание')).toBeNull();
   });
 
-  it('open: Pro and Ultra get the task and the editor', () => {
+  it('renders the task and editor when practice is loaded', () => {
     const { container } = render(
       <PracticeStep courseId="html" lesson={lesson} practiced={false} access="open" />,
     );
     expect(screen.getByText('Секретное задание')).toBeInTheDocument();
     expect(container.querySelector('[data-editor]')).not.toBeNull();
-    expect(screen.queryByRole('heading', { name: /тарифе Pro/ })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 
 describe('practice access rules', () => {
-  it('follows FEATURE_PLAN.practiceTasks: Start is locked, Pro and Ultra (expert) are open', () => {
-    expect(practiceOpenForTier('starter')).toBe(false);
-    expect(practiceOpenForTier('pro')).toBe(true);
-    expect(practiceOpenForTier('expert')).toBe(true);
-    expect(practiceAccessFromStatus(null)).toBe('locked');
-    expect(practiceAccessFromStatus({ membership: { tier: 'pro', active: false } })).toBe('locked');
-    expect(practiceAccessFromStatus({ membership: { tier: 'expert', active: true } })).toBe('open');
+  it('opens practice immediately without billing for guests and signed-in learners', () => {
+    expect(renderHook(() => usePracticeAccess()).result.current).toBe('open');
+    account.value = { configured: true, loading: true, user: null };
+    expect(renderHook(() => usePracticeAccess()).result.current).toBe('open');
+    account.value = { configured: true, loading: false, user: { id: 'start-user' } };
+    expect(renderHook(() => usePracticeAccess()).result.current).toBe('open');
+    expect(billing.fetch).not.toHaveBeenCalled();
   });
 
   it('a locked practice does not block finishing the day', () => {
@@ -104,12 +96,12 @@ describe('practice access rules', () => {
     expect(courseDayReady(item, [], [], false)).toBe(false);
   });
 
-  it('guest is locked, accounts off is open, a database plan decides after loading', async () => {
-    expect(renderHook(() => usePracticeAccess()).result.current).toBe('locked');
+  it('still reads the billing plan for paid features', async () => {
+    expect(renderHook(() => usePlanAccess('aiTutor')).result.current).toBe('locked');
     account.value = { configured: false, loading: false, user: null };
-    expect(renderHook(() => usePracticeAccess()).result.current).toBe('open');
+    expect(renderHook(() => usePlanAccess('aiTutor')).result.current).toBe('open');
     account.value = { configured: true, loading: true, user: null };
-    expect(renderHook(() => usePracticeAccess()).result.current).toBe('loading');
+    expect(renderHook(() => usePlanAccess('aiTutor')).result.current).toBe('loading');
 
     let answer: (value: unknown) => void = () => undefined;
     billing.fetch.mockReturnValue(
@@ -118,14 +110,14 @@ describe('practice access rules', () => {
       }),
     );
     account.value = { configured: true, loading: false, user: { id: 'pro-user' } };
-    const pro = renderHook(() => usePracticeAccess());
+    const pro = renderHook(() => usePlanAccess('aiTutor'));
     expect(pro.result.current).toBe('loading');
     await act(async () => answer({ membership: { tier: 'pro', active: true } }));
     expect(pro.result.current).toBe('open');
 
     billing.fetch.mockResolvedValue({ membership: null });
     account.value = { configured: true, loading: false, user: { id: 'start-user' } };
-    const start = renderHook(() => usePracticeAccess());
+    const start = renderHook(() => usePlanAccess('aiTutor'));
     await waitFor(() => expect(start.result.current).toBe('locked'));
   });
 });

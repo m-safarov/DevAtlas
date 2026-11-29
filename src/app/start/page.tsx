@@ -6,7 +6,7 @@ import { publicPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
-  const intro = START_HERE_INTRO[locale === 'es' ? 'en' : locale];
+  const intro = START_HERE_INTRO[locale];
   return publicPageMetadata(locale, pageTitle('start', locale), intro, '/start');
 }
 export default function StartPage() {

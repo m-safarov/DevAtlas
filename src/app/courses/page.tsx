@@ -1,5 +1,6 @@
 import { PageTransition } from '@/components/layout/page-transition';
 import { CourseCatalog } from '@/components/courses/course-catalog';
+import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
 import { pageTitle } from '@/lib/page-titles';
 import { PUBLIC_COPY } from '@/lib/public-copy';
 import { getRequestLocale } from '@/lib/request-locale';
@@ -17,7 +18,7 @@ export async function generateMetadata() {
 export default function CoursesPage() {
   return (
     <PageTransition>
-      <CourseCatalog />
+      <CourseCatalog statuses={catalogCourseStatuses()} />
     </PageTransition>
   );
 }

@@ -28,7 +28,7 @@ describe('complete source-backed course audits',()=>{
         ready: lessons.length > 0,
         lessons: lessons.filter((lesson) => lesson.day !== undefined).length || lessons.length,
         files: files.length,
-        accessTier: course.accessTier ?? 'starter',
+        accessTier: 'starter',
       };
     }));
 
@@ -46,6 +46,7 @@ describe('complete source-backed course audits',()=>{
     expect(rows.find(row=>row.courseId==='nextjs')).toMatchObject({publishedDays:20});
     for(const row of rows){
       expect(row.publishedDays).toBe(COURSE_CATALOG.find(course=>course.id===row.courseId)?.publishedDays);
+      expect(row.requiredAccessTier).toBe('starter');
       expect(row.practices,row.courseId).toBeGreaterThan(0);
       expect(row.totalQuestions,row.courseId).toBeGreaterThan(0);
       expect(row.staleHits,row.courseId).toEqual([]);
@@ -101,6 +102,7 @@ describe('complete source-backed course audits',()=>{
     const output=execFileSync(process.execPath,[path.join(process.cwd(),'scripts/track-coverage-report.mjs')],{encoding:'utf8',timeout:30000});
     const total=COURSE_CATALOG.reduce((sum,course)=>sum+(course.publishedDays??0),0);
     expect(output).not.toContain('file missing');
+    expect(output).toContain('| Track | Beginner | Advanced |');
     expect(output).toContain('react: 60d');
     expect(output).toContain('nextjs: 20d');
     expect(output).toContain(`Courses audited: ${COURSE_CATALOG.length}/${COURSE_CATALOG.length}`);

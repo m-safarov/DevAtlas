@@ -6,8 +6,7 @@ import { EXTRA_TOPICS, EXTRA_QUESTIONS } from './supplemental';
 import { reactTopicSections } from './supplemental-react';
 import { REACT_INTRO } from './react-intro';
 import { withReactConcept } from './react-concepts';
-import { contentLocaleFor, type InterfaceLocale } from '@/lib/locale';
-import { tr } from '@/lib/translate';
+export { topicTitle } from '@/lib/react-topic-title';
 
 export interface LearningTopic {
   id: string;
@@ -366,7 +365,4 @@ export function getTopic(id: string) {
 }
 export function questionsForTopic(id: string) {
   return ALL_QUESTIONS.filter((question) => question.topicId === id);
-}
-export function topicTitle(topic: LearningTopic, language: InterfaceLocale) {
-  return language === 'ru' ? topic.titleRu : tr(topic.title, contentLocaleFor(language));
 }

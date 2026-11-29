@@ -9,20 +9,35 @@ import { text, type LocalizedText } from './localized-text';
 // names are translated explicitly; they never silently fall back to English.
 const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
   'javascript-pro': text(
-    'JavaScript · Pro',
-    'JavaScript · Pro',
-    'JavaScript · Pro',
-    'JavaScript · Pro',
+    'JavaScript · Продвинутый',
+    'Advanced JavaScript',
+    'JavaScript · Пешрафта',
+    'JavaScript avanzado',
   ),
-  'backend-pro': text('Бэкенд · Pro', 'Backend · Pro', 'Бэкенд · Pro', 'Backend · Pro'),
+  'backend-pro': text(
+    'Бэкенд · Продвинутый',
+    'Advanced Backend',
+    'Барномасозии серверӣ · Пешрафта',
+    'Backend avanzado',
+  ),
   'architecture-expert': text(
-    'Архитектура · Expert',
-    'Architecture · Expert',
-    'Меъмории система · Expert',
-    'Arquitectura · Expert',
+    'Архитектура ПО · Продвинутый',
+    'Advanced Software Architecture',
+    'Меъмории нармафзор · Пешрафта',
+    'Arquitectura de software avanzada',
   ),
-  'ux-pro': text('UX-дизайн · Pro', 'UX Design · Pro', 'Тарроҳии UX · Pro', 'Diseño UX · Pro'),
-  'business-pro': text('Бизнес · Pro', 'Business · Pro', 'Бизнес · Pro', 'Negocios · Pro'),
+  'ux-pro': text(
+    'UX-дизайн · Продвинутый',
+    'Advanced UX Design',
+    'Тарроҳии UX · Пешрафта',
+    'Diseño UX avanzado',
+  ),
+  'business-pro': text(
+    'Бизнес · Продвинутый',
+    'Advanced Business',
+    'Соҳибкорӣ · Пешрафта',
+    'Negocios avanzados',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',

@@ -2,31 +2,46 @@ import { isCourseId } from '@/lib/courses/ids';
 import { loadCourseContent } from '@/lib/courses/content';
 import { courseAccessTier } from '@/lib/courses/access';
 import { authorizeCourseContent } from '@/lib/courses/access-server';
-import { publicCourseContent } from '@/lib/courses/delivery';
-import { featurePlanDenial } from '@/lib/practice/plan-access';
+import { courseDayDelivery, courseIndex, publicCourseContent } from '@/lib/courses/delivery';
 
 export async function GET(request: Request, { params }: { params: Promise<{ courseId: string }> }) {
   const { courseId } = await params;
+  const privateHeaders = { 'Cache-Control': 'private, no-store' };
   if (!isCourseId(courseId) || courseId === 'react')
-    return Response.json({ error: 'Course not found' }, { status: 404 });
+    return Response.json({ error: 'Course not found' }, { status: 404, headers: privateHeaders });
   const access = await authorizeCourseContent(request, courseId);
   if (!access.allowed) return access.response;
-  const includePractice = new URL(request.url).searchParams.get('practice') === '1';
-  if (includePractice) {
-    const denied = await featurePlanDenial(request, 'practiceTasks');
-    if (denied) return denied;
-  }
-  // Only load premium source after authorization. Paid responses must never enter shared caches.
+  const query = new URL(request.url).searchParams;
+  const includePractice = query.get('practice') === '1';
+  const dayParam = query.get('day');
+  const referenceId = query.get('lesson');
+  const day = dayParam === null ? undefined : Number(dayParam);
+  if (
+    (dayParam !== null &&
+      (!/^[1-9]\d*$/.test(dayParam) || !Number.isSafeInteger(day) || query.getAll('day').length > 1)) ||
+    (referenceId !== null &&
+      (day === undefined || !/^[a-z0-9][a-z0-9_-]{0,119}$/.test(referenceId) ||
+        query.getAll('lesson').length > 1))
+  )
+    return Response.json({ error: 'invalid_course_day' }, { status: 400, headers: privateHeaders });
+  // Authorize the course before loading either delivery format.
   const content = await loadCourseContent(courseId).catch(() => null);
   if (!content)
     return Response.json({ error: 'course_unavailable' }, {
       status: 503,
-      headers: { 'Cache-Control': 'private, no-store' },
+      headers: privateHeaders,
     });
-  return Response.json(includePractice ? content : publicCourseContent(content), {
-    headers: {
-      'Cache-Control':
-        !includePractice && courseAccessTier(courseId) === 'starter' ? 'public, max-age=60' : 'private, no-store',
-    },
-  });
+  const headers = {
+    'Cache-Control':
+      !includePractice && courseAccessTier(courseId) === 'starter' ? 'public, max-age=60' : 'private, no-store',
+  };
+  if (day !== undefined) {
+    const selected = courseDayDelivery(content, day, includePractice, referenceId ?? undefined);
+    return selected
+      ? Response.json(selected, { headers })
+      : Response.json({ error: 'course_day_not_found' }, { status: 404, headers: privateHeaders });
+  }
+  if (query.get('view') === 'index')
+    return Response.json(courseIndex(content), { headers });
+  return Response.json(includePractice ? content : publicCourseContent(content), { headers });
 }

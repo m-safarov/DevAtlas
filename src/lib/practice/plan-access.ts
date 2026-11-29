@@ -11,16 +11,6 @@ function deny(error: string, status: number, feature: PlanFeature) {
   );
 }
 
-/**
- * Server check for practice routes (submit, graded assessment). Returns a response to send
- * when the caller's plan does not include practice, or null when the request may continue.
- * The plan is read from the database with the caller's own token, never from the body.
- * Without Supabase there are no accounts and no plans to sell, so practice stays open.
- */
-export async function practicePlanDenial(request: Request): Promise<Response | null> {
-  return featurePlanDenial(request, 'practiceTasks');
-}
-
 export type FeaturePlanAccessResult =
   | { denial: Response; userId?: never; isPrivileged?: never }
   | { denial: null; userId: string | null; isPrivileged: boolean };
@@ -53,12 +43,4 @@ export async function featurePlanAccess(
   } catch {
     return { denial: deny('service_unavailable', 503, feature) };
   }
-}
-
-export async function featurePlanDenial(
-  request: Request,
-  feature: PlanFeature,
-): Promise<Response | null> {
-  const result = await featurePlanAccess(request, feature);
-  return result.denial;
 }

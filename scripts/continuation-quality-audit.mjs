@@ -31,7 +31,7 @@ for(const meta of api.COURSE_CATALOG){
     sourceMissing:day.topics.some(t=>!t.source.trim()),
    };
   }));
-  rows.push({courseId:'react',tier:meta.accessTier??'starter',model:'React topics grouped by actual two-month plan; string dictionaries and legacy explanatory feedback',publishedDays:days.length,catalogDays:meta.publishedDays,
+  rows.push({courseId:'react',learningStage:meta.learningStage??'beginner',model:'React topics grouped by actual two-month plan; string dictionaries and legacy explanatory feedback',publishedDays:days.length,catalogDays:meta.publishedDays,
    daysWithFewerThan4Sections:days.filter(d=>d.sections<4).map(d=>d.day),daysWithFewerThan3Questions:days.filter(d=>d.questions<3).map(d=>d.day),
    daysWithMissingLinkedHints:null,daysWithEmptyExplanationFields:days.filter(d=>d.feedbackMissing).map(d=>d.day),daysWithoutPractice:days.filter(d=>d.practiceMissing).map(d=>d.day),
    missingTranslations:null,translationFallbackCandidates:days.filter(d=>d.untranslatedBodyCandidates).map(d=>({day:d.day,sections:d.untranslatedBodyCandidates})),
@@ -62,7 +62,7 @@ for(const meta of api.COURSE_CATALOG){
  const longest=qs.filter(q=>q.options[q.correctIndex].ru.length===Math.max(...q.options.map(o=>o.ru.length))).length;
  const duplicateSolutions=new Map();
  for(const {day,lesson} of plan){const sol=lesson.practice?.solution.trim();if(sol&&sol.length>30)duplicateSolutions.set(sol,[...(duplicateSolutions.get(sol)??[]),day]);}
- rows.push({courseId:meta.id,tier:meta.accessTier??'starter',model:'Imported course through loadCourseContent + courseMonthPlan',publishedDays:plan.length,catalogDays:meta.publishedDays,libraryLessons:course.lessons.length-plan.length,
+ rows.push({courseId:meta.id,learningStage:meta.learningStage??'beginner',model:'Imported course through loadCourseContent + courseMonthPlan',publishedDays:plan.length,catalogDays:meta.publishedDays,libraryLessons:course.lessons.length-plan.length,
   daysWithFewerThan4Sections:days.filter(d=>d.sections<4).map(d=>d.day),daysWithFewerThan3Questions:days.filter(d=>d.questions<3).map(d=>d.day),
   daysWithMissingLinkedHints:days.filter(d=>d.missingLinkedHintIds.length).map(d=>({day:d.day,questionIds:d.missingLinkedHintIds})),
   daysWithoutPractice:days.filter(d=>d.practiceMissing).map(d=>d.day),
@@ -98,7 +98,7 @@ const lines=['# DevAtlas continuation audit — 17 November 2026','',
  '- Four sections and three questions are the current minimum authored-day structural contract, not a definition of full delivery. Approved strict delivery also calls for meaningful assessment/retry variants, 5–10 checks where appropriate, projects, source/version/license evidence and honest review methods. Do not duplicate questions or pad prose to reach counts.',
  '- Empty React explanation fields are observed data, but the answer is still displayed by QuestionAnswer. This is a meaningful-feedback review candidate, not proof that the UI gives no feedback.',
  '- React and Next.js already have at least4 sections and3 questions on every scheduled day. Their old 2026-11-15 thin-theory handoff is stale. Inspect remaining independent-practice, translation, execution and assessment evidence instead of recreating finished additions.',
- '- The72 Missing stages are absent programs rather than gaps in existing lessons. Author them only against an accepted distinct stage syllabus, prerequisites, source scope and separate progress. A Coming Soon card is not a curriculum.',
+ `- The ${output.summary.missingStages} missing stages require curricula with an accepted stage syllabus, prerequisites, defined source scope and separate progress.`,
  '- A source URL is not proof of source review. Read authoritative primary sources, retain exact inspected URLs/version/license notes, create original RU/TG/EN text, and execute code in real suitable runtimes. Unavailable runtimes remain unverified.',
  '- The primary agent must review each completed course, return concrete findings to its owning agent, rerun relevant checks after fixes, and integrate only the reviewed course. A status report by the author is not independent review.',
  '', '## Boundaries', '', ...output.limits.map(v=>'- '+v),'',

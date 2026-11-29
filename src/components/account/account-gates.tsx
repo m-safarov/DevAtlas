@@ -30,10 +30,7 @@ export function FirstProfileScreen() {
     setBusy(true);
     setError('');
     try {
-      const { pathname, hash } = window.location;
       await account.saveProfile(name);
-      // The first-time setup button starts learning. Explicit profile and account links return there.
-      if (pathname === '/settings' && !hash) window.location.replace('/home');
     } catch (cause) {
       setError(accountErrorKey(cause, 'nameError'));
     } finally {

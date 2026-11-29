@@ -2,6 +2,9 @@ import { PageTransition } from '@/components/layout/page-transition';
 import { AnswersLibrary } from '@/components/learning/answers-library';
 import { titleMetadata } from '@/lib/page-titles';
 import { ReactDayAssessment } from '@/components/learning/react-day-assessment';
+import { reactAssessmentPlan } from '@/lib/courses/react-assessment-day';
+import { reactMonthDays } from '@/lib/react-plan';
+import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
 import {
   ANSWER_COUNT,
   ANSWER_PROGRESS_IDS,
@@ -20,12 +23,22 @@ export default async function AnswersPage({
 }) {
   const params = await searchParams;
   const day = Number(params.day);
-  if (typeof params.day === 'string' && Number.isInteger(day) && day >= 1 && day <= 30)
+  if (typeof params.day === 'string' && Number.isInteger(day) && day >= 1 && day <= 30) {
+    const month = Number(params.month) === 2 ? 2 : 1;
+    const entry = reactMonthDays(month).find((candidate) => candidate.day === day);
+    const { plan, topicIds } = reactAssessmentPlan(month, day);
     return (
       <PageTransition>
-        <ReactDayAssessment month={Number(params.month)} day={day} />
+        <ReactDayAssessment
+          month={month}
+          day={day}
+          plan={plan}
+          topicIds={topicIds}
+          studied={entry?.practiceOnly ? [] : (entry?.topics.map((topic) => topic.id) ?? [])}
+        />
       </PageTransition>
     );
+  }
   const source: AnswerSource = ['deep', 'quiz', 'interview'].includes(String(params.source))
     ? (params.source as AnswerSource)
     : 'all';
@@ -48,10 +61,12 @@ export default async function AnswersPage({
     (sum, topic) => sum + topic.questions.length,
     0,
   );
+  const pageTopics = topics.slice((page - 1) * 18, page * 18).map(answerSummary);
   return (
     <PageTransition>
       <AnswersLibrary
-        topics={topics.slice((page - 1) * 18, page * 18).map(answerSummary)}
+        topics={pageTopics}
+        translations={buildReactLessonTranslations([], [], pageTopics.flatMap(({ title, preview }) => [title, preview]))}
         source={source}
         group={group}
         query={query}

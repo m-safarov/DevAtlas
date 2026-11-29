@@ -1,5 +1,5 @@
 // @vitest-environment node
-import {beforeEach,expect,it,vi} from 'vitest';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 const mocks=vi.hoisted(()=>({user:vi.fn(),admin:vi.fn(),access:vi.fn(),rpc:vi.fn()}));
 vi.mock('@/lib/account/require-user',()=>({authenticatedUser:mocks.user}));
@@ -12,6 +12,7 @@ const html=JSON.parse(readFileSync('src/content/courses/html.json','utf8'));
 function body(){return {courseId:'html',lessonId:'html-day-01',version:1,variantId:bank.variants[0].id,attemptId:'11111111-1111-4111-8111-111111111111',answers:[],code:html.lessons[0].practice.solution};}
 function request(value:unknown,token?:string){return new Request('https://example.test/api/assessments',{method:'POST',headers:{'Content-Type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(value)});}
 beforeEach(()=>{vi.resetAllMocks();mocks.access.mockResolvedValue({allowed:true});mocks.user.mockResolvedValue({id:'actual-user'});mocks.admin.mockReturnValue({rpc:mocks.rpc});mocks.rpc.mockResolvedValue({error:null});});
+afterEach(()=>vi.unstubAllEnvs());
 it('serves a different retry variant without canonical keys',async()=>{
  const response=await GET(new Request('https://example.test/api/assessments?courseId=html&lessonId=html-day-01&excludeVariant=first-page-a'));
  expect(response.status).toBe(200);const data=await response.json();expect(data.variantId).toBe('first-page-b');expect(data.questions).toHaveLength(8);expect(JSON.stringify(data)).not.toContain('correctOption');
@@ -29,6 +30,7 @@ it('denies paid banks before loading or disclosing them',async()=>{
  expect((await GET(new Request('https://example.test/api/assessments?courseId=javascript-pro&lessonId=private'))).status).toBe(401);
 });
 it('does not mint durable attestation or XP for guest feedback',async()=>{
+ vi.stubEnv('NODE_ENV','production');
  const response=await POST(request(body()));expect(response.status).toBe(200);expect(await response.json()).toMatchObject({attestation:'local',persistence:'local',grade:{mastered:false}});expect(mocks.rpc).not.toHaveBeenCalled();
 });
 it('derives the assessment owner from authenticated identity, not the submitted payload',async()=>{

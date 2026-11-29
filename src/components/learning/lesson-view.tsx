@@ -2,28 +2,38 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Code2, BookOpen, MessageSquareText } from 'lucide-react';
-import { getTopic, questionsForTopic, topicTitle } from '@/content/course';
+import type { LearningQuestion, LearningTopic } from '@/content/course';
+import { localizedReactLessonTitle, translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
-import { tr } from '@/lib/translate';
 import { PageHeading } from './page-heading';
 import { QuestionAnswer } from './question-answer';
-export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?: number }) {
+export function LessonView({
+  topic,
+  questions,
+  translations,
+  reviewDay,
+}: {
+  topic: LearningTopic;
+  questions: LearningQuestion[];
+  translations: ReactLessonTranslations;
+  reviewDay?: number;
+}) {
   const state = useLearningStore();
   const copy = COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
+  const translate = (text: string) => translateReactLesson(translations, text, state.contentLanguage);
   const [tab, setTab] = useState('lesson');
   const [query, setQuery] = useState('');
-  const topic = getTopic(topicId)!;
-  const questions = questionsForTopic(topicId);
+  const topicId = topic.id;
   const filtered = questions.filter((question) =>
     question.question.toLowerCase().includes(query.toLowerCase()),
   );
   return (
     <>
       <PageHeading
-        title={topicTitle(topic, state.language)}
+        title={localizedReactLessonTitle(translations, topic, state.language)}
         subtitle={copy.month + ' ' + topic.month}
         back={reviewDay ? `/answers?month=${topic.month}&day=${reviewDay}` : `/plan/${topic.month}`}
         backLabel={reviewDay ? `${ui.answersInterview} · ${ui.day} ${reviewDay}` : copy.plan}
@@ -64,8 +74,8 @@ export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?
           <article className="panel lesson-article min-w-0 [overflow-wrap:anywhere]">
             {topic.explanation.map((section, index) => (
               <section key={index} lang={state.contentLanguage}>
-                <h2>{tr(section.title, state.contentLanguage)}</h2>
-                <p className="preserve-lines">{tr(section.text, state.contentLanguage)}</p>
+                <h2>{translate(section.title)}</h2>
+                <p className="preserve-lines">{translate(section.text)}</p>
               </section>
             ))}
             {topic.code.map((code, index) => (
@@ -89,7 +99,7 @@ export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?
                 {topic.flow.map((step, index) => (
                   <li key={index}>
                     <span>{index + 1}</span>
-                    <p lang={state.contentLanguage}>{tr(step, state.contentLanguage)}</p>
+                    <p lang={state.contentLanguage}>{translate(step)}</p>
                   </li>
                 ))}
               </ol>
@@ -136,10 +146,10 @@ export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?
                 <summary>
                   <span>{index + 1}</span>
                   <span lang={state.contentLanguage}>
-                    {tr(question.question, state.contentLanguage)}
+                    {translate(question.question)}
                   </span>
                 </summary>
-                <QuestionAnswer question={question} />
+                <QuestionAnswer question={question} translations={translations} />
               </details>
             ))}
           </div>
@@ -158,8 +168,8 @@ export function LessonView({ topicId, reviewDay }: { topicId: string; reviewDay?
           </p>
           <Link
             className="button primary"
+            href={`/practice?topic=${topicId}&month=${topic.month}${reviewDay ? `&reviewDay=${reviewDay}` : ''}`}
             prefetch={false}
-            href={`/practice?topic=${encodeURIComponent(topicId)}&month=${topic.month}${reviewDay ? '&reviewDay=' + reviewDay : ''}`}
           >
             {copy.practice}
             <ArrowRight size={17} />

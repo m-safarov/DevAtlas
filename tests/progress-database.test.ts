@@ -54,6 +54,26 @@ beforeEach(async () => {
 });
 afterAll(async () => { await db?.close(); });
 
+it('enforces profile ownership and MFA in the account migration', async () => {
+  const readProfile = () => db.query('select user_id,display_name from public.react_mentor_profiles');
+  const saveProfile = (id: string, name: string) => db.query(
+    'insert into public.react_mentor_profiles(user_id,display_name) values($1,$2) ' +
+      'on conflict(user_id) do update set display_name=excluded.display_name',
+    [id, name],
+  );
+  await saveProfile(A, 'Learner A');
+  await actor(B);
+  expect((await readProfile()).rows).toEqual([]);
+  await expect(saveProfile(A, 'Cross-account overwrite')).rejects.toMatchObject({ code: '42501' });
+  await db.exec(`reset role; insert into auth.mfa_factors values('${A}','verified');`);
+  await actor(A);
+  expect((await readProfile()).rows).toEqual([]);
+  await expect(saveProfile(A, 'Unverified update')).rejects.toMatchObject({ code: '42501' });
+  await actor(A, 'aal2');
+  await saveProfile(A, 'Verified update');
+  expect((await readProfile()).rows).toEqual([{ user_id: A, display_name: 'Verified update' }]);
+});
+
 describe('protected progress compare-and-swap', () => {
   it('rejects NULL on both creation and update without writing progress', async () => {
     await expect(save(null)).rejects.toMatchObject({ code: '22023' });

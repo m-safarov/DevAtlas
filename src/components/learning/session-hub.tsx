@@ -3,20 +3,21 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, Layers3, Workflow, ListChecks } from 'lucide-react';
 import { COPY } from '@/lib/i18n';
 import { useLearningStore } from '@/stores/learning-store';
-import { ALL_QUESTIONS, QUIZ_QUESTIONS } from '@/content/course';
+import type { ReactSessionCounts } from '@/lib/react-session-content';
 import { PageHeading } from './page-heading';
 export function SessionHub({
   mode,
+  counts,
   embedded = false,
 }: {
   mode: 'test' | 'interview' | 'learn';
+  counts: ReactSessionCounts;
   embedded?: boolean;
 }) {
   const state = useLearningStore();
   const copy = COPY[state.language];
   const path = mode === 'test' ? '/tests' : mode === 'interview' ? '/tests' : '/study';
   const title = mode === 'test' ? copy.tests : mode === 'interview' ? copy.interview : copy.learn;
-  const bank = mode === 'interview' ? ALL_QUESTIONS : QUIZ_QUESTIONS;
   const icons = [BookOpen, Layers3, Workflow];
   return (
     <>
@@ -36,7 +37,7 @@ export function SessionHub({
       <div className="section-heading">
         <h2>{copy.questionBank}</h2>
         <span>
-          {bank.length} {copy.questionsOf}
+          {counts.total} {copy.questionsOf}
         </span>
       </div>
       <div className="month-grid">
@@ -54,7 +55,7 @@ export function SessionHub({
               </span>
               <h2>{[copy.group1, copy.group2, copy.group3][index]}</h2>
               <p>
-                {bank.filter((question) => question.group === group).length} {copy.questionsOf}
+                {counts.groups[index]} {copy.questionsOf}
               </p>
               <span className="text-link">
                 {copy.open}

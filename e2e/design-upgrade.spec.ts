@@ -146,8 +146,7 @@ test('header menus support keyboard focus and changing the interface language',a
   await expect(language).toHaveAttribute('aria-controls','language-menu-options');
   const languages=page.locator('#language-menu-options');
   const languageItems=languages.getByRole('menuitemradio');
-  // English, Russian, Tajik and Spanish. Ukrainian, Japanese and Korean were removed.
-  await expect(languageItems).toHaveCount(4);
+  await expect(languageItems).toHaveText(['English EN','Русский RU','Тоҷикӣ TG']);
   // Opening the menu focuses the current language; Home moves to the first one.
   await expect(languages.getByRole('menuitemradio',{checked:true})).toBeFocused();
   await page.keyboard.press('Home');
@@ -277,13 +276,13 @@ test('sidebar navigation works when view transitions are unavailable',async({pag
   expect(errors).toEqual([]);
 });
 
-test('four interface languages fit key mobile pages',async({page},testInfo)=>{
+test('all three interface languages fit key mobile pages',async({page},testInfo)=>{
   test.skip(testInfo.project.name!=='mobile','Mobile-only locale layout coverage.');
   test.setTimeout(180000);
   const routes=['/','/login','/home','/courses','/practice','/settings','/plans','/community','/privacy','/terms'];
   const issues:Array<{locale:string;route:string;viewport:number;width:number}>=[];
   await page.goto('/');
-  for(const locale of ['ru','en','tg','es']) {
+  for(const locale of ['ru','en','tg']) {
     await page.context().addCookies([{name:'react-mentor-locale',value:locale,url:'http://127.0.0.1:3100'}]);
     await page.evaluate(language=>{
       const contentLanguage=language==='ru'?'ru':language==='tg'?'tg':'en';

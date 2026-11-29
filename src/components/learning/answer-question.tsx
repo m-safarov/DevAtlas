@@ -1,11 +1,9 @@
-'use client';
 import { useState } from 'react';
 import { CheckCircle2, Copy } from 'lucide-react';
-import type { AnswerQuestion, AnswerTopic, SourceAnswerQuestion } from '@/content/answers';
+import type { AnswerQuestion, SourceAnswerQuestion } from '@/content/answers';
 import { COPY } from '@/lib/i18n';
 import { COPY_CODE_ERROR } from '@/lib/learning-ui-copy';
 import type { ContentLocale, InterfaceLocale } from '@/lib/locale';
-import { tr } from '@/lib/translate';
 import { useLearningStore } from '@/stores/learning-store';
 import { ANSWER_READER_COPY } from './answer-reader-copy';
 
@@ -40,10 +38,11 @@ export function AnswerCodeBlock({ code, language }: { code: string; language: In
 export function ReadingQuestion({
   question,
   index,
+  translate,
 }: {
   question: AnswerQuestion;
   index: number;
-  topic: AnswerTopic;
+  translate: (text: string) => string;
 }) {
   const language = useLearningStore((state) => state.language);
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
@@ -53,7 +52,6 @@ export function ReadingQuestion({
   const markStudied = useLearningStore((state) => state.markStudied);
   const copy = COPY[language];
   const text = ANSWER_READER_COPY[language];
-  const translate = (value: string) => tr(value, contentLanguage);
 
   return (
     <details className="answer-reading-question" id={question.id} open={index === 0}>
@@ -63,7 +61,7 @@ export function ReadingQuestion({
         {learned && <CheckCircle2 size={17} aria-label={copy.learned} />}
       </summary>
       <div className="answer-reading-body" lang={contentLanguage}>
-        <AnswerContent question={question} language={language} contentLanguage={contentLanguage} />
+        <AnswerContent question={question} language={language} contentLanguage={contentLanguage} translate={translate} />
         {question.variants.map((variant) => (
           <section className="answer-variant" key={variant.id}>
             <h3>
@@ -74,6 +72,7 @@ export function ReadingQuestion({
               question={variant}
               language={language}
               contentLanguage={contentLanguage}
+              translate={translate}
             />
             {variant.topicExplanation.map((section, i) => (
               <section key={i}>
@@ -84,7 +83,7 @@ export function ReadingQuestion({
             {variant.topicCode.map((code, i) => (
               <AnswerCodeBlock key={i} code={code} language={language} />
             ))}
-            {variant.flow.length > 0 && <Flow steps={variant.flow} language={contentLanguage} />}
+            {variant.flow.length > 0 && <Flow steps={variant.flow} language={contentLanguage} translate={translate} />}
             <p className="source-line">
               {copy.source}: {variant.topicSources.join(' + ')} · {variant.topicSourceId} ·{' '}
               {variant.sourceId}
@@ -110,13 +109,14 @@ function AnswerContent({
   question,
   language,
   contentLanguage,
+  translate,
 }: {
   question: SourceAnswerQuestion;
   language: InterfaceLocale;
   contentLanguage: ContentLocale;
+  translate: (text: string) => string;
 }) {
   const copy = COPY[language];
-  const translate = (value: string) => tr(value, contentLanguage);
   return (
     <div className="answer-content-block">
       <h3>{copy.answer}</h3>
@@ -146,20 +146,28 @@ function AnswerContent({
       {question.diagrams.map((diagram, i) => (
         <section key={i}>
           <h3>{translate(diagram.title)}</h3>
-          <Flow steps={diagram.steps} language={contentLanguage} />
+          <Flow steps={diagram.steps} language={contentLanguage} translate={translate} />
         </section>
       ))}
     </div>
   );
 }
 /** Numbered steps of a process. */
-export function Flow({ steps, language }: { steps: string[]; language: ContentLocale }) {
+export function Flow({
+  steps,
+  language,
+  translate,
+}: {
+  steps: string[];
+  language: ContentLocale;
+  translate: (text: string) => string;
+}) {
   return (
     <ol className="flow-steps">
       {steps.map((step, index) => (
         <li key={index}>
           <span>{index + 1}</span>
-          <p lang={language}>{tr(step, language)}</p>
+          <p lang={language}>{translate(step)}</p>
         </li>
       ))}
     </ol>

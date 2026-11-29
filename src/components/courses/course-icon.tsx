@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import Image from 'next/image';
 import type { CourseId } from '@/lib/courses/ids';
 import { cn } from '@/lib/utils';
 
@@ -26,12 +25,14 @@ export function CourseIcon({
     ? ({ viewTransitionName: `course-logo-${courseId}` } as CSSProperties)
     : undefined;
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element -- Local SVGs need no image optimization runtime.
+    <img
       src={`/course-icons/${courseId}.svg`}
       alt=""
       width={size}
       height={size}
-      unoptimized
+      loading="lazy"
+      decoding="async"
       style={style}
       className={cn('shrink-0 rounded-xl', className)}
     />

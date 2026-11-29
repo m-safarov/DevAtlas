@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { courseContentSchema } from '@/lib/courses/schema';
 import { courseMonthPlan } from '@/lib/courses/plan';
-import { COURSE_CATALOG, LEARNING_TRACKS, coursePublishedDays } from '@/content/courses/catalog';
+import { COURSE_CATALOG, LEARNING_TRACKS, coursePublishedDays, courseTrack } from '@/content/courses/catalog';
 import type { CourseLesson } from '@/lib/courses/schema';
 
 const text = (value: string) => ({ tg: value, ru: value, en: value });
@@ -35,10 +35,9 @@ describe('long curricula beyond thirty days', () => {
 });
 
 describe('learning track coverage matrix', () => {
-  const stageOf = (tier?: string) => (tier === 'pro' ? 'pro' : tier === 'expert' ? 'expert' : 'beginner');
   it('reports the honest published state of every track and stage', () => {
     for (const track of LEARNING_TRACKS) {
-      const published = { beginner: 0, pro: 0, expert: 0 } as Record<'beginner' | 'pro' | 'expert', number>;
+      const published = { beginner: 0, advanced: 0 };
       for (const entry of track.courses) {
         const days = coursePublishedDays(entry.course);
         expect(days, track.id + '/' + entry.course).toBeGreaterThan(0);
@@ -51,12 +50,12 @@ describe('learning track coverage matrix', () => {
   });
   it('locks the currently published multi-stage tracks', () => {
     const expected = {
-      javascript: { beginner: true, pro: true, expert: false },
-      backend: { beginner: true, pro: true, expert: false },
-      ux: { beginner: true, pro: true, expert: false },
-      business: { beginner: true, pro: true, expert: false },
-      architecture: { beginner: false, pro: false, expert: true },
-    } as Record<string, Record<string, boolean>>;
+      javascript: { beginner: true, advanced: true },
+      backend: { beginner: true, advanced: true },
+      ux: { beginner: true, advanced: true },
+      business: { beginner: true, advanced: true },
+      architecture: { beginner: false, advanced: true },
+    };
     for (const [trackId, stages] of Object.entries(expected)) {
       const track = LEARNING_TRACKS.find(item => item.id === trackId)!;
       for (const [stage, present] of Object.entries(stages)) {
@@ -64,10 +63,12 @@ describe('learning track coverage matrix', () => {
       }
     }
   });
-  it('every stage course is reachable in the catalog with matching tier', () => {
+  it('keeps every catalog course reachable under its curriculum stage', () => {
     for (const course of COURSE_CATALOG) {
-      const stage = stageOf(course.accessTier);
-      if (stage !== 'beginner') expect(course.accessTier).toBe(stage);
+      expect(courseTrack(course.id)?.courses).toContainEqual({
+        course: course.id,
+        stage: course.learningStage ?? 'beginner',
+      });
     }
   });
 });

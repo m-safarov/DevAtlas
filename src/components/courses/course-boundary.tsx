@@ -1,10 +1,23 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useLearningStore } from '@/stores/learning-store';
-import { CourseCatalog } from './course-catalog';
-import { CourseWorkspace } from './course-workspace';
-import { useAccount } from '@/components/account/account-provider';
+import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
+import { COPY } from '@/lib/i18n';
+import { LoadingState } from '@/components/learning/loading-state';
+
+function CourseLoading() {
+  const language = useLearningStore((state) => state.language);
+  return <LoadingState label={COPY[language].loading} />;
+}
+
+const CourseCatalog = dynamic(() => import('./course-catalog').then((module) => module.CourseCatalog), {
+  loading: CourseLoading,
+});
+const CourseWorkspace = dynamic(() => import('./course-workspace').then((module) => module.CourseWorkspace), {
+  loading: CourseLoading,
+});
 
 const sections: Record<string, string> = {
   '/home': 'home',
@@ -31,7 +44,6 @@ export function CourseBoundary({ children }: { children: React.ReactNode }) {
       value !== null && /^\d+$/.test(value) && Number(value) <= 30 ? `?day=${Number(value)}` : '';
     router.replace(`/courses/nextjs/${pathname === '/home' ? 'home' : 'practice'}${day}`);
   }, [pathname, router]);
-  const account = useAccount();
   const course = useLearningStore((state) => state.selectedCourse);
   const chosen = useLearningStore((state) => state.courseChosen);
   const previousWork = useLearningStore(
@@ -43,32 +55,22 @@ export function CourseBoundary({ children }: { children: React.ReactNode }) {
       Object.keys(state.answers).length +
       Object.keys(state.drafts).length,
   );
-  // A direct React month or personal-page URL must take priority over a remembered course.
-  if (
-    (pathname === '/home' && params.has('month')) ||
-    pathname === '/login' ||
-    pathname === '/auth/callback' ||
-    pathname === '/profile' ||
-    pathname === '/profile/edit' ||
-    pathname === '/settings'
-  )
-    return children;
-  if (
-    !chosen &&
-    !previousWork &&
-    !pathname.startsWith('/courses') &&
-    pathname !== '/practice' &&
-    pathname !== '/plans' &&
-    pathname !== '/community' &&
-    (pathname === '/home' || account.user)
-  )
-    return <CourseCatalog />;
-  // An explicit course/day is handled by the server page, including access and bounds.
-  // Do not replace it with a remembered-course workspace that drops the requested day.
-  if (pathname === '/tests' && params.has('course')) return children;
-  if (course !== 'react' && sections[pathname])
+  const section = sections[pathname];
+  if (!section) return children;
+  const legacyDayLink = pathname === '/home' && params.size === 1 && params.has('day');
+  // Explicit React months, test courses and session/library filters belong to their routes.
+  if (params.size > 0 && !legacyDayLink) return children;
+  if (pathname === '/home' && !params.size && !chosen && !previousWork)
+    return <CourseCatalog statuses={catalogCourseStatuses()} />;
+  const requestedDay = legacyDayLink ? Number(params.get('day')) || 1 : undefined;
+  if (course !== 'react' && section)
     return (
-      <CourseWorkspace key={course + pathname} courseId={course} section={sections[pathname]} />
+      <CourseWorkspace
+        key={course + pathname}
+        courseId={course}
+        section={section}
+        day={requestedDay}
+      />
     );
   return children;
 }

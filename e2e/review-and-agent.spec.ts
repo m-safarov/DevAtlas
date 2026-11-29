@@ -9,6 +9,7 @@ test('imported-course review grades real choices and updates its schedule withou
  },{lessonId:lesson.id,questionId:question.id});
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  await page.goto('/courses/html/revision');await expect(page.getByRole('heading',{name:'Повторение',exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'День 1 · Практика',exact:true})).toHaveAttribute('href','/practice?course=html&day=1');
  const panel=page.locator('.course-question');await expect(panel).toHaveCount(1);
  await panel.getByRole('radio').nth(question.correctIndex).check();await panel.getByRole('button',{name:'Проверить',exact:true}).click();
  await expect(panel.getByRole('status')).toHaveText('Верно');

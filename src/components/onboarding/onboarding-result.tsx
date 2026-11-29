@@ -11,7 +11,8 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import { COURSE_CATALOG, courseName } from '@/content/courses/catalog';
+import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { courseDisplayName } from '@/lib/catalog-copy';
 import {
   courseRoute,
   pickText,
@@ -85,15 +86,13 @@ export function OnboardingResult({
   const extra = EXTRA_RESULT_COPY[locale];
   const studyDays = STUDY_DAYS[plan.daysPerWeek] ?? STUDY_DAYS[5];
   const entry = COURSE_CATALOG.find((course) => course.id === plan.courseId);
-  // A paid course is suggested together with its free previous course.
-  const proPrerequisite =
-    entry?.accessTier && entry.accessTier !== 'starter' ? entry.prerequisite : null;
+  const advancedPrerequisite = entry?.learningStage === 'advanced' ? entry.prerequisite : null;
 
   return (
     <section className="panel onboarding-card" aria-labelledby="onboarding-result">
       <p className="eyebrow">{ui.result}</p>
       <h1 id="onboarding-result">
-        {ui.course}: {courseName(plan.courseId)}
+        {ui.course}: {courseDisplayName(plan.courseId, locale)}
       </h1>
       <p className="onboarding-level">
         <span className={'level-badge level-' + plan.level}>
@@ -119,10 +118,12 @@ export function OnboardingResult({
       )}
       {plan.levelSource === 'self' && <p className="muted small">{testUi.self}</p>}
       {plan.selfMismatch && <p className="warning-text">{testUi[plan.selfMismatch]}</p>}
-      {proPrerequisite && (
+      {advancedPrerequisite && (
         <p className="warning-text">
-          {testUi.pro}{' '}
-          <Link href={courseRoute(proPrerequisite)}>{courseName(proPrerequisite)}</Link>
+          {testUi.prerequisite}{' '}
+          <Link href={courseRoute(advancedPrerequisite)}>
+            {courseDisplayName(advancedPrerequisite, locale)}
+          </Link>
         </p>
       )}
 
@@ -221,7 +222,7 @@ export function OnboardingResult({
                   }
                 >
                   <div className="min-w-0">
-                    <span className="block truncate">{courseName(item.courseId)}</span>
+                    <span className="block truncate">{courseDisplayName(item.courseId, locale)}</span>
                     <small className="block text-xs text-muted-foreground">
                       {pickText(item.stageLabel, locale)}
                     </small>

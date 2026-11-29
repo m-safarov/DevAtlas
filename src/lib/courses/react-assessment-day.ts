@@ -6,7 +6,7 @@ import type { CoursePlanDay } from './plan';
 
 const text = (value: string) => ({ tg: value, ru: tr(value, 'ru'), en: tr(value, 'en') });
 
-export function reactAssessmentPlan(month: number): {
+export function reactAssessmentPlan(month: number, selectedDay?: number): {
   plan: CoursePlanDay[];
   topicIds: Record<string, string>;
 } {
@@ -16,6 +16,18 @@ export function reactAssessmentPlan(month: number): {
     return question;
   };
   const plan = reactMonthDays(month).map((entry): CoursePlanDay => {
+    const base = {
+      id: `react-month-${month}-day-${entry.day}`,
+      title: text(entry.title),
+      summary: text(entry.title),
+      level: 'beginner' as const,
+      sourceIds: ['react'],
+      sections: [],
+      questions: [],
+    };
+    if (selectedDay !== undefined && selectedDay !== entry.day)
+      return { day: entry.day, section: 'tests', lesson: base };
+
     const topics = new Set(entry.topics.map((topic) => topic.id));
     const questions = QUIZ_QUESTIONS.filter(
       (question) =>
@@ -34,12 +46,7 @@ export function reactAssessmentPlan(month: number): {
       day: entry.day,
       section: 'tests',
       lesson: {
-        id: `react-month-${month}-day-${entry.day}`,
-        title: text(entry.title),
-        summary: text(entry.title),
-        level: 'beginner',
-        sourceIds: ['react'],
-        sections: [],
+        ...base,
         questions: questions.map((question) => {
           const options = orderedOptions(question);
           return {

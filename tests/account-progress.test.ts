@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { accountStorageKey, emptyProgress, mergeProgress, progressSnapshot } from '@/lib/account/progress';
 import { switchLearningAccount, useLearningStore } from '@/stores/learning-store';
 
@@ -22,9 +22,26 @@ describe('Private account progress',()=>{
       expect(useLearningStore.getState().storageError).toBe('');
       expect(useLearningStore.getState().language).toBe('en');
     }
-    expect(progressSnapshot({language:'es'}).language).toBe('es');
     expect(progressSnapshot({}).language).toBe('ru');
     expect(()=>progressSnapshot({language:'xx'})).toThrow();
+  });
+  it('migrates a Spanish preference without losing the lesson language, progress or edit clock',()=>{
+    const browserLanguages=vi.spyOn(navigator,'languages','get').mockReturnValue(['es-MX','tg-TJ']);
+    try {
+      const state={
+        language:'es',
+        contentLanguage:'en',
+        preferenceClock:{language:42,contentLanguage:30},
+        courses:{html:{confirmedDays:['html-day-01'],drafts:{'html-day-02':'<main>Draft</main>'}}},
+      };
+      const key=accountStorageKey('legacy-es');
+      localStorage.setItem(key,JSON.stringify({version:2,state}));
+      switchLearningAccount('legacy-es','ru');
+      expect(useLearningStore.getState()).toMatchObject({...state,language:'tg',storageError:''});
+      expect(JSON.parse(localStorage.getItem(key)!).state).toMatchObject({...state,language:'tg'});
+    } finally {
+      browserLanguages.mockRestore();
+    }
   });
   it('preserves a corrupt cache instead of overwriting it',()=>{
     localStorage.setItem(accountStorageKey('broken'),'{broken');switchLearningAccount('broken');

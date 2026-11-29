@@ -2,8 +2,11 @@
 import {expect,it} from 'vitest';
 import {loadCourseContent} from '@/lib/courses/content';
 import {courseMonthPlan,courseDayProgress} from '@/lib/courses/plan';
-import {reactMonthDays,reactDayComplete} from '@/lib/react-plan';
+import {reactDayTopics,reactMonthDayIndex,reactMonthDays,reactDayComplete} from '@/lib/react-plan';
 import {LEARNING_TOPICS,QUIZ_QUESTIONS} from '@/content/course';
+import {GET as getReactDay} from '@/app/api/courses/react/day/route';
+import {reactAssessmentPlan} from '@/lib/courses/react-assessment-day';
+import {buildReactLessonTranslations} from '@/lib/react-lesson-translations.server';
 import index from '@/content/learning-index.json';
 it('each new curriculum has 30 different lessons, exercises, questions and earlier prerequisite links',async()=>{
  for(const id of ['html','javascript-1','javascript-2','git','cpp'] as const){
@@ -26,6 +29,33 @@ it('React daily plans cover every existing topic without starting with a project
 it('small shared navigation index preserves the daily question selection pool and topic counts',()=>{
  expect(index.topics).toEqual(LEARNING_TOPICS.map(({id,month})=>({id,month})));
  expect(index.questions.map(q=>[q.id,q.month,q.options.length>0])).toEqual(QUIZ_QUESTIONS.map(q=>[q.id,q.month,q.options.length>0]));
+});
+
+it('React sends topic IDs in its plans and only the chosen day from its day API', async () => {
+ const day = 24;
+ const month = 1;
+ const plan = reactMonthDayIndex(month);
+ const selected = reactDayTopics(month, day)!;
+ expect(plan).toHaveLength(30);
+ expect(plan[day - 1].topics).toEqual(selected.map(({ id }) => ({ id })));
+ expect(plan[0].topics.every((topic) => Object.keys(topic).length === 1)).toBe(true);
+
+ const response = await getReactDay(new Request(`https://devatlas.test/api/courses/react/day?month=${month}&day=${day}`));
+ expect(response.status).toBe(200);
+ expect(response.headers.get('cache-control')).toBe('private, no-store');
+ expect(await response.json()).toEqual({ topics: selected, translations: buildReactLessonTranslations(selected) });
+ const duplicate = await getReactDay(new Request('https://devatlas.test/api/courses/react/day?month=1&day=1&day=2'));
+ expect(duplicate.status).toBe(400);
+});
+
+it('React assessments keep the selected assessment and navigation without other questions', () => {
+ const month = 1;
+ const day = 4;
+ const { plan, topicIds } = reactAssessmentPlan(month, day);
+ expect(plan.map((entry) => entry.day)).toEqual(reactMonthDayIndex(month).map((entry) => entry.day));
+ expect(plan[day - 1]).toEqual(reactAssessmentPlan(month).plan[day - 1]);
+ expect(plan.filter((entry) => entry.day !== day).every(({ lesson }) => !lesson.questions.length && !lesson.interview)).toBe(true);
+ expect(Object.values(topicIds).every((id) => reactDayTopics(month, day)?.some((topic) => topic.id === id))).toBe(true);
 });
 
 it('React project days need a completed exercise rather than inheriting a theory-only completion',()=>{

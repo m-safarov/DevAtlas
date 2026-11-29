@@ -1,4 +1,4 @@
-import {COURSE_CATALOG, LEARNING_TRACKS} from '@/content/courses/catalog';
+import {COURSE_CATALOG, LEARNING_TRACKS, type LearningStage} from '@/content/courses/catalog';
 import {COURSE_IDS} from '@/lib/courses/ids';
 import {loadLocalCourseContent} from '@/lib/courses/content';
 import {courseAccessTier} from '@/lib/courses/access';
@@ -120,7 +120,8 @@ export async function loadAuditData() {
     const lessons=content?importedAuditLessons(content):reactAuditLessons();
     const summary=summarizeCourse(entry.id,lessons,content?.sources.length??new Set(reactMonthDays(1).concat(reactMonthDays(2)).flatMap(day=>day.topics.map(topic=>topic.source))).size);
     if(summary.publishedDays!==entry.publishedDays)throw new Error(`${entry.id}: catalog declares ${entry.publishedDays} days, audited ${summary.publishedDays}.`);
-    return {tier:entry.accessTier??'starter',requiredAccessTier:courseAccessTier(entry.id),...summary};
+    const learningStage:LearningStage=entry.learningStage??'beginner';
+    return {learningStage,requiredAccessTier:courseAccessTier(entry.id),...summary};
   }));
   return {rows,tracks:LEARNING_TRACKS,matrix:buildStageCoverage(rows,LEARNING_TRACKS)};
 }

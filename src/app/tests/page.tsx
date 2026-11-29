@@ -6,8 +6,9 @@ import { isCourseId } from '@/lib/courses/ids';
 import { coursePublishedDays } from '@/content/courses/catalog';
 import { courseAccessTier } from '@/lib/courses/access';
 import { loadCourseContent } from '@/lib/courses/content';
-import { publicCourseContent } from '@/lib/courses/delivery';
+import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { notFound } from 'next/navigation';
+import { sessionConfig } from '@/lib/session-config';
 export function generateMetadata() {
   return titleMetadata('tests');
 }
@@ -31,6 +32,10 @@ export default async function Page({
       (!Number.isInteger(day) || day < 1 || day > coursePublishedDays(params.course))
     )
       notFound();
+    const publicCourse = courseAccessTier(params.course) === 'starter';
+    const content = publicCourse
+      ? await loadCourseContent(params.course).catch(() => undefined)
+      : undefined;
     return (
       <PageTransition>
         <CourseWorkspace
@@ -38,18 +43,22 @@ export default async function Page({
           courseId={params.course}
           section="tests"
           day={day}
-          initialContent={
-            courseAccessTier(params.course) === 'starter'
-              ? await loadCourseContent(params.course).then(publicCourseContent, () => undefined)
-              : undefined
-          }
+          initialWorkspace={content ? courseWorkspaceDelivery(content, 'tests', day) : undefined}
         />
       </PageTransition>
     );
   }
+  const { reactSessionContent, REACT_SESSION_COUNTS } =
+    await import('@/lib/react-session-content');
+  const config = sessionConfig('interview', params);
+  const scoped = config.daily || config.topic || config.group || config.review;
   return (
     <PageTransition>
-      <AssessmentHub params={params} />
+      <AssessmentHub
+        params={params}
+        counts={REACT_SESSION_COUNTS}
+        content={scoped ? reactSessionContent(config) : undefined}
+      />
     </PageTransition>
   );
 }

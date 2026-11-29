@@ -1,13 +1,15 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from '@/components/learning/review-summary';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
-import { courseMonthPlan } from '@/lib/courses/plan';
-import { courseText, type CourseDelivery } from '@/lib/courses/schema';
+import { courseText, type CourseIndex, type CourseLesson } from '@/lib/courses/schema';
+import type { CourseAccessTier } from '@/lib/courses/access';
+import { fetchCourseDay } from '@/lib/courses/fetch-course';
+import { COPY } from '@/lib/i18n';
 import { dateKey } from '@/lib/learning';
 import { reviewPlan } from '@/lib/progress/review-plan';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
@@ -21,12 +23,16 @@ import { courseDisplayName } from '@/lib/catalog-copy';
  */
 export function CourseReview({
   courseId,
-  content,
+  index,
+  tier,
+  userId,
   progress,
   currentDay,
 }: {
   courseId: ImportedCourseId;
-  content: CourseDelivery;
+  index: CourseIndex;
+  tier: CourseAccessTier | null;
+  userId: string | null;
   progress: CourseProgress;
   currentDay: number;
 }) {
@@ -34,7 +40,7 @@ export function CourseReview({
   const contentLanguage = useLearningStore((state) => state.contentLanguage);
   const ui = LEARNING_UI_COPY[language];
 
-  const days = courseMonthPlan(content.lessons);
+  const days = index.plan;
   const lessons = days.map(({ day, lesson }) => ({
     id: lesson.id,
     title: courseText(lesson.title, contentLanguage),
@@ -62,7 +68,7 @@ export function CourseReview({
       {!selected.length && (
         <div className="grid justify-items-start gap-3 rounded-2xl border border-border bg-card p-5">
           <p>{REVIEW_COPY.empty[language]}</p>
-          <Link className="button primary" href={courseSectionHref(courseId, 'home', currentDay)}>
+          <Link className="button primary" prefetch={false} href={courseSectionHref(courseId, 'home', currentDay)}>
             {REVIEW_COPY.openDay[language]}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -70,61 +76,84 @@ export function CourseReview({
       )}
 
       {selected.map((item) => {
-        const lesson = content.lessons.find((candidate) => candidate.id === item.id);
-        if (!lesson) return null;
-        const queue = new Set(item.reviewIds);
-        const questions = lesson.questions.filter((question) => queue.has(question.id));
-        const day = days.find((entry) => entry.lesson.id === lesson.id)?.day;
+        const entry = days.find((day) => day.lesson.id === item.id);
+        if (!entry) return null;
+        const { day } = entry;
         return (
           <article
             className="grid gap-4 rounded-2xl border border-border bg-card p-5"
-            key={lesson.id}
+            key={item.id}
           >
             <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {day !== undefined && (
-                <span className="badge">
-                  {ui.day} {day}
-                </span>
-              )}
+              <span className="badge">{ui.day} {day}</span>
               <h2 className="min-w-0 flex-1 text-lg font-semibold">
-                {courseText(lesson.title, contentLanguage)}
+                {courseText(entry.lesson.title, contentLanguage)}
               </h2>
-              <Link className="text-link text-sm" href={item.lessonHref}>
+              <Link className="text-link text-sm" prefetch={false} href={item.lessonHref}>
                 {REVIEW_COPY.theory[language]}
               </Link>
             </header>
             <p className="text-sm font-medium text-brand">
               {courseDisplayName(courseId, language)}
             </p>
-            {lesson.practice && day !== undefined && (
-              <Link
-                className="text-link w-fit text-sm"
-                href={courseSectionHref(courseId, 'practice', day)}
-              >
-                {LEARNING_UI_COPY[language].day} {day} ·{' '}
-                {{ ru: 'Практика', en: 'Practice', tg: 'Машқ', es: 'Práctica' }[language]}
-              </Link>
-            )}
-            {lesson.interview && queue.has(lesson.interview.id) && (
-              <CourseQuestion
-                courseId={courseId}
-                lesson={lesson}
-                question={lesson.interview}
-                mode="interview"
-              />
-            )}
-            {questions.map((question) => (
-              <CourseQuestion
-                key={question.id}
-                courseId={courseId}
-                lesson={lesson}
-                question={question}
-                mode="revision"
-              />
-            ))}
+            <ReviewQuestions courseId={courseId} tier={tier} userId={userId} day={day} ids={item.reviewIds} />
           </article>
         );
       })}
     </section>
+  );
+}
+
+function ReviewQuestions({ courseId, tier, userId, day, ids }: {
+  courseId: ImportedCourseId;
+  tier: CourseAccessTier | null;
+  userId: string | null;
+  day: number;
+  ids: readonly string[];
+}) {
+  const language = useLearningStore((state) => state.language);
+  const ui = LEARNING_UI_COPY[language];
+  const [lesson, setLesson] = useState<CourseLesson>();
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
+    fetchCourseDay(courseId, tier, signal, day, { expectedUserId: userId }).then((result) => {
+      if (controller.signal.aborted) return;
+      if ('selected' in result) setLesson(result.selected.lesson);
+      else setFailed(true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [courseId, tier, userId, day, retry]);
+
+  if (failed) return (
+    <div>
+      <p role="alert">{ui.courseUnavailable}</p>
+      <button type="button" className="button subtle" onClick={() => {
+        setFailed(false);
+        setRetry((value) => value + 1);
+      }}>{ui.retry}</button>
+    </div>
+  );
+  if (!lesson) return <p role="status">{COPY[language].loading}</p>;
+  const queue = new Set(ids);
+  return (
+    <>
+      {(lesson.practice || lesson.practiceAvailable) && (
+        <Link className="text-link w-fit text-sm" prefetch={false} href={courseSectionHref(courseId, 'practice', day)}>
+          {ui.day} {day} · {COPY[language].practice}
+        </Link>
+      )}
+      {lesson.interview && queue.has(lesson.interview.id) && (
+        <CourseQuestion courseId={courseId} lesson={lesson} question={lesson.interview} mode="interview" />
+      )}
+      {lesson.questions.filter((question) => queue.has(question.id)).map((question) => (
+        <CourseQuestion key={question.id} courseId={courseId} lesson={lesson} question={question} mode="revision" />
+      ))}
+    </>
   );
 }

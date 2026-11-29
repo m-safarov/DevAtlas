@@ -54,7 +54,15 @@ test('lesson flow teaches prediction and independently editable HTML structure',
  await expect(questions).toHaveCount(lesson.questions.length);
  await questions.first().getByRole('radio').nth(lesson.questions[0].correctIndex).check();
  await exam.getByRole('button',{name:'Отправить ответы',exact:true}).click();
- await expect(page.getByRole('region',{name:'Разбор результата',exact:true})).toContainText(`${Math.round(100/lesson.questions.length)}%`);
+ const result=page.getByRole('region',{name:'Разбор результата',exact:true});
+ await expect(result).toContainText(`${Math.round(100/lesson.questions.length)}%`);
+ await result.locator('a[href$="#html-day-01-section-3"]').click();
+ const theory=page.locator('#html-day-01-section-3');
+ await expect(theory).toHaveJSProperty('open',true);
+ await expect.poll(()=>theory.evaluate(element=>{
+   const top=element.getBoundingClientRect().top;
+   return window.scrollY>0&&top>=0&&top<=160;
+ })).toBe(true);
  await page.goto('/courses/html/home?day=2');
  await expect(page.locator('#html-day-02 > header > h2')).toBeVisible();
 });

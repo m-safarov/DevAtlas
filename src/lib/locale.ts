@@ -1,45 +1,35 @@
 /** Locale negotiation is UI personalization, never an authorization signal. */
 export const LOCALE_COOKIE = 'react-mentor-locale';
-export const INTERFACE_LOCALES = ['en', 'ru', 'tg', 'es'] as const;
-export type InterfaceLocale = (typeof INTERFACE_LOCALES)[number];
+export const INTERFACE_LOCALES = ['en', 'ru', 'tg'] as const;
+export type ActiveInterfaceLocale = (typeof INTERFACE_LOCALES)[number];
+/** Existing translation dictionaries also contain Spanish copy. */
+export type InterfaceLocale = ActiveInterfaceLocale | 'es';
 export type ContentLocale = 'ru' | 'en' | 'tg';
-export const INTERFACE_LANGUAGE_NAMES: Record<InterfaceLocale, string> = {
+export const INTERFACE_LANGUAGE_NAMES: Record<ActiveInterfaceLocale, string> = {
   en: 'English',
   ru: 'Русский',
   tg: 'Тоҷикӣ',
-  es: 'Español',
 };
 
 /** Interface languages that older versions offered. Saved values are migrated, never rejected. */
-const REMOVED_LOCALES = ['uk', 'ja', 'ko'] as const;
+const REMOVED_LOCALES = ['es', 'uk', 'ja', 'ko'] as const;
 
-export function isInterfaceLocale(value: unknown): value is InterfaceLocale {
+export function isInterfaceLocale(value: unknown): value is ActiveInterfaceLocale {
   return typeof value === 'string' && (INTERFACE_LOCALES as readonly string[]).includes(value);
 }
 
 export function contentLocaleFor(locale: InterfaceLocale): ContentLocale {
-  // The existing lessons are available in RU/EN/TG only. Spanish interface
-  // users read lesson text in English until a Spanish translation exists.
-  return locale === 'ru' ? 'ru' : locale === 'tg' ? 'tg' : 'en';
+  return locale === 'es' ? 'en' : locale;
 }
 
-const countryLocales: Record<string, InterfaceLocale> = {
+const countryLocales: Record<string, ActiveInterfaceLocale> = {
   RU: 'ru',
   US: 'en',
   TJ: 'tg',
-  ES: 'es',
-  MX: 'es',
-  AR: 'es',
-  CO: 'es',
-  CL: 'es',
-  PE: 'es',
-  VE: 'es',
-  EC: 'es',
-  UY: 'es',
 };
 
 /** q=0 entries must not be selected. Unsupported languages fall through. */
-export function localeFromAcceptLanguage(value: string | null | undefined): InterfaceLocale {
+export function localeFromAcceptLanguage(value: string | null | undefined): ActiveInterfaceLocale {
   if (!value) return 'en';
   const preferred = value
     .split(',')
@@ -60,13 +50,13 @@ export function localeFromAcceptLanguage(value: string | null | undefined): Inte
 
 /**
  * Turns a saved language into a supported one. Supported values stay as they are.
- * A removed language (Ukrainian, Japanese, Korean) becomes the first supported
- * language from the browser list, otherwise English. Anything else is null.
+ * A removed language becomes the first supported language from the browser list,
+ * otherwise English. Anything else is null.
  */
 export function migrateSavedLocale(
   value: unknown,
   browserLanguages: readonly string[] = [],
-): InterfaceLocale | null {
+): ActiveInterfaceLocale | null {
   if (isInterfaceLocale(value)) return value;
   if (typeof value === 'string' && (REMOVED_LOCALES as readonly string[]).includes(value))
     return localeFromAcceptLanguage(browserLanguages.join(','));
@@ -78,7 +68,7 @@ export function negotiateLocale(input: {
   cloudflareCountry?: string | null;
   acceptLanguage?: string | null;
   savedLocale?: string | null;
-}): InterfaceLocale {
+}): ActiveInterfaceLocale {
   if (isInterfaceLocale(input.savedLocale)) return input.savedLocale;
   // When Cloudflare proxies a domain, Vercel sees the proxy's country.
   // Prefer Cloudflare's visitor country when it provides one.
@@ -87,7 +77,7 @@ export function negotiateLocale(input: {
   return localeFromAcceptLanguage(input.acceptLanguage);
 }
 
-export function getManualLocale(): InterfaceLocale | null {
+export function getManualLocale(): ActiveInterfaceLocale | null {
   if (typeof document === 'undefined') return null;
   const found = document.cookie
     .split(';')
@@ -97,7 +87,7 @@ export function getManualLocale(): InterfaceLocale | null {
   return isInterfaceLocale(value) ? value : null;
 }
 
-export function persistManualLocale(locale: InterfaceLocale) {
+export function persistManualLocale(locale: ActiveInterfaceLocale) {
   if (typeof document === 'undefined') return;
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;

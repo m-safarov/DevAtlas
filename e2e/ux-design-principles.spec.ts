@@ -5,7 +5,7 @@ test('design principles retain original feedback, strict results and a protected
   const lesson = course.lessons[18];
   const previous = course.lessons.slice(0, 18);
   const answer = 'Ҳуҷраи 4: вақтҳо, брон ва қоидаҳо. Пеш: ҳама яксон. Баъд: акцент ба брон, фазо байни гурӯҳҳо ва такрори слотҳо. Ҳар 12 принсипро аз назар мегузаронам. Контраст ҳоло чен нашудааст, санҷиши корбар ҳоло нагузаштааст.';
-  // This historical draft predates the locked guest session; opening a lock must not erase it.
+  // The guest's existing draft is restored when practice is opened.
   await page.addInitScript(({ ids, days, lessonId, answer }) => {
     if (self !== top) return;
     const key = 'react-mentor-learning-v2';
@@ -52,10 +52,9 @@ test('design principles retain original feedback, strict results and a protected
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto('/practice?course=ux-design&day=19');
   await expect(page).toHaveURL('/courses/ux-design/home?day=19#day-practice');
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
-  await expect(page.locator('.written-practice textarea')).toHaveCount(0);
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   await page.reload();
-  await expect(page.locator('[data-practice-locked]')).toBeVisible();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['ux-design']);
   expect(progress.drafts[lesson.id]).toBe(answer);
   expect(progress.completedPractice).not.toContain(lesson.id);

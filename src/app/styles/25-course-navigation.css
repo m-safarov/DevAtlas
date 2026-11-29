@@ -147,14 +147,4 @@
   .learning-flow-nav a {
     flex: none;
   }
-  .subtrack-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
-  }
-  .subtrack-filters button {
-    flex: none;
-  }
 }

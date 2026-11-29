@@ -6,12 +6,16 @@ import type { PracticeExercise } from '@/content/practice';
 import { runFunction, type FunctionResult } from '@/lib/grading/function-runner';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
-import { tr } from '@/lib/translate';
+import { translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { CodeEditor } from './code-editor';
-export function PracticeWorkspace({ exercise }: { exercise: PracticeExercise }) {
+export function PracticeWorkspace({ exercise, translations }: {
+  exercise: PracticeExercise;
+  translations?: ReactLessonTranslations;
+}) {
   const state = useLearningStore();
   const copy = COPY[state.language];
   const lang = state.contentLanguage;
+  const translate = (text: string) => translateReactLesson(translations, text, lang);
   const [checked, setChecked] = useState<string[]>([]);
   const [results, setResults] = useState<FunctionResult[]>([]);
   const [error, setError] = useState('');
@@ -55,8 +59,8 @@ export function PracticeWorkspace({ exercise }: { exercise: PracticeExercise }) 
         {taskOpen && (
           <section className="panel task-spec">
             <span className="eyebrow">{copy.task}</span>
-            <h2>{tr(exercise.title, lang)}</h2>
-            <p lang={lang}>{tr(exercise.task, lang)}</p>
+            <h2>{translate(exercise.title)}</h2>
+            <p lang={lang}>{translate(exercise.task)}</p>
             <h3>{copy.files}</h3>
             <ul className="file-list">
               {exercise.files.map((file) => (
@@ -68,7 +72,7 @@ export function PracticeWorkspace({ exercise }: { exercise: PracticeExercise }) 
             </ul>
             <HintGate taskId={'react:' + exercise.id} label={copy.hint}>
               <p className="preserve-lines" lang={lang}>
-                {tr(exercise.hint, lang)}
+                {translate(exercise.hint)}
               </p>
             </HintGate>
             <h3>{copy.criteria}</h3>
@@ -86,7 +90,7 @@ export function PracticeWorkspace({ exercise }: { exercise: PracticeExercise }) 
                       )
                     }
                   />
-                  <span lang={lang}>{tr(item, lang)}</span>
+                  <span lang={lang}>{translate(item)}</span>
                 </label>
               ))}
             </div>

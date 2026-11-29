@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/english-foundations.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamQuiz } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -31,14 +30,10 @@ test('learner studies count nouns and demonstratives, gets grammar feedback and 
   const lesson = parsedCourse.lessons.find(item => item.day === endDay)!;
 
   await page.goto(`/practice?course=english-foundations&day=${endDay}`);
-  if (productionPracticeGate) {
-    await expectGuestPracticeGate(page, 'english-foundations');
-  } else {
-    const answer = 'This is a ticket. That is a window. These are lamps. Those are bags. Those are bags; This is a ticket. This ticket is a phrase; This is a ticket is a sentence. Number and distance both matter. Written work only; pronunciation was not checked.';
-    await page.locator('.written-practice textarea').fill(answer);
-    await page.reload();
-    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-  }
+  const answer = 'This is a ticket. That is a window. These are lamps. Those are bags. Those are bags; This is a ticket. This ticket is a phrase; This is a ticket is a sentence. Number and distance both matter. Written work only; pronunciation was not checked.';
+  await page.locator('.written-practice textarea').fill(answer);
+  await page.reload();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['english-foundations']);
   expect(progress.confirmedDays).not.toContain(String(endDay));
   expect(progress.completedPractice).not.toContain(lesson.id);

@@ -100,9 +100,7 @@ export default async function Page() {
                     ? 'Тести интихоби касб'
                     : locale === 'ru'
                       ? 'Тест выбора профессии'
-                      : locale === 'es'
-                        ? 'Test de carrera'
-                        : 'Career Finder Quiz'}
+                      : 'Career Finder Quiz'}
                 </Link>
                 <Link href="#directions" className={ghostLink}>
                   {copy.seePlatform}

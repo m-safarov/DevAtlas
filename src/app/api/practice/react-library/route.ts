@@ -1,16 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { practicePlanDenial } from '@/lib/practice/plan-access';
 import { downloadCourseObject, getCourseRelease } from '@/lib/courses/course-storage';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 const practicePolicy =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; connect-src 'none'; base-uri 'none'; form-action 'none'";
 
-export async function GET(request: Request) {
-  const denied = await practicePlanDenial(request);
-  if (denied) return denied;
-
+export async function GET() {
   try {
     const release = await getCourseRelease();
     const source = release

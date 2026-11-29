@@ -4,10 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthScreen, FirstProfileScreen, MfaChallengeScreen, PasswordRecoveryScreen } from '@/components/account/auth-screen';
 import { AccountSettings } from '@/components/account/account-settings';
 import { AccountShell } from '@/components/account/account-shell';
+import { ProfileEditor } from '@/components/account/profile-editor';
 import type { useAccount } from '@/components/account/account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAppStore } from '@/stores/app-store';
-import type { InterfaceLocale } from '@/lib/locale';
+import { INTERFACE_LOCALES, type ActiveInterfaceLocale } from '@/lib/locale';
 
 const mocked = vi.hoisted(() => ({ account:null as ReturnType<typeof useAccount>|null, client:null as SupabaseClient|null }));
 vi.mock('@/components/account/account-provider', () => ({ useAccount:() => mocked.account }));
@@ -22,15 +23,14 @@ vi.mock('@/components/providers/activity-tracker', () => ({ ActivityTracker:() =
 vi.mock('@/components/courses/course-boundary', () => ({ CourseBoundary:() => null }));
 
 const initialStore = useLearningStore.getState();
-const locales = ['ru','en','tg','es'] as const satisfies readonly InterfaceLocale[];
+const locales = INTERFACE_LOCALES;
 const labels = {
   ru:{challenge:'Подтвердите вход', code:'Код authenticator', verify:'Подтвердить', challengeError:'Не удалось подтвердить код. Возьмите новый код из приложения.', password:'Новый пароль', repeat:'Повторите пароль', savePassword:'Сохранить пароль', mismatch:'Пароли не совпадают.', recoveryError:'Не удалось сменить пароль. Повторите запрос восстановления.', profile:'Личный профиль', name:'Ваше имя', saveName:'Сохранить имя', profileError:'Не удалось сохранить профиль. Попробуйте ещё раз.', profileSaved:'Профиль сохранён.', security:'Защита аккаунта', sync:'Синхронизировать', enroll:'Подключить authenticator · QR', enable:'Подключить защиту', appCode:'Код из приложения', enrollAlt:'QR для приложения authenticator', phoneAlt:'QR: открыть вход на телефоне', quota:'Лимит отправки писем временно исчерпан. Попробуйте позже.', restoring:'Восстанавливаем ваш вход', retry:'Повторить', expired:'Сессия истекла. Войдите ещё раз.', firstName:'Как вас называть?', start:'Начать обучение'},
   en:{challenge:'Verify your sign-in', code:'Authenticator code', verify:'Verify', challengeError:'Could not verify the code. Get a new code from the app.', password:'New password', repeat:'Repeat password', savePassword:'Save password', mismatch:'Passwords do not match.', recoveryError:'Could not change the password. Request password recovery again.', profile:'Personal profile', name:'Your name', saveName:'Save name', profileError:'Could not save your profile. Please try again.', profileSaved:'Profile saved.', security:'Account security', sync:'Sync now', enroll:'Connect authenticator · QR', enable:'Enable protection', appCode:'Code from the app', enrollAlt:'QR for the authenticator app', phoneAlt:'QR: open sign-in on your phone', quota:'The email sending limit is temporarily reached. Try again later.', restoring:'Restoring your sign-in', retry:'Retry', expired:'Your session has expired. Sign in again.', firstName:'What should we call you?', start:'Start learning'},
   tg:{challenge:'Воридшавиро тасдиқ кунед', code:'Коди authenticator', verify:'Тасдиқ кардан', challengeError:'Код тасдиқ нашуд. Аз барнома коди нав гиред.', password:'Рамзи нав', repeat:'Рамзро такрор кунед', savePassword:'Нигоҳ доштани рамз', mismatch:'Рамзҳо мувофиқ нестанд.', recoveryError:'Рамз иваз нашуд. Барқароркуниро бори дигар дархост кунед.', profile:'Профили шахсӣ', name:'Номи шумо', saveName:'Нигоҳ доштани ном', profileError:'Профил нигоҳ дошта нашуд. Бори дигар кӯшиш кунед.', profileSaved:'Профил нигоҳ дошта шуд.', security:'Ҳифзи аккаунт', sync:'Ҳамоҳанг кардан', enroll:'Пайваст кардани authenticator · QR', enable:'Фаъол кардани ҳифз', appCode:'Код аз барнома', enrollAlt:'QR барои барномаи authenticator', phoneAlt:'QR: кушодани воридшавӣ дар телефон', quota:'Маҳдудияти фиристодани номаҳо муваққатан расид. Дертар кӯшиш кунед.', restoring:'Воридшавии шумо барқарор мешавад', retry:'Такрор кардан', expired:'Сессия ба охир расид. Бори дигар ворид шавед.', firstName:'Шуморо чӣ ном гӯем?', start:'Оғози омӯзиш'},
-  es:{challenge:'Confirma tu inicio de sesión', code:'Código del autenticador', verify:'Confirmar', challengeError:'No se pudo comprobar el código. Pide uno nuevo en la aplicación.', password:'Contraseña nueva', repeat:'Repite la contraseña', savePassword:'Guardar contraseña', mismatch:'Las contraseñas no coinciden.', recoveryError:'No se pudo cambiar la contraseña. Pide de nuevo la recuperación.', profile:'Perfil personal', name:'Tu nombre', saveName:'Guardar nombre', profileError:'No se pudo guardar el perfil. Inténtalo de nuevo.', profileSaved:'Perfil guardado.', security:'Seguridad de la cuenta', sync:'Sincronizar ahora', enroll:'Conectar autenticador · QR', enable:'Activar protección', appCode:'Código de la aplicación', enrollAlt:'QR para la aplicación de autenticación', phoneAlt:'QR: abrir el inicio de sesión en el móvil', quota:'Se alcanzó temporalmente el límite de envío de correos. Inténtalo más tarde.', restoring:'Restaurando tu sesión', retry:'Reintentar', expired:'La sesión ha caducado. Inicia sesión de nuevo.', firstName:'¿Cómo quieres que te llamemos?', start:'Empezar a aprender'},
 };
 
-function changeLanguage(language:InterfaceLocale) {
+function changeLanguage(language:ActiveInterfaceLocale) {
   act(() => useLearningStore.getState().setPreferences({language}));
   expect(useLearningStore.getState().contentLanguage).toBe('tg');
 }
@@ -75,7 +75,7 @@ it('translates a failed MFA challenge when language changes and verifies the sam
     expect(screen.getByRole('button',{name:text.verify})).toBeEnabled();
     expect(screen.getByRole('alert')).toHaveTextContent(text.challengeError);
   }
-  fireEvent.click(screen.getByRole('button',{name:labels.es.verify}));
+  fireEvent.click(screen.getByRole('button',{name:labels.tg.verify}));
   await waitFor(() => expect(mocked.account!.reload).toHaveBeenCalledOnce());
   expect(b.verify).toHaveBeenNthCalledWith(2,{factorId:'factor-1',code:'123456'});
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -95,10 +95,10 @@ it('translates recovery validation without losing passwords, then changes the pa
     expect(screen.getByLabelText(text.password)).toHaveValue('new-password-123');
     expect(screen.getByRole('alert')).toHaveTextContent(text.mismatch);
   }
-  fireEvent.change(screen.getByLabelText(labels.es.repeat),{target:{value:'new-password-123'}});
+  fireEvent.change(screen.getByLabelText(labels.tg.repeat),{target:{value:'new-password-123'}});
   b.updateUser.mockResolvedValueOnce({error:new Error('provider error')});
-  fireEvent.click(screen.getByRole('button',{name:labels.es.savePassword}));
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(labels.es.recoveryError));
+  fireEvent.click(screen.getByRole('button',{name:labels.tg.savePassword}));
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(labels.tg.recoveryError));
   expect(mocked.account!.signOut).not.toHaveBeenCalled();
   changeLanguage('en');expect(screen.getByRole('alert')).toHaveTextContent(labels.en.recoveryError);
   fireEvent.click(screen.getByRole('button',{name:labels.en.savePassword}));
@@ -106,27 +106,51 @@ it('translates recovery validation without losing passwords, then changes the pa
   expect(b.updateUser).toHaveBeenLastCalledWith({password:'new-password-123'});
 });
 
-it('updates profile, device and security labels along with an existing save failure and success', async () => {
-  vi.mocked(mocked.account!.saveProfile).mockRejectedValueOnce(new Error('Не удалось сохранить профиль. Попробуйте ещё раз.'));
+const editTitles = { ru:'Редактировать профиль', en:'Edit profile', tg:'Таҳрири профил' };
+
+it('localizes account settings and links to the separate profile editor', async () => {
   render(<AccountSettings/>);
   await screen.findByRole('button',{name:labels.ru.enroll});
+  for (const locale of locales) {
+    changeLanguage(locale);const text=labels[locale];
+    expect(screen.getByRole('heading',{name:text.profile})).toBeVisible();
+    expect(screen.getByRole('heading',{name:text.security})).toBeVisible();
+    expect(screen.getByRole('link',{name:editTitles[locale]})).toHaveAttribute('href','/profile/edit');
+    expect(screen.queryByLabelText(text.name)).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:text.sync})).toBeEnabled();
+    expect(screen.getByAltText(text.phoneAlt)).toBeVisible();
+  }
+});
+
+it('retains the edited name when a profile save fails and translates the failure and success', async () => {
+  vi.mocked(mocked.account!.saveProfile).mockRejectedValueOnce(new Error('Не удалось сохранить профиль. Попробуйте ещё раз.'));
+  render(<ProfileEditor/>);
   fireEvent.change(screen.getByLabelText(labels.ru.name),{target:{value:'Одина'}});
   fireEvent.click(screen.getByRole('button',{name:labels.ru.saveName}));
   await screen.findByRole('alert');
   for (const locale of locales) {
     changeLanguage(locale);const text=labels[locale];
-    expect(screen.getByRole('heading',{name:text.profile})).toBeVisible();
-    expect(screen.getByRole('heading',{name:text.security})).toBeVisible();
+    expect(screen.getByRole('heading',{name:editTitles[locale]})).toBeVisible();
     expect(screen.getByLabelText(text.name)).toHaveValue('Одина');
     expect(screen.getByRole('button',{name:text.saveName})).toBeEnabled();
-    expect(screen.getByRole('button',{name:text.sync})).toBeEnabled();
-    expect(screen.getByAltText(text.phoneAlt)).toBeVisible();
     expect(screen.getByRole('alert')).toHaveTextContent(text.profileError);
   }
-  fireEvent.click(screen.getByRole('button',{name:labels.es.saveName}));
-  await screen.findByText(labels.es.profileSaved);
+  fireEvent.click(screen.getByRole('button',{name:labels.tg.saveName}));
+  await screen.findByText(labels.tg.profileSaved);
   for (const locale of locales) {changeLanguage(locale);expect(screen.getByText(labels[locale].profileSaved)).toBeVisible();}
   expect(mocked.account!.saveProfile).toHaveBeenNthCalledWith(2,'Одина');
+});
+
+it('shows the account retry action instead of first-profile setup when profile loading fails', () => {
+  mocked.account!.profile=null;
+  mocked.account!.error='Не удалось загрузить профиль. Проверьте подключение и настройку базы.';
+  render(<AccountShell><ProfileEditor/></AccountShell>);
+  expect(screen.getByRole('heading',{name:'Не удалось открыть аккаунт'})).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent('Не удалось загрузить профиль.');
+  expect(screen.queryByRole('heading',{name:labels.ru.firstName})).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading',{name:editTitles.ru})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:labels.ru.retry}));
+  expect(mocked.account!.reload).toHaveBeenCalledOnce();
 });
 
 it('keeps MFA enrollment in memory while its QR, form and cancellation labels follow the selected language', async () => {
@@ -141,8 +165,8 @@ it('keeps MFA enrollment in memory while its QR, form and cancellation labels fo
     expect(screen.getByRole('button',{name:text.enable})).toBeEnabled();
   }
   expect(JSON.stringify(localStorage)).not.toContain('enrollment-only-secret');
-  fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));
-  await waitFor(() => expect(screen.queryByAltText(labels.es.enrollAlt)).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button',{name:'Бекор кардан'}));
+  await waitFor(() => expect(screen.queryByAltText(labels.tg.enrollAlt)).not.toBeInTheDocument());
   expect(b.unenroll).toHaveBeenCalledWith({factorId:'factor-new'});
   expect(b.verify).not.toHaveBeenCalled();
 });
@@ -179,7 +203,7 @@ it('translates first-profile errors and preserves the entered name across all in
 
 it('shows the loading screen in the negotiated language until the saved profile is ready', () => {
   mocked.account!.loading=true;
-  const opening={ru:'Открываем DevAtlas…',en:'Opening DevAtlas…',tg:'DevAtlas кушода мешавад…',es:'Abriendo DevAtlas…'};
+  const opening={ru:'Открываем DevAtlas…',en:'Opening DevAtlas…',tg:'DevAtlas кушода мешавад…'};
   for (const locale of locales) {
     useLearningStore.setState({ready:false,language:'ru'});
     const view=render(<AccountShell initialLocale={locale}>Private content</AccountShell>);
@@ -203,7 +227,7 @@ it('translates session restoration errors and keeps retry wired to account resto
     expect(screen.getByRole('button',{name:text.retry})).toBeEnabled();
   }
   expect(screen.queryByText('Private content')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:labels.es.retry}));
+  fireEvent.click(screen.getByRole('button',{name:labels.tg.retry}));
   expect(mocked.account!.reload).toHaveBeenCalledOnce();
 });
 

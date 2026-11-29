@@ -10,11 +10,9 @@ import './globals.css';
 /** Replaces the root layout when the layout itself fails, so it renders its own document. */
 export default function GlobalError({
   retry,
-  reset,
 }: {
   error: unknown;
-  retry?: () => void;
-  reset: () => void;
+  retry: () => void;
 }) {
   const language = useLearningStore((state) => state.language);
   const copy = ERROR_COPY[language] ?? ERROR_COPY.ru;
@@ -55,7 +53,7 @@ export default function GlobalError({
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => (typeof retry === 'function' ? retry() : reset())}
+                onClick={retry}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4f46e5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4338ca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
               >
                 <RotateCcw size={16} aria-hidden="true" />

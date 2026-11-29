@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MyCourses } from '@/components/courses/my-courses';
 import { CourseGroupList } from '@/components/courses/course-catalog';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
 import { emptyProgress, mergeProgress, progressSnapshot } from '@/lib/account/progress';
 import { useLearningStore } from '@/stores/learning-store';
 import { courseDisplayName } from '@/lib/catalog-copy';
@@ -116,7 +117,7 @@ it('persists removal without deleting progress and restores through the real cat
   render(
     <>
       <MyCourses />
-      <CourseGroupList courses={[html]} />
+      <CourseGroupList courses={[html]} statuses={catalogCourseStatuses([html])} />
     </>,
   );
   expect(screen.queryByRole('link', { name: htmlName })).not.toBeInTheDocument();

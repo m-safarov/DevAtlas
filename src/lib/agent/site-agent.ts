@@ -241,16 +241,15 @@ export function guideContext(input: {
 
 function agentStages(language: Lang): Record<LearningStage, string> {
   if (language === 'es')
-    return { beginner: 'Inicial · gratis', pro: 'Pro · gratis', expert: 'Expert · gratis' };
+    return { beginner: 'Inicial · gratis', advanced: 'Avanzado · gratis' };
   if (language === 'tg')
-    return { beginner: 'Асосӣ · ройгон', pro: 'Pro · ройгон', expert: 'Expert · ройгон' };
+    return { beginner: 'Асосӣ · ройгон', advanced: 'Пешрафта · ройгон' };
   if (language === 'ru')
     return {
       beginner: 'Начальный · бесплатно',
-      pro: 'Pro · бесплатно',
-      expert: 'Expert · бесплатно',
+      advanced: 'Продвинутый · бесплатно',
     };
-  return { beginner: 'Beginner · free', pro: 'Pro · free', expert: 'Expert · free' };
+  return { beginner: 'Beginner · free', advanced: 'Advanced · free' };
 }
 
 /** One learning track as text: "Python: Python (Beginner · free, 30) → …". */

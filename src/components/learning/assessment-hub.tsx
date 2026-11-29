@@ -5,15 +5,19 @@ import { SessionHub } from './session-hub';
 import { sessionConfig } from '@/lib/session-config';
 import { useLearningStore } from '@/stores/learning-store';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
+import type { ReactSessionContent, ReactSessionCounts } from '@/lib/react-session-content';
 export function AssessmentHub({
   params,
+  content,
+  counts,
 }: {
   params: Record<string, string | string[] | undefined>;
+  content?: ReactSessionContent;
+  counts: { test: ReactSessionCounts; interview: ReactSessionCounts };
 }) {
   const ui = LEARNING_UI_COPY[useLearningStore((state) => state.language)];
   const test = sessionConfig('test', params),
     interview = sessionConfig('interview', params);
-  const scoped = !!(test.daily || test.topic || test.group || test.review);
   return (
     <>
       <div className="page-heading">
@@ -27,10 +31,10 @@ export function AssessmentHub({
       </div>
       <section className="assessment-block" aria-label={ui.tests}>
         <h2>1. {ui.tests}</h2>
-        {scoped ? (
-          <StudySession key={'test' + JSON.stringify(test)} config={test} />
+        {content ? (
+          <StudySession key={'test' + JSON.stringify(test)} config={test} content={content} />
         ) : (
-          <SessionHub mode="test" embedded />
+          <SessionHub mode="test" counts={counts.test} embedded />
         )}
       </section>
       <section
@@ -39,10 +43,10 @@ export function AssessmentHub({
         aria-label={ui.interview}
       >
         <h2>2. {ui.interview}</h2>
-        {scoped ? (
-          <StudySession key={'interview' + JSON.stringify(interview)} config={interview} />
+        {content ? (
+          <StudySession key={'interview' + JSON.stringify(interview)} config={interview} content={content} />
         ) : (
-          <SessionHub mode="interview" embedded />
+          <SessionHub mode="interview" counts={counts.interview} embedded />
         )}
       </section>
     </>

@@ -119,7 +119,7 @@
       "acceptance": "Use real answers and due dates, handle empty/unstarted state, link to actual theory/questions, run review without skipping questions when due dates update",
       "changedFiles": [
         "src/app/revision/page.tsx",
-        "src/app/weak-topics/page.tsx",
+        "next.config.ts",
         "src/app/courses/[courseId]/[section]/page.tsx",
         "src/components/courses/course-workspace.tsx",
         "src/components/learning/study-session.tsx",

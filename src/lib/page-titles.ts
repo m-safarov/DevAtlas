@@ -2,21 +2,53 @@ import type { Metadata } from 'next';
 import { UI as ONBOARDING_UI } from '@/components/onboarding/onboarding-copy';
 import { START_HERE_TITLE } from '@/content/start-here';
 import { AUTH_COPY } from '@/lib/auth-copy';
+import { ACCOUNT_COPY } from '@/lib/account-copy';
 import { BOOKMARKS_COPY } from '@/lib/bookmarks';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
-import type { InterfaceLocale } from '@/lib/locale';
+import type { ActiveInterfaceLocale } from '@/lib/locale';
 import { getRequestLocale } from '@/lib/request-locale';
 
 /** The sidebar's own labels for these sections (src/components/layout/sidebar.tsx). */
 const SIDEBAR_LABELS: Record<
-  InterfaceLocale,
-  { progress: string; plans: string; community: string }
+  ActiveInterfaceLocale,
+  {
+    progress: string;
+    plans: string;
+    community: string;
+    workshops: string;
+    programs: string;
+    arena: string;
+    sandbox: string;
+  }
 > = {
-  ru: { progress: 'Прогресс', plans: 'Тарифы', community: 'Сообщество' },
-  en: { progress: 'Progress', plans: 'Plans', community: 'Community' },
-  tg: { progress: 'Пешрафт', plans: 'Тарифҳо', community: 'Ҷомеа' },
-  es: { progress: 'Progreso', plans: 'Planes', community: 'Comunidad' },
+  ru: {
+    progress: 'Прогресс',
+    plans: 'Тарифы',
+    community: 'Сообщество',
+    workshops: 'Воркшопы',
+    programs: 'Буткемпы и стажировки',
+    arena: 'Арена 1v1',
+    sandbox: 'Песочница кода',
+  },
+  en: {
+    progress: 'Progress',
+    plans: 'Plans',
+    community: 'Community',
+    workshops: 'Workshops',
+    programs: 'Bootcamps and Internships',
+    arena: 'Code Duel Arena',
+    sandbox: 'Code Sandbox',
+  },
+  tg: {
+    progress: 'Пешрафт',
+    plans: 'Тарифҳо',
+    community: 'Ҷомеа',
+    workshops: 'Воркшопҳо',
+    programs: 'Марафонҳо ва таҷрибаомӯзӣ',
+    arena: 'Аренаи код 1v1',
+    sandbox: 'Муҳити иҷрои код',
+  },
 };
 
 export type PageTitleKey =
@@ -29,16 +61,21 @@ export type PageTitleKey =
   | 'revision'
   | 'answers'
   | 'settings'
+  | 'profile'
   | 'signIn'
   | 'onboarding'
   | 'start'
   | 'progress'
   | 'plans'
   | 'community'
+  | 'workshops'
+  | 'programs'
+  | 'arena'
+  | 'sandbox'
   | 'bookmarks';
 
 /** Browser-tab title of a page, taken from the interface copy the page already shows. */
-export function pageTitle(key: PageTitleKey, locale: InterfaceLocale): string {
+export function pageTitle(key: PageTitleKey, locale: ActiveInterfaceLocale): string {
   const copy = COPY[locale];
   switch (key) {
     case 'courses':
@@ -59,6 +96,8 @@ export function pageTitle(key: PageTitleKey, locale: InterfaceLocale): string {
       return copy.answers;
     case 'settings':
       return copy.settings;
+    case 'profile':
+      return ACCOUNT_COPY[locale].profile;
     case 'signIn':
       return AUTH_COPY[locale].loginTab;
     case 'onboarding':
@@ -66,8 +105,7 @@ export function pageTitle(key: PageTitleKey, locale: InterfaceLocale): string {
     case 'bookmarks':
       return BOOKMARKS_COPY[locale].title;
     case 'start':
-      // The day-0 page has RU/TG/EN text; the Spanish interface shows its English version.
-      return START_HERE_TITLE[locale === 'es' ? 'en' : locale];
+      return START_HERE_TITLE[locale];
     default:
       return SIDEBAR_LABELS[locale][key];
   }

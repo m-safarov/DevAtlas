@@ -3,10 +3,9 @@ import type { PlanFeature } from './plans';
 
 const en = {
   title: 'Choose your plan',
-  intro:
-    'Start is free. Pro is the main plan for deep study. Ultra adds a mentor and project review.',
-  startTag: 'Free. Meet the platform and learn the basics.',
-  proTag: 'Pro courses, practical assignments and AI Tutor.',
+  intro: 'All courses and practice are free. Pro and Ultra add tools and support.',
+  startTag: 'Learn and practice at your own pace.',
+  proTag: 'AI Tutor, certificates and portfolio tools.',
   ultraTag: 'Maximum. Mentor and project review.',
   free: 'Free',
   main: 'Main',
@@ -21,7 +20,7 @@ const en = {
     basicLessons: 'Basic lessons',
     editorChecks: 'Knowledge checks in the editor',
     deepStudy: 'Deep study of topics',
-    allCourses: 'Access to Pro courses',
+    allCourses: 'Access to all courses',
     practiceTasks: 'Practical assignments',
     certificate: 'QR Certificate & public verification',
     portfolioCv: 'Public Portfolio & CV Builder',
@@ -33,7 +32,7 @@ const en = {
     careerStudio: 'Ultra Career Studio (Mock Interview & Project Audit)',
     voiceAssistant: 'Voice assistant',
   } satisfies Record<PlanFeature, string>,
-  note: 'Checkout is unavailable until payments are connected. Start courses remain available.',
+  note: 'Checkout is unavailable until payments are connected.',
   perMonth: 'per month',
   taxNote: 'Prices are in USD. Tax is added at checkout where it applies.',
   noteLive:
@@ -96,9 +95,9 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
   ru: {
     title: 'Выберите тариф',
     intro:
-      'Start бесплатный. Pro — основной тариф для глубокого обучения. Ultra добавляет наставника и проверку проектов.',
-    startTag: 'Бесплатно. Знакомство с платформой и базовые уроки.',
-    proTag: 'Курсы Pro, практические задания и AI Tutor.',
+      'Все курсы и практические задания бесплатны. Pro и Ultra добавляют инструменты и поддержку.',
+    startTag: 'Учитесь и практикуйтесь в своём темпе.',
+    proTag: 'AI Tutor, сертификаты и инструменты для портфолио.',
     ultraTag: 'Максимум. Наставник и проверка проектов.',
     free: 'Бесплатно',
     main: 'Основной',
@@ -113,7 +112,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       basicLessons: 'Базовые уроки',
       editorChecks: 'Проверка знаний в редакторе',
       deepStudy: 'Глубокое изучение тем',
-      allCourses: 'Доступ к курсам Pro',
+      allCourses: 'Доступ ко всем курсам',
       practiceTasks: 'Практические задания',
       certificate: 'QR-сертификат с публичной проверкой',
       portfolioCv: 'Портфолио и конструктор резюме (CV)',
@@ -125,7 +124,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       careerStudio: 'Ultra Студия (мок-интервью и аудит проектов)',
       voiceAssistant: 'Голосовой ассистент',
     },
-    note: 'Оплата недоступна, пока не подключён платёжный сервис. Курсы Start остаются доступны.',
+    note: 'Оплата недоступна, пока не подключён платёжный сервис.',
     perMonth: 'в месяц',
     taxNote: 'Цены в долларах США. Налог, если он применим, добавляется при оплате.',
     noteLive:
@@ -185,9 +184,9 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
   tg: {
     title: 'Тарифи худро интихоб кунед',
     intro:
-      'Start ройгон аст. Pro — тарифи асосӣ барои омӯзиши амиқ. Ultra мураббӣ ва санҷиши лоиҳаҳоро илова мекунад.',
-    startTag: 'Ройгон. Шиносоӣ бо платформа ва дарсҳои асосӣ.',
-    proTag: 'Курсҳои Pro, супоришҳои амалӣ ва AI Tutor.',
+      'Ҳамаи курсҳо ва машқҳо ройгонанд. Pro ва Ultra абзорҳо ва дастгирии иловагӣ медиҳанд.',
+    startTag: 'Бо суръати худ омӯзед ва машқ кунед.',
+    proTag: 'AI Tutor, сертификатҳо ва абзорҳои портфолио.',
     ultraTag: 'Ҳадди аксар. Мураббӣ ва санҷиши лоиҳаҳо.',
     free: 'Ройгон',
     main: 'Асосӣ',
@@ -202,7 +201,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       basicLessons: 'Дарсҳои асосӣ',
       editorChecks: 'Санҷиши дониш дар муҳаррир',
       deepStudy: 'Омӯзиши амиқи мавзӯъҳо',
-      allCourses: 'Дастрасӣ ба курсҳои Pro',
+      allCourses: 'Дастрасӣ ба ҳамаи курсҳо',
       practiceTasks: 'Супоришҳои амалӣ',
       certificate: 'QR-сертификат бо санҷиши оммавӣ',
       portfolioCv: 'Портфолио ва сохтани Резюме (CV)',
@@ -214,7 +213,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       careerStudio: 'Студияи Ultra (мок-мусоҳиба ва аудити проект)',
       voiceAssistant: 'Ёрдамчии овозӣ',
     },
-    note: 'То пайваст шудани пардохт обуна харидан намешавад. Курсҳои Start дастрас мемонанд.',
+    note: 'То пайваст шудани низоми пардохт, харидани обуна имкон надорад.',
     perMonth: 'дар як моҳ',
     taxNote: 'Нархҳо бо доллари ИМА. Андоз, агар татбиқ шавад, ҳангоми пардохт илова мешавад.',
     noteLive:
@@ -274,9 +273,9 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
   es: {
     title: 'Elige tu plan',
     intro:
-      'Start es gratis. Pro es el plan principal para estudiar a fondo. Ultra añade un mentor y revisión de proyectos.',
-    startTag: 'Gratis. Conoce la plataforma y aprende lo básico.',
-    proTag: 'Cursos Pro, ejercicios prácticos y AI Tutor.',
+      'Todos los cursos y ejercicios son gratuitos. Pro y Ultra incluyen herramientas y asistencia adicionales.',
+    startTag: 'Aprende y practica a tu ritmo.',
+    proTag: 'AI Tutor, certificados y herramientas para tu portafolio.',
     ultraTag: 'Máximo. Mentor y revisión de proyectos.',
     free: 'Gratis',
     main: 'Principal',
@@ -291,7 +290,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       basicLessons: 'Lecciones básicas',
       editorChecks: 'Comprobación de conocimientos en el editor',
       deepStudy: 'Estudio a fondo de los temas',
-      allCourses: 'Acceso a los cursos Pro',
+      allCourses: 'Acceso a todos los cursos',
       practiceTasks: 'Tareas prácticas',
       certificate: 'Certificado con QR y verificación pública',
       portfolioCv: 'Portafolio público y creador de CV',
@@ -303,7 +302,7 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
       careerStudio: 'Estudio Ultra (entrevista simulada y auditoría)',
       voiceAssistant: 'Asistente de voz',
     },
-    note: 'No puedes pagar hasta que se conecte el servicio de pagos. Los cursos Start siguen disponibles.',
+    note: 'El pago no está disponible hasta que se conecte el servicio de pagos.',
     perMonth: 'al mes',
     taxNote: 'Los precios están en USD. El impuesto, si corresponde, se añade al pagar.',
     noteLive:

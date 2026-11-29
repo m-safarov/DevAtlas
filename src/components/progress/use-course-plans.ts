@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useAccount } from '@/components/account/account-provider';
 import { courseAccessTier } from '@/lib/courses/access';
-import { fetchCourseContent } from '@/lib/courses/fetch-course';
+import { fetchCourseIndex } from '@/lib/courses/fetch-course';
 import type { ImportedCourseId } from '@/lib/courses/ids';
-import { courseMonthPlan } from '@/lib/courses/plan';
 import { courseText } from '@/lib/courses/schema';
 
 export type ContentLanguage = 'tg' | 'ru' | 'en';
@@ -19,24 +19,26 @@ export interface PlanDay {
 // Only successful loads stay cached, so a failed request is tried again later.
 const cache = new Map<string, Promise<PlanDay[] | null>>();
 
-function loadPlan(courseId: ImportedCourseId, language: ContentLanguage) {
-  const key = `${courseId}:${language}`;
-  let pending = cache.get(key);
-  if (!pending) {
-    pending = fetchCourseContent(courseId, courseAccessTier(courseId), new AbortController().signal)
-      .then((result) => {
-        if (!('content' in result)) return null;
-        return courseMonthPlan(result.content.lessons).map((item) => ({
+async function loadPlan(courseId: ImportedCourseId, language: ContentLanguage, userId: string | null) {
+  const tier = courseAccessTier(courseId);
+  const request = () => fetchCourseIndex(courseId, tier, AbortSignal.timeout(15_000), { expectedUserId: userId })
+    .then((result) => 'index' in result
+      ? result.index.plan.map((item) => ({
           day: item.day,
           id: item.lesson.id,
           title: courseText(item.lesson.title, language),
-        }));
-      })
-      .catch(() => null)
-      .then((plan) => {
-        if (!plan) cache.delete(key);
-        return plan;
-      });
+        }))
+      : null)
+    .catch(() => null);
+  if (tier !== 'starter') return request();
+
+  const key = `${courseId}:${language}`;
+  let pending = cache.get(key);
+  if (!pending) {
+    pending = request().then((plan) => {
+      if (!plan) cache.delete(key);
+      return plan;
+    });
     cache.set(key, pending);
   }
   return pending;
@@ -47,19 +49,29 @@ function loadPlan(courseId: ImportedCourseId, language: ContentLanguage) {
  * to null when its content could not be loaded (for example a paid course without access).
  */
 export function useCoursePlans(courseIds: readonly ImportedCourseId[], language: ContentLanguage) {
-  const [plans, setPlans] = useState<Record<string, PlanDay[] | null | undefined>>({});
+  const account = useAccount();
+  const userId = account.user?.id ?? null;
+  const [plans, setPlans] = useState<Record<string, { key: string; plan: PlanDay[] | null } | undefined>>({});
   // A string key keeps the effect from re-running on every new array with the same ids.
   const idList = courseIds.join(',');
   useEffect(() => {
     let active = true;
     for (const courseId of idList.split(',').filter(Boolean) as ImportedCourseId[]) {
-      void loadPlan(courseId, language).then((plan) => {
-        if (active) setPlans((current) => ({ ...current, [courseId]: plan }));
+      const tier = courseAccessTier(courseId);
+      if (tier !== 'starter' && account.loading) continue;
+      const key = tier === 'starter' ? language : `${language}:${userId}`;
+      void loadPlan(courseId, language, userId).then((plan) => {
+        if (active) setPlans((current) => ({ ...current, [courseId]: { key, plan } }));
       });
     }
     return () => {
       active = false;
     };
-  }, [idList, language]);
-  return plans;
+  }, [idList, language, userId, account.loading]);
+  return Object.fromEntries(courseIds.map((courseId) => {
+    const entry = plans[courseId];
+    if (courseAccessTier(courseId) === 'starter')
+      return [courseId, entry?.key === language ? entry.plan : undefined];
+    return [courseId, !account.loading && entry?.key === `${language}:${userId}` ? entry.plan : undefined];
+  }));
 }

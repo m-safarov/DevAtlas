@@ -5,11 +5,11 @@ import { ArrowLeft, ArrowRight, BookOpen, ListChecks, LockKeyhole, Sparkles } fr
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { awardedXP } from '@/lib/learning';
-import { LEARNING_TOPICS, topicTitle } from '@/content/course';
-import { tr } from '@/lib/translate';
-import { reactDayProgress, reactMonthDays } from '@/lib/react-plan';
+import type { LearningTopic } from '@/content/course';
+import { localizedReactLessonTitle, translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
+import { REACT_TOPICS, reactDayIndexProgress, type ReactDayIndex } from '@/lib/react-day-index';
 import { lessonTranslationNotice } from '@/lib/learning-ui-copy';
-import { DAY_COPY } from '@/components/courses/course-day';
+import { DAY_COPY } from '@/components/courses/course-day-copy';
 import { PracticeLock, PRACTICE_LOCK_COPY } from '@/components/courses/practice-lock';
 import { usePracticeAccess } from '@/components/courses/use-practice-access';
 import { isInterviewDay } from '@/lib/courses/strict-attempt';
@@ -91,14 +91,20 @@ const DAY_UI = {
   },
 };
 
+type ReactDayContent = { topics: LearningTopic[]; translations: ReactLessonTranslations };
+
 export function ReactDay({
   requestedDay,
   requestedMonth,
   initialPractice = false,
+  plan,
+  initial,
 }: {
   requestedDay?: number;
   requestedMonth?: number;
   initialPractice?: boolean;
+  plan: [ReactDayIndex[], ReactDayIndex[]];
+  initial?: ReactDayContent;
 }) {
   const state = useLearningStore(),
     copy = COPY[state.language],
@@ -116,8 +122,9 @@ export function ReactDay({
     stored?.[0] === month && Number.isInteger(stored[1]) && stored[1] >= 0 && stored[1] <= 30
       ? stored[1]
       : undefined;
-  const days = reactDayProgress(
+  const days = reactDayIndexProgress(
     month,
+    plan[month - 1],
     state.completedTopics,
     state.completedPractice,
     state.confirmedDays,
@@ -133,20 +140,47 @@ export function ReactDay({
   const entry = days.find((item) => item.day === day);
   const monthOneBlocker =
     month === 2
-      ? reactMonthDays(1).find((item) => !state.confirmedDays.includes(`1:${item.day}`))
+      ? plan[0].find((item) => !state.confirmedDays.includes(`1:${item.day}`))
       : undefined;
   const blocker =
     monthOneBlocker ??
     days.find((item) => item.day < day && !state.confirmedDays.includes(`${month}:${item.day}`));
-  const reactTopics = LEARNING_TOPICS.filter((topic) => topic.month <= 2);
-  const learned = reactTopics.filter((topic) => state.completedTopics.includes(topic.id)).length;
+  const learned = REACT_TOPICS.filter((topic) => state.completedTopics.includes(topic.id)).length;
+  const requestKey = `${month}:${day}`;
+  const [loaded, setLoaded] = useState<{ key: string; content: ReactDayContent } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  const content = initial ?? (loaded?.key === requestKey ? loaded.content : undefined);
+  const topics = content?.topics;
+  const translations = content?.translations;
+  const topicTitle = (topic: LearningTopic) => localizedReactLessonTitle(translations, topic, state.language);
+  const translate = (text: string) => translateReactLesson(translations, text, state.contentLanguage);
+  const shouldLoad = state.ready && Boolean(entry) && !blocker && !content;
+  useEffect(() => {
+    if (!shouldLoad) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
+    fetch(`/api/courses/react/day?month=${month}&day=${day}`, { signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('React day failed');
+        const payload: ReactDayContent = await response.json();
+        if (controller.signal.aborted) return;
+        setLoaded({ key: requestKey, content: payload });
+        setFailed(null);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(requestKey);
+      });
+    return () => controller.abort();
+  }, [day, month, requestKey, retry, shouldLoad]);
   const saveDraft = state.saveDraft,
     setPreferences = state.setPreferences;
   useEffect(() => {
+    if (!state.ready) return;
     if (!blocker && day !== undefined && state.drafts['react-selected-day'] !== `${month}:${day}`)
       saveDraft('react-selected-day', `${month}:${day}`);
     if (state.activeMonth !== month) setPreferences({ activeMonth: month });
-  }, [blocker, day, month, state.drafts, state.activeMonth, saveDraft, setPreferences]);
+  }, [blocker, day, month, state.ready, state.drafts, state.activeMonth, saveDraft, setPreferences]);
   function selectTab(next: 'learn' | 'practice') {
     setTab(next);
     const url = new URL(window.location.href);
@@ -156,12 +190,7 @@ export function ReactDay({
   }
   return (
     <div className="dashboard">
-      <Link
-        className="back-link w-fit"
-        href={`/plan/${month}${day > 0 ? `#react-day-${day}` : ''}`}
-        prefetch={false}
-        transitionTypes={['nav-back']}
-      >
+      <Link className="back-link w-fit" href={`/plan/${month}${day > 0 ? `#react-day-${day}` : ''}`} transitionTypes={['nav-back']}>
         <ArrowLeft size={16} aria-hidden="true" />
         {copy.plan}
       </Link>
@@ -204,16 +233,35 @@ export function ReactDay({
             <p role="alert">{flow.blocked(blocker.day)}</p>
             <Link
               className="button primary"
+              prefetch={false}
               href={`/home?month=${monthOneBlocker ? 1 : month}&day=${blocker.day}`}
             >
               {ui.day} {blocker.day}
             </Link>
           </article>
-        ) : entry ? (
+        ) : entry && !topics ? (
+          failed === requestKey ? (
+            <section className="panel course-lesson" role="alert">
+              <p>{ui.courseUnavailable}</p>
+              <button
+                className="button subtle"
+                type="button"
+                onClick={() => {
+                  setFailed(null);
+                  setRetry((value) => value + 1);
+                }}
+              >
+                {ui.retry}
+              </button>
+            </section>
+          ) : (
+            <p role="status">{copy.loading}</p>
+          )
+        ) : entry && topics ? (
           <>
             <div className="section-heading flex-wrap">
               <h2>
-                {labels.day} {day} · {entry.title}
+                {labels.day} {day} · {entry.practiceOnly ? entry.title : topics.map(topicTitle).join(' · ')}
               </h2>
               <div className="flex items-center gap-2">
                 <span className="badge">{entry.practiceOnly ? labels.apply : labels.study}</span>
@@ -240,8 +288,8 @@ export function ReactDay({
               </button>
               <button
                 type="button"
-                className={`button ${tab === 'practice' ? 'primary' : 'subtle'}`}
                 ref={practiceTab}
+                className={`button ${tab === 'practice' ? 'primary' : 'subtle'}`}
                 aria-pressed={tab === 'practice'}
                 title={
                   practiceAccess === 'locked' ? PRACTICE_LOCK_COPY[state.language].title : undefined
@@ -258,16 +306,14 @@ export function ReactDay({
             {tab === 'practice' &&
               (practiceAccess === 'open' ? (
                 <div className="grid gap-2">
-                  {entry.topics.map((topic) => (
+                  {topics.map((topic) => (
                     <Link
                       className="button subtle h-auto! min-h-11 w-fit max-w-full py-2!"
-                      prefetch={false}
                       key={topic.id}
+                      prefetch={false}
                       href={`/practice?month=${month}&topic=${topic.id}&day=${day}`}
                     >
-                      <span className="min-w-0 whitespace-normal text-start [overflow-wrap:anywhere]">
-                        {topicTitle(topic, state.language)}
-                      </span>
+                      <span className="min-w-0 whitespace-normal text-start [overflow-wrap:anywhere]">{topicTitle(topic)}</span>
                       <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                     </Link>
                   ))}
@@ -276,13 +322,13 @@ export function ReactDay({
                 <PracticeLock access={practiceAccess} />
               ))}
             {tab === 'learn' &&
-              entry.topics.map((topic) => (
+              topics.map((topic) => (
                 <article className="panel course-lesson" key={topic.id}>
-                  <h2>{topicTitle(topic, state.language)}</h2>
+                  <h2>{topicTitle(topic)}</h2>
                   {topic.explanation.map((part, index) => (
                     <section className="day-explanation" key={index}>
-                      <h3>{tr(part.title, state.contentLanguage)}</h3>
-                      <p className="preserve-lines">{tr(part.text, state.contentLanguage)}</p>
+                      <h3>{translate(part.title)}</h3>
+                      <p className="preserve-lines">{translate(part.text)}</p>
                     </section>
                   ))}
                   {topic.code[0] && (
@@ -294,7 +340,7 @@ export function ReactDay({
                     <h3>{labels.steps}</h3>
                     <ol>
                       {topic.flow.map((step, index) => (
-                        <li key={index}>{tr(step, state.contentLanguage)}</li>
+                        <li key={index}>{translate(step)}</li>
                       ))}
                     </ol>
                   </aside>
@@ -348,7 +394,7 @@ export function ReactDay({
           <span>{copy.progress}</span>
           <strong>
             {learned}
-            <small> / {reactTopics.length}</small>
+            <small> / {REACT_TOPICS.length}</small>
           </strong>
         </div>
         <div className="stat">

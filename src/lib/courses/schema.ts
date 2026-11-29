@@ -204,7 +204,7 @@ export const courseContentSchema = z
       }
   });
 export type CourseContent = z.infer<typeof courseContentSchema>;
-// Delivery may omit paid practice while retaining the free authored lesson.
+// The lesson-only delivery format omits practice details and retains their availability.
 // The canonical authoring schema above remains strict and unchanged.
 const deliveredFlowSchema = z.object({
   ...learningFlowSchema.shape,
@@ -221,6 +221,31 @@ export const courseDeliverySchema = z.object({
 });
 export type CourseDelivery = z.infer<typeof courseDeliverySchema>;
 export type CourseLesson = CourseDelivery['lessons'][number];
+const courseLessonSummarySchema = courseDeliverySchema.shape.lessons.element
+  .pick({ id: true, title: true, summary: true })
+  .extend({
+    questions: z.array(z.object({ id })),
+    interview: z.object({ id }).optional(),
+    practiceAvailable: z.boolean(),
+  });
+
+export const courseIndexSchema = z.object({
+  files: courseDeliverySchema.shape.files,
+  plan: z.array(z.object({
+    day: z.number().int().positive(),
+    section: z.literal('answers'),
+    lesson: courseLessonSummarySchema,
+  })),
+  fallback: z.object({ tg: z.boolean(), ru: z.boolean(), en: z.boolean() }),
+  referenceIds: z.array(id).optional(),
+});
+export const courseDayDeliverySchema = z.object({
+  day: z.number().int().positive(),
+  lesson: courseDeliverySchema.shape.lessons.element,
+});
+export type CourseLessonSummary = z.infer<typeof courseLessonSummarySchema>;
+export type CourseIndex = z.infer<typeof courseIndexSchema>;
+export type CourseDayDelivery = z.infer<typeof courseDayDeliverySchema>;
 export type DeliveredLearningFlow = NonNullable<CourseLesson['learningFlow']>;
 export type CourseText = CourseLesson['title'];
 export function courseText(value: CourseText, language: 'tg' | 'ru' | 'en') {

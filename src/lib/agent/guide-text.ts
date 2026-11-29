@@ -215,34 +215,34 @@ export const GUIDE_TEXT: Record<IntentKey, Record<GuideLanguage, Answer>> = {
     ru: () =>
       lines(
         'Есть три тарифа: Start, Pro и Ultra.',
-        'Start бесплатный: знакомство с платформой, базовые уроки и проверка знаний в редакторе.',
-        'Pro — основной: глубокое изучение, все курсы, практические задания, сертификат и чат с AI Tutor.',
+        'В бесплатный Start входят все курсы, практические задания и проверка знаний в редакторе.',
+        'Pro добавляет сертификаты, инструменты для портфолио и чат с AI Tutor.',
         'Ultra — максимум: помощь наставника, проверка проектов, подготовка к работе и голосовой ассистент.',
-        'Оплата пока не подключена, ничего не списывается, а все текущие курсы остаются открытыми. Подробности — в разделе «Тарифы».',
+        'Цены и условия подписки указаны в разделе «Тарифы».',
       ),
     tg: () =>
       lines(
         'Се тариф ҳаст: Start, Pro ва Ultra.',
-        'Start ройгон аст: шиносоӣ бо платформа, дарсҳои асосӣ ва санҷиши дониш дар муҳаррир.',
-        'Pro — асосӣ: омӯзиши амиқ, ҳамаи курсҳо, супоришҳои амалӣ, сертификат ва чат бо AI Tutor.',
+        'Ба тарифи ройгони Start ҳамаи курсҳо, машқҳо ва санҷиши дониш дар муҳаррир дохил мешаванд.',
+        'Pro сертификатҳо, абзорҳои портфолио ва чат бо AI Tutor илова мекунад.',
         'Ultra — ҳадди аксар: кӯмаки мураббӣ, санҷиши лоиҳаҳо, тайёрӣ ба кор ва ёрдамчии овозӣ.',
-        'Пардохт ҳоло пайваст нашудааст, ҳеҷ чиз гирифта намешавад ва ҳамаи курсҳои ҳозира кушода мемонанд. Тафсилот — дар бахши «Тарифҳо».',
+        'Нархҳо ва шартҳои обуна дар бахши «Тарифҳо» оварда шудаанд.',
       ),
     en: () =>
       lines(
         'There are three plans: Start, Pro and Ultra.',
-        'Start is free: an introduction to the platform, basic lessons and knowledge checks in the editor.',
-        'Pro is the main plan: deep study, all courses, practical assignments, a certificate and the AI Tutor chat.',
+        'Start includes all courses, practice assignments and editor checks for free.',
+        'Pro adds certificates, portfolio tools and the AI Tutor chat.',
         'Ultra is the maximum: mentor help, project review, job preparation and the voice assistant.',
-        'Payments are not connected yet, nothing is charged, and all current courses stay open. See the Plans section for details.',
+        'See Plans for prices and subscription details.',
       ),
     es: () =>
       lines(
         'Hay tres planes: Start, Pro y Ultra.',
-        'Start es gratis: introducción a la plataforma, lecciones básicas y comprobación de conocimientos en el editor.',
-        'Pro es el principal: estudio a fondo, todos los cursos, tareas prácticas, certificado y chat con AI Tutor.',
+        'Start incluye gratis todos los cursos, las tareas prácticas y las comprobaciones en el editor.',
+        'Pro añade certificados, herramientas para tu portafolio y el chat con AI Tutor.',
         'Ultra es el máximo: ayuda de un mentor, revisión de proyectos, preparación para el trabajo y asistente de voz.',
-        'Los pagos aún no están conectados, no se cobra nada y todos los cursos actuales siguen abiertos. Los detalles están en la sección «Planes».',
+        'Consulta los precios y las condiciones de suscripción en «Planes».',
       ),
   },
   whereTutor: {

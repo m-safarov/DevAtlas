@@ -2,12 +2,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CourseWorkspace } from '@/components/courses/course-workspace';
 import { AssessmentHub } from '@/components/learning/assessment-hub';
+import { reactSessionContent, REACT_SESSION_COUNTS } from '@/lib/react-session-content';
 import { TutorDrawer } from '@/components/layout/tutor-drawer';
 import { QuestionAnswer } from '@/components/learning/question-answer';
 import { ALL_QUESTIONS } from '@/content/course';
 import { emptyProgress } from '@/lib/account/progress';
 import type { CourseContent } from '@/lib/courses/schema';
-import { publicCourseContent } from '@/lib/courses/delivery';
+import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAppStore } from '@/stores/app-store';
 
@@ -30,10 +31,6 @@ const locales = [
     code: 'Коди шумо', preview: 'Нишон додани HTML + CSS', result: 'Натиҷаи HTML + CSS-и шумо',
     send: 'Фиристодан', close: 'Пӯшидани Tutor', question: 'Савол ба Tutor', login: 'Воридшавӣ / регистрация',
     loadError: 'Курс бор карда нашуд.', retry: 'Аз нав кӯшиш кунед', aiError: 'Барои саволи AI бо Google ё email ба аккаунт ворид шавед.' },
-  { locale: 'es', heading: 'Pruebas y entrevista', tests: 'Pruebas', interview: 'Entrevista', answers: 'Respuestas y entrevista',
-    code: 'Tu código', preview: 'Ver HTML + CSS', result: 'Resultado de tu HTML + CSS',
-    send: 'Enviar', close: 'Cerrar Tutor', question: 'Pregunta para el Tutor', login: 'Entrar / registrarse',
-    loadError: 'No se pudo cargar el curso.', retry: 'Reintentar', aiError: 'Inicia sesión con Google o con tu correo para preguntarle a la IA.' },
 ] as const;
 const text = (ru: string) => ({ ru, tg: 'Тоҷикӣ: ' + ru, en: 'English: ' + ru });
 const content: CourseContent = {
@@ -56,19 +53,21 @@ describe.each(locales)('$locale learning interface', labels => {
   beforeEach(() => useLearningStore.setState({ language: labels.locale }));
 
   it('renders localized assessment headings and preserves both session modes', () => {
-    const result = render(<AssessmentHub params={{}} />);
+    const result = render(<AssessmentHub params={{}} counts={REACT_SESSION_COUNTS} />);
     expect(screen.getByRole('heading', { name: labels.heading, level: 1 })).toBeVisible();
     expect(screen.getByRole('region', { name: labels.tests })).toContainElement(screen.getByRole('heading', { name: '1. ' + labels.tests }));
     expect(screen.getByRole('region', { name: labels.interview })).toContainElement(screen.getByRole('heading', { name: '2. ' + labels.interview }));
     expect(screen.getByRole('link', { name: labels.answers })).toHaveAttribute('href', '/answers');
     expect(screen.getAllByTestId('session-hub')).toHaveLength(2);
-    result.rerender(<AssessmentHub params={{ topic: 'topic-1' }} />);
+    result.rerender(<AssessmentHub params={{ topic: 'topic-1' }} counts={REACT_SESSION_COUNTS}
+      content={reactSessionContent({ mode: 'interview', topic: 'topic-1' })} />);
     expect(screen.getAllByTestId('study-session')).toHaveLength(2);
   });
 
   it('localizes practice controls while preserving authored material and saved code', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => content }));
-    render(<CourseWorkspace courseId="html" section="practice" initialContent={publicCourseContent(content)} day={1} />);
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    render(<CourseWorkspace courseId="html" section="practice" initialWorkspace={courseWorkspaceDelivery(content, 'home', 1)} day={1} />);
     expect(screen.getByRole('heading', { name: 'Русский урок' })).toBeVisible();
     await screen.findByLabelText(labels.code);
     expect(screen.getByText('Русское задание')).toBeVisible();
@@ -80,16 +79,25 @@ describe.each(locales)('$locale learning interface', labels => {
     expect(screen.getByTitle(labels.result)).toHaveAttribute('sandbox', '');
     expect(useLearningStore.getState().courses.html?.drafts['lesson-1']).toBe('<h1>Saved work</h1>');
     expect(useLearningStore.getState().contentLanguage).toBe('ru');
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('localizes course loading failures and successfully retries', async () => {
-    const fetcher = vi.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValueOnce({ ok: true, json: async () => content });
+    const { index, selected } = courseWorkspaceDelivery(content, 'home', 1);
+    const fetcher = vi.fn()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(Response.json(index))
+      .mockResolvedValueOnce(Response.json(selected));
     vi.stubGlobal('fetch', fetcher);
     render(<CourseWorkspace courseId="html" section="practice" day={1} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(labels.loadError);
     fireEvent.click(screen.getByRole('button', { name: labels.retry }));
     await screen.findByLabelText(labels.code);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      '/api/courses/html?view=index',
+      '/api/courses/html?view=index',
+      '/api/courses/html?day=1&practice=1',
+    ]);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -115,7 +123,7 @@ describe.each(locales)('$locale learning interface', labels => {
   it('uses the interface language for a lesson Tutor button and keeps its Tajik question context', () => {
     useLearningStore.setState({ contentLanguage: 'tg' });
     const question = ALL_QUESTIONS[0];
-    const deepLabels = { ru: 'Объясни подробнее', en: 'Explain more', tg: 'Чуқур фаҳмон', es: 'Explícalo con más detalle' };
+    const deepLabels = { ru: 'Объясни подробнее', en: 'Explain more', tg: 'Чуқур фаҳмон' };
     render(<QuestionAnswer question={question} />);
     expect(screen.getByText(question.answer)).toBeVisible();
     const button = screen.getByRole('button', { name: deepLabels[labels.locale] });
@@ -126,30 +134,29 @@ describe.each(locales)('$locale learning interface', labels => {
 });
 
 it('reacts to interface locale changes without discarding the practice draft or changing content', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => content }));
-  render(<CourseWorkspace courseId="html" section="practice" initialContent={publicCourseContent(content)} day={1} />);
+  render(<CourseWorkspace courseId="html" section="practice" initialWorkspace={courseWorkspaceDelivery(content, 'home', 1)} day={1} />);
   await screen.findByLabelText('Ваш код');
   fireEvent.change(screen.getByLabelText('Ваш код'), { target: { value: '<h1>Keep me</h1>' } });
-  act(() => useLearningStore.getState().setPreferences({ language: 'es' }));
-  expect(screen.getByRole('button', { name: 'Ver HTML + CSS' })).toBeVisible();
-  expect(screen.getByLabelText('Tu código')).toHaveValue('<h1>Keep me</h1>');
+  act(() => useLearningStore.getState().setPreferences({ language: 'tg' }));
+  expect(screen.getByRole('button', { name: 'Нишон додани HTML + CSS' })).toBeVisible();
+  expect(screen.getByLabelText('Коди шумо')).toHaveValue('<h1>Keep me</h1>');
   expect(screen.getByRole('heading', { name: 'Русский урок' })).toBeVisible();
   expect(useLearningStore.getState().contentLanguage).toBe('ru');
 });
 
-it('clearly identifies Russian fallback for an untranslated English lesson in a Spanish interface', () => {
-  useLearningStore.setState({ language: 'es', contentLanguage: 'en' });
+it('clearly identifies Russian fallback for an untranslated English lesson in a Tajik interface', () => {
+  useLearningStore.setState({ language: 'tg', contentLanguage: 'en' });
   const untranslated = structuredClone(content);
   delete untranslated.lessons[0].title.en;
-  render(<CourseWorkspace courseId="html" section="home" initialContent={untranslated} day={1} />);
+  render(<CourseWorkspace courseId="html" section="home" initialWorkspace={courseWorkspaceDelivery(untranslated, 'home', 1)} day={1} />);
   expect(screen.getByRole('heading', { name: 'Русский урок' })).toBeVisible();
-  expect(screen.getByRole('note')).toHaveTextContent('Parte del material no está traducida al idioma de estudio elegido y se muestra en ruso.');
+  expect(screen.getByRole('note')).toHaveTextContent('Баъзе мавод ба забони интихобшудаи омӯзиш тарҷума нашудааст ва ба русӣ нишон дода мешавад.');
   expect(useLearningStore.getState().contentLanguage).toBe('en');
 });
 
 it('opens the localized first day instead of a separate day-zero preparation', () => {
   useLearningStore.setState({ language:'en',contentLanguage:'tg',selectedCourse:'css' });
-  render(<CourseWorkspace courseId="css" section="home" initialContent={{...content,courseId:'css'}} day={1}/>);
+  render(<CourseWorkspace courseId="css" section="home" initialWorkspace={courseWorkspaceDelivery({ ...content, courseId: 'css' }, 'home', 1)} day={1} />);
   expect(screen.getByRole('heading',{name:'Тоҷикӣ: Русский урок'})).toBeVisible();
   expect(screen.queryByRole('heading',{name:'Введение в CSS'})).not.toBeInTheDocument();
   expect(screen.getByRole('link',{name:'Day 1'})).toHaveAttribute('href','/courses/css/home?day=1');

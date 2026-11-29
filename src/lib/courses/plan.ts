@@ -1,9 +1,11 @@
-import type { CourseLesson } from './schema';
+import type { CourseLesson, CourseLessonSummary } from './schema';
 import { learningStatus, type LearningEvidence } from '@/lib/practice/learning-evidence';
 
-export interface CoursePlanDay {
+export type CoursePlanLesson = CourseLesson | CourseLessonSummary;
+
+export interface CoursePlanDay<Lesson extends CoursePlanLesson = CourseLesson> {
   day: number;
-  lesson: CourseLesson;
+  lesson: Lesson;
   section: 'answers' | 'practice' | 'tests';
 }
 
@@ -21,25 +23,24 @@ export function courseMonthPlan(lessons: CourseLesson[]): CoursePlanDay[] {
 
 /** Every day is open. "current" is the first day that is not finished yet. */
 export type CourseDayStatus = 'done' | 'current' | 'open';
-export interface CourseDayItem {
-  day: number;
-  lesson: CourseLesson;
-  section: 'answers' | 'practice' | 'tests';
+export interface CourseDayItem<Lesson extends CoursePlanLesson = CourseLesson>
+  extends CoursePlanDay<Lesson> {
   status: CourseDayStatus;
 }
 
 /** Legacy study readiness permits continuation; it never certifies mastery. */
 export function courseDayReady(
-  item: CoursePlanDay,
+  item: CoursePlanDay<CoursePlanLesson>,
   completedTopics: readonly string[],
   completedPractice: readonly string[],
-  /** False while practice is locked by the plan: the day can then be finished without it. */
+  /** A day can still be confirmed locally when practice is unavailable. */
   practiceRequired = true,
 ): boolean {
   if (item.section === 'tests') return true;
+  const hasPractice = 'sections' in item.lesson ? item.lesson.practice : item.lesson.practiceAvailable;
   return (
     (item.section === 'practice' || completedTopics.includes(item.lesson.id)) &&
-    (!practiceRequired || !item.lesson.practice || completedPractice.includes(item.lesson.id))
+    (!practiceRequired || !hasPractice || completedPractice.includes(item.lesson.id))
   );
 }
 
@@ -68,13 +69,13 @@ export function courseDayReadiness(
 // All days are open: nothing is locked. A day is "done" when its lesson and practice are
 // finished (and, when confirmations are tracked, the learner confirmed it). "current" is the
 // first unfinished day, so the learner always knows where to continue.
-export function courseDayProgress(
-  plan: ReturnType<typeof courseMonthPlan>,
+export function courseDayProgress<Lesson extends CoursePlanLesson>(
+  plan: CoursePlanDay<Lesson>[],
   completedTopics: readonly string[],
   completedPractice: readonly string[],
   confirmedDays?: readonly string[],
-): { days: CourseDayItem[]; current: CourseDayItem | null } {
-  let current: CourseDayItem | null = null;
+): { days: CourseDayItem<Lesson>[]; current: CourseDayItem<Lesson> | null } {
+  let current: CourseDayItem<Lesson> | null = null;
   const days = plan.map((item) => {
     const ready = courseDayReady(item, completedTopics, completedPractice);
     const done = ready && (confirmedDays === undefined || confirmedDays.includes(String(item.day)));

@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import course from '../src/content/courses/personal-productivity.json';
 import { courseContentSchema } from '../src/lib/courses/schema';
 import { dayExamInterview, dayExamQuiz, isInterviewDay } from '../src/lib/courses/strict-attempt';
-import { expectGuestPracticeGate, productionPracticeGate } from './starter-course-checks';
 
 const parsedCourse = courseContentSchema.parse(course);
 
@@ -30,14 +29,10 @@ for (const endDay of [18, 22]) test(`returning learner can study productivity da
   const lesson = parsedCourse.lessons.find(item => item.day === endDay)!;
 
   await page.goto(`/practice?course=personal-productivity&day=${endDay}`);
-  if (productionPracticeGate) {
-    await expectGuestPracticeGate(page, 'personal-productivity');
-  } else {
-    const answer = endDay === 22 ? 'Ҳадаф ёддошти маҳфил аст. Душанбе 12 дақиқа ҷустуҷӯ, 3 танаффус ва 5 захира. Барои манбаи дастнорас ҳолат черновик мемонад. Ҷумъа ҷамъбаст мекунам. Ин худсанҷӣ аст.' : 'Се истилоҳ тайёр аст. Барои ду истилоҳи нав 8 дақиқа, танаффус 2 ва захира 2: ҷамъ 12. Агар 6 дақиқа монад, як истилоҳро месанҷам ва муҳлати қадами боқимондаро аниқ мекунам.';
-    await page.locator('.written-practice textarea').fill(answer);
-    await page.reload();
-    await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
-  }
+  const answer = endDay === 22 ? 'Ҳадаф ёддошти маҳфил аст. Душанбе 12 дақиқа ҷустуҷӯ, 3 танаффус ва 5 захира. Барои манбаи дастнорас ҳолат черновик мемонад. Ҷумъа ҷамъбаст мекунам. Ин худсанҷӣ аст.' : 'Се истилоҳ тайёр аст. Барои ду истилоҳи нав 8 дақиқа, танаффус 2 ва захира 2: ҷамъ 12. Агар 6 дақиқа монад, як истилоҳро месанҷам ва муҳлати қадами боқимондаро аниқ мекунам.';
+  await page.locator('.written-practice textarea').fill(answer);
+  await page.reload();
+  await expect(page.locator('.written-practice textarea')).toHaveValue(answer);
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['personal-productivity']);
   expect(progress.confirmedDays).not.toContain(String(endDay));
   expect(progress.completedPractice).not.toContain(lesson.id);

@@ -24,8 +24,8 @@ import { GET } from '@/app/api/courses/[courseId]/route';
 
 const secretContent = { lessons: [{ title: 'PREMIUM_PRIVATE_LESSON', solution: 'PREMIUM_PRIVATE_SOLUTION' }] };
 const lessonDelivery = { lessons: [{ ...secretContent.lessons[0], practiceAvailable: false }] };
-function request(courseId: string, authorization?: string, extra: HeadersInit = {}) {
-  return GET(new Request(`https://example.test/api/courses/${courseId}`, {
+function request(courseId: string, authorization?: string, extra: HeadersInit = {}, includePractice = false) {
+  return GET(new Request(`https://example.test/api/courses/${courseId}${includePractice ? '?practice=1' : ''}`, {
     headers: { ...(authorization ? { authorization } : {}), ...extra },
   }), { params: Promise.resolve({ courseId }) });
 }
@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 describe('catalog access and tier hierarchy', () => {
-  it('makes ordinary courses Starter and sets each premium requirement explicitly', () => {
+  it('uses explicit test tiers for the protected course cases', () => {
     for (const id of ['html', 'python', 'backend', 'react', 'ux-design', 'business-foundations']) expect(courseAccessTier(id)).toBe('starter');
     for (const id of ['javascript-pro', 'backend-pro', 'ux-pro', 'business-pro']) expect(courseAccessTier(id)).toBe('pro');
     expect(courseAccessTier('architecture-expert')).toBe('expert');
@@ -77,6 +77,7 @@ describe('premium course API authorization before content loading', () => {
   it('denies every premium course without bearer authentication and sends no private body', async () => {
     for (const course of ['javascript-pro', 'backend-pro', 'architecture-expert', 'ux-pro', 'business-pro']) {
       await expectDenied(await request(course), 401, { error: 'authentication_required' });
+      await expectDenied(await request(course, undefined, {}, true), 401, { error: 'authentication_required' });
     }
     expect(mocks.authenticatedUser).not.toHaveBeenCalled();
   });

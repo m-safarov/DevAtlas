@@ -1,4 +1,4 @@
-import type { InterfaceLocale } from '@/lib/locale';
+import type { ActiveInterfaceLocale } from '@/lib/locale';
 
 export const PROFILE_COPY = {
   ru: {
@@ -37,16 +37,4 @@ export const PROFILE_COPY = {
     noNotes: 'Барои ин курс ҳанӯз ёддошт нест.',
     progress: 'Тамоми пешрафт',
   },
-  es: {
-    edit: 'Editar perfil',
-    editAction: 'Editar',
-    course: 'Curso actual',
-    chooseCourse: 'Elegir un curso',
-    noCourse: 'Todavía no has elegido un curso.',
-    openCourse: 'Abrir el plan del curso',
-    resume: 'Continuar aprendiendo',
-    notes: 'Notas del curso actual',
-    noNotes: 'Aún no tienes notas para este curso.',
-    progress: 'Todo el progreso',
-  },
-} satisfies Record<InterfaceLocale, Record<string, string>>;
+} satisfies Record<ActiveInterfaceLocale, Record<string, string>>;

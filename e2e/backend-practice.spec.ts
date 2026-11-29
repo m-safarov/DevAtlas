@@ -2,7 +2,6 @@ import {test,expect,type Page} from '@playwright/test';
 import course from '../src/content/courses/backend.json';
 import {courseContentSchema} from '../src/lib/courses/schema';
 import {dayExamQuiz} from '../src/lib/courses/strict-attempt';
-import {expectGuestPracticeGate,productionPracticeGate} from './starter-course-checks';
 const parsedCourse=courseContentSchema.parse(course);
 async function code(page:Page,value:string){
  await expect(page.locator('.monaco-editor')).toBeVisible({timeout:30000});
@@ -20,11 +19,6 @@ test.beforeEach(async({page})=>{
 });
 test('Backend executes actual function tests, catches wrong results and timeout, recovers and preserves drafts without granting mastery',async({page})=>{
  test.setTimeout(90000);await page.goto('/practice?course=backend&day=3');
- if(productionPracticeGate){
-  await expectGuestPracticeGate(page,'backend');
-  await page.setViewportSize({width:320,height:740});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  return;
- }
  const panel=page.locator('.function-practice'),run=panel.getByRole('button',{name:'Проверить решение'});
  await run.click();await expect(panel.getByRole('status')).toContainText('Неверно',{timeout:30000});
  const solution=course.lessons[2].practice!.solution;
@@ -79,15 +73,11 @@ test('Backend day 14 grades UTF-8 boundaries in the browser and final day expose
  const api=await request.get('/api/courses/backend');expect(api.status()).toBe(200);const published=await api.json();
  expect(published.lessons).toHaveLength(44);expect(published.lessons.reduce((n:number,l:{questions:unknown[]})=>n+l.questions.length,0)).toBe(220);
  await page.goto('/practice?course=backend&day=14');
- if(productionPracticeGate){
-  await expectGuestPracticeGate(page,'backend');
- }else{
-  const panel=page.locator('.function-practice'),run=panel.getByRole('button',{name:'Проверить решение'});
-  // Hints unlock three minutes after the task opens.
-  await expect(page.getByRole('timer')).toContainText('Подсказка через');await expect(page.locator('.practice-hint')).toHaveCount(0);
-  await code(page,course.lessons[13].practice!.solution);await run.click();await expect(panel.getByRole('status')).toContainText('✓ Верно',{timeout:30000});
-  await code(page,'export function solve(input){return {status:200,value:{}}}');await run.click();await expect(panel.getByRole('status')).toContainText('Неверно');
- }
+ const panel=page.locator('.function-practice'),run=panel.getByRole('button',{name:'Проверить решение'});
+ // Hints unlock three minutes after the task opens.
+ await expect(page.getByRole('timer')).toContainText('Подсказка через');await expect(page.locator('.practice-hint')).toHaveCount(0);
+ await code(page,course.lessons[13].practice!.solution);await run.click();await expect(panel.getByRole('status')).toContainText('✓ Верно',{timeout:30000});
+ await code(page,'export function solve(input){return {status:200,value:{}}}');await run.click();await expect(panel.getByRole('status')).toContainText('Неверно');
  // Synthetic preceding-day study fixture opens the final lesson; it grants no mastery.
  await page.addInitScript(()=>{if(window.top!==window.self||new URL(location.href).searchParams.get('day')!=='44')return;const key='react-mentor-learning-v2',data=JSON.parse(localStorage.getItem(key)!);const ids=Array.from({length:43},(_,i)=>'backend-day-'+String(i+1).padStart(2,'0'));Object.assign(data.state.courses.backend,{completedTopics:ids,completedPractice:ids,confirmedDays:Array.from({length:43},(_,i)=>String(i+1))});localStorage.setItem(key,JSON.stringify(data));});
  await page.goto('/courses/backend/home?day=44');

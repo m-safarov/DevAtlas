@@ -1,92 +1,30 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Camera, Cloud, Crown, RefreshCw, Smartphone } from 'lucide-react';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { prepareAvatar } from '@/lib/account/avatar';
+import { Cloud, Crown, RefreshCw, Smartphone } from 'lucide-react';
 import { accountStorageKey, mergeProgress, progressSnapshot } from '@/lib/account/progress';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAccount } from './account-provider';
-import { AccountAvatar } from './account-avatar';
-import { ACCOUNT_COPY, accountErrorKey, type AccountCopyKey } from '@/lib/account-copy';
+import { PROFILE_COPY } from './profile-copy';
+import { ACCOUNT_COPY, type AccountCopyKey } from '@/lib/account-copy';
 import { SecuritySettings } from './security-settings';
 import { SessionsSettings } from './sessions-settings';
 
-const AVATAR_BUCKET = 'react-mentor-avatars';
-
-/** Settings → account: profile, photo, devices, two-factor security and sign-out. */
+/** Settings → account: plan, devices, two-factor security and sessions. */
 export function AccountSettings() {
   const account = useAccount();
   const membership = useMembershipStatus();
   const language = useLearningStore((state) => state.language);
   const copy = ACCOUNT_COPY[language];
 
-  const [name, setName] = useState(account.profile?.displayName || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountCopyKey | ''>('');
   const [message, setMessage] = useState<AccountCopyKey | ''>('');
-  async function save(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      await account.saveProfile(name);
-      setMessage('profileSaved');
-    } catch (cause) {
-      setError(accountErrorKey(cause, 'profileError'));
-    } finally {
-      setBusy(false);
-    }
-  }
-  /** Uploads a new photo, saves it on the profile, then deletes the old photo. */
-  async function upload(file: File | undefined) {
-    if (!file || !account.user || busy) return;
-    setBusy(true);
-    setError('');
-    setMessage('');
-    const client = getSupabaseBrowserClient();
-    const userId = account.user.id;
-    let path: string | undefined;
-    try {
-      if (!client) throw new Error(ACCOUNT_COPY.ru.loginUnavailable);
-      const blob = await prepareAvatar(file);
-      path = userId + '/' + crypto.randomUUID() + '.webp';
-      const { error: uploadError } = await client.storage
-        .from(AVATAR_BUCKET)
-        .upload(path, blob, { contentType: 'image/webp', upsert: false });
-      if (uploadError) throw new Error(ACCOUNT_COPY.ru.photoUploadRetry);
-      await account.saveProfile(account.profile!.displayName, path);
-      if (account.profile?.avatarPath)
-        await client.storage.from(AVATAR_BUCKET).remove([account.profile.avatarPath]);
-      setMessage('photoUploaded');
-    } catch (cause) {
-      // Clean up a new upload when saving its profile failed.
-      if (path && client) await client.storage.from(AVATAR_BUCKET).remove([path]);
-      setError(accountErrorKey(cause, 'photoUploadError'));
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function removePhoto() {
-    if (!account.profile?.avatarPath || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      const path = account.profile.avatarPath;
-      await account.saveProfile(account.profile.displayName, null);
-      await getSupabaseBrowserClient()?.storage.from(AVATAR_BUCKET).remove([path]);
-      setMessage('photoRemoved');
-    } catch {
-      setError('photoRemoveError');
-    } finally {
-      setBusy(false);
-    }
-  }
   /** Merges progress made as a guest in this browser into the account. */
   async function importGuest() {
     if (busy) return;
+    setBusy(true);
     setError('');
     setMessage('');
     try {
@@ -103,6 +41,8 @@ export function AccountSettings() {
       setMessage('guestImported');
     } catch {
       setError('guestImportError');
+    } finally {
+      setBusy(false);
     }
   }
   if (!account.user)
@@ -128,13 +68,6 @@ export function AccountSettings() {
           <h2>{copy.profile}</h2>
           <span className="account-badge">{copy.account}</span>
         </div>
-        <div className="account-profile">
-          <AccountAvatar />
-          <div>
-            <strong>{account.profile?.displayName}</strong>
-            <p>{account.user.email}</p>
-          </div>
-        </div>
         <div className="my-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/45 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-brand">
@@ -158,7 +91,7 @@ export function AccountSettings() {
               </strong>
               <span className="text-xs text-muted-foreground">
                 {membership.active && membership.expiresAt
-                  ? `${{ tg: 'Фаъол то', ru: 'Активна до', en: 'Active until', es: 'Activa hasta' }[language]} ${new Date(membership.expiresAt).toLocaleDateString(language === 'en' ? 'en-US' : language === 'es' ? 'es-ES' : 'ru-RU')}`
+                  ? `${{ tg: 'Фаъол то', ru: 'Активна до', en: 'Active until' }[language]} ${new Date(membership.expiresAt).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}`
                   : {
                       tg: 'Тарифи асосии ройгон',
                       ru: 'Базовый бесплатный тариф',
@@ -172,54 +105,7 @@ export function AccountSettings() {
             {{ tg: 'Тарифҳо', ru: 'Тарифы', en: 'Plans', es: 'Planes' }[language]}
           </Link>
         </div>
-        <form className="account-form profile-form" onSubmit={save}>
-          <label>
-            {copy.name}
-            <input
-              autoComplete="name"
-              required
-              minLength={2}
-              maxLength={60}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <button className="button primary" disabled={busy || name.trim().length < 2}>
-            {copy.saveName}
-          </button>
-        </form>
-        <div className="button-row">
-          <label className={'button subtle upload-button ' + (busy ? 'is-disabled' : '')}>
-            <Camera size={17} />
-            {busy ? copy.wait : copy.addPhoto}
-            <input
-              type="file"
-              aria-label={copy.addPhoto}
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              onChange={(e) => {
-                void upload(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          {account.profile?.avatarPath && (
-            <button className="button subtle" disabled={busy} onClick={removePhoto}>
-              {copy.removePhoto}
-            </button>
-          )}
-        </div>
-        <p className="account-hint">{copy.photoHint}</p>
-        {error && (
-          <p role="alert" className="error-message">
-            {copy[error]}
-          </p>
-        )}
-        {message && (
-          <p role="status" className="account-success">
-            {copy[message]}
-          </p>
-        )}
+        <Link className="button subtle" href="/profile/edit">{PROFILE_COPY[language].edit}</Link>
       </section>
       <section className="panel account-panel">
         <div className="section-heading">
@@ -241,11 +127,13 @@ export function AccountSettings() {
             <RefreshCw size={16} />
             {copy.sync}
           </button>
-          <button className="button subtle" onClick={importGuest}>
+          <button className="button subtle" onClick={importGuest} disabled={busy}>
             {copy.importGuest}
           </button>
         </div>
         <PhoneQr />
+        {error && <p role="alert" className="error-message">{copy[error]}</p>}
+        {message && <p role="status" className="account-success">{copy[message]}</p>}
       </section>
       <SecuritySettings />
       <SessionsSettings key={account.user.id} />

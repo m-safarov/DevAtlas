@@ -4,6 +4,7 @@ import { CourseWorkspace } from '@/components/courses/course-workspace';
 import { DayExam } from '@/components/courses/day-exam';
 import { switchLearningAccount, useLearningStore } from '@/stores/learning-store';
 import { emptyCourseProgress, emptyProgress } from '@/lib/account/progress';
+import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { courseContentSchema } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import { courseMonthPlan } from '@/lib/courses/plan';
@@ -44,13 +45,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function startDay() {
-  render(<CourseWorkspace courseId="html" section="answers" initialContent={content} day={1} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Начать' }));
+async function startDay() {
+  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 1)} day={1} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Начать' }, { timeout: 5000 }));
 }
 
-it('submits locally, keeps blanks incorrect and continues without requiring optional practice', () => {
-  startDay();
+it('submits locally, keeps blanks incorrect and continues without requiring optional practice', async () => {
+  await startDay();
   fireEvent.click(screen.getByRole('button', { name: 'Отправить ответы' }));
   const progress = useLearningStore.getState().courses.html!;
   const result = progress.daySubmissions[lesson.id];
@@ -69,7 +70,7 @@ it('submits locally, keeps blanks incorrect and continues without requiring opti
 });
 
 it('restores the original submitted result after reload and offers no second submission', async () => {
-  startDay();
+  await startDay();
   const first = lesson.questions[0];
   fireEvent.click(
     within(screen.getByRole('group', { name: first.question.ru })).getAllByRole('radio')[
@@ -91,8 +92,8 @@ it('restores the original submitted result after reload and offers no second sub
   await act(async () => {
     await useLearningStore.persist.rehydrate();
   });
-  render(<CourseWorkspace courseId="html" section="answers" initialContent={content} day={1} />);
-  expect(screen.getByRole('region', { name: 'Разбор результата' })).toHaveTextContent(
+  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 1)} day={1} />);
+  expect(await screen.findByRole('region', { name: 'Разбор результата' })).toHaveTextContent(
     `${original.score}%`,
   );
   expect(screen.queryByRole('button', { name: 'Начать' })).not.toBeInTheDocument();
@@ -102,7 +103,7 @@ it('restores the original submitted result after reload and offers no second sub
 });
 
 it('blocks a later day until the earliest unfinished day has been submitted', () => {
-  render(<CourseWorkspace courseId="html" section="answers" initialContent={content} day={2} />);
+  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 2)} day={2} />);
   expect(screen.getByRole('alert')).toHaveTextContent(
     'Сначала изучите урок и отправьте тест за день 1.',
   );
@@ -110,18 +111,18 @@ it('blocks a later day until the earliest unfinished day has been submitted', ()
   expect(useLearningStore.getState().courses.html!.confirmedDays).toEqual([]);
 });
 
-it('does not start the daily check before the lesson is marked studied', () => {
+it('does not start the daily check before the lesson is marked studied', async () => {
   useLearningStore.setState({ courses: { html: emptyCourseProgress() } });
-  render(<CourseWorkspace courseId="html" section="answers" initialContent={content} day={1} />);
-  expect(screen.getByRole('button', { name: 'Начать' })).toBeDisabled();
+  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 1)} day={1} />);
+  expect(await screen.findByRole('button', { name: 'Начать' })).toBeDisabled();
   expect(
     screen.getByText('Сначала изучите урок и отметьте его как пройденный.'),
   ).toBeInTheDocument();
   expect(useLearningStore.getState().courses.html!.daySubmissions).toEqual({});
 });
 
-it('invalidates an open attempt on account switch before it can write or submit', () => {
-  startDay();
+it('invalidates an open attempt on account switch before it can write or submit', async () => {
+  await startDay();
   const first = lesson.questions[0];
   fireEvent.click(
     within(screen.getByRole('group', { name: first.question.ru })).getAllByRole('radio')[

@@ -5,26 +5,22 @@ import { Badge } from '@/components/ui/badge';
 import type { CourseCatalogEntry } from '@/content/courses/catalog';
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import { courseDayCount } from '@/lib/course-copy';
+import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
 import { cn } from '@/lib/utils';
 import { useLearningStore } from '@/stores/learning-store';
 import { BROWSE_COPY, CATALOG_UI } from './course-catalog-copy';
 import { CourseIcon } from './course-icon';
 
-/** How many lessons the server has ready for a course. */
-export type CourseStatus = { id: CourseId; ready: boolean; lessons: number; files: number };
-
 /** One course in the catalog. JavaScript months 1 and 2 share a single card. */
 export function CourseCard({
   course,
   statuses,
-  statusFailed,
   selectedCourse,
   onChoose,
 }: {
   course: CourseCatalogEntry;
-  statuses: CourseStatus[] | null;
-  statusFailed: boolean;
+  statuses: readonly CourseStatus[];
   selectedCourse: CourseId | null;
   onChoose: (id: CourseId) => void;
 }) {
@@ -33,10 +29,10 @@ export function CourseCard({
   const browse = BROWSE_COPY[language];
 
   const isJavaScript = course.id === 'javascript-1';
-  const parts = statuses?.filter((item) =>
+  const parts = statuses.filter((item) =>
     isJavaScript ? item.id === 'javascript-1' || item.id === 'javascript-2' : item.id === course.id,
   );
-  const status = parts?.length
+  const status = parts.length
     ? {
         ready: parts.some((item) => item.ready),
         lessons: parts.reduce((sum, item) => sum + item.lessons, 0),
@@ -48,13 +44,7 @@ export function CourseCard({
     selectedCourse === course.id || (isJavaScript && selectedCourse === 'javascript-2');
   const tier = course.accessTier ?? 'starter';
 
-  const statusText = status
-    ? status.ready
-      ? labels.ready(status.lessons)
-      : labels.wait
-    : statusFailed
-      ? labels.unavailable
-      : labels.checking;
+  const statusText = status?.ready ? labels.ready(status.lessons) : labels.wait;
 
   return (
     <article
