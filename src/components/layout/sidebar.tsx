@@ -39,8 +39,8 @@ import { studyHome, workspaceCourse, workspaceReactMonth } from '@/lib/workspace
 // "Мой день" holds the lesson and its practice, "Повторение" holds revision and weak topics.
 // Tests and interviews are not a separate section: each day opens its own strict attempt.
 const items = [
-  { key: 'home', href: '/home', icon: CalendarCheck },
   { key: 'plan', href: '/plan', icon: Route },
+  { key: 'home', href: '/home', icon: CalendarCheck },
   { key: 'revision', href: '/revision', icon: RotateCcw },
   { key: 'answers', href: '/answers', icon: BookOpenCheck },
   { key: 'progress', href: '/progress', icon: BarChart3 },
