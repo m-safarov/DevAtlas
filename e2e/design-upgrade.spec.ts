@@ -201,9 +201,10 @@ test('key screens fit the requested widths in both themes without infinite learn
     await page.getByRole('combobox',{name:'Оформление',exact:true}).selectOption(theme);
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     for(const route of routes) {
-      await page.goto(route);
+      const response=await page.goto(route);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-      await expect(page.locator('h1').first()).toBeVisible();
+      const navigation=`${theme} ${route} → ${page.url()} (HTTP ${response?.status() ?? 'unknown'})`;
+      await expect(page.locator('h1').first(),navigation).toBeVisible();
       await page.waitForLoadState('networkidle',{timeout:5000}).catch(()=>{});
       const infiniteAnimations=await page.evaluate(()=>document.getAnimations().filter(animation=>animation.effect?.getComputedTiming().iterations===Infinity).map(animation=>animation instanceof CSSAnimation?animation.animationName:'unknown'));
       if(route==='/') expect(infiniteAnimations.length,`${theme} ${route}: ${infiniteAnimations.join(', ')}`).toBeLessThanOrEqual(2);
