@@ -489,7 +489,7 @@ export function PlansScreen() {
           )}
         </div>
       )}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {plans.map((plan) => {
           const free = plan.id === 'start';
           return (
