@@ -85,9 +85,9 @@ beforeAll(async () => {
     '20261119000000_backend_hardening.sql',
     '20261122000000_tutor_strikes.sql',
     '20261122010000_moderation_and_admin.sql',
-    '20261130010000_account_community_authorization.sql',
+    '20261130183537_account_community_authorization.sql',
     // Idempotent: running it again must succeed.
-    '20261130010000_account_community_authorization.sql',
+    '20261130183537_account_community_authorization.sql',
   ]) {
     const sql = await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8');
     await db.exec(sql.replace('create extension if not exists "uuid-ossp";', ''));

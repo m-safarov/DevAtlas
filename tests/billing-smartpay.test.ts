@@ -65,7 +65,7 @@ beforeAll(async () => {
   db = await createBillingDb();
   await db.exec(
     await readFile(
-      new URL('../supabase/migrations/20261130000000_billing_smartpay.sql', import.meta.url),
+      new URL('../supabase/optional/20261130000000_billing_smartpay.sql', import.meta.url),
       'utf8',
     ),
   );

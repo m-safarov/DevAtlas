@@ -32,7 +32,7 @@ Dodo барои пайвастшавӣ ва ҳар моҳ ҳаққи собит 
 Дар `/plans` барои Pro ва Ultra 30 рӯзи дастрасиро бо сомонӣ харидан мумкин аст. SmartPay усулҳои дастрасро барои ҳисоби тиҷоратӣ, минтақа ва дастгоҳи харидор нишон медиҳад. SmartPay [Alif Mobi ва дигар барномаҳои бонкӣ](https://smartpay.tj/solutions/checkout) ва [Visa, Mastercard, Apple Pay ва Google Pay](https://smartpay.tj/dev) пешниҳод мекунад. 30 рӯзи пардохтшуда худкор тамдид намешавад. Дар Dodo ҳам корт, Apple Pay ва Google Pay дар [саҳифаи худи Dodo](https://docs.dodopayments.com/features/payment-methods) мувофиқи дастгоҳ, кишвар ва танзимоти тиҷоратӣ пайдо мешаванд.
 
 1. Барои ҳисоби тиҷоратӣ ва sandbox аз [SmartPay](https://smartpay.tj/dev/application) дархост фиристед. Фаъол будани Alif Mobi, Apple Pay ва Google Pay-ро SmartPay барои ҳисоби шумо тасдиқ мекунад.
-2. Мигратсияи `20261130000000_billing_smartpay.sql`-ро аввал дар базаи санҷишӣ татбиқ кунед. Дар кабинети SmartPay HTTPS webhook созед, имзои HMAC-SHA256-ро фаъол кунед ва ба домени HTTPS-и санҷишӣ бо масири `/api/billing/smartpay-webhook` равона кунед. [Дастури webhook-и SmartPay](https://smartpay.tj/dev/settings-webhooks)
+2. Мигратсияи `supabase/optional/20261130000000_billing_smartpay.sql`-ро аввал дар базаи санҷишӣ татбиқ кунед. Дар кабинети SmartPay HTTPS webhook созед, имзои HMAC-SHA256-ро фаъол кунед ва ба домени HTTPS-и санҷишӣ бо масири `/api/billing/smartpay-webhook` равона кунед. [Дастури webhook-и SmartPay](https://smartpay.tj/dev/settings-webhooks)
 3. Шаш переменнаро дар муҳити сервер гузоред. Sandbox бояд базаи ҷудогонаи санҷиширо истифода барад. Дар Vercel Production танҳо реҷаи `production` қабул мешавад.
 
 | Переменна | Қиммат |

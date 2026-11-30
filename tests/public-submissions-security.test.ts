@@ -49,8 +49,8 @@ beforeAll(async () => {
     grant usage on schema public, auth to anon, authenticated, service_role;
   `);
   for (const name of [
-    '20261126000000_growth_integrations.sql',
-    '20261130000300_public_submissions.sql',
+    '20261126165016_growth_integrations.sql',
+    '20261130183536_public_submissions.sql',
   ]) {
     await db.exec(
       await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8'),
