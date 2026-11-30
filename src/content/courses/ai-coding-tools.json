@@ -1,0 +1,762 @@
+{
+  "courseId": "ai-coding-tools",
+  "sources": [
+    {
+      "id": "claude-quickstart",
+      "title": "Anthropic · Claude Code Quickstart",
+      "url": "https://code.claude.com/docs/en/quickstart"
+    },
+    {
+      "id": "claude-workflow",
+      "title": "Anthropic · How Claude Code works",
+      "url": "https://code.claude.com/docs/en/how-claude-code-works"
+    },
+    {
+      "id": "claude-academy",
+      "title": "Claude Academy · Claude Code 101",
+      "url": "https://academy.claude.com/courses/claude-code-101"
+    },
+    {
+      "id": "codex-quickstart",
+      "title": "OpenAI · Quickstart",
+      "url": "https://learn.chatgpt.com/docs/quickstart"
+    },
+    {
+      "id": "codex-environments",
+      "title": "OpenAI · Codex environments",
+      "url": "https://learn.chatgpt.com/docs/environments/modes"
+    },
+    {
+      "id": "codex-permissions",
+      "title": "OpenAI · Codex permissions",
+      "url": "https://learn.chatgpt.com/docs/permissions"
+    },
+    {
+      "id": "antigravity-start",
+      "title": "Google · Get started with Antigravity",
+      "url": "https://antigravity.google/docs/getting-started"
+    },
+    {
+      "id": "antigravity-review",
+      "title": "Google · Review changes",
+      "url": "https://antigravity.google/docs/review-changes"
+    },
+    {
+      "id": "antigravity-browser",
+      "title": "Google · Browser use",
+      "url": "https://antigravity.google/docs/browser"
+    }
+  ],
+  "files": [],
+  "lessons": [
+    {
+      "id": "ai-coding-tools-claude-code",
+      "day": 1,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Claude Code в терминале",
+        "tg": "Claude Code дар терминал",
+        "en": "Claude Code in the terminal"
+      },
+      "summary": {
+        "ru": "Спланируйте правку одного файла и проверьте её в Git.",
+        "tg": "Тағйири як файлро ба нақша гиред ва дар Git санҷед.",
+        "en": "Plan an edit to one file and verify it in Git."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "claude-quickstart",
+        "claude-workflow",
+        "claude-academy"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Подготовьте папку",
+            "tg": "Папкаро омода кунед",
+            "en": "Prepare a folder"
+          },
+          "body": {
+            "ru": "Установите Claude Code по Quickstart и войдите в аккаунт с доступом к Claude Code. В отдельной учебной Git-папке сохраните коммит с README.md, содержащим строку «Пример». Запустите Claude Code из этой папки.",
+            "tg": "Claude Code-ро аз рӯи Quickstart насб кунед ва ба ҳисоби дорои дастрасии Claude Code ворид шавед. Дар папкаи алоҳидаи омӯзишии Git README.md-ро бо сатри «Намуна» дар коммит нигоҳ доред. Claude Code-ро аз ҳамин папка оғоз кунед.",
+            "en": "Install Claude Code using the Quickstart and sign in with an eligible account. In a separate practice Git folder, commit a README.md containing the line “Example”. Start Claude Code from that folder."
+          },
+          "code": "claude --version\nclaude",
+          "language": "bash"
+        },
+        {
+          "title": {
+            "ru": "Сначала план",
+            "tg": "Аввал нақша",
+            "en": "Plan first"
+          },
+          "body": {
+            "ru": "Через Shift+Tab выберите Plan. Агент изучит проект и предложит шаги. Пример запроса: «Прочитай README.md. Предложи добавить заголовок и строку о проекте. Пока ничего не меняй».",
+            "tg": "Бо Shift+Tab ҳолати Plan-ро интихоб кунед. Агент лоиҳаро меомӯзад ва қадамҳо пешниҳод мекунад. Намуна: «README.md-ро хон. Барои илова кардани сарлавҳа ва як сатри шарҳи лоиҳа нақша пешниҳод кун. Ҳоло чизеро тағйир надеҳ».",
+            "en": "Use Shift+Tab to select Plan. The agent can explore and outline the work. Example: “Read README.md and propose a title and one sentence about the project. Wait before editing.”"
+          }
+        },
+        {
+          "title": {
+            "ru": "Разрешите выбранную правку",
+            "tg": "Ба тағйири интихобшуда иҷозат диҳед",
+            "en": "Approve the chosen edit"
+          },
+          "body": {
+            "ru": "Прочитайте план, выберите Manual и попросите внести правку. Просмотрите запрос разрешения. Если он касается постороннего файла, отклоните запрос и повторите, что менять можно только README.md.",
+            "tg": "Нақшаро хонед, Manual-ро интихоб кунед ва тағйирро дархост кунед. Пеш аз тасдиқ дархости иҷозатро хонед. Агар он ба файли дигар вобаста бошад, дархостро рад кунед ва такрор кунед, ки танҳо README.md тағйир ёбад.",
+            "en": "Read the plan, select Manual and ask for the edit. Read the approval prompt. If it requests an unrelated file, decline and restate that only README.md may change."
+          }
+        },
+        {
+          "title": {
+            "ru": "Проверьте Git diff",
+            "tg": "Git diff-ро санҷед",
+            "en": "Check the Git diff"
+          },
+          "body": {
+            "ru": "В другом терминале выполните обе команды. Первая показывает список файлов. Вторая показывает строки README: плюс — добавление, минус — удаление. Проверьте, что вводная строка сохранилась. Если доступа к Claude Code пока нет, напишите запрос и план, вручную добавьте одну строку в README.md и выполните те же команды.",
+            "tg": "Дар терминали дигар ҳар ду фармонро иҷро кунед. Аввал рӯйхати файлҳо ва баъд сатрҳои README намоён мешаванд. Плюс илова ва минус ҳазфро нишон медиҳад. Санҷед, ки сатри аввал нигоҳ дошта шудааст. Агар ҳоло ба Claude Code дастрасӣ надошта бошед, дархост ва нақша нависед, ба README.md як сатрро дастӣ илова кунед ва ҳамон фармонҳоро иҷро кунед.",
+            "en": "Run both commands in another terminal. The first lists files. The second shows README lines: plus means added and minus means removed. Verify that the opening line is still present. If you do not have Claude Code access yet, write the prompt and plan, manually add one line to README.md and run the same commands."
+          },
+          "code": "git status --short\ngit diff -- README.md",
+          "language": "bash"
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-code-claude-plan",
+          "question": {
+            "ru": "Как начать с изучения проекта?",
+            "tg": "Омӯзиши лоиҳаро чӣ тавр сар мекунед?",
+            "en": "How do you start by exploring the project?"
+          },
+          "answer": {
+            "ru": "Plan помогает подготовить шаги до изменения исходников.",
+            "tg": "Plan барои пешниҳоди қадамҳо пеш аз таҳрир аст.",
+            "en": "Plan helps outline the steps before editing source files."
+          },
+          "hint": {
+            "ru": "Вспомните режим для плана.",
+            "tg": "Ҳолати нақшаро ба ёд оред.",
+            "en": "Recall the planning mode."
+          },
+          "relatedSection": 1,
+          "options": [
+            {
+              "ru": "Подтвердить все правки",
+              "tg": "Ҳамаи тағйиротро тасдиқ кардан",
+              "en": "Approve every edit"
+            },
+            {
+              "ru": "Включить режим Plan",
+              "tg": "Plan-ро фаъол кардан",
+              "en": "Select Plan"
+            },
+            {
+              "ru": "Открыть другую папку",
+              "tg": "Папкаи дигар кушодан",
+              "en": "Open a different folder"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "ai-code-claude-diff",
+          "question": {
+            "ru": "Какая команда показывает правки по строкам?",
+            "tg": "Кадом фармон сатрҳои тағйирёфтаро нишон медиҳад?",
+            "en": "Which command shows line-by-line edits?"
+          },
+          "answer": {
+            "ru": "Git diff показывает изменённые строки.",
+            "tg": "Git diff сатрҳои тағйирёфтаро нишон медиҳад.",
+            "en": "Git diff displays changed lines."
+          },
+          "hint": {
+            "ru": "Ищите команду со словом diff.",
+            "tg": "Фармони дорои diff-ро ёбед.",
+            "en": "Look for the command with diff."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "git diff -- README.md",
+              "tg": "git diff -- README.md",
+              "en": "git diff -- README.md"
+            },
+            {
+              "ru": "git status --short",
+              "tg": "git status --short",
+              "en": "git status --short"
+            },
+            {
+              "ru": "claude --version",
+              "tg": "claude --version",
+              "en": "claude --version"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-code-claude-scope",
+          "question": {
+            "ru": "Агент просит изменить другой файл. Что делать?",
+            "tg": "Агент мехоҳад файли дигарро тағйир диҳад. Чӣ мекунед?",
+            "en": "The agent asks to edit another file. What do you do?"
+          },
+          "answer": {
+            "ru": "Подтверждайте только ожидаемые действия.",
+            "tg": "Танҳо амалҳои пешбинишударо тасдиқ кунед.",
+            "en": "Approve only the expected actions."
+          },
+          "hint": {
+            "ru": "Сравните файл с согласованной задачей.",
+            "tg": "Файлро бо вазифа муқоиса кунед.",
+            "en": "Compare the requested file to the task."
+          },
+          "relatedSection": 2,
+          "options": [
+            {
+              "ru": "Расширить права на всю папку",
+              "tg": "Ба тамоми папка иҷозат додан",
+              "en": "Grant access to the entire folder"
+            },
+            {
+              "ru": "Принять все будущие запросы",
+              "tg": "Ҳамаи дархостҳои ояндаро қабул кардан",
+              "en": "Accept all future requests"
+            },
+            {
+              "ru": "Отклонить и уточнить задачу",
+              "tg": "Рад кардан ва вазифаро дақиқ кардан",
+              "en": "Decline and clarify the task"
+            }
+          ],
+          "correctIndex": 2
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Попросите Claude Code добавить в README.md два требования для запуска и сохранить первую строку. Отправьте запрос, название изменённого файла и описание diff. Без доступа выполните эту правку в том же файле вручную и проверьте её тем же способом.",
+          "tg": "Аз Claude Code хоҳиш кунед, ки ду талаботи оғозро ба README.md илова кунад ва сатри аввалро нигоҳ дорад. Дархост, номи файли тағйирёфта ва шарҳи diff-ро нависед. Бе дастрасӣ ин тағйирро дар ҳамон файл дастӣ анҷом диҳед ва бо ҳамон роҳ санҷед.",
+          "en": "Ask Claude Code to add two setup requirements to README.md and keep its first line. Submit your prompt, changed filename and a diff summary. If you lack access, make the edit in the same file by hand and verify it the same way."
+        },
+        "hint": {
+          "ru": "Сначала попросите Plan. Укажите один файл.",
+          "tg": "Аввал Plan-ро истифода баред. Як файлро муайян кунед.",
+          "en": "Start in Plan. Name one file."
+        },
+        "solution": "Сохраните исходную строку «Пример» и добавьте два пункта: «Установите Git» и «Установите Claude Code». Проверьте, что git diff -- README.md показывает обе добавленные строки и не удаляет исходную.",
+        "referenceAnswer": {
+          "ru": "Изменён только README.md. В diff видны два новых пункта, вводная строка на месте.",
+          "tg": "Танҳо README.md тағйир ёфт. Diff ду банди навро нишон дод ва сатри аввал нигоҳ дошта шуд.",
+          "en": "Only README.md changed. The diff shows two new bullets and the opening line was kept."
+        },
+        "criteria": [
+          {
+            "ru": "В запросе указан один файл.",
+            "tg": "Дар дархост як файл нишон дода шудааст.",
+            "en": "The prompt names one file."
+          },
+          {
+            "ru": "Diff подтверждает правку и сохранённую строку.",
+            "tg": "Diff тағйир ва сатри нигоҳдоштаро тасдиқ мекунад.",
+            "en": "The diff verifies the edit and preserved line."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-code-written-claude-plan",
+        "question": {
+          "ru": "Как называется режим Claude Code для изучения проекта перед правкой?",
+          "tg": "Ҳолати Claude Code барои омӯзиши лоиҳа пеш аз тағйир чӣ ном дорад?",
+          "en": "What Claude Code mode is used to explore before editing?"
+        },
+        "answer": {
+          "ru": "Plan.",
+          "tg": "Plan.",
+          "en": "Plan."
+        },
+        "acceptedAnswers": [
+          "plan",
+          "plan mode",
+          "режим plan",
+          "ҳолати plan"
+        ]
+      }
+    },
+    {
+      "id": "ai-coding-tools-codex",
+      "day": 2,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Codex и исправление с тестом",
+        "tg": "Codex ва ислоҳ бо тест",
+        "en": "Codex and a tested fix"
+      },
+      "summary": {
+        "ru": "Исправьте поиск заголовка, посмотрите diff и запустите тест.",
+        "tg": "Ҷустуҷӯи сарлавҳаро ислоҳ кунед, diff-ро хонед ва тестро иҷро кунед.",
+        "en": "Fix a title search, inspect the diff and run a test."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "codex-quickstart",
+        "codex-environments",
+        "codex-permissions"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Откройте локальную папку",
+            "tg": "Папкаи маҳаллиро кушоед",
+            "en": "Open a local folder"
+          },
+          "body": {
+            "ru": "Установите настольное приложение ChatGPT, войдите и выберите Codex. Откройте отдельную учебную Git-папку на этом компьютере и выберите Local. Правки появятся в открытой папке. Worktree создаёт изолированную рабочую копию Git.",
+            "tg": "Барномаи мизи кории ChatGPT-ро насб кунед, ворид шавед ва Codex-ро интихоб кунед. Папкаи алоҳидаи омӯзишии Git-ро кушоед ва Local-ро интихоб кунед. Тағйирот дар ин папка пайдо мешавад. Worktree нусхаи кории ҷудогонаи Git месозад.",
+            "en": "Install the ChatGPT desktop app, sign in and select Codex. Open a separate practice Git folder on this computer and choose Local. Changes go into that folder. Worktree creates an isolated Git checkout."
+          }
+        },
+        {
+          "title": {
+            "ru": "Запишите исходный вывод",
+            "tg": "Натиҷаи аввалро сабт кунед",
+            "en": "Record the baseline"
+          },
+          "body": {
+            "ru": "Сохраните этот пример как titles.mjs и сделайте коммит. Запустите node titles.mjs. Сейчас «CSS» находит «CSS Grid», а «css» возвращает false. Сохраните оба результата.",
+            "tg": "Ин намунаро ҳамчун titles.mjs нигоҳ доред ва коммит кунед. node titles.mjs-ро иҷро кунед. Ҳоло «CSS» дар «CSS Grid» ёфт мешавад, вале «css» натиҷаи false медиҳад. Ҳар ду натиҷаро сабт кунед.",
+            "en": "Save this example as titles.mjs and commit it. Run node titles.mjs. At first, “CSS” matches “CSS Grid”, while “css” yields false. Record both outcomes."
+          },
+          "code": "function matchesTitle(title, query) {\n  return title.includes(query);\n}\n\nconsole.log(matchesTitle('CSS Grid', 'CSS'));\nconsole.log(matchesTitle('CSS Grid', 'css'));",
+          "language": "javascript"
+        },
+        {
+          "title": {
+            "ru": "Дайте проверяемую задачу",
+            "tg": "Вазифаи санҷиданӣ диҳед",
+            "en": "Make the task testable"
+          },
+          "body": {
+            "ru": "Запрос: «Измени только titles.mjs. Поиск подстроки должен игнорировать регистр. Добавь проверку несовпадения и выполни node titles.mjs. Сначала объясни план». Подтверждайте команды, которые нужны для этой задачи.",
+            "tg": "Намуна: «Танҳо titles.mjs-ро тағйир деҳ. Ҷустуҷӯи қисми матн бояд ҳарфҳои калону хурдро яксон гирад. Санҷиши наёфтанро илова кун ва node titles.mjs-ро иҷро кун. Аввал нақшаро шарҳ деҳ». Танҳо фармонҳои заруриро тасдиқ кунед.",
+            "en": "Prompt: “Edit only titles.mjs. Substring search should ignore case. Add a negative check and run node titles.mjs. Explain the plan first.” Approve commands that are needed for the task."
+          }
+        },
+        {
+          "title": {
+            "ru": "Запустите проверку сами",
+            "tg": "Санҷишро худатон иҷро кунед",
+            "en": "Run the check yourself"
+          },
+          "body": {
+            "ru": "Посмотрите git diff -- titles.mjs и снова выполните node titles.mjs. «CSS» и «css» должны дать true, а «HTML» — false. Сравните вывод с исходным. Если отрицательный случай пропущен, добавьте его.",
+            "tg": "git diff -- titles.mjs-ро бинед ва боз node titles.mjs-ро иҷро кунед. «CSS» ва «css» бояд true ва «HTML» бояд false диҳад. Натиҷаро бо аввал муқоиса кунед. Агар ҳолати манфӣ набошад, онро илова кунед.",
+            "en": "Inspect git diff -- titles.mjs and rerun node titles.mjs. Both “CSS” and “css” should yield true, while “HTML” should yield false. Compare with the baseline. Add the negative case if it is missing."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-code-codex-local",
+          "question": {
+            "ru": "Какой режим пишет прямо в открытую папку?",
+            "tg": "Кадом ҳолат бевосита ба папкаи кушода менависад?",
+            "en": "Which mode writes into the open folder?"
+          },
+          "answer": {
+            "ru": "Local использует текущую папку.",
+            "tg": "Local папкаи ҷориро истифода мебарад.",
+            "en": "Local uses the current folder."
+          },
+          "hint": {
+            "ru": "Папка исходная и находится на этом компьютере.",
+            "tg": "Папка аслӣ ва дар ҳамин компютер аст.",
+            "en": "The original folder is on this computer."
+          },
+          "relatedSection": 0,
+          "options": [
+            {
+              "ru": "Cloud",
+              "tg": "Cloud",
+              "en": "Cloud"
+            },
+            {
+              "ru": "Worktree",
+              "tg": "Worktree",
+              "en": "Worktree"
+            },
+            {
+              "ru": "Local",
+              "tg": "Local",
+              "en": "Local"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "ai-code-codex-negative",
+          "question": {
+            "ru": "Как проверить случай без совпадения для CSS Grid?",
+            "tg": "Ҳолати бе натиҷаро барои CSS Grid чӣ тавр месанҷед?",
+            "en": "Which query checks a miss for CSS Grid?"
+          },
+          "answer": {
+            "ru": "«HTML» отсутствует в «CSS Grid».",
+            "tg": "«HTML» дар «CSS Grid» нест.",
+            "en": "“HTML” does not appear in “CSS Grid”."
+          },
+          "hint": {
+            "ru": "Выберите слово, которого нет в названии.",
+            "tg": "Калимаеро интихоб кунед, ки дар ном нест.",
+            "en": "Choose a word absent from the title."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "HTML",
+              "tg": "HTML",
+              "en": "HTML"
+            },
+            {
+              "ru": "css",
+              "tg": "css",
+              "en": "css"
+            },
+            {
+              "ru": "CSS",
+              "tg": "CSS",
+              "en": "CSS"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-code-codex-evidence",
+          "question": {
+            "ru": "Что показывает, что тест выполнен в вашей папке?",
+            "tg": "Чӣ нишон медиҳад, ки тест дар папкаи шумо иҷро шуд?",
+            "en": "What shows that the test ran in your folder?"
+          },
+          "answer": {
+            "ru": "Вывод команды показывает результат в выбранной среде.",
+            "tg": "Натиҷаи фармон рафторро дар муҳити интихобшуда нишон медиҳад.",
+            "en": "The command output shows the result in the selected environment."
+          },
+          "hint": {
+            "ru": "У проверки должен быть наблюдаемый результат.",
+            "tg": "Санҷиш бояд натиҷаи дидашаванда дошта бошад.",
+            "en": "Look for an observable result."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "План будущей команды",
+              "tg": "Нақшаи фармони оянда",
+              "en": "A plan for a future command"
+            },
+            {
+              "ru": "Вывод команды теста",
+              "tg": "Натиҷаи фармони тест",
+              "en": "The test command output"
+            },
+            {
+              "ru": "Число изменённых строк",
+              "tg": "Шумораи сатрҳои тағйирёфта",
+              "en": "The number of edited lines"
+            }
+          ],
+          "correctIndex": 1
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Попросите Codex игнорировать пробелы по краям запроса. Запишите результат для « css » до правки. После неё запустите « css » и «html» и приложите вывод и список файлов.",
+          "tg": "Аз Codex хоҳиш кунед, ки фосилаҳои канори калимаи ҷустуҷӯро нодида гирад. Натиҷаи « css »-ро пеш аз таҳрир нависед. Баъд « css » ва «html»-ро санҷед ва натиҷаву рӯйхати файлҳоро зам кунед.",
+          "en": "Ask Codex to ignore surrounding spaces in the query. Record “ css ” before editing. After the change run “ css ” and “html” and submit the output and changed files."
+        },
+        "hint": {
+          "ru": "Используйте trim() для запроса и сравните результаты.",
+          "tg": "Барои калимаи ҷустуҷӯ trim()-ро истифода карда, натиҷаҳоро муқоиса кунед.",
+          "en": "Use trim() on the query and compare the results."
+        },
+        "solution": "function matchesTitle(title, query) {\n  return title.toLowerCase().includes(query.trim().toLowerCase());\n}\n\nconsole.log(matchesTitle('CSS Grid', ' css ')); // true\nconsole.log(matchesTitle('CSS Grid', 'html')); // false",
+        "referenceAnswer": {
+          "ru": "« css » теперь возвращает true, «html» — false. Изменён только titles.mjs.",
+          "tg": "« css » ҳоло true ва «html» false аст. Танҳо titles.mjs тағйир ёфт.",
+          "en": "“ css ” now yields true, “html” yields false and only titles.mjs changed."
+        },
+        "criteria": [
+          {
+            "ru": "Есть результаты до и после.",
+            "tg": "Натиҷаҳои пеш ва пас сабт шудаанд.",
+            "en": "Both before and after are recorded."
+          },
+          {
+            "ru": "Проверено несовпадение.",
+            "tg": "Ҳолати наёфтан санҷида шудааст.",
+            "en": "The negative case was checked."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-code-written-codex-trim",
+        "question": {
+          "ru": "Как называется метод JavaScript, удаляющий пробелы с краёв строки?",
+          "tg": "Методи JavaScript барои тоза кардани фосилаҳои канори сатр чӣ ном дорад?",
+          "en": "What JavaScript method removes whitespace from the ends of a string?"
+        },
+        "answer": {
+          "ru": "trim().",
+          "tg": "trim().",
+          "en": "trim()."
+        },
+        "acceptedAnswers": [
+          "trim",
+          "trim()",
+          "String.prototype.trim"
+        ]
+      }
+    },
+    {
+      "id": "ai-coding-tools-antigravity",
+      "day": 3,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Google Antigravity и проверка страницы",
+        "tg": "Google Antigravity ва санҷиши саҳифа",
+        "en": "Google Antigravity and browser verification"
+      },
+      "summary": {
+        "ru": "Добавьте поиск по мини-каталогу курсов и проверьте его в браузере.",
+        "tg": "Ба каталоги хурд ҷустуҷӯ илова кунед ва онро дар браузер санҷед.",
+        "en": "Add search to a small course catalog and verify it in a browser."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "antigravity-start",
+        "antigravity-review",
+        "antigravity-browser"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Создайте проект",
+            "tg": "Лоиҳа созед",
+            "en": "Create a project"
+          },
+          "body": {
+            "ru": "Установите Antigravity App по руководству Google и войдите. В левой панели выберите New Project, затем Add Folder. Выберите отдельную учебную Git-папку и нажмите Create. Если появится выбор среды, выберите Local.",
+            "tg": "Antigravity App-ро аз рӯи дастури Google насб кунед ва ворид шавед. Дар панели чап New Project ва баъд Add Folder-ро интихоб кунед. Папкаи алоҳидаи омӯзишии Git-ро интихоб карда, Create-ро пахш кунед. Агар интихоби муҳит пайдо шавад, Local-ро интихоб кунед.",
+            "en": "Install the Antigravity App using Google's guide and sign in. In the left sidebar, choose New Project and then Add Folder. Select a separate practice Git folder and choose Create. If prompted for an environment, choose Local."
+          }
+        },
+        {
+          "title": {
+            "ru": "Откройте исходную страницу",
+            "tg": "Саҳифаи аввалро кушоед",
+            "en": "Open the starter page"
+          },
+          "body": {
+            "ru": "Сохраните пример как index.html и сделайте коммит. Откройте файл в браузере. Введите css и запишите, что на странице по-прежнему видны оба курса.",
+            "tg": "Намунаро ҳамчун index.html нигоҳ доред ва коммит кунед. Файлро дар браузер кушоед. css нависед ва сабт кунед, ки ҳар ду курс ҳанӯз намоёнанд.",
+            "en": "Save the example as index.html and commit it. Open the file in your browser. Type css and record that both courses are still visible."
+          },
+          "code": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>Practice courses</title>\n<label for=\"search\">Search courses</label>\n<input id=\"search\" type=\"search\">\n<ul>\n  <li>CSS Grid</li>\n  <li>React Basics</li>\n</ul>\n</html>",
+          "language": "html"
+        },
+        {
+          "title": {
+            "ru": "Попросите правку и откройте Review",
+            "tg": "Тағйир пурсед ва Review-ро кушоед",
+            "en": "Request an edit and open Review"
+          },
+          "body": {
+            "ru": "Попросите фильтровать курсы при вводе без учёта регистра. При нуле совпадений покажите «No courses found». После очистки поля верните оба курса. Ограничьте правку index.html без новых зависимостей и попросите сначала план. Прочитайте diff через Review.",
+            "tg": "Хоҳиш кунед, ки курсҳо ҳангоми навиштан бе фарқи ҳарфҳои калону хурд филтр шаванд. Ҳангоми набудани натиҷа «No courses found» нишон дода шавад ва пас аз пок кардани майдон ҳар ду курс баргарданд. Тағйирро бо index.html маҳдуд кунед, вобастагии нав нахоҳед ва аввал нақша пурсед. Diff-ро аз Review хонед.",
+            "en": "Ask for case-insensitive filtering while typing, “No courses found” when there are zero matches, and both courses after clearing the field. Limit edits to index.html with no new dependencies and ask for a plan first. Inspect the diff in Review."
+          }
+        },
+        {
+          "title": {
+            "ru": "Повторите три действия",
+            "tg": "Се амалро такрор кунед",
+            "en": "Repeat three user actions"
+          },
+          "body": {
+            "ru": "В браузере проверьте: css даёт один курс, python показывает сообщение, очистка возвращает оба курса. Если встроенный браузер Antigravity доступен, попросите агента показать эти шаги. Повторите их сами и запишите результат каждого действия.",
+            "tg": "Дар браузер санҷед: css як курс, python паём ва пок кардани майдон ҳар ду курсро нишон медиҳад. Агар браузери Antigravity дастрас бошад, аз агент хоҳиш кунед, ки қадамҳоро нишон диҳад. Худатон онҳоро такрор кунед ва натиҷаи ҳар амалро нависед.",
+            "en": "Check in a browser: css shows one course, python shows the message and clearing the field restores both courses. If Antigravity browser access is available, ask the agent to demonstrate the steps. Repeat them yourself and record each outcome."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-code-google-review",
+          "question": {
+            "ru": "Где смотреть изменения по файлам?",
+            "tg": "Тағйиротро аз рӯи файл аз куҷо мебинед?",
+            "en": "Where can you inspect the changes by file?"
+          },
+          "answer": {
+            "ru": "Review показывает Git diff по файлам.",
+            "tg": "Review diff-и Git-ро аз рӯи файл нишон медиҳад.",
+            "en": "Review shows the Git diffs by file."
+          },
+          "hint": {
+            "ru": "Найдите раздел просмотра изменений.",
+            "tg": "Бахши дидани тағйиротро ёбед.",
+            "en": "Find the pane for inspecting edits."
+          },
+          "relatedSection": 2,
+          "options": [
+            {
+              "ru": "В Review",
+              "tg": "Дар Review",
+              "en": "In Review"
+            },
+            {
+              "ru": "В поле поиска курсов",
+              "tg": "Дар майдони ҷустуҷӯи курсҳо",
+              "en": "In the course search field"
+            },
+            {
+              "ru": "В окне установки программы",
+              "tg": "Дар равзанаи насби барнома",
+              "en": "In the app installer"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-code-google-reset",
+          "question": {
+            "ru": "Что видно после очистки поиска?",
+            "tg": "Пас аз пок кардани ҷустуҷӯ чӣ намоён аст?",
+            "en": "What is visible after clearing the search?"
+          },
+          "answer": {
+            "ru": "Пустой запрос возвращает полный список.",
+            "tg": "Дархости холӣ рӯйхати пурраро бармегардонад.",
+            "en": "An empty query restores the full list."
+          },
+          "hint": {
+            "ru": "Вспомните список до ввода.",
+            "tg": "Рӯйхатро пеш аз навиштан ба ёд оред.",
+            "en": "Recall the list before typing."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "Только первый курс",
+              "tg": "Танҳо курси аввал",
+              "en": "Only the first course"
+            },
+            {
+              "ru": "Оба курса",
+              "tg": "Ҳар ду курс",
+              "en": "Both courses"
+            },
+            {
+              "ru": "Сообщение о пустом результате",
+              "tg": "Паёми бе натиҷа",
+              "en": "The empty-result message"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "ai-code-google-verify",
+          "question": {
+            "ru": "Браузер агента недоступен. Как проверить поиск?",
+            "tg": "Браузери агент дастрас нест. Ҷустуҷӯро чӣ тавр санҷед?",
+            "en": "The agent browser is unavailable. How do you verify search?"
+          },
+          "answer": {
+            "ru": "index.html можно открыть и проверить вручную.",
+            "tg": "index.html-ро дастӣ кушода санҷидан мумкин аст.",
+            "en": "You can open and check index.html manually."
+          },
+          "hint": {
+            "ru": "Нужно увидеть результат ввода на странице.",
+            "tg": "Натиҷаи навиштанро дар саҳифа бояд дид.",
+            "en": "Observe what happens as you type."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "Посмотреть на план",
+              "tg": "Нақшаро хондан",
+              "en": "Read the plan"
+            },
+            {
+              "ru": "Проверить только число строк",
+              "tg": "Танҳо шумораи сатрҳоро санҷидан",
+              "en": "Check only the line count"
+            },
+            {
+              "ru": "Повторить шаги в своём браузере",
+              "tg": "Қадамҳоро дар браузери худ такрор кардан",
+              "en": "Repeat the steps in your browser"
+            }
+          ],
+          "correctIndex": 2
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Завершите мини-проект: добавьте «HTML Forms». Проверьте form, sql и очистку поля. Запишите свой запрос, изменённый файл и три наблюдения.",
+          "tg": "Мини-лоиҳаро анҷом диҳед: «HTML Forms»-ро илова кунед. form, sql ва пок кардани майдонро санҷед. Дархост, файли тағйирёфта ва се натиҷаро сабт кунед.",
+          "en": "Finish the mini project by adding “HTML Forms”. Check form, sql and clearing the input. Submit your prompt, the changed file and three observations."
+        },
+        "hint": {
+          "ru": "Запишите видимое название или сообщение для каждого запроса.",
+          "tg": "Барои ҳар дархост номи дидашуда ё паёмро нависед.",
+          "en": "Record the visible title or message for each query."
+        },
+        "solution": "Добавьте <li>HTML Forms</li> в список. Проверьте: ввод form оставляет видимым HTML Forms; ввод sql скрывает все три пункта и показывает No courses found; пустое поле возвращает CSS Grid, React Basics и HTML Forms. В Review должен быть изменён только index.html.",
+        "referenceAnswer": {
+          "ru": "В index.html добавлен курс. form показывает HTML Forms, sql — No courses found, очистка — все три курса.",
+          "tg": "Курс ба index.html илова шуд. form курси HTML Forms, sql паёми No courses found ва пок кардан ҳар се курсро нишон медиҳад.",
+          "en": "The course was added in index.html. form shows HTML Forms, sql shows No courses found and clearing shows all three."
+        },
+        "criteria": [
+          {
+            "ru": "Записаны три результата в браузере.",
+            "tg": "Се натиҷаи санҷиш дар браузер сабт шудаанд.",
+            "en": "Three browser outcomes are recorded."
+          },
+          {
+            "ru": "Файл проверен через Review или Git diff.",
+            "tg": "Файл бо Review ё Git diff санҷида шуд.",
+            "en": "The file was checked in Review or Git diff."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-code-written-antigravity-review",
+        "question": {
+          "ru": "Как называется панель Antigravity для просмотра diff?",
+          "tg": "Панели Antigravity барои дидани diff чӣ ном дорад?",
+          "en": "What is the Antigravity pane for inspecting diffs called?"
+        },
+        "answer": {
+          "ru": "Review.",
+          "tg": "Review.",
+          "en": "Review."
+        },
+        "acceptedAnswers": [
+          "review",
+          "review pane",
+          "панель review",
+          "панели review"
+        ]
+      }
+    }
+  ]
+}

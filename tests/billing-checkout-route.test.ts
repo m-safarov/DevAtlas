@@ -7,7 +7,7 @@ import { BILLING_ENV, DAY, setBillingEnv, USER_A } from './billing-helpers';
 
 // Every HTTP call to Dodo Payments is a mock. Any other URL fails the test.
 const mocks = vi.hoisted(() => ({
-  user: null as null | { id: string; email?: string | null },
+  user: null as null | { id: string; email?: string | null; is_anonymous?: boolean },
   row: null as Record<string, unknown> | null,
   rowError: false,
   statusRowErrors: [] as boolean[],
@@ -122,6 +122,8 @@ afterEach(() => {
 describe('checkout', () => {
   it('requires a signed-in user and calls nobody otherwise', async () => {
     mocks.user = null;
+    expect((await buy('pro')).status).toBe(401);
+    mocks.user = { id: USER_A, is_anonymous: true };
     expect((await buy('pro')).status).toBe(401);
     expect(calls).toHaveLength(0);
   });

@@ -59,6 +59,11 @@ test('catalog opens each direction on its own page and search finds courses ever
   page,
 }, testInfo) => {
   await page.goto('/courses');
+  await expect(page.getByRole('heading', { level: 1, name: 'Все курсы' })).toBeVisible();
+  await expect(page.locator('.course-card h3').first()).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    (await page.viewportSize())!.width,
+  );
   for (const category of COURSE_CATEGORIES)
     await expect(page.locator(`.category-card[data-category="${category.id}"]`)).toBeVisible();
   await expect(page.locator('.course-card')).toHaveCount(catalog.length);

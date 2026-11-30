@@ -2,9 +2,9 @@
 
 Source: all actual application loaders and schedules, including the React two-month plan and Next.js overlays. This is a structural audit and review queue. It does not certify correctness, teaching effectiveness, source review, compiler execution or mastery.
 
-43 courses; 38 tracks; 1262 scheduled days. 0 courses have observed structural omissions under the imported-course four-section / three-question / linked-hint / complete-RU-TG-EN contract. 36 courses have a structural omission or a heuristic review signal. Authoring-plan deltas are counted separately below. Every course still requires its own semantic and evidence review before declaring it fully verified.
+45 courses; 38 tracks; 1268 scheduled days. 0 courses have observed structural omissions under the imported-course four-section / three-question / linked-hint / complete-RU-TG-EN contract. 36 courses have a structural omission or a heuristic review signal. Authoring-plan deltas are counted separately below. Every course still requires its own semantic and evidence review before declaring it fully verified.
 
-Short-course authoring remaining: none. Missing stage programs: 72. The five current 14-day courses require reviewed continuation; a desired new total is not invented here.
+Short-course authoring remaining: none. Missing stage programs: 34. The five current 14-day courses require reviewed continuation; a desired new total is not invented here.
 
 | Course | Days | <4 sections | <3 questions | Days missing linked hints | Empty React explanation days | Missing translation days | Theory/solution overlap candidates | Dominant answer % / longest RU % |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -35,6 +35,8 @@ Short-course authoring remaining: none. Missing stage programs: 72. The five cur
 | kotlin | 30 | 0 | 0 | 0 | — | 0 | 0 | 43 / 40 |
 | ux-design | 30 | 0 | 0 | 0 | — | 0 | 0 | 83 / 90 |
 | ai-fundamentals | 14 | 0 | 0 | 0 | — | 0 | 0 | 33 / 69 |
+| ai-coding-tools | 3 | 0 | 0 | 0 | — | 0 | 0 | 33 / 33 |
+| ai-cartoon-shorts | 3 | 0 | 0 | 0 | — | 0 | 0 | 33 / 44 |
 | context-engineering | 14 | 0 | 0 | 0 | — | 0 | 0 | 33 / 93 |
 | agent-harness | 14 | 0 | 0 | 0 | — | 0 | 0 | 48 / 95 |
 | digital-marketing | 30 | 0 | 0 | 0 | — | 0 | 0 | 99 / 85 |
@@ -60,7 +62,7 @@ Short-course authoring remaining: none. Missing stage programs: 72. The five cur
 - Four sections and three questions are the current minimum authored-day structural contract, not a definition of full delivery. Approved strict delivery also calls for meaningful assessment/retry variants, 5–10 checks where appropriate, projects, source/version/license evidence and honest review methods. Do not duplicate questions or pad prose to reach counts.
 - Empty React explanation fields are observed data, but the answer is still displayed by QuestionAnswer. This is a meaningful-feedback review candidate, not proof that the UI gives no feedback.
 - React and Next.js already have at least4 sections and3 questions on every scheduled day. Their old 2026-11-15 thin-theory handoff is stale. Inspect remaining independent-practice, translation, execution and assessment evidence instead of recreating finished additions.
-- The72 Missing stages are absent programs rather than gaps in existing lessons. Author them only against an accepted distinct stage syllabus, prerequisites, source scope and separate progress. A Coming Soon card is not a curriculum.
+- The 34 missing stages require curricula with an accepted stage syllabus, prerequisites, defined source scope and separate progress.
 - A source URL is not proof of source review. Read authoritative primary sources, retain exact inspected URLs/version/license notes, create original RU/TG/EN text, and execute code in real suitable runtimes. Unavailable runtimes remain unverified.
 - The primary agent must review each completed course, return concrete findings to its owning agent, rerun relevant checks after fixes, and integrate only the reviewed course. A status report by the author is not independent review.
 

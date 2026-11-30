@@ -25,6 +25,8 @@ export const COURSE_IDS = [
   'typescript',
   'algorithms',
   'ai-fundamentals',
+  'ai-coding-tools',
+  'ai-cartoon-shorts',
   'context-engineering',
   'agent-harness',
   'ux-design',

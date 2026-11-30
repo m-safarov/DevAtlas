@@ -48,6 +48,18 @@ describe('general course catalog navigation', () => {
     await waitFor(() => expect(screen.queryByText('Проверяем материалы…')).not.toBeInTheDocument());
   });
 
+  it('finds Tajik course terms with a Russian interface and restores the full list', () => {
+    const { container } = render(<CourseCatalog statuses={statuses} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Все курсы' })).toBeVisible();
+    const search = screen.getByRole('textbox', { name: 'Найти курс' });
+    fireEvent.change(search, { target: { value: 'ДОДАҲО   таҳлили' } });
+    expect(container.querySelector('[data-course="data-analytics"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-course="html"]')).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'unmatched-catalog-query' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
+    expect(container.querySelectorAll('.course-card')).toHaveLength(COURSE_CATALOG.length - 1);
+  });
+
   it('searches across every direction and opens the found course directly', async () => {
     const { container } = render(<CourseCatalog statuses={statuses} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Найти курс' }), {

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { authenticatedUser } from '@/lib/account/require-user';
+import { checkSubmissionLimit } from '@/lib/security/submission-limit';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 
 export const SANDBOX_LANGUAGES = [
@@ -38,9 +40,30 @@ const RunSchema = z.object({
   stdin: z.string().max(4000).optional().default(''),
 });
 
+const MAX_RESPONSE_BYTES = 256_000;
+const MAX_CONCURRENT_RUNS = 8;
+const activeAccounts = new Set<string>();
+
+const runResult = z.object({
+  stdout: z.string().nullable().optional(),
+  stderr: z.string().nullable().optional(),
+  code: z.number().int().nullable().optional(),
+});
+const runnerResult = z.object({ run: runResult.optional(), compile: runResult.optional() })
+  .refine((result) => Boolean(result.run || result.compile));
+
 function configuredRunnerUrl(): string {
-  const url = process.env.CODE_RUNNER_API_URL?.trim() || '';
-  return /^https?:\/\//i.test(url) ? url.replace(/\/+$/, '') : '';
+  const value = process.env.CODE_RUNNER_API_URL?.trim();
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !(isLocal && url.protocol === 'http:')) return '';
+    if (url.username || url.password || url.hash) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
 }
 
 export async function GET() {
@@ -77,8 +100,17 @@ export async function POST(request: Request) {
     );
   }
 
+  const user = await authenticatedUser(request);
+  if (!user || user.is_anonymous) return NextResponse.json({ error: 'authentication_required' }, { status: 401 });
+  if (activeAccounts.has(user.id) || activeAccounts.size >= MAX_CONCURRENT_RUNS)
+    return NextResponse.json({ error: 'runner_busy' }, { status: 429 });
+
+  activeAccounts.add(user.id);
   const spec = PISTON_MAP[parsed.data.language];
+  const timeout = AbortSignal.timeout(12_000);
   try {
+    const limited = await checkSubmissionLimit(request, 'runner', user.id);
+    if (limited) return limited;
     const response = await fetch(runnerUrl, {
       method: 'POST',
       headers: {
@@ -95,23 +127,30 @@ export async function POST(request: Request) {
         run_timeout: 5000,
         compile_timeout: 8000,
       }),
-      signal: AbortSignal.timeout(12_000),
+      redirect: 'error',
+      cache: 'no-store',
+      signal: AbortSignal.any([timeout, request.signal]),
     });
 
     if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
       return NextResponse.json({ error: 'runner_upstream_error' }, { status: 502 });
     }
 
-    const result = (await response.json()) as {
-      run?: { stdout?: string; stderr?: string; code?: number };
-      compile?: { stdout?: string; stderr?: string; code?: number };
-    };
-    const stdout = String(result.run?.stdout ?? '').slice(0, 16_000);
-    const stderr = String(result.compile?.stderr || result.run?.stderr || '').slice(0, 16_000);
-    const exitCode = typeof result.run?.code === 'number' ? result.run.code : 0;
+    const parsedResult = runnerResult.safeParse(await readBoundedJson(response, MAX_RESPONSE_BYTES));
+    if (!parsedResult.success)
+      return NextResponse.json({ error: 'runner_upstream_error' }, { status: 502 });
 
+    const { run, compile } = parsedResult.data;
+    const stdout = (run?.stdout ?? '').slice(0, 16_000);
+    const stderr = (compile?.stderr || run?.stderr || '').slice(0, 16_000);
+    const exitCode = run?.code ?? compile?.code ?? 1;
     return NextResponse.json({ ok: true, stdout, stderr, exitCode });
   } catch {
-    return NextResponse.json({ error: 'runner_timeout' }, { status: 504 });
+    return timeout.aborted
+      ? NextResponse.json({ error: 'runner_timeout' }, { status: 504 })
+      : NextResponse.json({ error: 'runner_upstream_error' }, { status: 502 });
+  } finally {
+    activeAccounts.delete(user.id);
   }
 }

@@ -3,7 +3,6 @@ import type { InterfaceLocale } from '@/lib/locale';
 
 /** Text of the course cards and the catalog heading. */
 type CatalogCopy = {
-  eyebrow: string;
   title: string;
   intro: string;
   route: string;
@@ -23,10 +22,8 @@ type CatalogCopy = {
 
 export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   ru: {
-    eyebrow: 'ОБРАЗОВАНИЕ ДЛЯ ВАШИХ ЦЕЛЕЙ',
-    title: 'Навыки начинаются с практики.',
-    intro:
-      'От первого интереса до нового навыка. Выберите направление и учитесь через понятные уроки и практику.',
+    title: 'Все курсы',
+    intro: 'Найдите курс по названию или выберите направление. Все курсы бесплатны.',
     route: 'Рекомендуемый путь для веб-разработки',
     routeNote: 'Начните с HTML. Каждый следующий день открывается после завершения предыдущего.',
     selected: 'Выбрано',
@@ -42,9 +39,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
     continue: 'Продолжить курс',
   },
   en: {
-    eyebrow: 'YOUR LEARNING',
-    title: 'What would you like to learn?',
-    intro: 'Choose a path. Switch anytime; each course keeps its own progress and notes.',
+    title: 'All courses',
+    intro: 'Search by course name or choose a subject. All courses are free.',
     route: 'Recommended web development path',
     routeNote: 'Study Git alongside this path. C++ is a separate path.',
     selected: 'Selected',
@@ -61,10 +57,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
     continue: 'Continue course',
   },
   tg: {
-    eyebrow: 'ОМӮЗИШИ ШУМО',
-    title: 'Чиро меомӯзем?',
-    intro:
-      'Самтро интихоб кунед. Ҳар вақт курсро иваз кунед — пешрафт ва ёддоштҳои ҳар курс алоҳида мемонанд.',
+    title: 'Ҳамаи курсҳо',
+    intro: 'Курсро аз рӯи ном ё самт ёбед. Ҳамаи курсҳо ройгонанд.',
     route: 'Роҳи тавсияшавандаи веб-барномасозӣ',
     routeNote: 'Git-ро ҳамзамон омӯзед. C++ самти алоҳида аст.',
     selected: 'Интихоб шудааст',
@@ -80,10 +74,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
     continue: 'Идома додани курс',
   },
   es: {
-    eyebrow: 'TU APRENDIZAJE',
-    title: '¿Qué te gustaría aprender?',
-    intro:
-      'Elige una ruta. Puedes cambiar cuando quieras: cada curso guarda su propio progreso y sus notas.',
+    title: 'Todos los cursos',
+    intro: 'Busca por nombre o elige un tema. Todos los cursos son gratuitos.',
     route: 'Ruta recomendada de desarrollo web',
     routeNote: 'Estudia Git junto con esta ruta. C++ es una ruta aparte.',
     selected: 'Elegido',
@@ -107,7 +99,7 @@ export const BROWSE_COPY: Record<InterfaceLocale, Record<string, string>> = {
     categories: 'Направления обучения',
     all: 'Все направления',
     allTracks: 'Все специализации',
-    browse: 'Каталог курсов',
+
     programming: 'Специализации в программировании',
     reset: 'Сбросить фильтры',
     empty: 'В этом направлении пока нет подходящих курсов. Выберите другое или измените поиск.',
@@ -121,7 +113,7 @@ export const BROWSE_COPY: Record<InterfaceLocale, Record<string, string>> = {
     categories: 'Explore learning paths',
     all: 'All categories',
     allTracks: 'All specializations',
-    browse: 'Course catalog',
+
     programming: 'Programming specializations',
     reset: 'Reset filters',
     empty:
@@ -136,7 +128,7 @@ export const BROWSE_COPY: Record<InterfaceLocale, Record<string, string>> = {
     categories: 'Самтҳои омӯзиш',
     all: 'Ҳамаи самтҳо',
     allTracks: 'Ҳамаи ихтисосҳо',
-    browse: 'Феҳристи курсҳо',
+
     programming: 'Ихтисосҳои барномасозӣ',
     reset: 'Тоза кардани филтрҳо',
     empty: 'Дар ин самт курси мувофиқ ҳоло нест. Самти дигар ё ҷустуҷӯи дигарро интихоб кунед.',
@@ -150,7 +142,7 @@ export const BROWSE_COPY: Record<InterfaceLocale, Record<string, string>> = {
     categories: 'Explorar rutas de aprendizaje',
     all: 'Todas las categorías',
     allTracks: 'Todas las especialidades',
-    browse: 'Catálogo de cursos',
+
     programming: 'Especialidades de programación',
     reset: 'Borrar filtros',
     empty:

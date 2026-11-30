@@ -33,6 +33,7 @@ type Membership = {
   expiresAt: string;
   active: boolean;
   source: 'admin' | 'payment';
+  provider?: 'smartpay';
   status: string | null;
   cancelAtPeriodEnd: boolean;
   canManage: boolean;
@@ -47,7 +48,12 @@ const paid = (overrides: Partial<Membership> = {}): Membership => ({
   canManage: true,
   ...overrides,
 });
-let current: { configured: boolean; signedIn: boolean; membership: Membership | null };
+let current: {
+  configured: boolean;
+  signedIn: boolean;
+  membership: Membership | null;
+  localPrices?: { pro: number; expert: number };
+};
 const assign = vi.fn();
 const original = window.location;
 
@@ -110,7 +116,7 @@ describe('plans page with payments', () => {
     await ready();
     const links = await screen.findAllByRole('link', { name: copy.signInToBuy });
     expect(links).toHaveLength(2);
-    expect(links[0]).toHaveAttribute('href', '/login');
+    for (const link of links) expect(link).toHaveAttribute('href', '/login?next=%2Fplans');
   });
 
   it('starts the checkout for the chosen plan and redirects to the provider', async () => {
@@ -246,6 +252,101 @@ describe('plans page with payments', () => {
   });
 });
 
+describe('one-time SmartPay checkout', () => {
+  const localPrices = { pro: 4_950, expert: 12_000 };
+  const proPrice = /49\.50.*30 days/;
+  const ultraPrice = /120\.00.*30 days/;
+
+  it('shows no SmartPay methods or receipt form before the provider is configured', async () => {
+    await ready();
+    expect(await within(card('pro')).findByRole('button', { name: copy.subscribe })).toBeEnabled();
+    expect(screen.queryByText(copy.localPaymentNote)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /local payment receipt/i })).not.toBeInTheDocument();
+  });
+
+  it('shows both configured prices and starts the selected provider checkout', async () => {
+    current = { ...current, localPrices };
+    const url = 'https://smartpay.tj/invoice/003-000000125';
+    mocks.billingFetch.mockImplementation(async (path: string) =>
+      path === '/api/billing/local-checkout' ? { url } : current,
+    );
+    await ready();
+    expect(await within(card('pro')).findByRole('button', { name: proPrice })).toBeEnabled();
+    expect(within(card('pro')).getByRole('button', { name: copy.subscribe })).toBeEnabled();
+    expect(screen.getByText(copy.localPaymentNote)).toHaveTextContent(/Alif Mobi.*Apple Pay.*Google Pay/);
+    fireEvent.click(within(card('ultra')).getByRole('button', { name: ultraPrice }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(url));
+    expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/local-checkout', {
+      method: 'POST',
+      body: { tier: 'expert' },
+    });
+    expect(within(card('ultra')).getByRole('button', { name: copy.opening })).toBeDisabled();
+  });
+
+  it('shows local prices and sign-in links when only SmartPay is on', async () => {
+    mocks.user = null;
+    current = { ...current, configured: false, signedIn: false, localPrices };
+    await ready();
+    expect(await within(card('pro')).findByRole('link', { name: proPrice })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fplans',
+    );
+    expect(within(card('ultra')).getByRole('link', { name: ultraPrice })).toHaveAttribute(
+      'href',
+      '/login?next=%2Fplans',
+    );
+    expect(within(card('pro')).queryByText('$5')).not.toBeInTheDocument();
+    expect(screen.queryByText(copy.note)).not.toBeInTheDocument();
+    expect(mocks.billingFetch).not.toHaveBeenCalledWith(
+      '/api/billing/local-checkout',
+      expect.anything(),
+    );
+  });
+
+  it('refuses an invalid SmartPay redirect and lets the customer try again', async () => {
+    current = { ...current, configured: false, localPrices };
+    mocks.billingFetch.mockImplementation(async (path: string) =>
+      path === '/api/billing/local-checkout' ? { url: 'https://smartpay.tj.evil.example/checkout' } : current,
+    );
+    await ready();
+    fireEvent.click(await within(card('pro')).findByRole('button', { name: proPrice }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.errors.provider_error);
+    expect(assign).not.toHaveBeenCalled();
+    expect(within(card('pro')).getByRole('button', { name: proPrice })).toBeEnabled();
+  });
+
+  it('shows when the customer can change plans if both providers are on and a SmartPay plan is active', async () => {
+    current = {
+      ...current,
+      localPrices,
+      membership: paid({ provider: 'smartpay', canManage: false }),
+    };
+    await ready();
+    const ultra = within(card('ultra'));
+    expect(await ultra.findByText(copy.errors.local_payment_active)).toBeVisible();
+    expect(ultra.queryByRole('button')).not.toBeInTheDocument();
+    expect(within(card('pro')).getByRole('button', { name: copy.currentPlan })).toBeDisabled();
+  });
+
+  it('confirms a SmartPay return only after SmartPay grants paid access', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    setLocation('?checkout=return&plan=pro&provider=smartpay');
+    current = { ...current, localPrices, membership: paid() };
+    await ready();
+    expect(await screen.findByText(copy.returnWaiting)).toBeVisible();
+    current = { ...current, membership: paid({ provider: 'smartpay', canManage: false }) };
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3100);
+    });
+    expect(await screen.findByText(/Payment confirmed\. Pro is active until/)).toBeVisible();
+    const panel = screen.getByTestId('current-plan');
+    expect(panel).toHaveTextContent(copy.activeUntil.replace(' {date}', ''));
+    expect(panel).not.toHaveTextContent(copy.renewsOn.replace(' {date}', ''));
+    expect(within(panel).queryByRole('button', { name: copy.manage })).not.toBeInTheDocument();
+    expect(within(card('ultra')).queryByRole('button', { name: ultraPrice })).not.toBeInTheDocument();
+  });
+});
+
 describe('coming back from the checkout', () => {
   it('a redirect alone never shows "paid": it waits until the database has the plan', async () => {
     setLocation('?checkout=return&plan=pro&subscription_id=sub_1&status=active');
@@ -309,6 +410,9 @@ describe('coming back from the checkout', () => {
         'currentPlan',
         'includedInPlan',
         'signInToBuy',
+        'payLocal',
+        'signInToPayLocal',
+        'localPaymentNote',
         'opening',
         'manage',
         'manageHint',

@@ -38,6 +38,10 @@ const urlArg = process.argv.find((a) => a.startsWith('--url='))?.slice(6)?.trim(
 const siteUrl = (urlArg || process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
 const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || '';
 const isHttps = /^https:\/\/[^/\s]+/i.test(siteUrl) && !/localhost|127\.0\.0\.1/i.test(siteUrl);
+if (isHttps && !/^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret)) {
+  console.error('Set a valid TELEGRAM_WEBHOOK_SECRET before registering the HTTPS webhook.');
+  process.exit(1);
+}
 
 async function tg(method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -156,7 +160,7 @@ async function main() {
 
     await tg('setWebhook', {
       url: `${siteUrl}/api/integrations/telegram/webhook`,
-      ...(webhookSecret ? { secret_token: webhookSecret } : {}),
+      secret_token: webhookSecret,
       allowed_updates: ['message', 'callback_query'],
     });
     console.log(

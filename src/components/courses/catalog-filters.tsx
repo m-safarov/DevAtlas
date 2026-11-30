@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
 import { COURSE_CATEGORIES, categoryLabel } from '@/content/course-categories';
 import type { CourseCatalogEntry } from '@/content/courses/catalog';
 import { useLearningStore } from '@/stores/learning-store';
@@ -13,10 +12,10 @@ export function CatalogCategoryGrid({ courses }: { courses: CourseCatalogEntry[]
   const browse = BROWSE_COPY[language];
 
   return (
-    <section className="catalog-categories" aria-labelledby="catalog-categories-heading">
-      <div className="catalog-section-heading">
-        <h2 id="catalog-categories-heading">{browse.categories}</h2>
-      </div>
+    <nav aria-labelledby="catalog-categories-heading">
+      <h2 id="catalog-categories-heading" className="mb-2 text-sm font-semibold">
+        {browse.categories}
+      </h2>
       <div className="category-grid">
         {COURSE_CATEGORIES.map(({ id }) => {
           const Icon = CATEGORY_ICONS[id];
@@ -32,17 +31,16 @@ export function CatalogCategoryGrid({ courses }: { courses: CourseCatalogEntry[]
               aria-label={categoryLabel(id, language) + ' · ' + countLabel}
             >
               <span className="category-icon">
-                <Icon size={23} />
+                <Icon size={17} aria-hidden="true" />
               </span>
               <span className="category-text">
                 <strong>{categoryLabel(id, language)}</strong>
                 <small>{countLabel}</small>
               </span>
-              <ChevronRight size={15} className="category-chevron" />
             </Link>
           );
         })}
       </div>
-    </section>
+    </nav>
   );
 }

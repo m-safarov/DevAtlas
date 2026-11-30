@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { checkSubmissionLimit } from '@/lib/security/submission-limit';
 
 const ReferralSchema = z.object({
   code: z
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   const admin = getSupabaseAdminClient();
   let persisted = false;
   if (admin) {
+    const limited = await checkSubmissionLimit(request, 'referral');
+    if (limited) return limited;
     const { error } = await admin.from('devatlas_referral_events').insert({
       referral_code: parsed.data.code,
       visitor_hash: parsed.data.visitorHash,

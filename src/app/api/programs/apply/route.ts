@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
-import { notifyTelegramAdmin } from '@/lib/integrations/telegram-notify';
+import { isTelegramBotConfigured, notifyTelegramAdmin, telegramAdminChatId } from '@/lib/integrations/telegram-notify';
+import { checkSubmissionLimit } from '@/lib/security/submission-limit';
 
 const ApplySchema = z.object({
   kind: z.enum(['bootcamp', 'classroom_b2b', 'employer_internship']),
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
 
   const d = parsed.data;
   const admin = getSupabaseAdminClient();
+  const canNotify = Boolean(isTelegramBotConfigured() && telegramAdminChatId());
+  if (admin || canNotify) {
+    const limited = await checkSubmissionLimit(request, 'program');
+    if (limited) return limited;
+  }
   let savedToDatabase = false;
   if (admin) {
     const { error } = await admin.from('devatlas_program_applications').insert({
@@ -54,6 +60,9 @@ export async function POST(request: Request) {
       (d.notes ? `Notes: ${d.notes}` : ''),
   );
 
+  if ((admin || canNotify) && !savedToDatabase && !telegramNotified) {
+    return NextResponse.json({ error: 'delivery_failed' }, { status: 503 });
+  }
   return NextResponse.json({
     ok: true,
     savedToDatabase,

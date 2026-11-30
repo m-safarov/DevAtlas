@@ -16,6 +16,12 @@ describe('first HTML lesson semantic checks', () => {
    gradeHtmlDocument(html + '<script>globalThis.__htmlGradeSideEffect = true</script>');
    expect((globalThis as Record<string, unknown>).__htmlGradeSideEffect).toBeUndefined();
  });
+ it('keeps the sample documentation link visible without leaving the preview', () => {
+   const preview = safeHtmlPreview(html);
+   expect(preview).toContain('<a href="#">Ҳуҷҷатҳо</a>');
+   expect(preview).toContain('<h1>Салом</h1>');
+   expect(preview).not.toContain('https://developer.mozilla.org/');
+ });
  it('adds network/form/script restrictions ahead of learner markup', () => {
    const preview = safeHtmlPreview('<script>fetch("https://example.com")</script>');
    expect(preview).toContain("default-src 'none'");

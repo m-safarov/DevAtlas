@@ -1,10 +1,15 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({authenticatedUser:vi.fn(),requireMembership:vi.fn()}));
+const mocks=vi.hoisted(()=>({authenticatedUser:vi.fn(),requireMembership:vi.fn(),publish:vi.fn(),remove:vi.fn(),forget:vi.fn()}));
 vi.mock('@/lib/account/require-user',()=>({authenticatedUser:mocks.authenticatedUser}));
 vi.mock('@/lib/billing/community-server',()=>({
  requireMembership:mocks.requireMembership,
  communityResponse:(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}}),
+}));
+vi.mock('@/lib/supabase/admin',()=>({getSupabaseAdminClient:()=>({rpc:mocks.publish,from:()=>({delete:()=>({in:mocks.forget})}),storage:{from:()=>({remove:mocks.remove})}})}));
+vi.mock('@/lib/tutor/strikes',()=>({
+ getModerationStatus:async()=>({profanity:{blocked:false}}),
+ recordProfanityStrike:vi.fn(),
 }));
 import { POST as checkout } from '@/app/api/billing/checkout/route';
 import { GET as chatGet, POST as chatPost } from '@/app/api/community/route';
@@ -34,10 +39,13 @@ describe('community server boundary',()=>{
   expect((await chatPost(req({kind:'message',text:'x'.repeat(30_000)}))).status).toBe(413);expect(rpc).not.toHaveBeenCalled();
  });
  it('sends plain text only through the bounded database RPC and preserves DB rate-limit rejection',async()=>{
-  const rpc=vi.fn().mockResolvedValueOnce({data:'id',error:null}).mockResolvedValueOnce({error:{code:'PT429'}});
+  const rpc=vi.fn();mocks.publish.mockResolvedValueOnce({data:'id',error:null}).mockResolvedValueOnce({error:{code:'PT429'}});
   mocks.requireMembership.mockResolvedValue({client:{rpc},user:{id:'verified'},tier:'pro'});
-  expect((await chatPost(req({kind:'message',text:' <script>alert(1)</script> '}))).status).toBe(201);
-  expect(rpc).toHaveBeenNthCalledWith(1,'react_mentor_send_message',{message_body:'<script>alert(1)</script>'});
+  expect((await chatPost(req({kind:'message',text:' Hello '}))).status).toBe(201);
+  expect(mocks.publish).toHaveBeenNthCalledWith(1,'react_mentor_publish_post',{
+    author_uid:'verified',post_kind:'text',post_body:'Hello',post_code_language:null,post_attachment_path:null,
+  });
+  expect(rpc).not.toHaveBeenCalled();
   expect((await chatPost(req({kind:'message',text:'again'}))).status).toBe(429);
  });
  it('heartbeat and leaving cannot supply arbitrary user ids or time',async()=>{
@@ -64,22 +72,38 @@ describe('community chat for every signed-in member',()=>{
   expect(createSignedUploadUrl).not.toHaveBeenCalled();
  });
  it('signs uploads only inside the member folder with a server-chosen name',async()=>{
+  mocks.publish.mockResolvedValueOnce({data:[],error:null}).mockResolvedValueOnce({data:null,error:null});
   const createSignedUploadUrl=vi.fn().mockResolvedValue({data:{token:'t',signedUrl:'u',path:'p'},error:null});
   mocks.requireMembership.mockResolvedValue({client:{rpc:vi.fn(),storage:{from:()=>({createSignedUploadUrl})}},user:{id:'11111111-1111-4111-8111-111111111111'},tier:'starter'});
   const response=await chatPost(req({kind:'upload',type:'video/webm',size:1000}));
   expect(response.status).toBe(201);
   const {path}=await response.json();
+  expect(mocks.publish).toHaveBeenLastCalledWith('devatlas_reserve_media_draft',{author_uid:'11111111-1111-4111-8111-111111111111',object_path:path});
   expect(path).toMatch(/^11111111-1111-4111-8111-111111111111\/[0-9a-f-]{36}\.webm$/);
   expect((await chatPost(req({kind:'upload',type:'video/webm',size:1000,path:'../other'}))).status).toBe(400);
  });
  it('rejects media paths outside the expected shape and maps database limits',async()=>{
-  const rpc=vi.fn().mockResolvedValueOnce({error:{code:'PT429'}}).mockResolvedValueOnce({error:{code:'22023'}});
-  mocks.requireMembership.mockResolvedValue({client:{rpc},user:{id:'v'},tier:'starter'});
+  mocks.publish.mockResolvedValueOnce({error:{code:'PT429'}}).mockResolvedValueOnce({error:{code:'22023'}});
+  mocks.requireMembership.mockResolvedValue({client:{rpc:vi.fn()},user:{id:'v'},tier:'starter'});
   expect((await chatPost(req({kind:'media',path:'../../etc/passwd'}))).status).toBe(400);
   expect((await chatPost(req({kind:'code',text:'x'.repeat(8001)}))).status).toBe(400);
-  expect(rpc).not.toHaveBeenCalled();
+  expect(mocks.publish).not.toHaveBeenCalled();
   expect((await chatPost(req({kind:'code',text:'const a = 1;',language:'js'}))).status).toBe(429);
   expect((await chatPost(req({kind:'media',path:'11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.png'}))).status).toBe(400);
+ });
+ it('forgets an expired ticket only after Storage confirms removal and refuses to sign beyond quota',async()=>{
+  const userId='11111111-1111-4111-8111-111111111111';
+  const path=userId+'/22222222-2222-4222-8222-222222222222.png';
+  const sign=vi.fn();
+  mocks.requireMembership.mockResolvedValue({client:{storage:{from:()=>({createSignedUploadUrl:sign})}},user:{id:userId},tier:'starter'});
+  for(const error of [{message:'storage unavailable'},null]){
+   mocks.publish.mockResolvedValueOnce({data:[{path}],error:null}).mockResolvedValueOnce({error:{code:'PT429'}});
+   mocks.remove.mockResolvedValueOnce({error});
+   expect((await chatPost(req({kind:'upload',type:'image/png',size:50}))).status).toBe(429);
+   if(error) expect(mocks.forget).not.toHaveBeenCalled();
+   else expect(mocks.forget).toHaveBeenCalledWith('path',[path]);
+  }
+  expect(sign).not.toHaveBeenCalled();
  });
  it('explains that setup is required while the community migration is missing',async()=>{
   const query={select:()=>query,order:()=>query,limit:()=>Promise.resolve({data:null,error:{code:'42703'}}),gt:()=>Promise.resolve({count:0,error:null})};
@@ -88,13 +112,21 @@ describe('community chat for every signed-in member',()=>{
   expect(response.status).toBe(503);expect(await response.json()).toEqual({error:'setup_required'});
  });
  it('deletes only through the database RPC and removes the stored file',async()=>{
-  const remove=vi.fn().mockResolvedValue({error:null});
-  const rpc=vi.fn().mockResolvedValue({data:'u/f.png',error:null});
-  mocks.requireMembership.mockResolvedValue({client:{rpc,storage:{from:()=>({remove})}},user:{id:'v'},tier:'starter'});
+  const callerRemove=vi.fn();
+  const userId='11111111-1111-4111-8111-111111111111';
+  const path=`${userId}/22222222-2222-4222-8222-222222222222.png`;
+  mocks.remove.mockResolvedValue({error:null});
+  const rpc=vi.fn().mockResolvedValue({data:path,error:null});
+  mocks.requireMembership.mockResolvedValue({client:{rpc,storage:{from:()=>({remove:callerRemove})}},user:{id:userId},tier:'starter'});
   const id='33333333-3333-4333-8333-333333333333';
   expect((await chatPost(req({kind:'delete',id}))).status).toBe(200);
   expect(rpc).toHaveBeenCalledWith('react_mentor_delete_message',{message_id:id});
-  expect(remove).toHaveBeenCalledWith(['u/f.png']);
+  expect(mocks.remove).toHaveBeenCalledOnce();
+  expect(mocks.remove).toHaveBeenCalledWith([path]);
+  expect(callerRemove).not.toHaveBeenCalled();
   expect((await chatPost(req({kind:'delete',id:'not-a-uuid'}))).status).toBe(400);
+  rpc.mockResolvedValue({data:'44444444-4444-4444-8444-444444444444/22222222-2222-4222-8222-222222222222.png',error:null});
+  expect((await chatPost(req({kind:'delete',id}))).status).toBe(200);
+  expect(mocks.remove).toHaveBeenCalledOnce();
  });
 });

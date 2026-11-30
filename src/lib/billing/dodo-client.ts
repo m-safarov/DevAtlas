@@ -25,6 +25,9 @@ export function isDodoUrl(value: unknown): value is string {
     const url = new URL(value);
     return (
       url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
       (url.hostname === 'dodopayments.com' || url.hostname.endsWith('.dodopayments.com'))
     );
   } catch {
@@ -43,6 +46,7 @@ async function dodoRequest(config: DodoConfig, path: string, body?: unknown): Pr
         Accept: 'application/json',
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     });

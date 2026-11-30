@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildTelegramReply,
   POST as telegramWebhookPost,
@@ -19,6 +19,8 @@ import { BOOTCAMPS, estimateClassroomPriceUsd } from '@/lib/programs/programs-da
 import { WORKSHOPS, findWorkshop } from '@/content/workshops/workshops-data';
 import { INTERFACE_LOCALES } from '@/lib/locale';
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('Telegram Bot & Mini App integration', () => {
   it('shows 3-language picker on /start and builds RU/TG/EN replies for every command', () => {
     const startPicker = buildTelegramReply('/start ref_friend77', 'https://devatlas.app', 'Ахмад');
@@ -37,10 +39,15 @@ describe('Telegram Bot & Mini App integration', () => {
     }
   });
 
-  it('handles webhook payload cleanly and ignores empty updates', async () => {
+  it('handles an authenticated Telegram update', async () => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', '');
+    vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', 'test_bot_webhook');
     const req = new Request('https://devatlas.app/api/integrations/telegram/webhook', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Telegram-Bot-Api-Secret-Token': 'test_bot_webhook',
+      },
       body: JSON.stringify({
         message: { chat: { id: 12345 }, from: { first_name: 'Rustam' }, text: '/workshops' },
       }),
@@ -51,10 +58,26 @@ describe('Telegram Bot & Mini App integration', () => {
     expect(json.ok).toBe(true);
     expect(json.replyPreview).toContain('Telegram');
   });
+
+  it('requires the configured Telegram secret and validates the update', async () => {
+    const request = (body: unknown, secret?: string) =>
+      new Request('https://devatlas.app/api/integrations/telegram/webhook', {
+        method: 'POST',
+        headers: secret ? { 'X-Telegram-Bot-Api-Secret-Token': secret } : {},
+        body: JSON.stringify(body),
+      });
+    vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', '');
+    expect(await telegramWebhookPost(request({}))).toMatchObject({ status: 503 });
+    vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', 'test_bot_webhook');
+    expect(await telegramWebhookPost(request({}))).toMatchObject({ status: 401 });
+    expect(await telegramWebhookPost(request(null, 'test_bot_webhook'))).toMatchObject({ status: 400 });
+    const ignored = await telegramWebhookPost(request({ update_id: 1 }, 'test_bot_webhook'));
+    expect(await ignored.json()).toEqual({ ok: true, ignored: true });
+  });
 });
 
 describe('Local payments, Code Runner, Referrals & Programs APIs', () => {
-  it('accepts a valid local payment receipt strictly as pending without auto-upgrading', async () => {
+  it('requires authentication before accepting payment receipts', async () => {
     const req = new Request('https://devatlas.app/api/billing/local-request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -67,10 +90,8 @@ describe('Local payments, Code Runner, Referrals & Programs APIs', () => {
       }),
     });
     const res = await localPayPost(req);
-    expect(res.status).toBe(202);
-    const json = (await res.json()) as { ok: boolean; status: string };
-    expect(json.ok).toBe(true);
-    expect(json.status).toBe('pending');
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'authentication_required' });
   });
 
   it('returns honest 503 runner_not_configured when CODE_RUNNER_API_URL is unset', async () => {

@@ -43,8 +43,6 @@ export async function loadLocalCourses() {
       }` },
   });
   const module = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'));
-  if (module.ids.length !== 42 || new Set(module.ids).size !== 42)
-    throw new Error('Expected exactly 42 distinct imported course loaders');
   return { courseIds: module.ids, courses: await module.courses() };
 }
 

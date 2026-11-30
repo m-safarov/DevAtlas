@@ -442,12 +442,11 @@ export async function POST(req: NextRequest) {
           (codeContext ? '\nCode to explain:\n' + codeContext : ''),
       },
     ];
-    if (!privileged) {
-      const budget = await reserveTutorBudget(user.id, messages);
-      if (!budget.allowed) return error(budget.error, budget.status);
-    }
+    const webSearch = process.env.AI_TUTOR_WEB_SEARCH === 'true';
+    const budget = await reserveTutorBudget(user.id, messages, { webSearch });
+    if (!budget.allowed) return error(budget.error, budget.status);
     const result = await requestTutorCompletion(provider, messages, TUTOR_MAX_OUTPUT_TOKENS, {
-      webSearch: process.env.AI_TUTOR_WEB_SEARCH === 'true' || isUnusualTopic,
+      webSearch,
     });
     return tutorJson({
       mode: 'online',

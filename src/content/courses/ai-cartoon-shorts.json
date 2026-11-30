@@ -1,0 +1,776 @@
+{
+  "courseId": "ai-cartoon-shorts",
+  "sources": [
+    {
+      "id": "youtube-creation",
+      "title": "YouTube · Tips to create Shorts",
+      "url": "https://support.google.com/youtube/answer/12948448"
+    },
+    {
+      "id": "youtube-discovery",
+      "title": "YouTube · Shorts discovery",
+      "url": "https://support.google.com/youtube/answer/11914225"
+    },
+    {
+      "id": "flow-start",
+      "title": "Google · Getting started with Flow",
+      "url": "https://support.google.com/flow/answer/16353333"
+    },
+    {
+      "id": "flow-regions",
+      "title": "Google · Flow availability",
+      "url": "https://support.google.com/flow/answer/16353544"
+    },
+    {
+      "id": "flow-image",
+      "title": "Google · Create and edit images in Flow",
+      "url": "https://support.google.com/flow/answer/16729550"
+    },
+    {
+      "id": "flow-video",
+      "title": "Google · Create videos in Flow",
+      "url": "https://support.google.com/flow/answer/16353334"
+    },
+    {
+      "id": "youtube-upload",
+      "title": "YouTube · Upload Shorts",
+      "url": "https://support.google.com/youtube/answer/12779649"
+    },
+    {
+      "id": "youtube-edit",
+      "title": "YouTube · Shorts editing",
+      "url": "https://support.google.com/youtube/answer/13380879"
+    },
+    {
+      "id": "youtube-captions",
+      "title": "YouTube · Add captions",
+      "url": "https://support.google.com/youtube/answer/2734796"
+    },
+    {
+      "id": "youtube-audio",
+      "title": "YouTube · Audio Library",
+      "url": "https://support.google.com/youtube/answer/3376882"
+    },
+    {
+      "id": "youtube-ai",
+      "title": "YouTube · Disclose GenAI content",
+      "url": "https://support.google.com/youtube/answer/14328491"
+    },
+    {
+      "id": "youtube-retention",
+      "title": "YouTube · Audience retention",
+      "url": "https://support.google.com/youtube/answer/9314415"
+    },
+    {
+      "id": "youtube-performance",
+      "title": "YouTube · Content performance",
+      "url": "https://support.google.com/youtube/answer/12220281"
+    }
+  ],
+  "files": [],
+  "lessons": [
+    {
+      "id": "ai-cartoon-shorts-storyboard",
+      "day": 1,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Идея, первый кадр и раскадровка",
+        "tg": "Ғоя, кадри аввал ва сториборд",
+        "en": "Idea, opening shot and storyboard"
+      },
+      "summary": {
+        "ru": "Придумайте оригинального героя и соберите историю на 15–25 секунд.",
+        "tg": "Қаҳрамони аслӣ фикр кунед ва ҳикояи 15–25 сониягӣ созед.",
+        "en": "Invent an original character and structure a 15–25-second story."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "youtube-creation",
+        "youtube-discovery"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Начните с действия",
+            "tg": "Аз амал сар кунед",
+            "en": "Open with an action"
+          },
+          "body": {
+            "ru": "Первый кадр должен сразу показать событие. Например, бумажный робот ловит падающую звезду кофейной чашкой. Зритель быстро понимает, кто действует и что поставлено на карту.",
+            "tg": "Кадри аввал бояд воқеаро зуд нишон диҳад. Масалан, роботи коғазӣ ситораи афтидаро бо пиёлаи қаҳва медорад. Тамошобин зуд мефаҳмад, ки кӣ амал мекунад ва чӣ метавонад рӯй диҳад.",
+            "en": "Make something happen in the first frame. For example, a paper robot catches a falling star in a coffee cup. Viewers immediately see who is acting and what is at stake."
+          }
+        },
+        {
+          "title": {
+            "ru": "Разбейте историю на три кадра",
+            "tg": "Ҳикояро ба се кадр ҷудо кунед",
+            "en": "Break the story into three shots"
+          },
+          "body": {
+            "ru": "Пример на 18 секунд. 0–2: звезда падает в чашку. 2–11: робот прячет её от дождя. 11–18: робот подсвечивает дорогу путнику. Под каждым кадром запишите одно действие и звук или короткую реплику.",
+            "tg": "Намунаи 18-сониягӣ. 0–2: ситора ба пиёла меафтад. 2–11: робот ситораро аз борон пинҳон мекунад. 11–18: робот роҳи мусофирро равшан мекунад. Зери ҳар кадр як амал ва садо ё ҷумлаи кӯтоҳ нависед.",
+            "en": "An 18-second example: 0–2, the star falls into a cup. 2–11, the robot hides it from the rain. 11–18, the robot lights the path for a traveler. Under each shot, note one action and a sound or a short line."
+          }
+        },
+        {
+          "title": {
+            "ru": "Задайте ИИ рамки",
+            "tg": "Ба AI ҳудуди вазифаро диҳед",
+            "en": "Give AI clear constraints"
+          },
+          "body": {
+            "ru": "Запросите у ИИ «Три кадра для вертикального мультфильма на 18 секунд, один оригинальный герой, без вступления, развязка без объяснений. Для каждого кадра дай длительность, действие и звук». Выберите понятный вариант и перепишите его своими словами.",
+            "tg": "Аз AI пурсед: «Се кадр барои мултфилми амудии 18-сониягӣ, як қаҳрамони аслӣ, бе муқаддима, анҷоми фаҳмо. Барои ҳар кадр давомнокӣ, амал ва садо навис». Варианти фаҳморо интихоб кунед ва бо суханҳои худ бознависед.",
+            "en": "Ask AI for “Three shots for an 18-second vertical cartoon, one original character, an immediate opening, and an ending that needs no explanation. Give timing, action and sound for each shot.” Choose the clearest result and rewrite it in your own words."
+          }
+        },
+        {
+          "title": {
+            "ru": "Проверьте начало без звука",
+            "tg": "Оғозро бе садо санҷед",
+            "en": "Test the opener without sound"
+          },
+          "body": {
+            "ru": "Покажите первый эскиз другу на две секунды. Спросите, что случилось и чего он ждёт дальше. Если ответ расходится с вашей задумкой, измените одно действие или ракурс и повторите.",
+            "tg": "Эскизи аввалро ду сония ба дӯстатон нишон диҳед. Пурсед чӣ рӯй дод ва баъд чиро интизор аст. Агар ҷавоб аз ғояи шумо фарқ кунад, як амал ё кунҷи кадрро тағйир диҳед ва санҷишро такрор кунед.",
+            "en": "Show the first sketch to a friend for two seconds. Ask what happened and what they expect next. If their answer differs from your intent, adjust one action or camera angle and try again."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-shorts-opening",
+          "question": {
+            "ru": "Что стоит показать в первом кадре?",
+            "tg": "Дар кадри аввал чиро нишон бояд дод?",
+            "en": "What belongs in the first shot?"
+          },
+          "answer": {
+            "ru": "Действие быстро даёт зрителю контекст.",
+            "tg": "Амал ба тамошобин зуд воқеаро мефаҳмонад.",
+            "en": "Action gives the viewer immediate context."
+          },
+          "hint": {
+            "ru": "Подумайте, что зритель успевает понять за две секунды.",
+            "tg": "Фикр кунед, ки тамошобин дар ду сония чиро мефаҳмад.",
+            "en": "Think about what a viewer can understand in two seconds."
+          },
+          "relatedSection": 0,
+          "options": [
+            {
+              "ru": "Действие героя",
+              "tg": "Амали қаҳрамон",
+              "en": "The character's action"
+            },
+            {
+              "ru": "Длинное описание истории",
+              "tg": "Шарҳи дарози ҳикоя",
+              "en": "A long story summary"
+            },
+            {
+              "ru": "Список использованных программ",
+              "tg": "Рӯйхати барномаҳои истифодашуда",
+              "en": "A list of tools"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-shorts-shot",
+          "question": {
+            "ru": "Что указать рядом с каждым кадром?",
+            "tg": "Назди ҳар кадр чӣ нависед?",
+            "en": "What belongs next to each shot?"
+          },
+          "answer": {
+            "ru": "Действие и звук помогают воспроизвести кадр при монтаже.",
+            "tg": "Амал ва садо барои сохтани кадр ҳангоми монтаж кӯмак мекунанд.",
+            "en": "Action and sound guide you when assembling the shot."
+          },
+          "hint": {
+            "ru": "Выберите сведения, нужные при монтаже.",
+            "tg": "Маълумоти барои монтаж зарурро интихоб кунед.",
+            "en": "Look for what you need to assemble the clip."
+          },
+          "relatedSection": 1,
+          "options": [
+            {
+              "ru": "Пароль от аккаунта",
+              "tg": "Гузарвожаи ҳисоб",
+              "en": "An account password"
+            },
+            {
+              "ru": "Действие и звук",
+              "tg": "Амал ва садо",
+              "en": "Action and sound"
+            },
+            {
+              "ru": "Название канала",
+              "tg": "Номи канал",
+              "en": "The channel name"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "ai-shorts-silent",
+          "question": {
+            "ru": "Как проверить, что первый кадр понятен?",
+            "tg": "Фаҳмо будани кадри аввалро чӣ тавр месанҷед?",
+            "en": "How do you check if the first shot is clear?"
+          },
+          "answer": {
+            "ru": "Так проверяется, понятно ли само действие.",
+            "tg": "Бо ҳамин фаҳмогии худи амал санҷида мешавад.",
+            "en": "This tests whether the action reads on its own."
+          },
+          "hint": {
+            "ru": "Ищите способ проверить визуальное действие.",
+            "tg": "Роҳи санҷиши худи тасвирро ёбед.",
+            "en": "Look for a way to test the visual action."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "Прибавить громкость озвучки",
+              "tg": "Баланд кардани овози сухан",
+              "en": "Turn up the voiceover"
+            },
+            {
+              "ru": "Добавить больше хештегов",
+              "tg": "Илова кардани хештегҳои бештар",
+              "en": "Add more hashtags"
+            },
+            {
+              "ru": "Показать кадр без звука",
+              "tg": "Кадрро бе садо нишон додан",
+              "en": "Show the shot without sound"
+            }
+          ],
+          "correctIndex": 2
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Придумайте другую историю на 15–25 секунд. Напишите два варианта первых двух секунд, выберите один после показа без звука и оформите три кадра с таймингом.",
+          "tg": "Ҳикояи дигари 15–25 сониягӣ созед. Ду варианти ду сонияи аввалро нависед, пас аз намоиши бе садо якеро интихоб кунед ва се кадрро бо вақт созед.",
+          "en": "Invent a different 15–25-second story. Write two openings, choose one after showing it without sound and create a timed three-shot storyboard."
+        },
+        "hint": {
+          "ru": "У каждого кадра должно быть одно видимое действие.",
+          "tg": "Ҳар кадр бояд як амали намоён дошта бошад.",
+          "en": "Give each shot one visible action."
+        },
+        "solution": "Черепаха ловит письмо, унесённое ветром. 0–2: письмо прилипает к панцирю. 2–9: черепаха идёт к почтальону. 9–17: почтальон ставит штамп прямо на панцирь. Без звука этот первый кадр понятнее, чем кадр закрытого конверта.",
+        "referenceAnswer": {
+          "ru": "Черепаха ловит письмо, унесённое ветром. 0–2: письмо прилипает к панцирю. 2–9: черепаха идёт к почтальону. 9–17: почтальон ставит штамп прямо на панцирь. Без звука этот первый кадр понятнее, чем кадр закрытого конверта.",
+          "tg": "Сангпушт мактуби аз бод бурдашударо медорад. 0–2: мактуб ба сипар мечаспад. 2–9: сангпушт ба назди хаткашон меравад. 9–17: хаткашон ба сипар муҳр мезанад. Ин оғоз бе садо аз кадри лифофаи пӯшида фаҳмотар аст.",
+          "en": "A turtle catches a letter blown away by the wind. 0–2: it sticks to the shell. 2–9: the turtle approaches the mail carrier. 9–17: the carrier stamps the shell. Without audio, that opener reads more clearly than a closed-envelope shot."
+        },
+        "criteria": [
+          {
+            "ru": "Есть тайминг и три действия.",
+            "tg": "Вақт ва се амал оварда шудаанд.",
+            "en": "The timings and three actions are present."
+          },
+          {
+            "ru": "Есть причина выбора первого кадра.",
+            "tg": "Сабаби интихоби кадри аввал гуфта шудааст.",
+            "en": "The chosen opener has a reason."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-shorts-written-storyboard",
+        "question": {
+          "ru": "Как одним словом называется план кадров мультфильма?",
+          "tg": "Нақшаи кадрҳои мултфилм бо як калима чӣ ном дорад?",
+          "en": "What is a plan for a film's shots called?"
+        },
+        "answer": {
+          "ru": "Раскадровка.",
+          "tg": "Сториборд.",
+          "en": "A storyboard."
+        },
+        "acceptedAnswers": [
+          "storyboard",
+          "раскадровка",
+          "сториборд"
+        ]
+      }
+    },
+    {
+      "id": "ai-cartoon-shorts-animation",
+      "day": 2,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Один герой и анимация из кадров",
+        "tg": "Як қаҳрамон ва аниматсия аз кадрҳо",
+        "en": "One character and image-to-video"
+      },
+      "summary": {
+        "ru": "Сделайте референс персонажа и два коротких клипа с одинаковым героем.",
+        "tg": "Намунаи қаҳрамон ва ду клипи кӯтоҳ бо ҳамон қаҳрамон созед.",
+        "en": "Create a character reference and two clips featuring the same character."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "flow-start",
+        "flow-regions",
+        "flow-image",
+        "flow-video"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Опишите постоянные признаки героя",
+            "tg": "Нишонаҳои доимии қаҳрамонро нависед",
+            "en": "Define stable character traits"
+          },
+          "body": {
+            "ru": "Создайте одного оригинального героя. Например: бумажный робот с квадратной головой, красным шарфом и круглой кнопкой. Сохраните изображение героя на простом фоне. Возьмите его как один и тот же референс для следующих кадров.",
+            "tg": "Як қаҳрамони аслӣ созед. Масалан, роботи коғазӣ бо сари мураббаъ, гарданбанди сурх ва тугмаи гирд. Тасвири қаҳрамонро дар заминаи сода нигоҳ доред. Ҳамон тасвирро барои кадрҳои нав ҳамчун намуна гиред.",
+            "en": "Create an original character, such as a paper robot with a square head, red scarf and round button. Save a clear image against a plain background and reuse it as the visual reference for later shots."
+          }
+        },
+        {
+          "title": {
+            "ru": "Подготовьте ключевые изображения",
+            "tg": "Тасвирҳои асосиро омода кунед",
+            "en": "Prepare the key images"
+          },
+          "body": {
+            "ru": "В проекте Google Flow создайте два исходных изображения для разных сцен. Опишите три постоянных признака, одно новое действие и ракурс для каждого кадра. Сравните картинки рядом, прежде чем тратить кредиты на анимацию. Если Flow недоступен или закончились кредиты, нарисуйте два кадра в любом редакторе или на бумаге. Для бумажного варианта можно сфотографировать рисунки и сравнить их рядом.",
+            "tg": "Дар лоиҳаи Google Flow барои ду саҳна ду тасвири оғозӣ созед. Се нишонаи доимӣ, як амали нав ва кунҷи ҳар кадрро нависед. Пеш аз сарфи кредит барои аниматсия расмҳоро паҳлуи ҳам муқоиса кунед. Агар Flow дастрас набошад ё кредит тамом шавад, ду кадрро дар ҳар муҳаррир ё рӯи коғаз кашед. Расмҳои рӯи коғазро акс гирифта, паҳлуи ҳам муқоиса кардан мумкин аст.",
+            "en": "In a Google Flow project, create two starting images for different scenes. Specify three fixed traits, one new action and a camera angle for each image. Compare the frames side by side before using credits to animate them. If Flow is unavailable or you are out of credits, draw both frames in any editor or on paper. Photograph paper sketches if you want to compare them side by side."
+          }
+        },
+        {
+          "title": {
+            "ru": "Превратите изображение в клип",
+            "tg": "Тасвирро ба клип табдил диҳед",
+            "en": "Animate an image"
+          },
+          "body": {
+            "ru": "В Google Flow выберите Video и Frames, если этот режим доступен, и добавьте изображение как первый кадр. Напишите запрос движения, например «Робот наклоняет чашку, камера неподвижна, шарф и форма головы сохраняются». Для повторения героя в новых сценах можно использовать режим Ingredients с его изображением.",
+            "tg": "Дар Google Flow, агар дастрас бошад, Video ва Frames-ро интихоб кунед ва тасвирро ҳамчун кадри аввал гузоред. Ҳаракатро нависед: «Робот пиёларо хам мекунад, камера бе ҳаракат, гарданбанд ва шакли сар нигоҳ дошта шаванд». Барои нишон додани ҳамон қаҳрамон дар саҳнаҳои нав аз Ingredients бо тасвири ӯ истифода бурдан мумкин аст.",
+            "en": "In Google Flow, select Video and Frames if available and add your image as the first frame. Describe motion, for example “The robot tilts the cup. Fixed camera. Keep its scarf and head shape.” You can reuse the character image via Ingredients when making additional scenes."
+          }
+        },
+        {
+          "title": {
+            "ru": "Сверьте кадры и сохраните варианты",
+            "tg": "Кадрҳоро муқоиса кунед ва вариантҳоро нигоҳ доред",
+            "en": "Check continuity and save variants"
+          },
+          "body": {
+            "ru": "Сравните цвет, силуэт и предмет в руках между сценами. Исправьте одну заметную ошибку повторным запросом или заменой кадра. Если генерация видео недоступна или кредиты закончились, соберите черновик из своих картинок с плавным приближением в видеоредакторе.",
+            "tg": "Ранг, шакл ва ашёи дар даст бударо дар саҳнаҳо муқоиса кунед. Як хатои намоёнро бо дархости такрорӣ ё ивази кадр ислоҳ кунед. Агар сохтани видео дастрас набошад ё кредит тамом шавад, аз расмҳои худ бо наздиккунии нарм дар муҳаррири видео пешнамоиш созед.",
+            "en": "Compare color, silhouette and the object in the character's hands across scenes. Fix one visible inconsistency by regenerating or replacing its frame. If video generation is unavailable or out of credits, assemble a draft from your images with a slow zoom in a video editor."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-shorts-reference",
+          "question": {
+            "ru": "Как сохранить узнаваемый внешний вид героя?",
+            "tg": "Намуди шинохтаи қаҳрамонро чӣ тавр нигоҳ медоред?",
+            "en": "How do you keep the character recognizable?"
+          },
+          "answer": {
+            "ru": "Повторяющийся референс помогает сохранить признаки.",
+            "tg": "Намунаи такроршаванда барои нигоҳ доштани нишонаҳо кӯмак мекунад.",
+            "en": "A shared reference helps stabilize the character's traits."
+          },
+          "hint": {
+            "ru": "Представьте, что зритель сравнивает два кадра.",
+            "tg": "Тасаввур кунед, ки тамошобин ду кадрро муқоиса мекунад.",
+            "en": "Imagine the viewer comparing two frames."
+          },
+          "relatedSection": 0,
+          "options": [
+            {
+              "ru": "Один референс для всех сцен",
+              "tg": "Як намуна барои ҳамаи саҳнаҳо",
+              "en": "One shared reference for every scene"
+            },
+            {
+              "ru": "Случайный стиль для каждого кадра",
+              "tg": "Тарзи тасодуфӣ дар ҳар кадр",
+              "en": "A random style for each shot"
+            },
+            {
+              "ru": "Только новое имя персонажа",
+              "tg": "Танҳо номи нави қаҳрамон",
+              "en": "Only a new character name"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-shorts-frames",
+          "question": {
+            "ru": "Что добавить как первый кадр в режиме Frames?",
+            "tg": "Дар Frames ба кадри аввал чӣ мегузоред?",
+            "en": "What do you add as the first frame in Frames mode?"
+          },
+          "answer": {
+            "ru": "Клип начинается с выбранного изображения.",
+            "tg": "Клип аз тасвири интихобшуда сар мешавад.",
+            "en": "The clip starts from the chosen image."
+          },
+          "hint": {
+            "ru": "Определите, что зритель увидит до движения.",
+            "tg": "Муайян кунед, ки пеш аз ҳаракат чӣ дида мешавад.",
+            "en": "Identify what is visible before any motion."
+          },
+          "relatedSection": 2,
+          "options": [
+            {
+              "ru": "Список цветов канала",
+              "tg": "Рӯйхати рангҳои канал",
+              "en": "A list of channel colors"
+            },
+            {
+              "ru": "Подготовленное изображение",
+              "tg": "Тасвири омодашуда",
+              "en": "The prepared image"
+            },
+            {
+              "ru": "Ссылку на аналитику канала",
+              "tg": "Пайванди таҳлили канал",
+              "en": "A channel analytics link"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "ai-shorts-consistency",
+          "question": {
+            "ru": "Что проверить на стыке двух клипов?",
+            "tg": "Дар гузариши ду клип чиро санҷед?",
+            "en": "What should you check at the cut between two clips?"
+          },
+          "answer": {
+            "ru": "Наблюдаемые признаки подсказывают, узнаваем ли один герой.",
+            "tg": "Нишонаҳои дидашаванда нишон медиҳанд, ки ҳамон қаҳрамон шинохта мешавад ё не.",
+            "en": "Visible traits tell you whether the same character stays recognizable."
+          },
+          "hint": {
+            "ru": "Проверьте то, что видно зрителю в обоих кадрах.",
+            "tg": "Чизеро санҷед, ки тамошобин дар ҳар ду кадр мебинад.",
+            "en": "Check what the viewer can see on either side."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "Имя скачанного файла",
+              "tg": "Номи файли боршуда",
+              "en": "The downloaded filename"
+            },
+            {
+              "ru": "Общее число генераций",
+              "tg": "Шумораи ҳамаи генератсияҳо",
+              "en": "The total number of generations"
+            },
+            {
+              "ru": "Силуэт и признаки героя",
+              "tg": "Шакл ва нишонаҳои қаҳрамон",
+              "en": "The character's silhouette and traits"
+            }
+          ],
+          "correctIndex": 2
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Соберите два кадра для собственного героя. Сделайте два коротких клипа или черновик из неподвижных кадров. Запишите три постоянных признака, запрос движения и одну исправленную ошибку. Если нет видеоредактора, сдайте две зарисовки с описанием движения и перехода.",
+          "tg": "Барои қаҳрамони худ ду кадр созед. Ду клипи кӯтоҳ ё пешнамоиши аз кадрҳои беҳаракат созед. Се нишонаи доимӣ, дархости ҳаракат ва як хатои ислоҳшударо нависед. Агар муҳаррири видео надошта бошед, ду эскизро бо шарҳи ҳаракат ва гузариш пешниҳод кунед.",
+          "en": "Create two frames with your character. Make two short clips or a still-image draft. Record three stable traits, a motion prompt and one inconsistency you corrected. If you have no video editor, submit two sketches with a description of the motion and cut."
+        },
+        "hint": {
+          "ru": "Сравните изображения до генерации движения.",
+          "tg": "Тасвирҳоро пеш аз сохтани ҳаракат муқоиса кунед.",
+          "en": "Compare the images before generating motion."
+        },
+        "solution": "Черепаха: жёлтый панцирь, синяя сумка, круглые очки. Запрос: «Черепаха медленно тянется за письмом, неподвижная камера». Во втором кадре вернули синюю сумку по исходному референсу.",
+        "referenceAnswer": {
+          "ru": "Черепаха: жёлтый панцирь, синяя сумка, круглые очки. Запрос: «Черепаха медленно тянется за письмом, неподвижная камера». Во втором кадре вернули синюю сумку по исходному референсу.",
+          "tg": "Сангпушт: сипари зард, сумкаи кабуд, айнаки гирд. Дархост: «Сангпушт оҳиста даст ба мактуб мебарад, камера бе ҳаракат». Дар кадри дуюм сумкаи кабудро мувофиқи намуна баргардондем.",
+          "en": "Turtle: yellow shell, blue bag, round glasses. Prompt: “Turtle slowly reaches for the letter. Fixed camera.” The second frame needed the blue bag restored using the original reference."
+        },
+        "criteria": [
+          {
+            "ru": "Герой узнаётся в обоих кадрах.",
+            "tg": "Қаҳрамон дар ҳар ду кадр шинохта мешавад.",
+            "en": "The character is recognizable in both shots."
+          },
+          {
+            "ru": "Записано конкретное исправление.",
+            "tg": "Як ислоҳи дақиқ сабт шудааст.",
+            "en": "One concrete correction is documented."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-shorts-written-animation",
+        "question": {
+          "ru": "Как называется режим Flow для анимации из первого и необязательного последнего кадра?",
+          "tg": "Ҳолати Flow барои аниматсия аз кадри аввал ва кадри охири ихтиёрӣ чӣ ном дорад?",
+          "en": "Which Flow mode animates from a start frame and optional end frame?"
+        },
+        "answer": {
+          "ru": "Frames.",
+          "tg": "Frames.",
+          "en": "Frames."
+        },
+        "acceptedAnswers": [
+          "frames",
+          "кадры",
+          "кадрҳо"
+        ]
+      }
+    },
+    {
+      "id": "ai-cartoon-shorts-publish-review",
+      "day": 3,
+      "prerequisiteDays": [],
+      "title": {
+        "ru": "Монтаж, субтитры и проверка Shorts",
+        "tg": "Монтаж, субтитр ва санҷиши Shorts",
+        "en": "Edit, caption and review your Short"
+      },
+      "summary": {
+        "ru": "Соберите вертикальный ролик, проверьте права и выберите метрику для следующей версии.",
+        "tg": "Навори амудӣ созед, ҳуқуқи истифода ва нишондиҳандаи версияи ояндаро муайян кунед.",
+        "en": "Assemble a vertical short, clear the rights and pick a metric for the next version."
+      },
+      "level": "beginner",
+      "sourceIds": [
+        "youtube-upload",
+        "youtube-edit",
+        "youtube-captions",
+        "youtube-audio",
+        "youtube-ai",
+        "youtube-retention",
+        "youtube-performance"
+      ],
+      "sections": [
+        {
+          "title": {
+            "ru": "Соберите чистовой ролик",
+            "tg": "Навори ниҳоиро созед",
+            "en": "Assemble the final cut"
+          },
+          "body": {
+            "ru": "Создайте в редакторе проект 9:16. Поставьте действие в начало, сократите паузы, проверьте переходы. Добавьте крупные короткие субтитры к репликам. Просмотрите экспорт на телефоне со звуком и без, чтобы текст читался и не попадал под кнопки интерфейса.",
+            "tg": "Дар муҳаррир лоиҳаи 9:16 созед. Амалро ба аввал гузоред, таваққуфҳоро кӯтоҳ кунед ва гузаришҳоро санҷед. Ба ҷумлаҳо субтитри калон ва кӯтоҳ илова кунед. Навори содиршударо дар телефон бо садо ва бе садо бинед, то матн хонда шавад ва тугмаҳо онро напӯшонанд.",
+            "en": "Create a 9:16 editor project. Open with action, trim pauses and check the cuts. Add large, short captions for dialogue. Preview the export on a phone with and without sound to check readability and spacing from playback controls."
+          }
+        },
+        {
+          "title": {
+            "ru": "Проверьте музыку, лица и голоса",
+            "tg": "Мусиқӣ, чеҳра ва овозҳоро санҷед",
+            "en": "Check music, faces and voices"
+          },
+          "body": {
+            "ru": "Используйте свои материалы или материалы с подходящим разрешением. Для музыки на YouTube можно взять трек из Audio Library и указать авторство, если оно требуется. Проверьте настройку AI use в Studio: существенный синтетический контент, выглядящий реалистично, нужно раскрывать. Вымышленная явно стилизованная анимация сама по себе не требует отметки.",
+            "tg": "Маводи худ ё маводи дорои иҷозати мувофиқро истифода баред. Барои YouTube аз Audio Library мусиқӣ гиред ва агар талаб шавад, муаллифро нависед. Танзими AI use-ро дар Studio санҷед: муҳтавои асосан синтетикӣ ва воқеинамо бояд нишон дода шавад. Барои аниматсияи ошкоро тахайюлӣ ва услубӣ танҳо аз ин сабаб нишона лозим нест.",
+            "en": "Use your own assets or assets you have permission to use. For YouTube, pick a track from the Audio Library and credit it if required. Check the AI use setting in Studio: disclose realistic-looking content that was substantially generated or altered. Clearly stylized fictional animation by itself does not require a label."
+          }
+        },
+        {
+          "title": {
+            "ru": "Загрузите проверочную версию",
+            "tg": "Версияи санҷиширо бор кунед",
+            "en": "Upload a review copy"
+          },
+          "body": {
+            "ru": "Загрузите ролик через YouTube или Studio как Shorts и начните с приватного доступа либо доступа по ссылке. Проверьте название, кадрирование и дорожки субтитров. Для доступных субтитров добавьте или поправьте их в Studio. Выберите публичный доступ, когда готовы показать ролик аудитории.",
+            "tg": "Наворро тавассути YouTube ё Studio ҳамчун Shorts бор кунед ва аввал дастрасии шахсӣ ё бо пайвандро интихоб кунед. Ном, буриши кадр ва субтитрҳоро санҷед. Субтитрҳоро дар Studio илова ё ислоҳ кунед. Вақте барои нишон додан омода шудед, дастрасии умумиро интихоб кунед.",
+            "en": "Upload your Short through YouTube or Studio and start with Private or Unlisted visibility. Check the title, framing and caption tracks. Add or correct accessible captions in Studio. Choose Public when you are ready for the audience to see it."
+          }
+        },
+        {
+          "title": {
+            "ru": "Сформулируйте одно сравнение",
+            "tg": "Як муқоиса тартиб диҳед",
+            "en": "Design one comparison"
+          },
+          "body": {
+            "ru": "В аналитике Shorts параметр Stayed to watch показывает долю зрителей, которые не пролистнули ролик. Отчёт удержания помогает найти место, где зрители уходят. Для следующего похожего ролика поменяйте только первый кадр и сравните показатели через одинаковое время. Разные аудитории и малое число просмотров ограничивают выводы.",
+            "tg": "Дар таҳлили Shorts нишондиҳандаи Stayed to watch ҳиссаи тамошобинеро нишон медиҳад, ки наворро нагузаронданд. Ҳисоботи нигоҳдории тамошобин вақти баромадани онҳоро нишон медиҳад. Дар навори ҳаммонанди навбатӣ танҳо кадри аввалро иваз карда, нишондиҳандаҳоро пас аз вақти якхела муқоиса кунед. Аудиторияи гуногун ва тамошои кам хулосаро маҳдуд мекунанд.",
+            "en": "In Shorts analytics, Stayed to watch is the percentage who watched instead of swiping away. Audience retention helps locate drop-offs. For the next comparable video, change only the first shot and compare the metrics after the same amount of time. Different audiences and a small sample limit what you can conclude."
+          }
+        }
+      ],
+      "questions": [
+        {
+          "id": "ai-shorts-captions",
+          "question": {
+            "ru": "Как проверить читаемость субтитров?",
+            "tg": "Хонданбоб будани субтитрро чӣ тавр месанҷед?",
+            "en": "How do you check caption readability?"
+          },
+          "answer": {
+            "ru": "Проверка на телефоне показывает размер текста и перекрытие.",
+            "tg": "Санҷиш дар телефон андозаи матн ва пӯшида шудани онро нишон медиҳад.",
+            "en": "The phone preview reveals text size and overlaps."
+          },
+          "hint": {
+            "ru": "Воспроизведите экран зрителя.",
+            "tg": "Экрани тамошобинро ба назар гиред.",
+            "en": "Match the viewer's screen."
+          },
+          "relatedSection": 0,
+          "options": [
+            {
+              "ru": "Открыть экспорт на телефоне",
+              "tg": "Наворро дар телефон кушодан",
+              "en": "Play the export on a phone"
+            },
+            {
+              "ru": "Изменить описание канала",
+              "tg": "Шарҳи каналро иваз кардан",
+              "en": "Change the channel description"
+            },
+            {
+              "ru": "Оценить размер файла на диске",
+              "tg": "Андозаи файлро дар диск дидан",
+              "en": "Check the file size on disk"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "ai-shorts-audio",
+          "question": {
+            "ru": "Что делать с треком Audio Library, требующим указания автора?",
+            "tg": "Агар мусиқии Audio Library зикри муаллифро талаб кунад, чӣ мекунед?",
+            "en": "What do you do with an Audio Library track requiring attribution?"
+          },
+          "answer": {
+            "ru": "Соблюдайте условие указания авторства.",
+            "tg": "Шарти зикри муаллифро иҷро кунед.",
+            "en": "Follow the attribution terms."
+          },
+          "hint": {
+            "ru": "Проверьте условия лицензии музыки.",
+            "tg": "Шартҳои иҷозатномаи мусиқиро санҷед.",
+            "en": "Check the music license terms."
+          },
+          "relatedSection": 1,
+          "options": [
+            {
+              "ru": "Сменить название файла",
+              "tg": "Номи файлро иваз кардан",
+              "en": "Rename the file"
+            },
+            {
+              "ru": "Добавить требуемую подпись",
+              "tg": "Маълумоти талабшударо навиштан",
+              "en": "Add the required credit"
+            },
+            {
+              "ru": "Уменьшить громкость трека",
+              "tg": "Садои мусиқиро паст кардан",
+              "en": "Lower the track volume"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "ai-shorts-retention",
+          "question": {
+            "ru": "Какая метрика показывает, как часто зрители не пролистывают Shorts?",
+            "tg": "Кадом нишондиҳанда ҳиссаи тамошобинеро нишон медиҳад, ки Shorts-ро нагузаронданд?",
+            "en": "Which metric shows how often viewers stay instead of swiping away?"
+          },
+          "answer": {
+            "ru": "Stayed to watch показывает долю зрителей, выбравших просмотр.",
+            "tg": "Stayed to watch ҳиссаи тамошобинеро нишон медиҳад, ки диданро интихоб карданд.",
+            "en": "Stayed to watch is the share who chose to watch."
+          },
+          "hint": {
+            "ru": "Выберите метрику о решении зрителя смотреть.",
+            "tg": "Нишондиҳандаеро интихоб кунед, ки интихоби тамошобинро мегӯяд.",
+            "en": "Look for the metric about the decision to keep watching."
+          },
+          "relatedSection": 3,
+          "options": [
+            {
+              "ru": "Размер файла",
+              "tg": "Андозаи файл",
+              "en": "File size"
+            },
+            {
+              "ru": "Число клипов",
+              "tg": "Шумораи клипҳо",
+              "en": "Number of clips"
+            },
+            {
+              "ru": "Stayed to watch",
+              "tg": "Stayed to watch",
+              "en": "Stayed to watch"
+            }
+          ],
+          "correctIndex": 2
+        }
+      ],
+      "practice": {
+        "kind": "written",
+        "task": {
+          "ru": "Смонтируйте свой ролик 9:16, проверьте субтитры и права на звук. Подготовьте проверочную загрузку или сохраните локальный экспорт. Опишите, какую часть первого кадра измените и как сравните две версии.",
+          "tg": "Навори 9:16-ро монтаж кунед, субтитр ва ҳуқуқи истифодаи садоро санҷед. Барои санҷиш бор кунед ё наворро дар дастгоҳ нигоҳ доред. Нависед, кадом қисми кадри аввалро иваз мекунед ва чӣ тавр ду версияро муқоиса мекунед.",
+          "en": "Edit your 9:16 video and check its captions and sound rights. Prepare a review upload or keep a local export. Describe which part of the opening shot you will change and how you will compare two versions."
+        },
+        "hint": {
+          "ru": "Если нет реальных данных, запишите план сравнения и оставьте результат открытым.",
+          "tg": "Агар маълумоти воқеӣ надошта бошед, нақшаи муқоисаро нависед ва натиҷаро ҳоло муайян накунед.",
+          "en": "If you have no actual data, record the comparison plan and leave the result pending."
+        },
+        "solution": "Локальный экспорт 17 секунд, субтитры проверены на телефоне. Свои звуки. Следующий ролик начнётся с крупного плана письма. Сравню Stayed to watch через три дня для каждого ролика и отмечу число просмотров.",
+        "referenceAnswer": {
+          "ru": "Локальный экспорт 17 секунд, субтитры проверены на телефоне. Свои звуки. Следующий ролик начнётся с крупного плана письма. Сравню Stayed to watch через три дня для каждого ролика и отмечу число просмотров.",
+          "tg": "Навори 17-сониягӣ дар дастгоҳ аст, субтитрҳо дар телефон санҷида шуданд. Садо аз худ. Навори оянда бо мактуб аз наздик оғоз мешавад. Stayed to watch-ро пас аз се рӯз барои ҳар ду навор муқоиса мекунам ва шумораи тамошоҳоро менависам.",
+          "en": "A 17-second local export, captions checked on a phone, original sound. The next video opens on a close-up of the letter. I will compare Stayed to watch after three days for each video and record the view counts."
+        },
+        "criteria": [
+          {
+            "ru": "Проверены субтитры и источник звука.",
+            "tg": "Субтитр ва манбаи садо санҷида шуданд.",
+            "en": "Captions and the audio source were checked."
+          },
+          {
+            "ru": "Есть один вариант правки и метрика сравнения.",
+            "tg": "Як тағйир ва нишондиҳандаи муқоиса оварда шудаанд.",
+            "en": "One change and a comparison metric are specified."
+          }
+        ]
+      },
+      "interview": {
+        "id": "ai-shorts-written-metrics",
+        "question": {
+          "ru": "Как называется показатель Shorts, который сравнивает просмотры с пролистыванием?",
+          "tg": "Нишондиҳандаи Shorts барои муқоисаи тамошо ва гузарондан чӣ ном дорад?",
+          "en": "What is the Shorts metric comparing viewers who watched with those who swiped away?"
+        },
+        "answer": {
+          "ru": "Stayed to watch.",
+          "tg": "Stayed to watch.",
+          "en": "Stayed to watch."
+        },
+        "acceptedAnswers": [
+          "stayed to watch",
+          "percentage who chose to view",
+          "продолжили смотреть"
+        ]
+      }
+    }
+  ]
+}

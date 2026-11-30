@@ -1,4 +1,6 @@
+import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
@@ -15,29 +17,34 @@ import {
 export type BotLang = 'ru' | 'tg' | 'en';
 export type BotView = 'lang' | 'home' | 'courses' | 'workshops' | 'career' | 'arena' | 'plans' | 'help';
 
-type TelegramUser = {
-  first_name?: string;
-  username?: string;
-  language_code?: string;
-};
+const TelegramUser = z.object({
+  first_name: z.string().optional(),
+  username: z.string().optional(),
+  language_code: z.string().optional(),
+});
+const TelegramChat = z.object({ id: z.number().int() });
+const TelegramUpdate = z.object({
+  message: z.object({
+    chat: TelegramChat,
+    from: TelegramUser.optional(),
+    text: z.string().optional(),
+  }).optional(),
+  callback_query: z.object({
+    id: z.string(),
+    from: TelegramUser,
+    data: z.string().optional(),
+    message: z.object({
+      message_id: z.number().int(),
+      chat: TelegramChat,
+      photo: z.array(z.unknown()).optional(),
+    }).optional(),
+  }).optional(),
+});
 
-type TelegramUpdate = {
-  message?: {
-    chat?: { id?: number };
-    from?: TelegramUser;
-    text?: string;
-  };
-  callback_query?: {
-    id?: string;
-    from?: TelegramUser;
-    data?: string;
-    message?: {
-      message_id?: number;
-      chat?: { id?: number };
-      photo?: unknown[];
-    };
-  };
-};
+function webhookSecret() {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? '';
+  return /^[A-Za-z0-9_-]{1,256}$/.test(secret) ? secret : null;
+}
 
 function isHttpsOrigin(origin: string): boolean {
   return /^https:\/\/[^/\s]+/i.test(origin) && !/localhost|127\.0\.0\.1/i.test(origin);
@@ -526,7 +533,7 @@ export function buildTelegramReply(
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    configured: isTelegramBotConfigured(),
+    configured: isTelegramBotConfigured() && webhookSecret() !== null,
     botUsername: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || 'devatlas_official_bot',
     languages: ['ru', 'tg', 'en'],
     commands: ['/start', '/courses', '/workshops', '/career', '/arena', '/plans', '/remind', '/lang', '/help'],
@@ -534,31 +541,34 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
-  if (expectedSecret) {
-    const provided = request.headers.get('x-telegram-bot-api-secret-token')?.trim() || '';
-    if (provided !== expectedSecret) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-    }
+  const secret = webhookSecret();
+  if (!secret) return NextResponse.json({ error: 'webhook_not_configured' }, { status: 503 });
+  const provided = Buffer.from(request.headers.get('x-telegram-bot-api-secret-token') ?? '');
+  const expected = Buffer.from(secret);
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
-  let body: TelegramUpdate;
+  let raw: unknown;
   try {
-    body = (await readBoundedJson(request, 32_768)) as TelegramUpdate;
+    raw = await readBoundedJson(request, 32_768);
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : 400;
     return NextResponse.json({ error: 'invalid_payload' }, { status });
   }
+  const parsed = TelegramUpdate.safeParse(raw);
+  if (!parsed.success) return NextResponse.json({ error: 'invalid_payload' }, { status: 400 });
+  const body = parsed.data;
 
-  const origin = resolveSiteOrigin(request);
+  const origin = resolveSiteOrigin();
   const admin = getSupabaseAdminClient();
 
   // 1. Interactive Inline Button navigation & 3-language selection (callback_query)
-  if (body.callback_query?.id && body.callback_query.message?.chat?.id) {
-    const cb = body.callback_query;
-    const chatId = cb.message!.chat!.id!;
-    const messageId = cb.message!.message_id;
-    const isPhotoMessage = Boolean(cb.message?.photo?.length);
+  const cb = body.callback_query;
+  if (cb?.id && cb.message?.chat.id) {
+    const chatId = cb.message.chat.id;
+    const messageId = cb.message.message_id;
+    const isPhotoMessage = Boolean(cb.message.photo?.length);
     const data = cb.data?.trim() || '';
 
     const langPick = /^lang:(ru|tg|en)(?::([a-zA-Z0-9_-]{2,32}))?$/.exec(data);
@@ -595,7 +605,7 @@ export async function POST(request: Request) {
 
       if (isTelegramBotConfigured()) {
         await Promise.all([
-          answerTelegramCallback(cb.id!),
+          answerTelegramCallback(cb.id),
           editTelegramCard({
             chatId,
             messageId,

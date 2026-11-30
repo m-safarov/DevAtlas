@@ -24,6 +24,7 @@ export type TutorBudgetResult =
 export async function reserveTutorBudget(
   userId: string,
   messages: { role: string; content: string }[],
+  { webSearch = false }: { webSearch?: boolean } = {},
 ): Promise<TutorBudgetResult> {
   const config = tutorBudgetConfig();
   if (!config.bounded || !config.global || !config.user || !config.requests || !config.rate)
@@ -35,8 +36,25 @@ export async function reserveTutorBudget(
     Buffer.byteLength(JSON.stringify(messages), 'utf8') +
     messages.length * 64 +
     TUTOR_MAX_OUTPUT_TOKENS;
-  const cost = tokens * config.rate;
-  if (!Number.isSafeInteger(cost))
+  const searchCost = webSearch ? integer(process.env.AI_TUTOR_SEARCH_MAX_MICROUSD, 1e12) : 0;
+  if (webSearch && !searchCost)
+    return { allowed: false, status: 503, error: 'ai_budget_not_configured' };
+  // One normal retry, plus a grounding-to-plain retry when grounding is enabled.
+  const cost = tokens * config.rate * (webSearch ? 3 : 2) + searchCost;
+  return reserveAiCost(userId, cost, config);
+}
+
+export async function reserveVoiceBudget(userId: string): Promise<TutorBudgetResult> {
+  const cost = integer(process.env.AI_VOICE_MAX_MICROUSD_PER_REQUEST, 1e12);
+  return reserveAiCost(userId, cost, tutorBudgetConfig());
+}
+
+async function reserveAiCost(
+  userId: string,
+  cost: number,
+  config: ReturnType<typeof tutorBudgetConfig>,
+): Promise<TutorBudgetResult> {
+  if (!config.global || !config.user || !config.requests || !Number.isSafeInteger(cost) || cost <= 0)
     return { allowed: false, status: 503, error: 'ai_budget_not_configured' };
   const admin = getSupabaseAdminClient();
   if (!admin) return { allowed: false, status: 503, error: 'ai_budget_unavailable' };

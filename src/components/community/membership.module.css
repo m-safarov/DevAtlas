@@ -23,6 +23,7 @@
   min-height: 44px;
   text-decoration: none;
 }
+.checkoutActions > :is(a, button),
 .growthActions > :is(a, button) {
   max-width: 100%;
   height: auto;

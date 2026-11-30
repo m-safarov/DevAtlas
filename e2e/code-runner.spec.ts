@@ -49,3 +49,12 @@ test('isolated function checks accept equivalent code and terminate infinite loo
   await expect(page.locator('.task-spec')).toHaveCount(0);
   expect(await page.evaluate(() => 1 + 1)).toBe(2);
 });
+
+test('sandbox prints ordinary JavaScript output from an opaque worker', async ({ page }) => {
+  await page.route('**/api/code-runner', (route) => route.fulfill({ json: { configured: false } }));
+  await page.goto('/sandbox');
+  await page.locator('textarea').fill('console.log("Sum:", 2 + 3); console.log("Worker origin:", self.origin);');
+  await page.getByRole('button', { name: /Запустить|Run Code/ }).click();
+  await expect(page.locator('pre').filter({ hasText: 'Sum: 5' })).toContainText('Worker origin: null');
+  await expect(page.locator('iframe[title="Isolated JavaScript sandbox"]')).toHaveCount(0);
+});

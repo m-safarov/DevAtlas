@@ -1,3 +1,4 @@
+import { readBoundedJson } from '@/lib/security/request';
 import type { TutorWebSource } from './shared';
 
 // Server-only Gemini API adapter. Never send the API key to the browser.
@@ -126,6 +127,7 @@ async function callGemini(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(body),
+      redirect: 'error',
       signal: AbortSignal.timeout(35000),
       cache: 'no-store',
     },
@@ -165,7 +167,7 @@ export async function requestTutorCompletion(
     );
   }
   if (!response.ok) failure(response.status);
-  const data: unknown = await response.json();
+  const data = await readBoundedJson(response, 256_000).catch(() => failure(502));
   if (!data || typeof data !== 'object') failure(502);
   const d = data as {
     candidates?: {

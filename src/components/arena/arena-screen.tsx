@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Award, Copy, Flame, Play, RotateCcw, Share2, Swords, Trophy, Zap } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { PageHeading } from '@/components/learning/page-heading';
@@ -161,12 +161,14 @@ export function ArenaScreen() {
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
+  const [rankedScore, setRankedScore] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
   const [boardConfigured, setBoardConfigured] = useState<boolean | null>(null);
+  const round = useRef<Promise<string | null> | null>(null);
+  const answers = useRef<number[]>([]);
 
-  const playerName =
-    account.profile?.displayName?.trim() || account.user?.email?.split('@')[0] || 'DevAtlas Player';
+  const playerName = account.profile?.displayName?.trim() || 'DevAtlas Player';
 
   const questions = useMemo(() => selectArenaQuestions(track, 6), [track]);
 
@@ -207,9 +209,20 @@ export function ArenaScreen() {
     return () => clearInterval(timer);
   }, [phase]);
 
-  const finalScore = computeArenaScore({ correctCount, secondsLeft, bestStreak });
+  const finalScore = rankedScore ?? computeArenaScore({ correctCount, secondsLeft, bestStreak });
 
   function startDuel() {
+    setRankedScore(null);
+    answers.current = [];
+    round.current = fetch('/api/arena/leaderboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'start', track }),
+    }).then(async (res) => {
+      if (!res.ok) return null;
+      const data = await res.json();
+      return typeof data.token === 'string' ? data.token : null;
+    }).catch(() => null);
     setIndex(0);
     setSecondsLeft(120);
     setCorrectCount(0);
@@ -218,28 +231,30 @@ export function ArenaScreen() {
     setPhase('playing');
   }
 
-  function submitScore(score: number, correct: number) {
-    void fetch('/api/arena/leaderboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        displayName: playerName,
-        track,
-        score,
-        correctCount: correct,
-      }),
-    })
-      .then(() => fetch('/api/arena/leaderboard'))
-      .then((res) => res.json())
-      .then((data: { configured?: boolean; entries?: LeaderboardRow[] }) => {
-        if (Array.isArray(data.entries)) setLeaderboard(data.entries);
-      })
-      .catch(() => undefined);
+  async function submitScore(picks: number[]) {
+    const started = round.current;
+    const token = await started;
+    if (!token) return;
+    try {
+      const response = await fetch('/api/arena/leaderboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'finish', displayName: playerName, track, token, answers: picks }),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (round.current === started && typeof result.score === 'number') setRankedScore(result.score);
+      const board = await fetch('/api/arena/leaderboard').then((res) => res.json());
+      if (Array.isArray(board.entries)) setLeaderboard(board.entries);
+    } catch {
+      // The practice result remains available while the leaderboard is offline.
+    }
   }
 
   function chooseOption(optionIdx: number) {
     const q = questions[index];
-    if (!q) return;
+    if (!q || answers.current.length !== index) return;
+    answers.current.push(optionIdx);
     const isRight = optionIdx === q.correctIndex;
     const nextCorrect = isRight ? correctCount + 1 : correctCount;
     const nextStreak = isRight ? streak + 1 : 0;
@@ -249,13 +264,8 @@ export function ArenaScreen() {
     setBestStreak(nextBest);
 
     if (index + 1 >= questions.length) {
-      const score = computeArenaScore({
-        correctCount: nextCorrect,
-        secondsLeft,
-        bestStreak: nextBest,
-      });
       setPhase('done');
-      submitScore(score, nextCorrect);
+      void submitScore(answers.current);
     } else {
       setIndex((prev) => prev + 1);
     }

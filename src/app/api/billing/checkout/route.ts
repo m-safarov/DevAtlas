@@ -14,6 +14,7 @@ import {
   DodoApiError,
 } from '@/lib/billing/dodo-client';
 import { getDodoConfig, type PaidTier } from '@/lib/billing/dodo-config';
+import { getSmartPayConfig } from '@/lib/billing/smartpay';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export const runtime = 'nodejs';
@@ -34,7 +35,7 @@ const COLUMNS =
  */
 export async function POST(request: Request) {
   const user = await authenticatedUser(request);
-  if (!user) return communityResponse({ error: 'authentication_required' }, 401);
+  if (!user || user.is_anonymous) return communityResponse({ error: 'authentication_required' }, 401);
   let body: unknown;
   try {
     body = await readBoundedJson(request, 1024);
@@ -69,6 +70,8 @@ export async function POST(request: Request) {
     const active = Date.parse(row.expires_at) > Date.now();
     if (active && tierRank(row.tier) >= tierRank(tier))
       return communityResponse({ error: 'already_subscribed' }, 409);
+    if (active && row.source === 'payment' && row.provider === 'smartpay')
+      return communityResponse({ error: 'local_payment_active' }, 409);
     const paid =
       row.source === 'payment' && row.provider === 'dodo' && !!row.provider_subscription_id;
     if (paid && (row.provider_status === 'on_hold' || row.provider_status === 'past_due'))
@@ -87,6 +90,18 @@ export async function POST(request: Request) {
       }
     }
     // An admin gift of a lower plan, or an ended plan: a normal checkout is fine.
+  }
+
+  if (getSmartPayConfig()) {
+    const reservation = await admin.rpc('devatlas_reserve_dodo_checkout', { p_user_id: user.id });
+    if (
+      reservation.data === 'local_checkout_pending' ||
+      reservation.data === 'local_payment_active'
+    ) {
+      return communityResponse({ error: reservation.data }, 409);
+    }
+    if (reservation.error || reservation.data !== 'reserved')
+      return communityResponse({ error: 'service_unavailable' }, 503);
   }
 
   const origin = siteOrigin(request);

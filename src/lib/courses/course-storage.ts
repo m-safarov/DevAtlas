@@ -18,7 +18,13 @@ const filePointer = objectPointer.extend({
 const releaseSchema = z
   .strictObject({
     version: z.literal(1),
-    courses: z.record(courseId, objectPointer),
+    courses: z.partialRecord(courseId, objectPointer).refine(
+      (courses) =>
+        COURSE_IDS.every(
+          (id) => id === 'react' || id === 'ai-coding-tools' || id === 'ai-cartoon-shorts' || courses[id],
+        ),
+      { message: 'Missing course pointer in the content release' },
+    ),
     files: z.record(z.string().regex(/^[a-f0-9]{64}\.[a-z0-9]+$/), filePointer),
     reactPractice: objectPointer,
   })

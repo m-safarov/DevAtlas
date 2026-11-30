@@ -1,10 +1,12 @@
-# Пардохти воқеӣ: Dodo Payments
+# Пардохт дар DevAtlas
 
 Pro ($5/моҳ) ва Ultra ($12/моҳ) тавассути [Dodo Payments](https://docs.dodopayments.com) харида мешаванд. Dodo — Merchant of Record: худи Dodo пардохт, андоз ва ҳисобномаро идора мекунад. Саҳифа: `/plans`.
 
-**Қоидаи асосӣ:** ба браузер бовар намекунем. Дастрасӣ танҳо тавассути сатри `react_mentor_memberships` дар база муайян мешавад, ва ин сатрро **танҳо webhook-и имзошудаи Dodo** менависад. Redirect баъди пардохт чизеро фаъол намекунад: саҳифа аз база мепурсад.
+**Қоидаи асосӣ:** ба браузер бовар намекунем. Дастрасӣ танҳо тавассути сатри `react_mentor_memberships` дар база муайян мешавад, ва пардохт онро танҳо тавассути webhook-и имзошудаи Dodo ё SmartPay нав мекунад. Redirect баъди пардохт чизеро фаъол намекунад: саҳифа аз база мепурсад.
 
 **Бехатарӣ бе танзим:** то даме ки панҷ переменнаи Dodo (поён) пурра гузошта нашаванд, ҳама чиз мисли пештара аст: `/api/billing/checkout` ҷавоби `billing_not_configured` (503) медиҳад, пул гирифта намешавад, тугмаҳо «Пардохт пайваст нашудааст» мегӯянд.
+
+Dodo барои пайвастшавӣ ва ҳар моҳ ҳаққи собит намегирад. Провайдер аз амалиётҳои пардохтӣ комиссия мегирад. Барои пардохти воқеӣ ҳисоб, тасдиқи шахсият ва реквизитҳои бонкӣ лозиманд. [Тарифҳои Dodo](https://dodopayments.com/pricing) · [Тасдиқи ҳисоб](https://docs.dodopayments.com/miscellaneous/verification-process)
 
 ## Чӣ тавр кор мекунад
 
@@ -24,6 +26,27 @@ Pro ($5/моҳ) ва Ultra ($12/моҳ) тавассути [Dodo Payments](https
 | `src/lib/billing/webhook-handler.ts` | Тартиби пурраи webhook |
 | `src/app/api/billing/{checkout,portal,status,webhook}/route.ts` | Маршрутҳо |
 | `supabase/migrations/20261117000000_billing_dodo.sql` | Ҷадвалҳо ва функсияи навиштан |
+
+## Пардохти якдафъаина бо сомонӣ тавассути SmartPay
+
+Дар `/plans` барои Pro ва Ultra 30 рӯзи дастрасиро бо сомонӣ харидан мумкин аст. SmartPay усулҳои дастрасро барои ҳисоби тиҷоратӣ, минтақа ва дастгоҳи харидор нишон медиҳад. SmartPay [Alif Mobi ва дигар барномаҳои бонкӣ](https://smartpay.tj/solutions/checkout) ва [Visa, Mastercard, Apple Pay ва Google Pay](https://smartpay.tj/dev) пешниҳод мекунад. 30 рӯзи пардохтшуда худкор тамдид намешавад. Дар Dodo ҳам корт, Apple Pay ва Google Pay дар [саҳифаи худи Dodo](https://docs.dodopayments.com/features/payment-methods) мувофиқи дастгоҳ, кишвар ва танзимоти тиҷоратӣ пайдо мешаванд.
+
+1. Барои ҳисоби тиҷоратӣ ва sandbox аз [SmartPay](https://smartpay.tj/dev/application) дархост фиристед. Фаъол будани Alif Mobi, Apple Pay ва Google Pay-ро SmartPay барои ҳисоби шумо тасдиқ мекунад.
+2. Мигратсияи `supabase/optional/20261130000000_billing_smartpay.sql`-ро аввал дар базаи санҷишӣ татбиқ кунед. Дар кабинети SmartPay HTTPS webhook созед, имзои HMAC-SHA256-ро фаъол кунед ва ба домени HTTPS-и санҷишӣ бо масири `/api/billing/smartpay-webhook` равона кунед. [Дастури webhook-и SmartPay](https://smartpay.tj/dev/settings-webhooks)
+3. Шаш переменнаро дар муҳити сервер гузоред. Sandbox бояд базаи ҷудогонаи санҷиширо истифода барад. Дар Vercel Production танҳо реҷаи `production` қабул мешавад.
+
+| Переменна | Қиммат |
+| --- | --- |
+| `SMARTPAY_ENVIRONMENT` | `sandbox` ё `production` |
+| `SMARTPAY_API_TOKEN` | API key-и ҳисоби SmartPay барои муҳити интихобшуда |
+| `SMARTPAY_WEBHOOK_TOKEN` | Қиммати 64-рамзаи `X-Api-Token` барои webhook |
+| `SMARTPAY_WEBHOOK_SECRET` | Калиди махфии HMAC барои webhook |
+| `SMARTPAY_PRO_DIRAM` | Нархи якдафъаинаи Pro бо дирам, аз 200 сар карда |
+| `SMARTPAY_ULTRA_DIRAM` | Нархи якдафъаинаи Ultra бо дирам, аз 200 сар карда |
+
+Ҳар 100 дирам як сомонӣ аст. Нархи сомониро соҳиб муайян мекунад. DevAtlas нархи долларро табдил намедиҳад. Дар sandbox аз `/plans` пардохт кушоед ва пас аз тасдиқи SmartPay пайдо шудани тарифи дуруст ва муҳлати 30-рӯзаро санҷед. Бо ҳамон invoice дубора фиристодани webhook муҳлатро тағйир намедиҳад.
+
+Checkout рақами фармоишро дар база сабт мекунад ва пардохтро дар саҳифаи SmartPay мекушояд. Рақами invoice, маблағ бо дирам ва муҳит бо фармоиш яксон буданашон санҷида мешавад. Webhook-и имзошуда дастрасиро дар як амали база бо тасдиқи фармоиш фаъол мекунад. Агар дар фосилаи як пардохт обунаи дигар фаъол шавад, фармоиш бо `requires_review` сабт мешавад. Дар ин ҳолат фармоишро аз рӯи ID дар SmartPay тафтиш кунед ва баргардонидани маблағро бо провайдер ҳал кунед. Фармоишҳои Dodo ва SmartPay барои як ҳисоб дар 20 дақиқаи аввал якдигарро маҳдуд мекунанд.
 
 ## Қадамҳои соҳиб (шеф)
 

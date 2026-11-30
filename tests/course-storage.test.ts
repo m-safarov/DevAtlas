@@ -107,6 +107,22 @@ describe('course storage releases', () => {
     expect(mocks.download).toHaveBeenCalledTimes(2);
   });
 
+  it('loads the new public AI courses alongside a release created before they existed', async () => {
+    const { course, courseBytes, coursePointer, manifest } = fixture();
+    delete manifest.courses['ai-coding-tools'];
+    delete manifest.courses['ai-cartoon-shorts'];
+    const objectPath = `objects/${coursePointer.sha256}`;
+    const manifestPath = configureManifest(manifest, new Map([[objectPath, courseBytes]]));
+    const { loadCourseContent } = await import('@/lib/courses/content');
+
+    await expect(loadCourseContent('html')).resolves.toEqual(course);
+    for (const id of ['ai-coding-tools', 'ai-cartoon-shorts'] as const) {
+      const aiCourse = await loadCourseContent(id);
+      expect(aiCourse.lessons.map((lesson) => lesson.day)).toEqual([1, 2, 3]);
+    }
+    expect(mocks.download.mock.calls).toEqual([[manifestPath], [objectPath]]);
+  });
+
   it('evicts failures from both caches, checks integrity and refuses a local fallback', async () => {
     const { course, courseBytes, coursePointer, manifest } = fixture();
     const objectPath = `objects/${coursePointer.sha256}`;

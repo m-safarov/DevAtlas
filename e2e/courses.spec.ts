@@ -32,7 +32,7 @@ test('course choice persists and retired Notes preserve existing isolated course
     localStorage.setItem(key, JSON.stringify(saved));
   }, note);
   await page.goto('/home');
-  await expect(page.getByRole('heading', { name: 'Навыки начинаются с практики.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Все курсы' })).toBeVisible();
   await expect(page.locator('.course-card')).toHaveCount(COURSE_CATALOG.length - 1);
   await page.locator('.category-card[data-category=programming]').click();
   await expect(page).toHaveURL('/courses/category/programming');

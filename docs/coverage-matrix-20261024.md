@@ -2,7 +2,7 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-38 tracks × 2 stages = 76 stage requirements. 43 course IDs across Beginner and Advanced. 1262 scheduled days.
+38 tracks × 2 stages = 76 stage requirements. 45 course IDs across Beginner and Advanced. 1268 scheduled days.
 
 Missing: 34 · Planned: 0 · In Progress: 0 · Published: 42 · Verified: 0
 
@@ -58,7 +58,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Swift (swift) | advanced | Missing | — | 0 | swift-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Kotlin (kotlin) | beginner | Published | kotlin | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Kotlin (kotlin) | advanced | Missing | — | 0 | kotlin-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
-| AI Fundamentals (ai-fundamentals) | beginner | Published | ai-fundamentals | 14 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
+| AI Fundamentals (ai-fundamentals) | beginner | Published | ai-fundamentals, ai-coding-tools, ai-cartoon-shorts | 20 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | AI Fundamentals (ai-fundamentals) | advanced | Missing | — | 0 | ai-fundamentals-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Context Engineering (context-engineering) | beginner | Published | context-engineering | 14 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Context Engineering (context-engineering) | advanced | Missing | — | 0 | context-engineering-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |

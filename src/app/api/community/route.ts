@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { communityResponse, requireMembership } from '@/lib/billing/community-server';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
   COMMUNITY_BUCKET,
   COMMUNITY_CODE_MAX,
@@ -160,10 +161,15 @@ export async function POST(request: Request) {
   const { client, user, isPrivileged } = access;
 
   if (input.kind === 'delete') {
+    const admin = getSupabaseAdminClient();
+    if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
     const result = await client.rpc('react_mentor_delete_message', { message_id: input.id });
     if (result.error) return rpcFailure(result.error);
-    if (typeof result.data === 'string' && result.data)
-      await client.storage.from(COMMUNITY_BUCKET).remove([result.data]);
+    const path = mediaPath.safeParse(result.data);
+    if (path.success && path.data.startsWith(`${user.id}/`)) {
+      const removed = await admin.storage.from(COMMUNITY_BUCKET).remove([path.data]);
+      if (removed.error) console.error('community attachment cleanup failed');
+    }
     return communityResponse({ ok: true });
   }
 
@@ -212,29 +218,42 @@ export async function POST(request: Request) {
     if (problem)
       return communityResponse({ error: problem === 'type' ? 'invalid_type' : 'too_large' }, 400);
     if (!isCommunityMediaType(input.type)) return communityResponse({ error: 'invalid_type' }, 400);
+    const admin = getSupabaseAdminClient();
+    if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
+    const expired = await admin.rpc('devatlas_claim_expired_media', { author_uid: user.id });
+    if (expired.error) return rpcFailure(expired.error);
+    const drafts = z.array(z.object({ path: mediaPath })).max(8).safeParse(expired.data);
+    if (!drafts.success) return communityResponse({ error: 'service_unavailable' }, 503);
+    const paths = drafts.data.map((draft) => draft.path);
+    if (paths.length) {
+      const removed = await admin.storage.from(COMMUNITY_BUCKET).remove(paths);
+      if (!removed.error) await admin.from('devatlas_media_drafts').delete().in('path', paths);
+    }
     // The path is chosen here: the caller's own folder and a random name.
     const path = `${user.id}/${crypto.randomUUID()}.${COMMUNITY_MEDIA_TYPES[input.type].ext}`;
+    const reserved = await admin.rpc('devatlas_reserve_media_draft', {
+      author_uid: user.id,
+      object_path: path,
+    });
+    if (reserved.error) return rpcFailure(reserved.error);
     const signed = await client.storage.from(COMMUNITY_BUCKET).createSignedUploadUrl(path);
     if (signed.error || !signed.data) return setupOrUnavailable(signed.error);
     return communityResponse({ path, token: signed.data.token }, 201);
   }
 
-  const result =
-    input.kind === 'message'
-      ? await client.rpc('react_mentor_send_message', { message_body: input.text })
-      : input.kind === 'code'
-        ? await client.rpc('react_mentor_send_post', {
-            post_kind: 'code',
-            post_body: input.text,
-            post_code_language: input.language ?? null,
-            post_attachment_path: null,
-          })
-        : await client.rpc('react_mentor_send_post', {
-            post_kind: /\.(mp4|webm)$/.test(input.path) ? 'video' : 'image',
-            post_body: input.text ?? '',
-            post_code_language: null,
-            post_attachment_path: input.path,
-          });
+  const admin = getSupabaseAdminClient();
+  if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
+  const postKind =
+    input.kind === 'media'
+      ? /\.(mp4|webm)$/.test(input.path) ? 'video' : 'image'
+      : input.kind === 'message' ? 'text' : 'code';
+  const result = await admin.rpc('react_mentor_publish_post', {
+    author_uid: user.id,
+    post_kind: postKind,
+    post_body: input.text ?? '',
+    post_code_language: input.kind === 'code' ? (input.language ?? null) : null,
+    post_attachment_path: input.kind === 'media' ? input.path : null,
+  });
   if (result.error) return rpcFailure(result.error);
   return communityResponse({ ok: true }, 201);
 }

@@ -73,8 +73,8 @@ instead of falling back to anonymous access; durable billing quotas remain separ
 
 ## Course files in Supabase Storage
 
-`node scripts/course-storage-release.mjs --verify` checks the repository's 42
-imported courses, referenced downloads and React practice HTML locally. It emits
+`node scripts/course-storage-release.mjs --verify` checks all imported
+courses in the repository, referenced downloads and React practice HTML locally. It emits
 a deterministic release ID and file counts. Existing authoring sources remain
 available for development and verification.
 
@@ -89,8 +89,10 @@ Set the returned `release` as the server-only `DEVATLAS_COURSE_RELEASE` and
 create a new build. The API keeps the existing course URLs and access checks.
 The build omits the local JSON files and download assets from server traces in
 release mode. Use the same release ID at build time and runtime. An older
-verified Storage release can be selected by its ID. To return to repository
-files, clear the variable and build again so those files are included.
+verified Storage release can be selected by its ID. Older manifests without the
+public AI Coding Tools or AI Cartoon Shorts courses load missing material from
+the bundled curriculum. To
+return to repository files for all courses, clear the variable and build again.
 
 ## Hosted migration checkpoint, 2026-11-18
 

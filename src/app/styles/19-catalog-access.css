@@ -1,60 +1,12 @@
 /* Catalog responsive rules and access tiers. */
-@media (max-width: 1250px) {
-  .category-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 1050px) {
-  .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (max-width: 600px) {
-  .catalog-categories {
-    margin-top: 24px;
-  }
-  .catalog-section-heading {
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .catalog-section-heading h2 {
-    font-size: 16px;
-  }
   .category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
   }
-  .category-card {
-    padding: 15px 13px;
-    gap: 12px;
-    border-radius: 12px;
-  }
-  .category-icon {
-    width: 35px;
-    height: 35px;
-    border-radius: 10px;
-  }
-  .category-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-  .category-text strong {
-    font-size: 12px;
-  }
-  .category-text small {
-    font-size: 12px;
-  }
-  .category-chevron {
-    right: 10px;
-    top: 18px;
-    width: 13px;
-  }
-  .catalog-toolbar > div {
-    gap: 10px;
-  }
-  .catalog-result-count {
-    font-size: 12px;
-    padding-left: 10px;
+  .catalog-search input {
+    font-size: 16px;
   }
   .catalog-groups {
     gap: 27px;

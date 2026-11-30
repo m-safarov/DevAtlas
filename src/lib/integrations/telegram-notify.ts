@@ -17,17 +17,14 @@ export function isTelegramBotConfigured(): boolean {
   return telegramBotToken().length > 10;
 }
 
-export function resolveSiteOrigin(request?: Request): string {
-  const envUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    process.env.REACT_MENTOR_SITE_URL?.trim() ||
-    '';
-  if (/^https?:\/\//i.test(envUrl)) return envUrl.replace(/\/+$/, '');
-  if (request) {
+export function resolveSiteOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || process.env.REACT_MENTOR_SITE_URL;
+  if (configured) {
     try {
-      return new URL(request.url).origin;
+      const site = new URL(configured);
+      if (site.protocol === 'https:' || site.protocol === 'http:') return site.origin;
     } catch {
-      // fallback below
+      // Use the public DevAtlas deployment when the setting is invalid.
     }
   }
   return 'https://react-mentor-opal.vercel.app';
@@ -48,6 +45,7 @@ async function callTelegramApi(method: string, payload: Record<string, unknown>)
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      redirect: 'error',
       signal: AbortSignal.timeout(8000),
     });
     return response.ok;
