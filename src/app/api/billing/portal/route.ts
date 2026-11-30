@@ -15,7 +15,7 @@ export const runtime = 'nodejs';
  */
 export async function POST(request: Request) {
   const user = await authenticatedUser(request);
-  if (!user) return communityResponse({ error: 'authentication_required' }, 401);
+  if (!user || user.is_anonymous) return communityResponse({ error: 'authentication_required' }, 401);
   const config = getDodoConfig();
   if (!config) return communityResponse({ error: 'billing_not_configured' }, 503);
   const admin = getSupabaseAdminClient();

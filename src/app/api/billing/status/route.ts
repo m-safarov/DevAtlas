@@ -3,6 +3,7 @@ import { isPrivilegedUser } from '@/lib/account/admin-users';
 import { communityResponse } from '@/lib/billing/community-server';
 import { MEMBERSHIPS, toBillingStatus, type MembershipRow } from '@/lib/billing/billing-server';
 import { getDodoConfig } from '@/lib/billing/dodo-config';
+import { getSmartPayConfig } from '@/lib/billing/smartpay';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -12,13 +13,16 @@ const FULL =
 
 /**
  * What the plans page and workspace badges need: are payments switched on, and what does
- * the DATABASE say about the signed-in user's plan. Without a login only `configured` is
- * returned. Verified owner/admin accounts always retain unrestricted Ultra entitlements.
+ * the database say about the signed-in user's plan. Guests only receive availability and prices.
+ * Verified owner/admin accounts retain unrestricted Ultra entitlements.
  */
 export async function GET(request: Request) {
   const configured = Boolean(getDodoConfig());
+  const localPrices = getSmartPayConfig()?.amounts;
+  const localPayment = localPrices ? { localPrices } : {};
   const user = await authenticatedUser(request);
-  if (!user) return communityResponse(toBillingStatus(null, configured, false));
+  if (!user)
+    return communityResponse({ ...toBillingStatus(null, configured, false), ...localPayment });
   const client = getSupabaseServerClient(request.headers.get('authorization') || undefined);
   if (!client) return communityResponse({ error: 'service_unavailable' }, 503);
 
@@ -32,7 +36,10 @@ export async function GET(request: Request) {
       .maybeSingle();
   if (result.error) return communityResponse({ error: 'service_unavailable' }, 503);
 
-  const status = toBillingStatus((result.data as MembershipRow | null) ?? null, configured, true);
+  const status = {
+    ...toBillingStatus((result.data as MembershipRow | null) ?? null, configured, true),
+    ...localPayment,
+  };
   const privileged = isPrivilegedUser(user);
   if (!privileged) return communityResponse(status);
   if (!status.membership || !status.membership.active) {

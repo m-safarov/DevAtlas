@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Briefcase, Check, Copy, CreditCard, Gift, Share2, Sparkles } from 'lucide-react';
+import { Award, Briefcase, Check, Copy, Gift, Share2, Sparkles } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import { BillingRequestError, billingFetch } from '@/lib/billing/billing-client';
@@ -9,11 +9,15 @@ import type { BillingStatus } from '@/lib/billing/billing-server';
 import { MEMBERSHIP_COPY, type MembershipCopy } from '@/lib/billing/copy';
 import { isDodoUrl } from '@/lib/billing/dodo-client';
 import { PLAN_PRICE_USD, planName, planOwnFeatures, type PlanId } from '@/lib/billing/plans';
+import { isSmartPayUrl } from '@/lib/billing/smartpay-url';
 import type { InterfaceLocale } from '@/lib/locale';
 import styles from './membership.module.css';
 
 const PLAN_NAME: Record<PlanId, string> = { start: 'Start', pro: 'Pro', ultra: 'Ultra' };
 type PaidPlan = 'pro' | 'ultra';
+type CheckoutProvider = 'dodo' | 'smartpay';
+type Checkout = { plan: PaidPlan; provider: CheckoutProvider };
+type PaymentAction = `${PaidPlan}-${CheckoutProvider}` | 'portal';
 /** Stored tier names: `expert` is Ultra. */
 const TIER: Record<PaidPlan, 'pro' | 'expert'> = { pro: 'pro', ultra: 'expert' };
 const RANK: Record<string, number> = { pro: 1, expert: 2 };
@@ -25,6 +29,7 @@ const DATE_LOCALE: Record<InterfaceLocale, string> = {
 };
 const POLL_MS = 3000;
 const POLL_TRIES = 20;
+const PLAN_SIGN_IN = '/login?next=%2Fplans';
 const GROWTH_COPY: Record<
   InterfaceLocale,
   {
@@ -41,9 +46,6 @@ const GROWTH_COPY: Record<
     copyInvite: string;
     copied: string;
     shareTelegram: string;
-    localPayTitle: string;
-    localPayText: string;
-    localPayBadges: string[];
   }
 > = {
   tg: {
@@ -61,10 +63,6 @@ const GROWTH_COPY: Record<
     copyInvite: 'Нусхаи линки даъват',
     copied: 'Нусхабардорӣ шуд!',
     shareTelegram: 'Фиристодан ба Telegram',
-    localPayTitle: 'Пардохти маҳаллӣ (Тоҷикистон ва СНГ)',
-    localPayText:
-      'Пардохти онлайн бо кортҳои Visa/Mastercard тавассути Dodo Payments сурат мегирад. Барои Alif Mobi, Корти Миллӣ ё дастрасии гурӯҳии марказҳои омӯзишӣ — пас аз фаъол кардани канали дастгирии маҳаллӣ тасдиқ мешавад.',
-    localPayBadges: ['Alif Mobi', 'Корти Миллӣ', 'DC Next', 'Гурӯҳҳои B2B'],
   },
   ru: {
     toolsTitle: 'Инструменты внутри Pro и Ultra',
@@ -81,10 +79,6 @@ const GROWTH_COPY: Record<
     copyInvite: 'Скопировать ссылку',
     copied: 'Скопировано!',
     shareTelegram: 'Поделиться в Telegram',
-    localPayTitle: 'Локальные способы оплаты (Таджикистан и СНГ)',
-    localPayText:
-      'Онлайн-оплата картой в USD работает через Dodo Payments при подключении. Локальные переводы (Alif Mobi, Корти Миллӣ, DC Next) и групповые лицензии активируются администратором после настройки локального канала оплаты.',
-    localPayBadges: ['Alif Mobi', 'Корти Миллӣ', 'DC Next', 'Групповые B2B'],
   },
   en: {
     toolsTitle: 'Live Tools Inside Pro & Ultra',
@@ -101,10 +95,6 @@ const GROWTH_COPY: Record<
     copyInvite: 'Copy invite link',
     copied: 'Copied!',
     shareTelegram: 'Share on Telegram',
-    localPayTitle: 'Local Payments & Team Access',
-    localPayText:
-      'International cards use Dodo Payments once configured. Regional payment rails (Alif Mobi, Korti Milli, DC Next) and school/team licenses can be granted by an administrator once local checkout is enabled.',
-    localPayBadges: ['Alif Mobi', 'Korti Milli', 'DC Next', 'Team / Classroom'],
   },
   es: {
     toolsTitle: 'Herramientas incluidas en Pro y Ultra',
@@ -121,23 +111,20 @@ const GROWTH_COPY: Record<
     copyInvite: 'Copiar enlace',
     copied: '¡Copiado!',
     shareTelegram: 'Compartir en Telegram',
-    localPayTitle: 'Pagos locales y acceso para grupos',
-    localPayText:
-      'Las tarjetas internacionales usan Dodo Payments cuando está activo. Los pagos locales (Alif Mobi, Korti Milli, DC Next) y licencias grupales se activan mediante administración cuando se configura el canal local.',
-    localPayBadges: ['Alif Mobi', 'Korti Milli', 'DC Next', 'Grupos / Escuelas'],
   },
 };
 
 type Membership = NonNullable<BillingStatus['membership']>;
-type Returned = { state: 'return' | 'cancelled' | 'failed'; plan: PaidPlan };
+type Returned = Checkout & { state: 'return' | 'cancelled' | 'failed' };
 
 /** The paid plan (or a higher one) is in the database, from a real payment. */
-function reached(status: BillingStatus | null, plan: PaidPlan) {
+function reached(status: BillingStatus | null, checkout: Checkout) {
   const membership = status?.membership;
   return Boolean(
     membership?.active &&
     membership.source === 'payment' &&
-    RANK[membership.tier] >= RANK[TIER[plan]],
+    (membership.provider ?? 'dodo') === checkout.provider &&
+    RANK[membership.tier] >= RANK[TIER[checkout.plan]],
   );
 }
 
@@ -156,6 +143,7 @@ function describeMembership(membership: Membership, copy: MembershipCopy, locale
   if (membership.source === 'admin') return fill(copy.giftUntil, { date });
   if (membership.status === 'on_hold' || membership.status === 'past_due') return copy.onHold;
   if (!membership.active) return '';
+  if (membership.provider === 'smartpay') return fill(copy.activeUntil, { date });
   if (membership.cancelAtPeriodEnd) return fill(copy.endsOn, { date });
   return fill(copy.renewsOn, { date });
 }
@@ -168,69 +156,19 @@ export function PlansScreen() {
   const copy = MEMBERSHIP_COPY[locale];
   const userId = user?.id ?? null;
   const [status, setStatus] = useState<BillingStatus | null>(null);
-  const [busy, setBusy] = useState<PaidPlan | 'portal' | null>(null);
+  const [busy, setBusy] = useState<PaymentAction | null>(null);
   const [error, setError] = useState('');
   const [upgrading, setUpgrading] = useState(false);
   const [returned, setReturned] = useState<Returned | null>(null);
-  const [waitFor, setWaitFor] = useState<PaidPlan | null>(null);
+  const [waitFor, setWaitFor] = useState<Checkout | null>(null);
   const [slow, setSlow] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
-  const [localFormOpen, setLocalFormOpen] = useState(false);
-  const [localPlan, setLocalPlan] = useState<PaidPlan>('pro');
-  const [localProvider, setLocalProvider] = useState<'alif_mobi' | 'korti_milli' | 'dc_next' | 'eskhata'>('alif_mobi');
-  const [localSender, setLocalSender] = useState('');
-  const [localContact, setLocalContact] = useState('');
-  const [localRef, setLocalRef] = useState('');
-  const [localBusy, setLocalBusy] = useState(false);
-  const [localResult, setLocalResult] = useState('');
   const growth = GROWTH_COPY[locale];
   const refCode = userId ? userId.replace(/[^a-z0-9]/gi, '').slice(0, 8) : 'devatlas';
   const inviteUrl =
     typeof window === 'undefined'
       ? `/career-test?ref=${refCode}`
       : `${window.location.origin}/career-test?ref=${refCode}`;
-
-  async function submitLocalPayRequest(event: React.FormEvent) {
-    event.preventDefault();
-    setLocalBusy(true);
-    setLocalResult('');
-    try {
-      const response = await fetch('/api/billing/local-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plan: localPlan,
-          provider: localProvider,
-          senderName: localSender,
-          contact: localContact,
-          referenceCode: localRef,
-        }),
-      });
-      const data = (await response.json()) as { ok?: boolean; persisted?: boolean };
-      if (!response.ok || !data.ok) {
-        setLocalResult(
-          locale === 'tg'
-            ? 'Лутфан ҳамаи майдонҳоро дуруст пур кунед.'
-            : locale === 'ru'
-              ? 'Проверьте заполнение всех полей.'
-              : 'Please complete all fields accurately.',
-        );
-        return;
-      }
-      setLocalResult(
-        locale === 'tg'
-          ? 'Дархости пардохт бо ҳолати «Интизори тасдиқи админ» сабт шуд. Пас аз санҷиши чек дастрасӣ кушода мешавад.'
-          : locale === 'ru'
-            ? 'Заявка отправлена со статусом «Ожидает проверки администратора». Доступ откроется после подтверждения чека.'
-            : 'Request submitted (Pending Admin Verification). Membership turns on only after receipt review.',
-      );
-      setLocalRef('');
-    } catch {
-      setLocalResult('Network error. Please retry.');
-    } finally {
-      setLocalBusy(false);
-    }
-  }
 
   async function copyInviteLink() {
     try {
@@ -271,15 +209,17 @@ export function PlansScreen() {
     const state = params.get('checkout');
     if (state !== 'return' && state !== 'cancelled') return;
     const plan: PaidPlan = params.get('plan') === 'ultra' ? 'ultra' : 'pro';
+    const provider = params.get('provider') === 'smartpay' ? 'smartpay' : 'dodo';
     const result = params.get('status');
     const failed = result === 'failed' || result === 'cancelled' || result === 'expired';
     const next: Returned = {
       state: state === 'cancelled' ? 'cancelled' : failed ? 'failed' : 'return',
       plan,
+      provider,
     };
     queueMicrotask(() => {
       setReturned(next);
-      if (next.state === 'return') setWaitFor(plan);
+      if (next.state === 'return') setWaitFor(next);
     });
   }, []);
 
@@ -320,22 +260,24 @@ export function PlansScreen() {
     setError(copy.errors[code] ?? copy.errors.generic);
   }
 
-  async function subscribe(plan: PaidPlan) {
+  async function beginCheckout(plan: PaidPlan, provider: CheckoutProvider) {
     setError('');
-    setBusy(plan);
+    setBusy(`${plan}-${provider}`);
     try {
       const result = await billingFetch<{ url?: string; upgraded?: boolean }>(
-        '/api/billing/checkout',
+        provider === 'smartpay' ? '/api/billing/local-checkout' : '/api/billing/checkout',
         { method: 'POST', body: { tier: TIER[plan] } },
       );
       if (result.url) {
-        if (!isDodoUrl(result.url)) throw new BillingRequestError('provider_error', 502);
+        const validUrl = provider === 'smartpay' ? isSmartPayUrl(result.url) : isDodoUrl(result.url);
+        if (!validUrl) throw new BillingRequestError('provider_error', 502);
         window.location.assign(result.url);
         return;
       }
+      if (provider === 'smartpay') throw new BillingRequestError('provider_error', 502);
       if (result.upgraded) {
         setUpgrading(true);
-        setWaitFor(plan);
+        setWaitFor({ plan, provider });
       }
     } catch (cause) {
       failure(cause);
@@ -359,6 +301,7 @@ export function PlansScreen() {
 
   const membership = status?.membership ?? null;
   const configured = status?.configured === true;
+  const localPrices = status?.localPrices;
   const signedIn = status?.signedIn === true;
   const myRank = membership?.active ? RANK[membership.tier] : 0;
 
@@ -366,7 +309,7 @@ export function PlansScreen() {
   if (returned?.state === 'cancelled') banner = { tone: 'info', text: copy.returnCancelled };
   else if (returned?.state === 'failed') banner = { tone: 'error', text: copy.returnFailed };
   else if (returned?.state === 'return') {
-    if (reached(status, returned.plan) && membership) {
+    if (reached(status, returned) && membership) {
       banner = {
         tone: 'success',
         text: fill(copy.returnActive, {
@@ -388,7 +331,11 @@ export function PlansScreen() {
   ];
 
   function paidAction(plan: PaidPlan) {
-    if (!configured) {
+    const planRank = RANK[TIER[plan]];
+    const priceInDiram = localPrices?.[TIER[plan]];
+    const disabled = busy !== null || waitFor !== null;
+    const unavailable = !configured && !localPrices;
+    if (unavailable) {
       return (
         <>
           <p className="mt-auto mb-2 text-xs text-muted-foreground">{copy.planned}</p>
@@ -398,38 +345,58 @@ export function PlansScreen() {
         </>
       );
     }
-    if (!signedIn) {
-      return (
-        <Link href="/login" className={`button primary mt-auto ${styles.button}`}>
-          {copy.signInToBuy}
-        </Link>
-      );
-    }
-    const planRank = RANK[TIER[plan]];
-    if (membership?.active && myRank === planRank) {
+    if (myRank >= planRank) {
       return (
         <button disabled className={`button subtle mt-auto ${styles.button}`}>
-          {copy.currentPlan}
+          {myRank === planRank ? copy.currentPlan : copy.includedInPlan}
         </button>
       );
     }
-    if (membership?.active && myRank > planRank) {
+    const hasActivePayment = membership?.active && membership.source === 'payment';
+    const recurringAvailable = configured && !(hasActivePayment && membership?.provider === 'smartpay');
+    const localPrice =
+      priceInDiram !== undefined && !hasActivePayment
+        ? new Intl.NumberFormat(DATE_LOCALE[locale], { style: 'currency', currency: 'TJS' }).format(
+            priceInDiram / 100,
+          )
+        : null;
+    const upgrade = plan === 'ultra' && myRank === RANK.pro;
+    if (!recurringAvailable && !localPrice) {
       return (
-        <button disabled className={`button subtle mt-auto ${styles.button}`}>
-          {copy.includedInPlan}
-        </button>
+        <p className="mt-auto text-sm text-muted-foreground">{copy.errors.local_payment_active}</p>
       );
     }
-    const upgrade = plan === 'ultra' && membership?.active && membership.tier === 'pro';
     return (
-      <button
-        type="button"
-        className={`button primary mt-auto ${styles.button}`}
-        disabled={busy !== null || waitFor !== null}
-        onClick={() => void subscribe(plan)}
-      >
-        {busy === plan ? copy.opening : upgrade ? copy.upgrade : copy.subscribe}
-      </button>
+      <div className={`mt-auto grid gap-2 ${styles.checkoutActions}`}>
+        {localPrice && (signedIn ? (
+          <button
+            type="button"
+            className={`button primary ${styles.button}`}
+            disabled={disabled}
+            onClick={() => void beginCheckout(plan, 'smartpay')}
+          >
+            {busy === `${plan}-smartpay` ? copy.opening : fill(copy.payLocal, { price: localPrice })}
+          </button>
+        ) : (
+          <Link href={PLAN_SIGN_IN} className={`button primary ${styles.button}`}>
+            {fill(copy.signInToPayLocal, { price: localPrice })}
+          </Link>
+        ))}
+        {recurringAvailable && (signedIn ? (
+          <button
+            type="button"
+            className={`button ${localPrice ? 'subtle' : 'primary'} ${styles.button}`}
+            disabled={disabled}
+            onClick={() => void beginCheckout(plan, 'dodo')}
+          >
+            {busy === `${plan}-dodo` ? copy.opening : upgrade ? copy.upgrade : copy.subscribe}
+          </button>
+        ) : (
+          <Link href={PLAN_SIGN_IN} className={`button ${localPrice ? 'subtle' : 'primary'} ${styles.button}`}>
+            {copy.signInToBuy}
+          </Link>
+        ))}
+      </div>
     );
   }
 
@@ -499,7 +466,7 @@ export function PlansScreen() {
                   {plan.badge}
                 </span>
               </div>
-              {!free && (
+              {!free && (configured || !localPrices) && (
                 <p className="mt-3 mb-0 text-foreground" data-price={plan.id}>
                   <span className="text-3xl font-semibold">
                     ${PLAN_PRICE_USD[plan.id as PaidPlan]}
@@ -534,8 +501,14 @@ export function PlansScreen() {
           );
         })}
       </div>
-      {configured && <p className={styles.note}>{copy.taxNote}</p>}
-      <p className={styles.note}>{configured ? copy.noteLive : copy.note}</p>
+      {localPrices && <p className={styles.note}>{copy.localPaymentNote}</p>}
+      {configured && (
+        <div className={styles.note}>
+          <p className="m-0">{copy.taxNote}</p>
+          <p className="m-0">{copy.noteLive}</p>
+        </div>
+      )}
+      {!configured && !localPrices && <p className={styles.note}>{copy.note}</p>}
 
       {/* Pro & Ultra Interactive Feature Hub (uses div, keeping 3 <article> plan cards) */}
       <div className="mt-8 space-y-3">
@@ -576,138 +549,45 @@ export function PlansScreen() {
         </div>
       </div>
 
-      {/* Referral Invite + Local Payment Info */}
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 text-brand">
-            <Gift size={18} aria-hidden="true" />
-            <h3 className="m-0 text-base font-semibold text-foreground">{growth.referralTitle}</h3>
-          </div>
-          <p className="mt-2 mb-4 text-xs leading-5 text-muted-foreground">{growth.referralText}</p>
-          <div className={`flex flex-wrap gap-2 ${styles.growthActions}`}>
-            <button
-              type="button"
-              onClick={() => void copyInviteLink()}
-              className="button subtle inline-flex items-center gap-1.5 text-xs"
-            >
-              <Copy size={14} aria-hidden="true" />
-              {inviteCopied ? growth.copied : growth.copyInvite}
-            </button>
-            <a
-              href={`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent('DevAtlas — Free IT Career Finder & Interactive Courses')}`}
-              target="_blank"
-              rel="noreferrer"
-              className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
-            >
-              <Share2 size={14} aria-hidden="true" />
-              {growth.shareTelegram}
-            </a>
-            <a
-              href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}?start=ref_${encodeURIComponent(refCode)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
-            >
-              @{process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}
-            </a>
-          </div>
+      <div className="mt-6 max-w-2xl rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2 text-brand">
+          <Gift size={18} aria-hidden="true" />
+          <h3 className="m-0 text-base font-semibold text-foreground">{growth.referralTitle}</h3>
         </div>
-
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 text-brand">
-            <CreditCard size={18} aria-hidden="true" />
-            <h3 className="m-0 text-base font-semibold text-foreground">{growth.localPayTitle}</h3>
-          </div>
-          <p className="mt-2 mb-3 text-xs leading-5 text-muted-foreground">{growth.localPayText}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {growth.localPayBadges.map((badge) => (
-              <span
-                key={badge}
-                className="rounded-full border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-foreground"
-              >
-                {badge}
-              </span>
-            ))}
-          </div>
-          <div className={`mt-3 flex flex-wrap gap-2 ${styles.growthActions}`}>
-            <button
-              type="button"
-              onClick={() => setLocalFormOpen((prev) => !prev)}
-              className="button subtle text-xs"
-            >
-              {locale === 'tg'
-                ? 'Фиристодани чеки пардохти маҳаллӣ'
-                : locale === 'ru'
-                  ? 'Отправить заявку на локальную оплату'
-                  : 'Submit local payment receipt'}
-            </button>
-            <Link href="/programs" className="button subtle text-xs no-underline">
-              B2B / Classroom
-            </Link>
-          </div>
-          {localFormOpen && (
-            <form
-              onSubmit={(e) => void submitLocalPayRequest(e)}
-              className="mt-4 space-y-2.5 rounded-xl border border-border bg-muted/35 p-3.5"
-            >
-              <div className="grid grid-cols-2 gap-2">
-                <select
-                  value={localPlan}
-                  onChange={(e) => setLocalPlan(e.target.value as PaidPlan)}
-                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
-                >
-                  <option value="pro">Pro ($5/mo)</option>
-                  <option value="ultra">Ultra ($12/mo)</option>
-                </select>
-                <select
-                  value={localProvider}
-                  onChange={(e) =>
-                    setLocalProvider(
-                      e.target.value as 'alif_mobi' | 'korti_milli' | 'dc_next' | 'eskhata',
-                    )
-                  }
-                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
-                >
-                  <option value="alif_mobi">Alif Mobi</option>
-                  <option value="korti_milli">Корти Миллӣ</option>
-                  <option value="dc_next">DC Next</option>
-                  <option value="eskhata">Eskhata</option>
-                </select>
-              </div>
-              <input
-                required
-                minLength={2}
-                placeholder={locale === 'tg' ? 'Номи фиристанда' : locale === 'ru' ? 'Имя отправителя' : 'Sender full name'}
-                value={localSender}
-                onChange={(e) => setLocalSender(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
-              />
-              <input
-                required
-                minLength={4}
-                placeholder={locale === 'tg' ? 'Telegram (@username) ё телефон' : locale === 'ru' ? 'Telegram или телефон' : 'Telegram or phone'}
-                value={localContact}
-                onChange={(e) => setLocalContact(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
-              />
-              <input
-                required
-                minLength={3}
-                placeholder={locale === 'tg' ? 'Рақами чек / транзаксия' : locale === 'ru' ? 'Номер чека / перевода' : 'Receipt / Transaction ID'}
-                value={localRef}
-                onChange={(e) => setLocalRef(e.target.value)}
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
-              />
-              <button type="submit" disabled={localBusy} className="button primary text-xs">
-                {localBusy ? '...' : locale === 'tg' ? 'Фиристодан барои санҷиш' : locale === 'ru' ? 'Отправить на проверку' : 'Submit for review'}
-              </button>
-              {localResult && <p className="m-0 text-xs font-medium text-foreground">{localResult}</p>}
-            </form>
-          )}
+        <p className="mt-2 mb-4 text-xs leading-5 text-muted-foreground">{growth.referralText}</p>
+        <div className={`flex flex-wrap gap-2 ${styles.growthActions}`}>
+          <button
+            type="button"
+            onClick={() => void copyInviteLink()}
+            className="button subtle inline-flex items-center gap-1.5 text-xs"
+          >
+            <Copy size={14} aria-hidden="true" />
+            {inviteCopied ? growth.copied : growth.copyInvite}
+          </button>
+          <a
+            href={`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent('DevAtlas — Free IT Career Finder & Interactive Courses')}`}
+            target="_blank"
+            rel="noreferrer"
+            className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
+          >
+            <Share2 size={14} aria-hidden="true" />
+            {growth.shareTelegram}
+          </a>
+          <a
+            href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}?start=ref_${encodeURIComponent(refCode)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
+          >
+            @{process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}
+          </a>
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link className={`button subtle ${styles.button}`} href="/programs">
+          {copy.classroomPrograms}
+        </Link>
         <Link className={`button subtle ${styles.button}`} href="/community">
           {copy.community}
         </Link>

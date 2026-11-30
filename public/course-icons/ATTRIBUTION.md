@@ -37,6 +37,8 @@ The illustrations are not claims that the technology owners endorse DevAtlas. Br
 | kotlin | [kotlin](https://github.com/devicons/devicon/blob/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons/kotlin/kotlin-original.svg) | Devicon |
 | ux-design | PenTool | Lucide |
 | ai-fundamentals | Brain | Lucide |
+| ai-coding-tools | Terminal | Lucide |
+| ai-cartoon-shorts | Clapperboard | Lucide |
 | context-engineering | CircuitBoard | Lucide |
 | agent-harness | Bot | Lucide |
 | digital-marketing | Megaphone | Lucide |

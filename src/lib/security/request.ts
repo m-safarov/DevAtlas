@@ -1,4 +1,4 @@
-/** Reject oversized JSON before buffering or parsing an untrusted request body. */
+/** Reject oversized JSON before buffering or parsing an untrusted HTTP body. */
 export class RequestBodyError extends Error {
   constructor(public readonly status: 400 | 413) {
     super(status === 413 ? 'Request body is too large.' : 'Invalid JSON body.');
@@ -6,14 +6,17 @@ export class RequestBodyError extends Error {
   }
 }
 
-export async function readBoundedJson(request: Request, maxBytes = 32_768): Promise<unknown> {
-  const length = request.headers.get('content-length');
+export async function readBoundedJson(
+  message: Pick<Request, 'headers' | 'body'>,
+  maxBytes = 32_768,
+): Promise<unknown> {
+  const length = message.headers.get('content-length');
   if (length && /^\d+$/.test(length) && Number(length) > maxBytes) {
-    await request.body?.cancel().catch(() => undefined);
+    await message.body?.cancel().catch(() => undefined);
     throw new RequestBodyError(413);
   }
-  if (!request.body) throw new RequestBodyError(400);
-  const reader = request.body.getReader();
+  if (!message.body) throw new RequestBodyError(400);
+  const reader = message.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {

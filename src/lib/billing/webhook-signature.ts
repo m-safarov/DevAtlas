@@ -24,16 +24,21 @@ function signingKey(secret: string): Buffer | null {
   return key.length > 0 ? key : null;
 }
 
-export function webhookSignature(secret: string, id: string, timestamp: string, body: string) {
+export function webhookSignature(
+  secret: string,
+  id: string,
+  timestamp: string,
+  body: string | Uint8Array,
+) {
   const key = signingKey(secret);
   if (!key) throw new Error('Invalid webhook secret');
-  return createHmac('sha256', key).update(`${id}.${timestamp}.${body}`).digest('base64');
+  return createHmac('sha256', key).update(`${id}.${timestamp}.`).update(body).digest('base64');
 }
 
 export function verifyWebhook(
   secret: string,
   headers: WebhookHeaders,
-  body: string,
+  body: string | Uint8Array,
   nowMs = Date.now(),
 ): { ok: true } | { ok: false; reason: SignatureFailure } {
   const { id, timestamp, signature } = headers;

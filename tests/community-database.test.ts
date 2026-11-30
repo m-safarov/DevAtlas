@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 // Supabase Storage (buckets, objects, foldername); live Supabase is a separate check.
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
+const WORKSPACE = '33333333-3333-4333-8333-333333333333';
 let db: PGlite;
 async function actor(id = A, allowed = true) {
   await admin();
@@ -26,8 +27,20 @@ async function actor(id = A, allowed = true) {
 async function admin() {
   await db.exec('reset role');
 }
+async function publish(id: string, kind: string, body: string, language: string | null = null, path: string | null = null) {
+  await db.exec('reset role; set role service_role');
+  try {
+    return await db.query<{ id: string }>(
+      'select public.react_mentor_publish_post($1, $2, $3, $4, $5) as id',
+      [id, kind, body, language, path],
+    );
+  } finally {
+    await admin();
+  }
+}
 async function object(name: string, mime: string, size: number | null, owner = A) {
   await admin();
+  await db.query('insert into public.devatlas_media_drafts(path,author_id) values($1,$2) on conflict do nothing', [name,owner]);
   const metadata =
     size === null
       ? JSON.stringify({ mimetype: mime })
@@ -45,39 +58,51 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth;
-  create table auth.users(id uuid primary key, banned_until timestamptz);
+  create table auth.users(id uuid primary key, banned_until timestamptz, raw_app_meta_data jsonb);
+  create function auth.role() returns text language sql as $$ select current_setting('request.jwt.claim.role',true) $$;
+  create function public.uuid_generate_v4() returns uuid language sql as $$ select gen_random_uuid() $$;
   create table auth.mfa_factors(user_id uuid, status text);
   create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
   create function auth.jwt() returns jsonb language sql as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
   create function public.react_mentor_session_allowed() returns boolean language sql as $$ select false $$;
-  create table public.react_mentor_profiles(user_id uuid primary key references auth.users(id), display_name text);
+  create table public.react_mentor_profiles(user_id uuid primary key references auth.users(id) on delete cascade, display_name text);
   create schema storage;
   create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
   create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,owner_id text,metadata jsonb,created_at timestamptz default now());
   alter table storage.objects enable row level security;
   create function storage.foldername(name text) returns text[] language sql as $$ select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1] $$;
   grant usage on schema auth,public,storage to anon,authenticated,service_role;
-  grant select,insert,delete on storage.objects to authenticated;
+  grant select,insert,update,delete on storage.objects to authenticated;
+  grant select,insert,update,delete on storage.objects to service_role;
   grant execute on all functions in schema auth,storage to anon,authenticated,service_role;`);
   for (const name of [
+    '20261001000000_init_schema.sql',
     '20261022010000_memberships_chat.sql',
     '20261115000000_chat_ultra_only.sql',
     '20261116000000_admin_tools.sql',
     '20261117000000_billing_dodo.sql',
     '20261118000000_community_all_members.sql',
     '20261119000000_backend_hardening.sql',
+    '20261122000000_tutor_strikes.sql',
+    '20261122010000_moderation_and_admin.sql',
+    '20261130010000_account_community_authorization.sql',
     // Idempotent: running it again must succeed.
-    '20261119000000_backend_hardening.sql',
-  ])
-    await db.exec(
-      await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8'),
-    );
+    '20261130010000_account_community_authorization.sql',
+  ]) {
+    const sql = await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8');
+    await db.exec(sql.replace('create extension if not exists "uuid-ossp";', ''));
+  }
+  await db.exec('grant select, insert, update, delete on public.training_todos to authenticated');
 }, 30000);
 beforeEach(async () => {
   await admin();
   await db.exec(`truncate auth.users cascade; truncate auth.mfa_factors; truncate storage.objects;
+  truncate public.devatlas_media_drafts;
+  truncate public.workspaces cascade;
   insert into auth.users(id) values('${A}'),('${B}');
-  insert into public.react_mentor_profiles values('${A}','Learner A'),('${B}','Learner B');`);
+  insert into public.react_mentor_profiles values('${A}','Learner A'),('${B}','Learner B');
+  insert into public.workspaces(id) values('${WORKSPACE}');
+  insert into public.workspace_members(workspace_id, user_id, role) values('${WORKSPACE}', '${A}', 'member');`);
 });
 afterAll(async () => {
   await db?.close();
@@ -96,8 +121,8 @@ describe('community chat for every signed-in member', () => {
   });
 
   it('lets a member without a paid plan read and write; a blocked session cannot', async () => {
+    await publish(A, 'text', 'Hello');
     await actor(A);
-    await db.query("select public.react_mentor_send_message('Hello')");
     expect((await db.query('select * from public.react_mentor_chat_messages')).rows).toHaveLength(
       1,
     );
@@ -105,31 +130,27 @@ describe('community chat for every signed-in member', () => {
     expect((await db.query('select * from public.react_mentor_chat_messages')).rows).toHaveLength(
       0,
     );
-    await expect(db.query("select public.react_mentor_send_message('Blocked')")).rejects.toThrow(
-      /membership/i,
-    );
   });
 
   it('stores text as text, derives the author and keeps the rate limit', async () => {
+    await publish(A, 'text', 'A plain-text example: a < b');
     await actor(A);
-    await db.query("select public.react_mentor_send_message('<img src=x onerror=alert(1)>')");
     expect(
       (await db.query('select author_id,body,kind from public.react_mentor_chat_messages')).rows,
-    ).toEqual([{ author_id: A, body: '<img src=x onerror=alert(1)>', kind: 'text' }]);
-    await expect(
-      db.query("select public.react_mentor_send_post('code','x','js',null)"),
-    ).rejects.toThrow(/too many/i);
+    ).toEqual([{ author_id: A, body: 'A plain-text example: a < b', kind: 'text' }]);
+    await expect(publish(A, 'code', 'const answer = 1;', 'js')).rejects.toThrow(/too many/i);
+    await actor(A);
     await expect(db.query('delete from public.react_mentor_chat_messages')).rejects.toThrow(
       /permission denied/i,
     );
   });
 
   it('stores code blocks with a validated language', async () => {
+    await expect(publish(A, 'code', 'const a = 1;', 'not a language')).rejects.toThrow(
+      /invalid message/i,
+    );
+    await publish(A, 'code', 'const a = 1;', 'js');
     await actor(A);
-    await expect(
-      db.query("select public.react_mentor_send_post('code','x','<script>',null)"),
-    ).rejects.toThrow(/invalid message/i);
-    await db.query("select public.react_mentor_send_post('code','const a = 1;','js',null)");
     expect(
       (await db.query('select kind,code_language from public.react_mentor_chat_messages')).rows,
     ).toEqual([{ kind: 'code', code_language: 'js' }]);
@@ -142,25 +163,76 @@ describe('community chat for every signed-in member', () => {
     await object(other, 'image/png', 100, B);
     const good = file('mp4');
     await object(good, 'video/mp4', 1000);
-    await actor(A);
     for (const path of [big, other, file('png')])
-      await expect(
-        db.query("select public.react_mentor_send_post('image','',null,$1)", [path]),
-      ).rejects.toThrow(/invalid attachment/i);
-    await db.query("select public.react_mentor_send_post('video','Demo',null,$1)", [good]);
+      await expect(publish(A, 'image', '', null, path)).rejects.toThrow(/invalid attachment/i);
+    await publish(A, 'video', 'Demo', null, good);
+    await actor(A);
     expect(
       (await db.query('select kind,attachment_mime from public.react_mentor_chat_messages')).rows,
     ).toEqual([{ kind: 'video', attachment_mime: 'video/mp4' }]);
   });
 
+  it('allows only the server to publish moderated text and media', async () => {
+    const functions = [
+      'public.react_mentor_send_message(text)',
+      'public.react_mentor_send_post(text,text,text,text)',
+      'public.react_mentor_publish_post(uuid,text,text,text,text)',
+    ];
+    for (const name of functions) {
+      const { rows } = await db.query(
+        "select has_function_privilege('authenticated', $1, 'EXECUTE') as allowed",
+        [name],
+      );
+      expect(rows).toEqual([{ allowed: false }]);
+    }
+    await db.query(
+      "insert into public.react_mentor_tutor_strikes(user_id, profanity_blocked_until) values($1, now()+interval '1 day')",
+      [A],
+    );
+    await expect(publish(A, 'text', 'Hello')).rejects.toThrow(/moderation block active/i);
+    await actor(A);
+    await expect(db.query(insertObject, [file('png'), A])).rejects.toThrow(/row-level security/i);
+  });
+
+  it('only opens draft attachments to other permitted members after publishing', async () => {
+    const media = file('png');
+    await object(media, 'image/png', 128);
+    async function visibleTo(id: string) {
+      await actor(id);
+      return (await db.query('select name from storage.objects where name = $1', [media])).rows;
+    }
+    expect(await visibleTo(A)).toEqual([{ name: media }]);
+    expect(await visibleTo(B)).toEqual([]);
+    const published = await publish(A, 'image', 'Photo', null, media);
+    expect(await visibleTo(B)).toEqual([{ name: media }]);
+    await actor(A);
+    await db.query('select public.react_mentor_delete_message($1)', [published.rows[0].id]);
+    expect(await visibleTo(B)).toEqual([]);
+  });
+
+  it('keeps workspace read access for members with eligible sessions and provisioning server-only', async () => {
+    async function workspaceAccess() {
+      return (await db.query('select workspace_id from public.workspace_members')).rows;
+    }
+    await actor(A);
+    expect(await workspaceAccess()).toEqual([{ workspace_id: WORKSPACE }]);
+    expect((await db.query(
+      "select has_table_privilege('authenticated','public.workspace_members','UPDATE') as member_updates, has_table_privilege('authenticated','public.workspaces','DELETE') as workspace_deletes, has_table_privilege('authenticated','public.devices','SELECT') as devices, has_table_privilege('authenticated','public.pair_codes','SELECT') as pair_codes",
+    )).rows).toEqual([{ member_updates: false, workspace_deletes: false, devices: false, pair_codes: false }]);
+    await actor(B);
+    expect(await workspaceAccess()).toEqual([]);
+    await actor(A, false);
+    expect(await workspaceAccess()).toEqual([]);
+    await admin();
+    await db.query('delete from auth.users where id = $1', [A]);
+    await actor(A);
+    expect(await workspaceAccess()).toEqual([]);
+  });
+
   it('lets authors delete only their own messages', async () => {
     const media = file('webp');
     await object(media, 'image/webp', 100);
-    await actor(A);
-    const { rows } = await db.query<{ id: string }>(
-      "select public.react_mentor_send_post('image','',null,$1) as id",
-      [media],
-    );
+    const { rows } = await publish(A, 'image', '', null, media);
     await actor(B);
     await expect(
       db.query('select public.react_mentor_delete_message($1)', [rows[0].id]),
@@ -177,8 +249,11 @@ describe('community chat for every signed-in member', () => {
   });
 
   it('lets members upload only into their own folder', async () => {
+    const draft = file('png');
+    await db.query('select public.devatlas_reserve_media_draft($1,$2)', [A,draft]);
     await actor(A);
-    await db.query(insertObject, [file('png'), A]);
+    await db.query(insertObject, [draft, A]);
+    await expect(db.query(insertObject, [file('png'), A])).rejects.toThrow(/row-level security/i);
     await expect(db.query(insertObject, [file('png', B), A])).rejects.toThrow(
       /row-level security/i,
     );
@@ -187,6 +262,34 @@ describe('community chat for every signed-in member', () => {
     );
     await actor(A, false);
     await expect(db.query(insertObject, [file('png'), A])).rejects.toThrow(/row-level security/i);
+  });
+
+  it('caps outstanding drafts across requests and reserves cleanup for the service', async () => {
+    const reserve = () => db.query('select public.devatlas_reserve_media_draft($1,$2)', [A,file('png')]);
+    await actor(A);
+    await expect(reserve()).rejects.toThrow(/permission denied/i);
+    await expect(db.query('select * from public.devatlas_claim_expired_media($1)', [A])).rejects.toThrow(/permission denied/i);
+    await db.exec('reset role; set role service_role');
+    for (let i = 0; i < 20; i++) await reserve();
+    await expect(reserve()).rejects.toThrow(/too many outstanding/i);
+  });
+
+  it('retries cleanup only for expired unpublished drafts, preserving current and published files', async () => {
+    const expired = file('png'), fresh = file('png'), posted = file('png');
+    for (const path of [expired,fresh,posted]) await object(path,'image/png',128);
+    await publish(A,'image','Published',null,posted);
+    await db.query("update public.devatlas_media_drafts set expires_at = now() - interval '1 minute' where path = $1", [expired]);
+    const claim = () => db.query<{path:string}>('select * from public.devatlas_claim_expired_media($1)',[A]);
+    expect((await claim()).rows).toEqual([]);
+    await db.query("update public.devatlas_media_drafts set expires_at = now() - interval '4 hours' where path = $1", [expired]);
+    expect((await claim()).rows).toEqual([{path:expired}]);
+    expect((await claim()).rows).toEqual([]);
+    await db.query("update public.devatlas_media_drafts set retry_after = now() - interval '1 minute' where path = $1", [expired]);
+    expect((await claim()).rows).toEqual([{path:expired}]);
+    await db.exec("update public.react_mentor_chat_messages set created_at = now() - interval '1 hour'");
+    await expect(publish(A,'image','',null,expired)).rejects.toThrow(/invalid attachment/i);
+    await publish(A,'image','Fresh',null,fresh);
+    expect((await claim()).rows).toEqual([]);
   });
 
   it('rejects attachments with missing (NULL), zero, negative or non-numeric object_size', async () => {
@@ -205,7 +308,6 @@ describe('community chat for every signed-in member', () => {
       [malformedSize, A, JSON.stringify({ mimetype: 'image/png', size: 'not-a-number' })],
     );
 
-    await actor(A);
     for (const [kind, path] of [
       ['image', nullImage],
       ['video', nullVideo],
@@ -213,42 +315,38 @@ describe('community chat for every signed-in member', () => {
       ['image', negativeImage],
       ['image', malformedSize],
     ] as const) {
-      await expect(
-        db.query('select public.react_mentor_send_post($1,$2,null,$3)', [kind, '', path]),
-      ).rejects.toThrow(/invalid attachment/i);
+      await expect(publish(A, kind, '', null, path)).rejects.toThrow(/invalid attachment/i);
     }
   });
 
-  it('blocks banned and aal1 users from deleting community-media objects while allowing verified owners', async () => {
+  it('keeps a published attachment immutable until the author deletes its post', async () => {
     const media = file('png');
     await object(media, 'image/png', 512, A);
+    const { rows } = await publish(A, 'image', 'Photo', null, media);
 
-    // Banned owner cannot delete own object even with aal2.
+    await actor(A);
+    expect((await db.query(
+      'update storage.objects set metadata = metadata where name = $1 returning name', [media],
+    )).rows).toEqual([]);
+    expect((await db.query(
+      'delete from storage.objects where name = $1 returning name', [media],
+    )).rows).toEqual([]);
+
+    // An older post with a missing file cannot have its object replaced by its author.
     await admin();
-    await db.exec(`update auth.users set banned_until = now() + interval '1 day' where id = '${A}'`);
-    await actor(A, true);
-    expect(
-      (await db.query('delete from storage.objects where name = $1 returning name', [media])).rows,
-    ).toHaveLength(0);
+    await db.query('delete from storage.objects where name = $1', [media]);
+    await actor(A);
+    await expect(db.query(insertObject, [media, A])).rejects.toThrow(/row-level security/i);
 
-    // Unban A, require MFA and use aal1: still cannot delete own object.
-    await admin();
-    await db.exec(`update auth.users set banned_until = null where id = '${A}'`);
-    await actor(A, false);
-    expect(
-      (await db.query('delete from storage.objects where name = $1 returning name', [media])).rows,
-    ).toHaveLength(0);
-
-    // Another active member cannot delete A's object.
-    await actor(B, true);
-    expect(
-      (await db.query('delete from storage.objects where name = $1 returning name', [media])).rows,
-    ).toHaveLength(0);
-
-    // Unbanned owner with aal2 can delete own object.
-    await actor(A, true);
-    expect(
-      (await db.query('delete from storage.objects where name = $1 returning name', [media])).rows,
-    ).toEqual([{ name: media }]);
+    // The normal deletion clears the post before the trusted storage cleanup.
+    await object(media, 'image/png', 512, A);
+    await actor(A);
+    const deleted = await db.query<{ path: string }>(
+      'select public.react_mentor_delete_message($1) as path', [rows[0].id],
+    );
+    await db.exec('reset role; set role service_role');
+    expect((await db.query(
+      'delete from storage.objects where name = $1 returning name', [deleted.rows[0].path],
+    )).rows).toEqual([{ name: media }]);
   });
 });

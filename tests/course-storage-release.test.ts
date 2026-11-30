@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { PGlite } from '@electric-sql/pglite';
+import { COURSE_IDS } from '@/lib/courses/ids';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -68,13 +69,16 @@ function storageFixture({ publicBucket = false, failObject = false, corruptDupli
 }
 
 describe('offline course release export', () => {
-  it('loads all 42 actual local loaders without fetch, including generated Next.js', async () => {
+  it('loads all imported course IDs without fetch, including generated Next.js', async () => {
     const network = vi.fn(() => { throw new Error('Network forbidden during verification'); });
     vi.stubGlobal('fetch', network);
     const local = await loadLocalCourses();
     const release = await createRelease(local);
-    expect(local.courseIds).toHaveLength(42);
-    expect(new Set(local.courses.map((item: { courseId: string }) => item.courseId)).size).toBe(42);
+    const importedIds = COURSE_IDS.filter((id) => id !== 'react');
+    expect(local.courseIds).toEqual(importedIds);
+    expect(local.courses.map((item: { courseId: string }) => item.courseId)).toEqual(importedIds);
+    expect(release.manifest.courses['ai-coding-tools']).toBeDefined();
+    expect(release.manifest.courses['ai-cartoon-shorts']).toBeDefined();
     expect(release.manifest.courses.nextjs).toBeDefined();
     expect(releaseSummary(release).maxObjectBytes).toBeLessThanOrEqual(16777216);
     expect(network).not.toHaveBeenCalled();

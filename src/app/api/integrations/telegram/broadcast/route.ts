@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   }
 
   const { message, chatId, broadcast, ctaLabel, ctaPath } = parsed.data;
-  const origin = resolveSiteOrigin(request);
+  const origin = resolveSiteOrigin();
   const isHttps = /^https:\/\/[^/\s]+/i.test(origin) && !/localhost|127\.0\.0\.1/i.test(origin);
   const buttons: TelegramInlineButton[][] | undefined =
     ctaLabel && ctaPath

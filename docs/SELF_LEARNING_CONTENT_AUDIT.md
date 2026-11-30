@@ -1,8 +1,8 @@
 # Self-learning content audit (generated)
 
-Generated 2026-11-28 by `scripts/course-content-quality-report.mjs` from actual curriculum data. Numbers only: meaning, correctness and clarity need the separate editorial checklist — do not treat higher word counts as automatic quality.
+Generated 2026-11-30 by `scripts/course-content-quality-report.mjs` from actual curriculum data. Numbers only: meaning, correctness and clarity need the separate editorial checklist — do not treat higher word counts as automatic quality.
 
-Coverage: 43 catalog courses, including the TypeScript-backed React and Next.js curricula. A missing loader, invalid course or catalog/day mismatch fails the report instead of silently omitting the course.
+Coverage: 45 catalog courses, including the TypeScript-backed React and Next.js curricula. A missing loader, invalid course or catalog/day mismatch fails the report instead of silently omitting the course.
 
 | Course | Level | Days | Avg/min/max theory words | Quiz/day | Code days | Written days | Project days | Library | Flags |
 |---|---|---:|---|---:|---:|---:|---:|---:|---|
@@ -33,6 +33,8 @@ Coverage: 43 catalog courses, including the TypeScript-backed React and Next.js 
 | kotlin | beginner | 30 | 189/159/228 | 3 | 30 | 0 | 2 | 0 | — |
 | ux-design | beginner | 30 | 271/215/779 | 5.8 | 0 | 30 | 2 | 0 | — |
 | ai-fundamentals | beginner | 14 | 224/161/449 | 3 | 10 | 8 | 1 | 0 | — |
+| ai-coding-tools | beginner | 3 | 118/108/128 | 3 | 3 | 3 | 0 | 0 | — |
+| ai-cartoon-shorts | beginner | 3 | 151/118/168 | 3 | 0 | 3 | 0 | 0 | — |
 | context-engineering | beginner | 14 | 377/244/640 | 3 | 14 | 6 | 2 | 0 | — |
 | agent-harness | beginner | 14 | 507/460/542 | 3 | 11 | 7 | 1 | 0 | — |
 | digital-marketing | beginner | 30 | 257/224/312 | 5 | 0 | 25 | 1 | 0 | — |
@@ -61,4 +63,4 @@ Coverage: 43 catalog courses, including the TypeScript-backed React and Next.js 
 - `code days` have code examples; this metric alone does not establish that the examples were executed. `written days` are explicitly marked self-reviewed written assignments.
 - React uses the actual two-month plan, topic explanations, exercises and multiple-choice question IDs. Reused questions count as assignments on each scheduled day; the quiz total counts distinct question IDs per course.
 - Next.js uses its application loader, including the original month-three curriculum. React and Next.js are not treated as missing JSON files.
-- Totals: 1262 scheduled days including React, 1202 excluding React; 4512 distinct quiz questions across courses; 101 flagged project/case days.
+- Totals: 1268 scheduled days including React, 1208 excluding React; 4530 distinct quiz questions across courses; 101 flagged project/case days.

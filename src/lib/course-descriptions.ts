@@ -249,6 +249,18 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     'Чордаҳ рӯзи бепул: AI, LLM, token ва контекст, дастурҳо, галлюсинасия, бехатарӣ ва лоиҳаи хурд.',
     'Catorce días gratis: IA, LLM, tokens y contexto, instrucciones, alucinaciones, seguridad y un miniproyecto.',
   ),
+  'ai-coding-tools': text(
+    'Практика с Claude Code (Клод), Codex (Кодекс) и Google Antigravity (Антигравити): составьте запрос, проверьте изменения и протестируйте поиск в мини-каталоге.',
+    'Practice with Claude Code, Codex and Google Antigravity: write a prompt, review changes and test search in a small course catalog.',
+    'Машқ бо Claude Code, Codex ва Google Antigravity: дархост нависед, тағйиротро хонед ва ҷустуҷӯи курси каталоги хурдро санҷед.',
+    'Practica con Claude Code, Codex y Google Antigravity: escribe una instrucción, revisa los cambios y prueba la búsqueda en un pequeño catálogo.',
+  ),
+  'ai-cartoon-shorts': text(
+    'Сделайте короткий ИИ-мультфильм: придумайте начало, оживите героя в Google Flow, добавьте субтитры и проверьте удержание в YouTube Shorts.',
+    'Make an AI cartoon short: plan the opening, animate a character in Google Flow, add captions and test retention on YouTube Shorts.',
+    'Мултфилми кӯтоҳи AI созед: оғозро ба нақша гиред, қаҳрамонро дар Google Flow ба ҳаракат оред, субтитр илова кунед ва тамошоро дар YouTube Shorts таҳлил кунед.',
+    'Crea un corto animado con IA: planifica el inicio, anima al personaje con Google Flow, añade subtítulos y analiza la retención en YouTube Shorts.',
+  ),
   'context-engineering': text(
     'Четырнадцать дней: окно контекста, бюджет токенов, релевантность и шум, RAG, сжатие контекста и проект помощника.',
     'Fourteen days: the context window, token budgets, relevance and noise, RAG, context compression and an assistant project.',

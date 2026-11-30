@@ -11,9 +11,9 @@
     "Published stage inventory is distinct from Verified mastery and actual live deployment."
   ],
   "summary": {
-    "courses": 43,
+    "courses": 45,
     "tracks": 38,
-    "scheduledDays": 1262,
+    "scheduledDays": 1268,
     "catalogMismatches": [],
     "coursesWithObservedStructuralGaps": 0,
     "structuralGapCourseIds": [],
@@ -96,7 +96,7 @@
       "ux-pro",
       "business-pro"
     ],
-    "missingStages": 72
+    "missingStages": 34
   },
   "shortCourseAuthoringRemaining": [],
   "fourteenDayContinuation": [
@@ -129,20 +129,8 @@
   "missingStagePrograms": [
     {
       "trackId": "html",
-      "stage": "pro",
-      "proposedCourseId": "html-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "html",
-      "stage": "expert",
-      "proposedCourseId": "html-expert",
+      "stage": "advanced",
+      "proposedCourseId": "html-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -153,32 +141,8 @@
     },
     {
       "trackId": "css",
-      "stage": "pro",
-      "proposedCourseId": "css-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "css",
-      "stage": "expert",
-      "proposedCourseId": "css-expert",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "javascript",
-      "stage": "expert",
-      "proposedCourseId": "javascript-expert",
+      "stage": "advanced",
+      "proposedCourseId": "css-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -189,20 +153,8 @@
     },
     {
       "trackId": "typescript",
-      "stage": "pro",
-      "proposedCourseId": "typescript-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "typescript",
-      "stage": "expert",
-      "proposedCourseId": "typescript-expert",
+      "stage": "advanced",
+      "proposedCourseId": "typescript-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -213,20 +165,8 @@
     },
     {
       "trackId": "react",
-      "stage": "pro",
-      "proposedCourseId": "react-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "react",
-      "stage": "expert",
-      "proposedCourseId": "react-expert",
+      "stage": "advanced",
+      "proposedCourseId": "react-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -237,20 +177,8 @@
     },
     {
       "trackId": "nextjs",
-      "stage": "pro",
-      "proposedCourseId": "nextjs-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "nextjs",
-      "stage": "expert",
-      "proposedCourseId": "nextjs-expert",
+      "stage": "advanced",
+      "proposedCourseId": "nextjs-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -261,20 +189,8 @@
     },
     {
       "trackId": "python",
-      "stage": "pro",
-      "proposedCourseId": "python-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "python",
-      "stage": "expert",
-      "proposedCourseId": "python-expert",
+      "stage": "advanced",
+      "proposedCourseId": "python-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -285,20 +201,8 @@
     },
     {
       "trackId": "algorithms",
-      "stage": "pro",
-      "proposedCourseId": "algorithms-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "algorithms",
-      "stage": "expert",
-      "proposedCourseId": "algorithms-expert",
+      "stage": "advanced",
+      "proposedCourseId": "algorithms-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -309,20 +213,8 @@
     },
     {
       "trackId": "cpp",
-      "stage": "pro",
-      "proposedCourseId": "cpp-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "cpp",
-      "stage": "expert",
-      "proposedCourseId": "cpp-expert",
+      "stage": "advanced",
+      "proposedCourseId": "cpp-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -333,20 +225,8 @@
     },
     {
       "trackId": "java",
-      "stage": "pro",
-      "proposedCourseId": "java-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "java",
-      "stage": "expert",
-      "proposedCourseId": "java-expert",
+      "stage": "advanced",
+      "proposedCourseId": "java-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -357,20 +237,8 @@
     },
     {
       "trackId": "csharp",
-      "stage": "pro",
-      "proposedCourseId": "csharp-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "csharp",
-      "stage": "expert",
-      "proposedCourseId": "csharp-expert",
+      "stage": "advanced",
+      "proposedCourseId": "csharp-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -381,20 +249,8 @@
     },
     {
       "trackId": "go",
-      "stage": "pro",
-      "proposedCourseId": "go-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "go",
-      "stage": "expert",
-      "proposedCourseId": "go-expert",
+      "stage": "advanced",
+      "proposedCourseId": "go-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -405,20 +261,8 @@
     },
     {
       "trackId": "rust",
-      "stage": "pro",
-      "proposedCourseId": "rust-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "rust",
-      "stage": "expert",
-      "proposedCourseId": "rust-expert",
+      "stage": "advanced",
+      "proposedCourseId": "rust-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -429,20 +273,8 @@
     },
     {
       "trackId": "php",
-      "stage": "pro",
-      "proposedCourseId": "php-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "php",
-      "stage": "expert",
-      "proposedCourseId": "php-expert",
+      "stage": "advanced",
+      "proposedCourseId": "php-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -453,32 +285,8 @@
     },
     {
       "trackId": "ruby",
-      "stage": "pro",
-      "proposedCourseId": "ruby-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "ruby",
-      "stage": "expert",
-      "proposedCourseId": "ruby-expert",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "backend",
-      "stage": "expert",
-      "proposedCourseId": "backend-expert",
+      "stage": "advanced",
+      "proposedCourseId": "ruby-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -489,20 +297,8 @@
     },
     {
       "trackId": "nodejs",
-      "stage": "pro",
-      "proposedCourseId": "nodejs-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "nodejs",
-      "stage": "expert",
-      "proposedCourseId": "nodejs-expert",
+      "stage": "advanced",
+      "proposedCourseId": "nodejs-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -513,20 +309,8 @@
     },
     {
       "trackId": "sql",
-      "stage": "pro",
-      "proposedCourseId": "sql-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "sql",
-      "stage": "expert",
-      "proposedCourseId": "sql-expert",
+      "stage": "advanced",
+      "proposedCourseId": "sql-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -537,20 +321,8 @@
     },
     {
       "trackId": "mongodb",
-      "stage": "pro",
-      "proposedCourseId": "mongodb-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "mongodb",
-      "stage": "expert",
-      "proposedCourseId": "mongodb-expert",
+      "stage": "advanced",
+      "proposedCourseId": "mongodb-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -561,20 +333,8 @@
     },
     {
       "trackId": "bash",
-      "stage": "pro",
-      "proposedCourseId": "bash-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "bash",
-      "stage": "expert",
-      "proposedCourseId": "bash-expert",
+      "stage": "advanced",
+      "proposedCourseId": "bash-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -585,20 +345,8 @@
     },
     {
       "trackId": "git",
-      "stage": "pro",
-      "proposedCourseId": "git-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "git",
-      "stage": "expert",
-      "proposedCourseId": "git-expert",
+      "stage": "advanced",
+      "proposedCourseId": "git-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -609,20 +357,8 @@
     },
     {
       "trackId": "mobile",
-      "stage": "pro",
-      "proposedCourseId": "mobile-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "mobile",
-      "stage": "expert",
-      "proposedCourseId": "mobile-expert",
+      "stage": "advanced",
+      "proposedCourseId": "mobile-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -633,20 +369,8 @@
     },
     {
       "trackId": "swift",
-      "stage": "pro",
-      "proposedCourseId": "swift-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "swift",
-      "stage": "expert",
-      "proposedCourseId": "swift-expert",
+      "stage": "advanced",
+      "proposedCourseId": "swift-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -657,20 +381,8 @@
     },
     {
       "trackId": "kotlin",
-      "stage": "pro",
-      "proposedCourseId": "kotlin-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "kotlin",
-      "stage": "expert",
-      "proposedCourseId": "kotlin-expert",
+      "stage": "advanced",
+      "proposedCourseId": "kotlin-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -681,20 +393,8 @@
     },
     {
       "trackId": "ai-fundamentals",
-      "stage": "pro",
-      "proposedCourseId": "ai-fundamentals-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "ai-fundamentals",
-      "stage": "expert",
-      "proposedCourseId": "ai-fundamentals-expert",
+      "stage": "advanced",
+      "proposedCourseId": "ai-fundamentals-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -705,20 +405,8 @@
     },
     {
       "trackId": "context-engineering",
-      "stage": "pro",
-      "proposedCourseId": "context-engineering-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "context-engineering",
-      "stage": "expert",
-      "proposedCourseId": "context-engineering-expert",
+      "stage": "advanced",
+      "proposedCourseId": "context-engineering-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -729,32 +417,8 @@
     },
     {
       "trackId": "agent-harness",
-      "stage": "pro",
-      "proposedCourseId": "agent-harness-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "agent-harness",
-      "stage": "expert",
-      "proposedCourseId": "agent-harness-expert",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "ux",
-      "stage": "expert",
-      "proposedCourseId": "ux-expert",
+      "stage": "advanced",
+      "proposedCourseId": "agent-harness-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -765,20 +429,8 @@
     },
     {
       "trackId": "digital-marketing",
-      "stage": "pro",
-      "proposedCourseId": "digital-marketing-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "digital-marketing",
-      "stage": "expert",
-      "proposedCourseId": "digital-marketing-expert",
+      "stage": "advanced",
+      "proposedCourseId": "digital-marketing-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -789,32 +441,8 @@
     },
     {
       "trackId": "data-analytics",
-      "stage": "pro",
-      "proposedCourseId": "data-analytics-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "data-analytics",
-      "stage": "expert",
-      "proposedCourseId": "data-analytics-expert",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "business",
-      "stage": "expert",
-      "proposedCourseId": "business-expert",
+      "stage": "advanced",
+      "proposedCourseId": "data-analytics-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -825,20 +453,8 @@
     },
     {
       "trackId": "management",
-      "stage": "pro",
-      "proposedCourseId": "management-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "management",
-      "stage": "expert",
-      "proposedCourseId": "management-expert",
+      "stage": "advanced",
+      "proposedCourseId": "management-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -849,20 +465,8 @@
     },
     {
       "trackId": "communication",
-      "stage": "pro",
-      "proposedCourseId": "communication-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "communication",
-      "stage": "expert",
-      "proposedCourseId": "communication-expert",
+      "stage": "advanced",
+      "proposedCourseId": "communication-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -873,20 +477,8 @@
     },
     {
       "trackId": "content-creation",
-      "stage": "pro",
-      "proposedCourseId": "content-creation-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "content-creation",
-      "stage": "expert",
-      "proposedCourseId": "content-creation-expert",
+      "stage": "advanced",
+      "proposedCourseId": "content-creation-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -897,20 +489,8 @@
     },
     {
       "trackId": "english",
-      "stage": "pro",
-      "proposedCourseId": "english-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "english",
-      "stage": "expert",
-      "proposedCourseId": "english-expert",
+      "stage": "advanced",
+      "proposedCourseId": "english-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -921,20 +501,8 @@
     },
     {
       "trackId": "digital-literacy",
-      "stage": "pro",
-      "proposedCourseId": "digital-literacy-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "digital-literacy",
-      "stage": "expert",
-      "proposedCourseId": "digital-literacy-expert",
+      "stage": "advanced",
+      "proposedCourseId": "digital-literacy-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -945,20 +513,8 @@
     },
     {
       "trackId": "personal-productivity",
-      "stage": "pro",
-      "proposedCourseId": "personal-productivity-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
-    },
-    {
-      "trackId": "personal-productivity",
-      "stage": "expert",
-      "proposedCourseId": "personal-productivity-expert",
+      "stage": "advanced",
+      "proposedCourseId": "personal-productivity-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -978,24 +534,12 @@
         "assessment-and-feedback",
         "ru-tg-en-review"
       ]
-    },
-    {
-      "trackId": "architecture",
-      "stage": "pro",
-      "proposedCourseId": "architecture-pro",
-      "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
-      ]
     }
   ],
   "courses": [
     {
       "courseId": "html",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -1576,7 +1120,7 @@
     },
     {
       "courseId": "css",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -2146,7 +1690,7 @@
     },
     {
       "courseId": "javascript-1",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -2737,7 +2281,7 @@
     },
     {
       "courseId": "javascript-2",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -3307,7 +2851,7 @@
     },
     {
       "courseId": "react",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "React topics grouped by actual two-month plan; string dictionaries and legacy explanatory feedback",
       "publishedDays": 60,
       "catalogDays": 60,
@@ -5071,7 +4615,7 @@
     },
     {
       "courseId": "nextjs",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 20,
       "catalogDays": 20,
@@ -5467,7 +5011,7 @@
     },
     {
       "courseId": "git",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -6043,7 +5587,7 @@
     },
     {
       "courseId": "typescript",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 14,
       "catalogDays": 14,
@@ -6326,7 +5870,7 @@
     },
     {
       "courseId": "algorithms",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 14,
       "catalogDays": 14,
@@ -6675,7 +6219,7 @@
     },
     {
       "courseId": "python",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -7396,7 +6940,7 @@
     },
     {
       "courseId": "backend",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 44,
       "catalogDays": 44,
@@ -8243,7 +7787,7 @@
     },
     {
       "courseId": "mobile",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 44,
       "catalogDays": 44,
@@ -9251,7 +8795,7 @@
     },
     {
       "courseId": "cpp",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -9821,7 +9365,7 @@
     },
     {
       "courseId": "java",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -10554,7 +10098,7 @@
     },
     {
       "courseId": "csharp",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -11255,7 +10799,7 @@
     },
     {
       "courseId": "go",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -11825,7 +11369,7 @@
     },
     {
       "courseId": "rust",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -12526,7 +12070,7 @@
     },
     {
       "courseId": "php",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -13259,7 +12803,7 @@
     },
     {
       "courseId": "ruby",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -13925,7 +13469,7 @@
     },
     {
       "courseId": "sql",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -14636,7 +14180,7 @@
     },
     {
       "courseId": "bash",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -15332,7 +14876,7 @@
     },
     {
       "courseId": "nodejs",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -16043,7 +15587,7 @@
     },
     {
       "courseId": "mongodb",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -16749,7 +16293,7 @@
     },
     {
       "courseId": "swift",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -17450,7 +16994,7 @@
     },
     {
       "courseId": "kotlin",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -18020,7 +17564,7 @@
     },
     {
       "courseId": "ux-design",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -18590,7 +18134,7 @@
     },
     {
       "courseId": "ai-fundamentals",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 14,
       "catalogDays": 14,
@@ -18872,8 +18416,176 @@
       ]
     },
     {
+      "courseId": "ai-coding-tools",
+      "learningStage": "beginner",
+      "model": "Imported course through loadCourseContent + courseMonthPlan",
+      "publishedDays": 3,
+      "catalogDays": 3,
+      "libraryLessons": 0,
+      "daysWithFewerThan4Sections": [],
+      "daysWithFewerThan3Questions": [],
+      "daysWithMissingLinkedHints": [],
+      "daysWithoutPractice": [],
+      "missingTranslations": [],
+      "equalBodyCandidates": [],
+      "daysWithPracticeSolutionInTheoryCandidates": [],
+      "copyingTaskCandidates": [],
+      "duplicatePracticeSolutionCandidates": [],
+      "correctPositionCounts": [
+        3,
+        3,
+        3
+      ],
+      "dominantCorrectPositionPercent": 33,
+      "longestCorrectOptionRuPercentIncludingTies": 33,
+      "writtenDays": 3,
+      "writtenDaysWithRubric": 0,
+      "javascriptExecutionDays": 0,
+      "note": "Structural omissions are observed. Position/length patterns, same-language bodies, duplicated solutions and solution/theory overlap require manual review. No source/runtimes/independent pedagogy verification is granted by this audit.",
+      "dayEvidence": [
+        {
+          "day": 1,
+          "id": "ai-coding-tools-claude-code",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 0,
+          "substantiveSolutionLines": 1,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        },
+        {
+          "day": 2,
+          "id": "ai-coding-tools-codex",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 1,
+          "substantiveSolutionLines": 4,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        },
+        {
+          "day": 3,
+          "id": "ai-coding-tools-antigravity",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 0,
+          "substantiveSolutionLines": 1,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        }
+      ]
+    },
+    {
+      "courseId": "ai-cartoon-shorts",
+      "learningStage": "beginner",
+      "model": "Imported course through loadCourseContent + courseMonthPlan",
+      "publishedDays": 3,
+      "catalogDays": 3,
+      "libraryLessons": 0,
+      "daysWithFewerThan4Sections": [],
+      "daysWithFewerThan3Questions": [],
+      "daysWithMissingLinkedHints": [],
+      "daysWithoutPractice": [],
+      "missingTranslations": [],
+      "equalBodyCandidates": [],
+      "daysWithPracticeSolutionInTheoryCandidates": [],
+      "copyingTaskCandidates": [],
+      "duplicatePracticeSolutionCandidates": [],
+      "correctPositionCounts": [
+        3,
+        3,
+        3
+      ],
+      "dominantCorrectPositionPercent": 33,
+      "longestCorrectOptionRuPercentIncludingTies": 44,
+      "writtenDays": 3,
+      "writtenDaysWithRubric": 0,
+      "javascriptExecutionDays": 0,
+      "note": "Structural omissions are observed. Position/length patterns, same-language bodies, duplicated solutions and solution/theory overlap require manual review. No source/runtimes/independent pedagogy verification is granted by this audit.",
+      "dayEvidence": [
+        {
+          "day": 1,
+          "id": "ai-cartoon-shorts-storyboard",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 0,
+          "substantiveSolutionLines": 1,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        },
+        {
+          "day": 2,
+          "id": "ai-cartoon-shorts-animation",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 0,
+          "substantiveSolutionLines": 1,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        },
+        {
+          "day": 3,
+          "id": "ai-cartoon-shorts-publish-review",
+          "sections": 4,
+          "questions": 3,
+          "missingLinkedHintIds": [],
+          "missingTranslations": [],
+          "equalBodyCandidates": [],
+          "practiceMissing": false,
+          "written": true,
+          "rubric": false,
+          "javascriptExecution": false,
+          "practiceSolutionInTheoryCandidate": false,
+          "matchingSolutionLines": 0,
+          "substantiveSolutionLines": 1,
+          "copyingTaskCandidate": false,
+          "sourceMissing": false
+        }
+      ]
+    },
+    {
       "courseId": "context-engineering",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 14,
       "catalogDays": 14,
@@ -19156,7 +18868,7 @@
     },
     {
       "courseId": "agent-harness",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 14,
       "catalogDays": 14,
@@ -19439,7 +19151,7 @@
     },
     {
       "courseId": "digital-marketing",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -20009,7 +19721,7 @@
     },
     {
       "courseId": "data-analytics",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -20579,7 +20291,7 @@
     },
     {
       "courseId": "business-foundations",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -21160,7 +20872,7 @@
     },
     {
       "courseId": "communication",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -21741,7 +21453,7 @@
     },
     {
       "courseId": "content-creation",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -22311,7 +22023,7 @@
     },
     {
       "courseId": "english-foundations",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 42,
       "catalogDays": 42,
@@ -23097,7 +22809,7 @@
     },
     {
       "courseId": "digital-literacy",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -23667,7 +23379,7 @@
     },
     {
       "courseId": "personal-productivity",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 22,
       "catalogDays": 22,
@@ -24093,7 +23805,7 @@
     },
     {
       "courseId": "management-foundations",
-      "tier": "starter",
+      "learningStage": "beginner",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -24663,7 +24375,7 @@
     },
     {
       "courseId": "javascript-pro",
-      "tier": "pro",
+      "learningStage": "advanced",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -25354,7 +25066,7 @@
     },
     {
       "courseId": "backend-pro",
-      "tier": "pro",
+      "learningStage": "advanced",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -25924,7 +25636,7 @@
     },
     {
       "courseId": "architecture-expert",
-      "tier": "expert",
+      "learningStage": "advanced",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -26495,7 +26207,7 @@
     },
     {
       "courseId": "ux-pro",
-      "tier": "pro",
+      "learningStage": "advanced",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,
@@ -27082,7 +26794,7 @@
     },
     {
       "courseId": "business-pro",
-      "tier": "pro",
+      "learningStage": "advanced",
       "model": "Imported course through loadCourseContent + courseMonthPlan",
       "publishedDays": 30,
       "catalogDays": 30,

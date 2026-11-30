@@ -223,22 +223,6 @@
   color: var(--text-muted);
   flex: none;
 }
-.catalog-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-.catalog-toolbar h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-}
-.catalog-toolbar h2 svg {
-  color: var(--primary);
-}
 .catalog-search {
   display: flex;
   align-items: center;
@@ -388,14 +372,6 @@
   .course-route .learning-route-steps {
     font-size: 12px;
     gap: 7px;
-  }
-  .catalog-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .catalog-toolbar h2 {
-    font-size: 17px;
   }
   .catalog-search {
     max-width: none;

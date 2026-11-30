@@ -84,7 +84,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('mobile', 'Mobile', ['mobile']),
   track('swift', 'Swift', ['swift']),
   track('kotlin', 'Kotlin', ['kotlin']),
-  track('ai-fundamentals', 'AI Fundamentals', ['ai-fundamentals']),
+  track('ai-fundamentals', 'AI Fundamentals', ['ai-fundamentals', 'ai-coding-tools', 'ai-cartoon-shorts']),
   track('context-engineering', 'Context Engineering', ['context-engineering']),
   track('agent-harness', 'Agent Harness', ['agent-harness']),
   track('ux', 'UX/UI Design', ['ux-design', 'ux-pro']),

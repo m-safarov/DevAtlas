@@ -8,9 +8,11 @@ import type { InterfaceLocale } from '@/lib/locale';
 import {
   SANDBOX_TEMPLATES,
   createGitHubStarterZip,
-  runJavaScriptLocally,
 } from '@/lib/sandbox/sandbox-templates';
+import { runJavaScriptLocally } from '@/lib/sandbox/browser-runner';
 import { useLearningStore } from '@/stores/learning-store';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { getSessionWithTimeout } from '@/lib/supabase/session';
 
 const SANDBOX_COPY: Record<
   InterfaceLocale,
@@ -29,6 +31,7 @@ const SANDBOX_COPY: Record<
     browserRunnerBadge: string;
     serverConnected: string;
     serverMissing: string;
+    signInRequired: string;
   }
 > = {
   tg: {
@@ -45,6 +48,7 @@ const SANDBOX_COPY: Record<
     outputLabel: 'Натиҷаи консоль',
     emptyOutput: 'Тугмаи «Иҷро (Run)»-ро пахш кунед, то натиҷа дар ин ҷо барояд.',
     browserRunnerBadge: 'JavaScript рост дар браузер кор мекунад',
+    signInRequired: 'Барои иҷрои код дар сервер ба ҳисоби худ ворид шавед.',
     serverConnected: 'Сервери иҷрои 11 забон пайваст аст',
     serverMissing:
       'Барои Python/C++/Java/Go дар `.env.local` калиди `CODE_RUNNER_API_URL` (Piston API)-ро пайваст кунед. JavaScript ҳозир дар браузер кор мекунад.',
@@ -63,6 +67,7 @@ const SANDBOX_COPY: Record<
     outputLabel: 'Вывод консоли',
     emptyOutput: 'Нажмите «Запустить (Run)», чтобы увидеть вывод программы.',
     browserRunnerBadge: 'JavaScript запускается прямо в браузере',
+    signInRequired: 'Войдите в аккаунт, чтобы запускать код на сервере.',
     serverConnected: 'Серверный раннер для 11 языков подключён',
     serverMissing:
       'Для Python/C++/Java/Go задайте `CODE_RUNNER_API_URL` (Piston API) на сервере. JavaScript уже работает локально в браузере.',
@@ -81,6 +86,7 @@ const SANDBOX_COPY: Record<
     outputLabel: 'Console Output',
     emptyOutput: 'Click Run Code to inspect stdout and stderr.',
     browserRunnerBadge: 'JavaScript executes natively in an isolated browser worker',
+    signInRequired: 'Sign in to run code on the server.',
     serverConnected: 'Remote 11-language runner connected',
     serverMissing:
       'Set `CODE_RUNNER_API_URL` (Piston-compatible execute endpoint) on the server for Python/C++/Java/Go. JavaScript runs locally right now.',
@@ -99,6 +105,7 @@ const SANDBOX_COPY: Record<
     outputLabel: 'Salida de consola',
     emptyOutput: 'Pulsa Ejecutar para ver el resultado.',
     browserRunnerBadge: 'JavaScript se ejecuta directo en el navegador',
+    signInRequired: 'Inicia sesión para ejecutar código en el servidor.',
     serverConnected: 'Runner remoto conectado para 11 lenguajes',
     serverMissing:
       'Configura `CODE_RUNNER_API_URL` (Piston API) para Python/C++/Java/Go. JavaScript ya funciona localmente.',
@@ -147,9 +154,16 @@ export function CodeSandboxScreen() {
         setStderr(local.stderr);
         return;
       }
+      const client = getSupabaseBrowserClient();
+      const session = client
+        ? (await getSessionWithTimeout(client).catch(() => null))?.data.session
+        : null;
       const res = await fetch('/api/code-runner', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
         body: JSON.stringify({ language, code, stdin }),
       });
       const data = (await res.json()) as { stdout?: string; stderr?: string; message?: string; error?: string };
@@ -159,7 +173,9 @@ export function CodeSandboxScreen() {
           setStdout(local.stdout);
           setStderr(local.stderr);
         } else {
-          setStderr(data.message || data.error || 'Execution failed');
+          setStderr(
+            res.status === 401 ? copy.signInRequired : data.message || data.error || 'Execution failed',
+          );
         }
         return;
       }

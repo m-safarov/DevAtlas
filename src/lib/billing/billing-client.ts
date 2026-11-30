@@ -28,7 +28,7 @@ async function accessToken(): Promise<string | null> {
  * fails with `authentication_required` before anything is sent.
  */
 export async function billingFetch<T>(
-  path: '/api/billing/status' | '/api/billing/checkout' | '/api/billing/portal',
+  path: '/api/billing/status' | '/api/billing/checkout' | '/api/billing/local-checkout' | '/api/billing/portal',
   options: { method?: 'GET' | 'POST'; body?: unknown; login?: boolean } = {},
 ): Promise<T> {
   const token = await accessToken();

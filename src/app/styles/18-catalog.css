@@ -1,90 +1,51 @@
-/* Learning catalog: category, specialization, course. */
-/* Broad learning catalog: category → specialization → course. */
-.catalog-categories {
-  margin: 30px 0 26px;
-}
-.catalog-section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 17px;
-}
-.catalog-section-heading h2 {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-}
+/* Compact direction links above the full course list. */
 .category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .category-card {
   --category-color: var(--cat-programming);
   --category-tint: var(--cat-programming-tint);
   display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 15px;
-  padding: 19px 16px 17px;
-  min-width: 0;
-  position: relative;
-  text-align: left;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 10px 5px 6px;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 15px;
-  cursor: pointer;
-  transition: none;
-  font: inherit;
 }
 .category-card:hover {
   border-color: color-mix(in srgb, var(--category-color) 55%, var(--border));
-  box-shadow: var(--shadow-2);
 }
-.category-card.is-active {
-  border-color: var(--category-color);
-  box-shadow: inset 0 0 0 1px var(--category-color);
-  background: color-mix(in srgb, var(--category-tint) 50%, var(--card));
+.category-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 .category-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 30px;
+  height: 30px;
   flex: none;
-  border-radius: 12px;
   background: var(--category-tint);
   color: var(--category-color);
 }
-.category-icon svg {
-  stroke-width: 1.7;
-}
 .category-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  display: grid;
 }
-.category-text strong {
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
+.category-text strong,
 .category-text small {
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.35;
+}
+.category-text strong {
+  font-weight: 650;
+}
+.category-text small {
   color: var(--text-muted);
-}
-.category-chevron {
-  position: absolute;
-  top: 21px;
-  right: 12px;
-  color: var(--border-strong);
-}
-.category-card.is-active .category-chevron {
-  color: var(--category-color);
 }
 [data-category='ai'] {
   --category-color: var(--cat-ai);
@@ -125,17 +86,6 @@
 [data-category='lifestyle'] {
   --category-color: var(--cat-lifestyle);
   --category-tint: var(--cat-lifestyle-tint);
-}
-.catalog-toolbar > div {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.catalog-result-count {
-  font-size: 12px;
-  color: var(--text-muted);
-  border-left: 1px solid var(--border);
-  padding-left: 14px;
 }
 .catalog-groups {
   display: flex;
@@ -196,15 +146,6 @@
   max-width: 450px;
   line-height: 1.7;
   font-size: 13px;
-}
-[data-theme='dark'] .category-card {
-  --category-tint: #19213c;
-}
-[data-theme='dark'] .category-card:not(.is-active) {
-  background: var(--card);
-}
-[data-theme='dark'] .category-card.is-active {
-  background: color-mix(in srgb, var(--category-color) 14%, var(--card));
 }
 [data-theme='dark'] .category-icon,
 [data-theme='dark'] .group-category-icon {

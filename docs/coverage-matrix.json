@@ -3,8 +3,8 @@
   "summary": {
     "tracks": 38,
     "stages": 76,
-    "courses": 43,
-    "publishedDays": 1262,
+    "courses": 45,
+    "publishedDays": 1268,
     "statuses": {
       "Missing": 34,
       "Planned": 0,
@@ -841,9 +841,11 @@
       "stage": "beginner",
       "status": "Published",
       "courseIds": [
-        "ai-fundamentals"
+        "ai-fundamentals",
+        "ai-coding-tools",
+        "ai-cartoon-shorts"
       ],
-      "publishedDays": 14,
+      "publishedDays": 20,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",

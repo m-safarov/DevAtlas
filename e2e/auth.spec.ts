@@ -98,7 +98,7 @@ async function signOut(page:Page) {
 async function firstName(page:Page,name:string) {
   const entry = new URL(page.url()).pathname;
   await expect(page.getByRole('heading',{name:'Как вас называть?'})).toBeVisible();await page.getByLabel('Ваше имя',{exact:true}).fill(name);await page.getByRole('button',{name:'Начать обучение',exact:true}).click();await expect(page.locator('.header-tools .avatar')).toHaveAttribute('aria-label',name);
-  if (entry === '/home') await expect(page.getByRole('heading',{name:'Навыки начинаются с практики.'})).toBeVisible();
+  if (entry === '/home') await expect(page.getByRole('heading',{name:'Все курсы'})).toBeVisible();
   if (entry === '/settings') await expect(page.getByRole('heading',{name:'Настройки',exact:true})).toBeVisible();
   await page.goto('/courses/category/programming');await page.getByRole('button',{name:'Выбрать React',exact:true}).click();
 }
@@ -266,6 +266,6 @@ test('photo upload, phone QR and authenticator enrollment/challenge work (mock b
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('TEST-ONLY-SECRET');
   await page.screenshot({path: info.outputPath('account-settings.png'),fullPage:true});
   await signOut(page);await login(page);
-  await expect(page.getByRole('heading',{name:'Подтвердите вход'})).toBeVisible();await expect(page.getByRole('heading',{name:'Навыки начинаются с практики.'})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Подтвердите вход'})).toBeVisible();await expect(page.getByRole('heading',{name:'Все курсы'})).toHaveCount(0);
   await page.getByLabel('Код authenticator',{exact:true}).fill('123456');await page.getByRole('button',{name:'Подтвердить',exact:true}).click();await expect(page.getByRole('heading',{name:'Настройки',exact:true})).toBeVisible();
 });

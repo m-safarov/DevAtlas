@@ -101,6 +101,18 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Fundamentos de gestión',
   ),
   'ai-fundamentals': text('Основы ИИ', 'AI Fundamentals', 'Асосҳои AI', 'Fundamentos de IA'),
+  'ai-coding-tools': text(
+    'ИИ-инструменты для кода',
+    'AI Coding Tools',
+    'Абзорҳои AI барои барномасозӣ',
+    'Herramientas de IA para programar',
+  ),
+  'ai-cartoon-shorts': text(
+    'Короткие ИИ-мультфильмы',
+    'AI Cartoon Shorts',
+    'Мултфилмҳои кӯтоҳ бо AI',
+    'Cortos animados con IA',
+  ),
   'context-engineering': text(
     'Инженерия контекста',
     'Context Engineering',

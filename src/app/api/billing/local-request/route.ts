@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { authenticatedUser } from '@/lib/account/require-user';
+import { allowProviderCall } from '@/lib/billing/billing-server';
+import { communityResponse } from '@/lib/billing/community-server';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { notifyTelegramAdmin } from '@/lib/integrations/telegram-notify';
@@ -12,8 +15,12 @@ const LocalPaySchema = z.object({
   referenceCode: z.string().trim().min(3).max(80),
 });
 
+function localPayAccount() {
+  return process.env.NEXT_PUBLIC_LOCAL_PAY_ACCOUNT?.trim() || '';
+}
+
 export async function GET() {
-  const account = process.env.NEXT_PUBLIC_LOCAL_PAY_ACCOUNT?.trim() || '';
+  const account = localPayAccount();
   const holder = process.env.NEXT_PUBLIC_LOCAL_PAY_HOLDER?.trim() || '';
   const telegramSupport = process.env.NEXT_PUBLIC_LOCAL_PAY_TELEGRAM?.trim() || '';
   return NextResponse.json({
@@ -26,66 +33,49 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const user = await authenticatedUser(request);
+  if (!user || user.is_anonymous) {
+    return communityResponse({ error: 'authentication_required' }, 401);
+  }
+  if (!localPayAccount()) return communityResponse({ error: 'billing_not_configured' }, 503);
+  const admin = getSupabaseAdminClient();
+  if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
+
   let raw: unknown;
   try {
     raw = await readBoundedJson(request, 16_384);
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : 400;
-    return NextResponse.json({ error: 'invalid_json' }, { status });
+    return communityResponse({ error: 'invalid_json' }, status);
   }
 
   const parsed = LocalPaySchema.safeParse(raw);
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'validation_failed' }, { status: 400 });
-  }
+  if (!parsed.success) return communityResponse({ error: 'validation_failed' }, 400);
+  if (!allowProviderCall(user.id)) return communityResponse({ error: 'too_many_requests' }, 429);
 
-  const data = parsed.data;
-  const admin = getSupabaseAdminClient();
-  let userId: string | null = null;
-
-  const authHeader = request.headers.get('authorization');
-  if (admin && authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.slice(7).trim();
-    if (token) {
-      const { data: userData } = await admin.auth.getUser(token).catch(() => ({ data: { user: null } }));
-      userId = userData.user?.id ?? null;
-    }
-  }
-
-  let savedToDatabase = false;
-  if (admin) {
-    const { error } = await admin.from('devatlas_local_payment_requests').insert({
-      user_id: userId,
-      plan: data.plan,
-      provider: data.provider,
-      sender_name: data.senderName,
-      contact: data.contact,
-      reference_code: data.referenceCode,
+  const receipt = parsed.data;
+  const { data, error } = await admin
+    .from('devatlas_local_payment_requests')
+    .insert({
+      user_id: user.id,
+      plan: receipt.plan,
+      provider: receipt.provider,
+      sender_name: receipt.senderName,
+      contact: receipt.contact,
+      reference_code: receipt.referenceCode,
       status: 'pending',
-    });
-    savedToDatabase = !error;
+    })
+    .select('id')
+    .single();
+  if (error || typeof data?.id !== 'string') {
+    return communityResponse({ error: 'service_unavailable' }, 503);
   }
 
   const telegramNotified = await notifyTelegramAdmin(
-    `💳 DevAtlas Local Payment Request (PENDING)\n` +
-      `Plan: ${data.plan.toUpperCase()}\n` +
-      `Provider: ${data.provider}\n` +
-      `Name: ${data.senderName}\n` +
-      `Contact: ${data.contact}\n` +
-      `Receipt/Ref: ${data.referenceCode}\n` +
-      `User ID: ${userId ?? 'guest'}\n` +
-      `Note: Verify receipt manually before granting membership in /admin.`,
+    `DevAtlas local payment receipt ${data.id} is pending. Verify the receipt before granting membership.`,
   );
-
-  // Never auto-grant paid tier from client submission.
-  return NextResponse.json(
-    {
-      ok: true,
-      status: 'pending',
-      savedToDatabase,
-      telegramNotified,
-      persisted: savedToDatabase || telegramNotified,
-    },
-    { status: 202 },
+  return communityResponse(
+    { ok: true, status: 'pending', savedToDatabase: true, telegramNotified, persisted: true },
+    202,
   );
 }

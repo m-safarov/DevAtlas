@@ -17,13 +17,13 @@ const reply = (data: unknown, status = 200) =>
 
 class BodyTooLarge extends Error {}
 
-async function readRawBody(request: Request): Promise<string> {
+async function readRawBody(request: Request): Promise<Uint8Array> {
   const length = request.headers.get('content-length');
   if (length && /^\d+$/.test(length) && Number(length) > MAX_BODY_BYTES) {
     await request.body?.cancel().catch(() => undefined);
     throw new BodyTooLarge();
   }
-  if (!request.body) return '';
+  if (!request.body) return new Uint8Array();
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -47,14 +47,14 @@ async function readRawBody(request: Request): Promise<string> {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder('utf-8').decode(bytes);
+  return bytes;
 }
 
 export async function handleDodoWebhook(request: Request): Promise<Response> {
   const config = getDodoConfig();
   if (!config) return reply({ error: 'billing_not_configured' }, 503);
 
-  let body: string;
+  let body: Uint8Array;
   try {
     body = await readRawBody(request);
   } catch (error) {
@@ -71,7 +71,7 @@ export async function handleDodoWebhook(request: Request): Promise<Response> {
 
   let event: unknown;
   try {
-    event = JSON.parse(body);
+    event = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body));
   } catch {
     return reply({ error: 'invalid_request' }, 400);
   }

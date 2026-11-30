@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Compass, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
   PROGRAMMING_SUBTRACKS,
@@ -14,7 +14,7 @@ import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catal
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
-import type { InterfaceLocale } from '@/lib/locale';
+import { INTERFACE_LOCALES, type InterfaceLocale } from '@/lib/locale';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CatalogCategoryGrid } from './catalog-filters';
@@ -27,22 +27,34 @@ import { BROWSE_COPY, CATALOG_UI, courseCountLabel } from './course-catalog-copy
 // JavaScript month 2 is reached through the month tabs on the JS1 card.
 export const CATALOG_COURSES = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
 
-/** Search looks through names, descriptions and direction labels. */
+function normalizeSearch(value: string) {
+  return value.normalize('NFKC').toLowerCase().replaceAll('ё', 'е');
+}
+
+/** Search matches course names, descriptions and directions in any available language. */
 export function matchesSearch(
   course: CourseCatalogEntry,
   query: string,
   language: InterfaceLocale,
 ) {
+  const locales = language === 'es' ? [...INTERFACE_LOCALES, language] : INTERFACE_LOCALES;
   const searchable = [
+    course.id,
     course.name,
-    courseDisplayName(course.id, language),
     course.ru,
     course.en,
-    courseDescription(course.id, language),
-    categoryLabel(course.category, language),
-    course.subtrack ? subtrackLabel(course.subtrack, language) : '',
+    ...locales.flatMap((locale) => [
+      courseDisplayName(course.id, locale),
+      courseDescription(course.id, locale),
+      categoryLabel(course.category, locale),
+      course.subtrack ? subtrackLabel(course.subtrack, locale) : '',
+    ]),
   ];
-  return searchable.join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+  const text = normalizeSearch(searchable.join(' '));
+  return normalizeSearch(query)
+    .trim()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
 }
 
 type CourseGroup = {
@@ -164,32 +176,17 @@ export function CourseCatalog({ statuses }: { statuses: readonly CourseStatus[] 
     : CATALOG_COURSES;
 
   return (
-    <section className="course-catalog flex flex-col gap-7 sm:gap-9">
-      <div className="course-intro !mb-0">
-        <span className="eyebrow">
-          <Compass size={16} />
-          {labels.eyebrow}
-        </span>
-        <h1>{labels.title}</h1>
+    <section className="course-catalog flex flex-col gap-6 sm:gap-7" aria-labelledby="all-courses">
+      <header className="course-intro !mb-0">
+        <h1 id="all-courses" className="!mt-0">
+          {labels.title}
+        </h1>
         <p>{labels.intro}</p>
-      </div>
-      <CatalogOverview />
-      <MyCourses />
+      </header>
 
-      <div className="catalog-toolbar !mb-0 pt-2">
-        <div>
-          <h2>
-            <BookOpen size={19} />
-            {browse.browse}
-          </h2>
-          {searching && (
-            <span className="catalog-result-count" aria-live="polite">
-              {courseCountLabel(found.length, language)}
-            </span>
-          )}
-        </div>
-        <label className="catalog-search">
-          <Search size={17} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <label className="catalog-search w-full !max-w-sm">
+          <Search size={17} aria-hidden="true" />
           <input
             aria-label={browse.searchLabel}
             placeholder={browse.search}
@@ -197,18 +194,27 @@ export function CourseCatalog({ statuses }: { statuses: readonly CourseStatus[] 
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
+        <span className="text-sm text-muted-foreground" aria-live="polite">
+          {courseCountLabel(found.length, language)}
+        </span>
       </div>
 
       {!searching && <CatalogCategoryGrid courses={CATALOG_COURSES} />}
       <CourseGroupList courses={found} statuses={statuses} />
       {found.length === 0 && (
         <div role="status" className="catalog-empty">
-          <Search size={25} />
+          <Search size={25} aria-hidden="true" />
           <p>{browse.noResults}</p>
-          <button className="button subtle" onClick={() => setQuery('')}>
+          <button type="button" className="button subtle" onClick={() => setQuery('')}>
             {browse.reset}
           </button>
         </div>
+      )}
+      {!searching && (
+        <>
+          <MyCourses />
+          <CatalogOverview />
+        </>
       )}
     </section>
   );

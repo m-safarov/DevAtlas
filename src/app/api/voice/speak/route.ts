@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { featurePlanAccess } from '@/lib/practice/plan-access';
+import { reserveVoiceBudget } from '@/lib/tutor/quota';
+import { getModerationStatus } from '@/lib/tutor/strikes';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 
 export const runtime = 'nodejs';
@@ -14,9 +16,6 @@ const BodySchema = z.object({
   text: z.string().trim().min(1).max(700),
   language: z.enum(['tg', 'ru', 'en', 'es']).default('tg'),
 });
-
-// Cheap per-user throttle so rapid taps cannot flood TTS quota.
-const lastSpokenAt = new Map<string, number>();
 
 function cleanSpeechText(raw: string): string {
   return raw
@@ -88,6 +87,7 @@ async function prepareTajikForTts(text: string, apiKey: string): Promise<string>
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        redirect: 'error',
         signal: AbortSignal.timeout(8_000),
         cache: 'no-store',
         body: JSON.stringify({
@@ -107,7 +107,7 @@ async function prepareTajikForTts(text: string, apiKey: string): Promise<string>
       },
     );
     if (!res.ok) return tajikCyrillicToPersianFallback(text);
-    const data = (await res.json()) as {
+    const data = (await readBoundedJson(res, 64_000)) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     const converted = data.candidates?.[0]?.content?.parts
@@ -197,24 +197,31 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const rateKey = access.userId ?? 'local';
-  const now = Date.now();
-  if (!access.isPrivileged && now - (lastSpokenAt.get(rateKey) ?? 0) < 1200) {
-    return Response.json(
-      { error: 'rate_limited' },
-      { status: 429, headers: { 'Cache-Control': 'private, no-store' } },
-    );
-  }
-  lastSpokenAt.set(rateKey, now);
-  if (lastSpokenAt.size > 2000) {
-    for (const [k, ts] of lastSpokenAt) if (now - ts > 60_000) lastSpokenAt.delete(k);
-  }
-
   const cleaned = cleanSpeechText(parsed.data.text);
   if (!cleaned) {
     return Response.json(
       { error: 'invalid_request' },
       { status: 400, headers: { 'Cache-Control': 'private, no-store' } },
+    );
+  }
+
+  if (!access.userId) {
+    return Response.json(
+      { error: 'authentication_required' },
+      { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
+    );
+  }
+  if (!access.isPrivileged && (await getModerationStatus(access.userId)).blocked) {
+    return Response.json(
+      { error: 'tutor_blocked' },
+      { status: 403, headers: { 'Cache-Control': 'private, no-store' } },
+    );
+  }
+  const budget = await reserveVoiceBudget(access.userId);
+  if (!budget.allowed) {
+    return Response.json(
+      { error: budget.error },
+      { status: budget.status, headers: { 'Cache-Control': 'private, no-store' } },
     );
   }
 
@@ -228,6 +235,7 @@ export async function POST(req: NextRequest) {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        redirect: 'error',
         signal: AbortSignal.timeout(22_000),
         cache: 'no-store',
         body: JSON.stringify({
@@ -249,13 +257,13 @@ export async function POST(req: NextRequest) {
         { status: 502, headers: { 'Cache-Control': 'private, no-store' } },
       );
     }
-    const payload = (await ttsRes.json()) as {
+    const payload = (await readBoundedJson(ttsRes, 8_000_000)) as {
       candidates?: {
         content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] };
       }[];
     };
     const inline = payload.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-    if (!inline?.data) {
+    if (typeof inline?.data !== 'string' || !inline.data || typeof inline.mimeType !== 'string') {
       return Response.json(
         { error: 'voice_unavailable' },
         { status: 502, headers: { 'Cache-Control': 'private, no-store' } },
@@ -263,12 +271,23 @@ export async function POST(req: NextRequest) {
     }
 
     const rawBytes = Buffer.from(inline.data, 'base64');
-    const mime = (inline.mimeType ?? '').toLowerCase();
-    const rateMatch = mime.match(/rate=(\d+)/);
-    const sampleRate = rateMatch ? Number(rateMatch[1]) || SAMPLE_RATE : SAMPLE_RATE;
-    const isPcm = mime.includes('pcm') || mime.includes('l16');
+    const mime = inline.mimeType.toLowerCase();
+    const mediaType = mime.split(';', 1)[0].trim();
+    const isPcm = ['audio/pcm', 'audio/l16'].includes(mediaType);
+    const sampleRate = Number(mime.match(/rate=(\d+)/)?.[1] ?? SAMPLE_RATE);
+    if (
+      !rawBytes.length ||
+      (isPcm
+        ? rawBytes.length % 2 !== 0 || sampleRate < 8_000 || sampleRate > 96_000
+        : !['audio/wav', 'audio/mpeg', 'audio/ogg', 'audio/webm', 'audio/mp4', 'audio/flac'].includes(mediaType))
+    ) {
+      return Response.json(
+        { error: 'voice_unavailable' },
+        { status: 502, headers: { 'Cache-Control': 'private, no-store' } },
+      );
+    }
     const audioBuffer = isPcm ? pcm16ToWav(rawBytes, sampleRate) : rawBytes;
-    const contentType = isPcm ? 'audio/wav' : inline.mimeType || 'audio/wav';
+    const contentType = isPcm ? 'audio/wav' : mediaType;
 
     return new Response(new Uint8Array(audioBuffer), {
       status: 200,
