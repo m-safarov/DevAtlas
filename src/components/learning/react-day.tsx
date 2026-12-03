@@ -1,4 +1,6 @@
 'use client';
+import { FinalLink } from '@/components/projects/final-link';
+import { REACT_TITLE } from '@/lib/projects/react-title';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ListChecks, LockKeyhole, Sparkles } from 'lucide-react';
@@ -388,6 +390,7 @@ export function ReactDay({
           </>
         ) : null}
       </div>
+      {(day === 30 || (month === 2 && day === 15)) && <FinalLink courseId="react" title={REACT_TITLE} />}
       <div className="stats-grid">
         <div className="stat">
           <BookOpen size={19} aria-hidden="true" />

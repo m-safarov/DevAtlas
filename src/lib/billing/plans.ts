@@ -38,7 +38,12 @@ export type PlanFeature =
   | 'privateCommunity'
   | 'jobPrep'
   | 'careerStudio'
-  | 'voiceAssistant';
+  | 'voiceAssistant'
+  | 'helpdeskWorkspace'
+  | 'helpdeskOperations'
+  | 'helpdeskDossier'
+  | 'inventoryLab'
+  | 'productAnalyticsLab';
 
 /**
  * The first plan that includes a feature. Pro includes Start, and Ultra includes
@@ -58,12 +63,17 @@ export const FEATURE_PLAN: Record<PlanFeature, PlanId> = {
   certificate: 'pro',
   portfolioCv: 'pro',
   aiTutor: 'pro',
+  helpdeskWorkspace: 'pro',
+  inventoryLab: 'pro',
   mentor: 'ultra',
   projectReview: 'ultra',
   privateCommunity: 'start',
   jobPrep: 'ultra',
   careerStudio: 'ultra',
   voiceAssistant: 'ultra',
+  helpdeskOperations: 'ultra',
+  helpdeskDossier: 'ultra',
+  productAnalyticsLab: 'ultra',
 };
 
 const RANK: Record<PlanId, number> = { start: 0, pro: 1, ultra: 2 };

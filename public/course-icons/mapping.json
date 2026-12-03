@@ -394,6 +394,31 @@
       "license": "ISC",
       "icon": "ChartNoAxesGantt",
       "url": "https://lucide.dev/icons/"
-    }
+    },
+    "telegram-bots": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Send" },
+    "architecture-foundations": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Blocks" },
+    "qa-testing": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "CheckCircle" },
+    "devops-docker": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Container" },
+    "supabase-saas": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "DatabaseZap" },
+    "cybersecurity": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "ShieldCheck" },
+    "ai-business-automation": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Workflow" },
+    "python-data-science": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BarChart3" },
+    "figma-ui-design": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Palette" },
+    "smm-targeting": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TrendingUp" },
+    "video-editing": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Film" },
+    "excel-sheets-ai": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Table" },
+    "freelance-career": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BriefcaseBusiness" },
+    "ecommerce-marketplaces": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "ShoppingBag" },
+    "personal-finance": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Wallet" },
+    "office-productivity": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "FileText" },
+    "english-for-it": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Globe" },
+    "ielts-prep": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "GraduationCap" },
+    "russian-business": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BookOpen" },
+    "kids-game-dev": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Gamepad2" },
+    "react-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Atom" },
+    "nextjs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Triangle" },
+    "python-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Code2" },
+    "nodejs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cpu" },
+    "sql-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Database" }
   }
 }

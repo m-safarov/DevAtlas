@@ -208,7 +208,7 @@ test('profile load and save failures allow retry without losing the entered name
   expect(backend.profiles.get(ids.a)?.display_name).toBe('Рустам');
   await save.click();
   await expect(page.getByText('Профиль сохранён.',{exact:true})).toBeVisible();
-  await page.locator('main').getByRole('link',{name:'Личный профиль',exact:true}).click();
+  await page.locator('main').getByRole('link',{name:'Назад',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Рустам Ахмедов',exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading',{name:'Рустам Ахмедов',exact:true})).toBeVisible();

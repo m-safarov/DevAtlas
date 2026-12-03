@@ -24,6 +24,7 @@ import {
   Swords,
   Flame,
   GraduationCap,
+  Layers,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
@@ -39,8 +40,8 @@ import { studyHome, workspaceCourse, workspaceReactMonth } from '@/lib/workspace
 // "Мой день" holds the lesson and its practice, "Повторение" holds revision and weak topics.
 // Tests and interviews are not a separate section: each day opens its own strict attempt.
 const items = [
-  { key: 'plan', href: '/plan', icon: Route },
   { key: 'home', href: '/home', icon: CalendarCheck },
+  { key: 'plan', href: '/plan', icon: Route },
   { key: 'revision', href: '/revision', icon: RotateCcw },
   { key: 'answers', href: '/answers', icon: BookOpenCheck },
   { key: 'progress', href: '/progress', icon: BarChart3 },
@@ -53,6 +54,7 @@ const extraGroups = [
     links: [
       { key: 'workshops', href: '/workshops', icon: Flame },
       { key: 'sandbox', href: '/sandbox', icon: Terminal },
+      { key: 'visualizers', href: '/visualizers', icon: Layers },
       { key: 'arena', href: '/arena', icon: Swords },
     ],
   },
@@ -146,13 +148,14 @@ const NAV_LABELS = {
 };
 const EXTRA_NAV = {
   ru: {
-    tools: 'Учебные инструменты',
+    tools: 'Практика и инструменты',
     career: 'Карьера',
     platform: 'Платформа',
     plans: 'Тарифы',
     community: 'Сообщество',
     workshops: 'Воркшопы',
     sandbox: 'Code Sandbox',
+    visualizers: 'Визуализаторы',
     arena: 'Арена 1v1',
     programs: 'Буткемпы и B2B',
     certificates: 'Сертификаты',
@@ -161,13 +164,14 @@ const EXTRA_NAV = {
     careerTest: 'Тест профессии',
   },
   en: {
-    tools: 'Learning tools',
+    tools: 'Practice & tools',
     career: 'Career',
     platform: 'Platform',
     plans: 'Plans',
     community: 'Community',
     workshops: 'Workshops',
     sandbox: 'Code Sandbox',
+    visualizers: 'Visualizers',
     arena: 'Arena 1v1',
     programs: 'Bootcamps & B2B',
     certificates: 'Certificates',
@@ -176,13 +180,14 @@ const EXTRA_NAV = {
     careerTest: 'Career Finder',
   },
   tg: {
-    tools: 'Абзорҳои омӯзиш',
+    tools: 'Машқ ва абзорҳо',
     career: 'Касб',
     platform: 'Платформа',
     plans: 'Тарифҳо',
     community: 'Ҷомеа',
     workshops: 'Воркшопҳо',
     sandbox: 'Code Sandbox',
+    visualizers: 'Визуализаторҳо',
     arena: 'Арена 1v1',
     programs: 'Марафонҳо & B2B',
     certificates: 'Сертификатҳо',
@@ -191,13 +196,14 @@ const EXTRA_NAV = {
     careerTest: 'Тести касб',
   },
   es: {
-    tools: 'Herramientas de aprendizaje',
+    tools: 'Práctica y herramientas',
     career: 'Carrera',
     platform: 'Plataforma',
     plans: 'Planes',
     community: 'Comunidad',
     workshops: 'Talleres',
     sandbox: 'Code Sandbox',
+    visualizers: 'Visualizadores',
     arena: 'Arena 1v1',
     programs: 'Bootcamps y B2B',
     certificates: 'Certificados',

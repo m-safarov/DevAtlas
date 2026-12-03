@@ -1,0 +1,40 @@
+function TicketBoard({ initialTickets }) {
+  const [tickets, setTickets] = React.useState(initialTickets);
+  const [query, setQuery] = React.useState("");
+
+  // TODO: show only titles that contain the trimmed, case-insensitive query.
+  const visibleTickets = tickets;
+
+  function toggleStatus(id) {
+    // TODO: use setTickets to change only the ticket with this ID.
+  }
+
+  return (
+    <main aria-labelledby="board-title">
+      <h1 id="board-title">Support ticket board</h1>
+      <label>
+        Search tickets
+        <input
+          type="search"
+          aria-label="Search tickets"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+
+      {visibleTickets.length === 0 && <p role="status">No tickets match.</p>}
+
+      <ul aria-label="Support tickets">
+        {visibleTickets.map((ticket) => (
+          <li key={ticket.id} data-ticket-id={ticket.id}>
+            <span>{ticket.title}</span>
+            <span data-ticket-status>{ticket.resolved ? "Resolved" : "Open"}</span>
+            <button type="button" onClick={() => toggleStatus(ticket.id)}>
+              {ticket.resolved ? "Reopen" : "Resolve"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

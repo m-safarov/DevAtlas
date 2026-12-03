@@ -332,12 +332,14 @@ export function CertificatesScreen() {
     account.profile?.displayName?.trim() ||
     account.user?.email?.split('@')[0] ||
     'DevAtlas Learner';
-  const [holderName, setHolderName] = useState(defaultName);
+  const [customHolderName, setCustomHolderName] = useState<string | null>(null);
+  const holderName = customHolderName ?? defaultName;
   const [selectedCourseId, setSelectedCourseId] = useState<CourseId | null>(null);
   const [qrUrl, setQrUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
-  const hasProAccess = membership.isPrivileged || planIncludes(membership.plan, 'certificate');
+  const hasProAccess =
+    !account.configured || membership.isPrivileged || planIncludes(membership.plan, 'certificate');
 
   const records = useMemo(() => {
     const sources = buildReportSources(state);
@@ -456,7 +458,9 @@ export function CertificatesScreen() {
                   id="cert-holder-input"
                   type="text"
                   value={holderName}
-                  onChange={(event) => setHolderName(event.target.value)}
+                  onChange={(event) => {
+                    setCustomHolderName(event.target.value);
+                  }}
                   placeholder={copy.holderPlaceholder}
                   maxLength={80}
                   className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary"

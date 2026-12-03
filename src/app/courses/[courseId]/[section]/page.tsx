@@ -2,7 +2,13 @@ import { PageTransition } from '@/components/layout/page-transition';
 import { courseAccessTier } from '@/lib/courses/access';
 import { notFound } from 'next/navigation';
 import { isCourseId } from '@/lib/courses/ids';
+import { AppliedCase, AppliedCaseLink } from '@/components/labs/applied-case';
+import { APPLIED_CASES } from '@/content/labs/applied-cases';
+import { LabCards } from '@/components/labs/lab-cards';
+import { LAB_LISTINGS } from '@/lib/labs/listings';
 import { CourseWorkspace } from '@/components/courses/course-workspace';
+import { preparationLinks, projectFor } from '@/lib/projects/final-registry';
+import { FinalLink } from '@/components/projects/final-link';
 import { loadCourseContent } from '@/lib/courses/content';
 import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { coursePublishedDays } from '@/content/courses/catalog';
@@ -76,6 +82,10 @@ export default async function CoursePage({
   if (section === 'weak-topics') redirect(`/courses/${courseId}/revision`);
   const publicCourse = courseAccessTier(courseId) === 'starter';
   const content = publicCourse ? await loadCourseContent(courseId).catch(() => undefined) : undefined;
+  const exercise = APPLIED_CASES[courseId];
+  const final = publicCourse && (section === 'plan' || section === 'home') ? projectFor(courseId) : null;
+  const relatedLabs = LAB_LISTINGS.filter((lab) => lab.relatedCourses.includes(courseId));
+  const showExtras = publicCourse && (section === 'plan' || (section === 'home' && (day === undefined || day === 1)));
   return (
     <PageTransition>
       <CourseWorkspace
@@ -84,6 +94,15 @@ export default async function CoursePage({
         section={section}
         day={day}
         initialWorkspace={content ? courseWorkspaceDelivery(content, section, day) : undefined}
+        finalLink={final ? <FinalLink courseId={courseId} title={final.title} preparation={preparationLinks(courseId)} /> : undefined}
+        practiceExtras={showExtras && (exercise || relatedLabs.length > 0) ? (
+          <>
+            {exercise && (section === 'plan'
+              ? <AppliedCaseLink courseId={courseId} />
+              : <AppliedCase key={courseId} courseId={courseId} exercise={exercise} />)}
+            {relatedLabs.length > 0 && <LabCards labs={relatedLabs} />}
+          </>
+        ) : undefined}
       />
     </PageTransition>
   );

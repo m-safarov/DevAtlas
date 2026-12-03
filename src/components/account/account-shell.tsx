@@ -18,6 +18,7 @@ import { Brand } from '@/components/layout/brand';
 import { PageTransition } from '@/components/layout/page-transition';
 import { LoadingState } from '@/components/learning/loading-state';
 import { GrowthBootstrap } from '@/components/providers/growth-bootstrap';
+import { HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 
 function AccountGateLoading() {
   const language = useLearningStore((state) => state.language);
@@ -125,11 +126,15 @@ export function AccountShell({
   if (
     !account.user &&
     !account.guest &&
-    (pathname === '/arena' ||
+    (pathname === HELPDESK_PATH ||
+      pathname.startsWith('/labs/') ||
+      /^\/courses\/[^/]+\/project$/.test(pathname) ||
+      pathname === '/arena' ||
       pathname === '/workshops' ||
       pathname.startsWith('/workshops/') ||
       pathname === '/programs' ||
-      pathname === '/sandbox')
+      pathname === '/sandbox' ||
+      pathname === '/visualizers')
   ) {
     return (
       <div className="min-h-[100dvh] bg-background px-4 py-8 text-foreground sm:px-8">

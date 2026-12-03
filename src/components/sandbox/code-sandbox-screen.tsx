@@ -10,6 +10,14 @@ import {
   createGitHubStarterZip,
 } from '@/lib/sandbox/sandbox-templates';
 import { runJavaScriptLocally } from '@/lib/sandbox/browser-runner';
+import {
+  checkPythonLocally,
+  HTML_SANDBOX_STARTER,
+  runSqlLocally,
+  runTypeScriptLocally,
+  SQL_SANDBOX_STARTER,
+} from '@/lib/sandbox/local-runners';
+import { safeHtmlPreview } from '@/lib/grading/html-grader';
 import { useLearningStore } from '@/stores/learning-store';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getSessionWithTimeout } from '@/lib/supabase/session';
@@ -112,21 +120,28 @@ const SANDBOX_COPY: Record<
   },
 };
 
+type ExtendedSandboxMode = SandboxLanguage | 'html-live' | 'sqlite-wasm';
+
 export function CodeSandboxScreen() {
   const locale = useLearningStore((s) => s.language);
   const copy = SANDBOX_COPY[locale];
 
-  const [language, setLanguage] = useState<SandboxLanguage>('javascript');
+  const [language, setLanguage] = useState<ExtendedSandboxMode>('javascript');
   const [code, setCode] = useState(SANDBOX_TEMPLATES[0].starter);
   const [stdin, setStdin] = useState('');
   const [projectName, setProjectName] = useState('devatlas-starter');
   const [stdout, setStdout] = useState('');
   const [stderr, setStderr] = useState('');
+  const [liveHtml, setLiveHtml] = useState(HTML_SANDBOX_STARTER);
   const [running, setRunning] = useState(false);
   const [serverConfigured, setServerConfigured] = useState<boolean | null>(null);
 
   const activeTemplate =
-    SANDBOX_TEMPLATES.find((item) => item.id === language) ?? SANDBOX_TEMPLATES[0];
+    language === 'html-live'
+      ? { id: 'javascript' as SandboxLanguage, label: 'HTML / CSS / JS', filename: 'index.html', starter: HTML_SANDBOX_STARTER }
+      : language === 'sqlite-wasm'
+        ? { id: 'javascript' as SandboxLanguage, label: 'SQL (SQLite WASM)', filename: 'query.sql', starter: SQL_SANDBOX_STARTER }
+        : (SANDBOX_TEMPLATES.find((item) => item.id === language) ?? SANDBOX_TEMPLATES[0]);
 
   useEffect(() => {
     fetch('/api/code-runner')
@@ -135,21 +150,57 @@ export function CodeSandboxScreen() {
       .catch(() => setServerConfigured(false));
   }, []);
 
-  function switchLanguage(next: SandboxLanguage) {
-    const template = SANDBOX_TEMPLATES.find((item) => item.id === next) ?? SANDBOX_TEMPLATES[0];
+  function switchLanguage(next: ExtendedSandboxMode) {
     setLanguage(next);
-    setCode(template.starter);
+    if (next === 'html-live') {
+      setCode(HTML_SANDBOX_STARTER);
+      setLiveHtml(HTML_SANDBOX_STARTER);
+    } else if (next === 'sqlite-wasm') {
+      setCode(SQL_SANDBOX_STARTER);
+    } else {
+      const template = SANDBOX_TEMPLATES.find((item) => item.id === next) ?? SANDBOX_TEMPLATES[0];
+      setCode(template.starter);
+    }
     setStdout('');
     setStderr('');
   }
+
+  const isLocalNative =
+    language === 'javascript' ||
+    language === 'typescript' ||
+    language === 'html-live' ||
+    language === 'sqlite-wasm';
 
   async function handleRun() {
     setRunning(true);
     setStdout('');
     setStderr('');
     try {
+      if (language === 'html-live') {
+        setLiveHtml(code);
+        setStdout('HTML/CSS preview updated.');
+        return;
+      }
+      if (language === 'sqlite-wasm') {
+        const localSql = await runSqlLocally(code);
+        setStdout(localSql.stdout);
+        setStderr(localSql.stderr);
+        return;
+      }
       if (language === 'javascript' && !serverConfigured) {
         const local = await runJavaScriptLocally(code);
+        setStdout(local.stdout);
+        setStderr(local.stderr);
+        return;
+      }
+      if (language === 'typescript' && !serverConfigured) {
+        const local = await runTypeScriptLocally(code);
+        setStdout(local.stdout);
+        setStderr(local.stderr);
+        return;
+      }
+      if (language === 'python' && serverConfigured === false) {
+        const local = checkPythonLocally(code);
         setStdout(local.stdout);
         setStderr(local.stderr);
         return;
@@ -172,6 +223,14 @@ export function CodeSandboxScreen() {
           const local = await runJavaScriptLocally(code);
           setStdout(local.stdout);
           setStderr(local.stderr);
+        } else if (language === 'typescript') {
+          const local = await runTypeScriptLocally(code);
+          setStdout(local.stdout);
+          setStderr(local.stderr);
+        } else if (language === 'python') {
+          const local = checkPythonLocally(code);
+          setStdout(local.stdout);
+          setStderr(local.stderr);
         } else {
           setStderr(
             res.status === 401 ? copy.signInRequired : data.message || data.error || 'Execution failed',
@@ -189,9 +248,11 @@ export function CodeSandboxScreen() {
   }
 
   async function handleExportZip() {
+    const exportLang: SandboxLanguage =
+      language === 'html-live' || language === 'sqlite-wasm' ? 'javascript' : language;
     const blob = await createGitHubStarterZip({
       projectName,
-      language,
+      language: exportLang,
       filename: activeTemplate.filename,
       code,
     });
@@ -209,6 +270,30 @@ export function CodeSandboxScreen() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
         <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => switchLanguage('html-live')}
+            className={
+              'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ' +
+              (language === 'html-live'
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-muted/40 text-foreground hover:border-primary/40')
+            }
+          >
+            HTML / CSS Live
+          </button>
+          <button
+            type="button"
+            onClick={() => switchLanguage('sqlite-wasm')}
+            className={
+              'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ' +
+              (language === 'sqlite-wasm'
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-muted/40 text-foreground hover:border-primary/40')
+            }
+          >
+            SQL (SQLite WASM)
+          </button>
           {SANDBOX_TEMPLATES.map((item) => (
             <button
               key={item.id}
@@ -230,7 +315,7 @@ export function CodeSandboxScreen() {
         </span>
       </div>
 
-      {serverConfigured === false && language !== 'javascript' && (
+      {serverConfigured === false && !isLocalNative && (
         <p className="m-0 rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs leading-5 text-foreground">
           {copy.serverMissing}
         </p>
@@ -283,20 +368,35 @@ export function CodeSandboxScreen() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="flex-1 rounded-2xl border border-border bg-[#0b1020] p-4 text-slate-100 shadow-[var(--depth-1)]">
-            <div className="flex items-center gap-2 border-b border-white/10 pb-2.5 text-xs font-semibold text-sky-300">
-              <Terminal size={15} aria-hidden="true" />
-              {copy.outputLabel}
+          {language === 'html-live' ? (
+            <div className="flex-1 overflow-hidden rounded-2xl border border-border bg-white shadow-[var(--depth-1)]">
+              <div className="border-b border-border bg-muted/50 px-4 py-2 text-xs font-semibold text-foreground">
+                HTML / CSS Live Preview
+              </div>
+              <iframe
+                title="Live HTML preview"
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+                srcDoc={safeHtmlPreview(liveHtml)}
+                className="h-[320px] w-full border-0 bg-white"
+              />
             </div>
-            <pre className="mt-3 mb-0 max-h-[280px] overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-emerald-300">
-              {stdout || (!stderr ? copy.emptyOutput : '')}
-            </pre>
-            {stderr && (
-              <pre className="mt-2 mb-0 max-h-[180px] overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-rose-300">
-                {stderr}
+          ) : (
+            <div className="flex-1 rounded-2xl border border-border bg-[#0b1020] p-4 text-slate-100 shadow-[var(--depth-1)]">
+              <div className="flex items-center gap-2 border-b border-white/10 pb-2.5 text-xs font-semibold text-sky-300">
+                <Terminal size={15} aria-hidden="true" />
+                {copy.outputLabel}
+              </div>
+              <pre className="mt-3 mb-0 max-h-[280px] overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-emerald-300">
+                {stdout || (!stderr ? copy.emptyOutput : '')}
               </pre>
-            )}
-          </div>
+              {stderr && (
+                <pre className="mt-2 mb-0 max-h-[180px] overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-rose-300">
+                  {stderr}
+                </pre>
+              )}
+            </div>
+          )}
 
           <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
             <label className="grid gap-1 text-xs font-medium text-muted-foreground">

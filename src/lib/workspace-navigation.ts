@@ -48,10 +48,11 @@ export function workspaceReturnPath(value: string | null, origin: string) {
 
 export function workspaceParent(pathname: string, course: CourseId, chosen: boolean, reactMonth?: number) {
   if (pathname === '/courses') return '/';
+  if (pathname === '/projects/helpdesk' || pathname.startsWith('/labs/')) return '/courses';
   if (pathname.startsWith('/profile/') || pathname === '/settings') return '/profile';
   if (pathname.startsWith('/workshops/')) return '/workshops';
   if (pathname.startsWith('/answers/')) return reactMonth ? '/answers?source=all' : '/answers';
-  if (pathname === '/courses/react/practice-library') return '/courses/react';
+  if (pathname === '/courses/react/practice-library' || pathname === '/courses/react/project') return '/courses/react';
   const [area, id, section] = pathname.split('/').slice(1);
   if (area === 'courses') {
     if (id && isCourseId(id) && id !== 'react' && section && section !== 'plan') {

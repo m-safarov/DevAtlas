@@ -108,3 +108,4 @@ export function AtlasLoaderMark({ size = 'md' }: { size?: AtlasLoaderSize }) {
     </svg>
   );
 }
+

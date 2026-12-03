@@ -2,9 +2,9 @@
 
 Source: all actual application loaders and schedules, including the React two-month plan and Next.js overlays. This is a structural audit and review queue. It does not certify correctness, teaching effectiveness, source review, compiler execution or mastery.
 
-45 courses; 38 tracks; 1268 scheduled days. 0 courses have observed structural omissions under the imported-course four-section / three-question / linked-hint / complete-RU-TG-EN contract. 36 courses have a structural omission or a heuristic review signal. Authoring-plan deltas are counted separately below. Every course still requires its own semantic and evidence review before declaring it fully verified.
+70 courses; 57 tracks; 2152 scheduled days. 0 courses have observed structural omissions under the imported-course four-section / three-question / linked-hint / complete-RU-TG-EN contract. 34 courses have a structural omission or a heuristic review signal. Authoring-plan deltas are counted separately below. Every course still requires its own semantic and evidence review before declaring it fully verified.
 
-Short-course authoring remaining: none. Missing stage programs: 34. The five current 14-day courses require reviewed continuation; a desired new total is not invented here.
+Short-course authoring remaining: none. Missing stage programs: 47. The five current 14-day courses require reviewed continuation; a desired new total is not invented here.
 
 | Course | Days | <4 sections | <3 questions | Days missing linked hints | Empty React explanation days | Missing translation days | Theory/solution overlap candidates | Dominant answer % / longest RU % |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -15,30 +15,38 @@ Short-course authoring remaining: none. Missing stage programs: 34. The five cur
 | react | 60 | 0 | 0 | separate model | 50 | dictionary candidates only | 59 | separate model |
 | nextjs | 20 | 0 | 0 | 0 | — | 0 | 1 | 48 / 69 |
 | git | 30 | 0 | 0 | 0 | — | 0 | 1 | 58 / 81 |
-| typescript | 14 | 0 | 0 | 0 | — | 0 | 0 | 38 / 62 |
-| algorithms | 14 | 0 | 0 | 0 | — | 0 | 13 | 33 / 57 |
-| python | 30 | 0 | 0 | 0 | — | 0 | 25 | 46 / 43 |
+| typescript | 30 | 0 | 0 | 0 | — | 0 | 0 | 36 / 29 |
+| algorithms | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 27 |
+| python | 30 | 0 | 0 | 0 | — | 0 | 0 | 46 / 43 |
 | backend | 44 | 0 | 0 | 0 | — | 0 | 3 | 48 / 64 |
 | mobile | 44 | 0 | 0 | 0 | — | 0 | 37 | 35 / 84 |
 | cpp | 30 | 0 | 0 | 0 | — | 0 | 0 | 63 / 80 |
-| java | 30 | 0 | 0 | 0 | — | 0 | 29 | 39 / 74 |
-| csharp | 30 | 0 | 0 | 0 | — | 0 | 26 | 41 / 70 |
+| java | 30 | 0 | 0 | 0 | — | 0 | 26 | 39 / 74 |
+| csharp | 30 | 0 | 0 | 0 | — | 0 | 24 | 41 / 70 |
 | go | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 34 |
-| rust | 30 | 0 | 0 | 0 | — | 0 | 26 | 50 / 80 |
-| php | 30 | 0 | 0 | 0 | — | 0 | 27 | 37 / 59 |
-| ruby | 30 | 0 | 0 | 0 | — | 0 | 19 | 50 / 64 |
-| sql | 30 | 0 | 0 | 0 | — | 0 | 28 | 41 / 72 |
-| bash | 30 | 0 | 0 | 0 | — | 0 | 25 | 46 / 84 |
-| nodejs | 30 | 0 | 0 | 0 | — | 0 | 28 | 41 / 68 |
-| mongodb | 30 | 0 | 0 | 0 | — | 0 | 27 | 67 / 87 |
-| swift | 30 | 0 | 0 | 0 | — | 0 | 26 | 64 / 80 |
+| rust | 30 | 0 | 0 | 0 | — | 0 | 23 | 50 / 80 |
+| php | 30 | 0 | 0 | 0 | — | 0 | 2 | 37 / 59 |
+| ruby | 30 | 0 | 0 | 0 | — | 0 | 18 | 50 / 64 |
+| sql | 30 | 0 | 0 | 0 | — | 0 | 26 | 41 / 72 |
+| bash | 30 | 0 | 0 | 0 | — | 0 | 23 | 46 / 84 |
+| nodejs | 30 | 0 | 0 | 0 | — | 0 | 25 | 41 / 68 |
+| mongodb | 30 | 0 | 0 | 0 | — | 0 | 24 | 67 / 87 |
+| swift | 30 | 0 | 0 | 0 | — | 0 | 23 | 64 / 80 |
 | kotlin | 30 | 0 | 0 | 0 | — | 0 | 0 | 43 / 40 |
+| telegram-bots | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 50 |
+| architecture-foundations | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 2 |
+| qa-testing | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| devops-docker | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 1 |
+| supabase-saas | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| cybersecurity | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
 | ux-design | 30 | 0 | 0 | 0 | — | 0 | 0 | 83 / 90 |
-| ai-fundamentals | 14 | 0 | 0 | 0 | — | 0 | 0 | 33 / 69 |
-| ai-coding-tools | 3 | 0 | 0 | 0 | — | 0 | 0 | 33 / 33 |
-| ai-cartoon-shorts | 3 | 0 | 0 | 0 | — | 0 | 0 | 33 / 44 |
-| context-engineering | 14 | 0 | 0 | 0 | — | 0 | 0 | 33 / 93 |
-| agent-harness | 14 | 0 | 0 | 0 | — | 0 | 0 | 48 / 95 |
+| ai-fundamentals | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 32 |
+| ai-coding-tools | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 56 |
+| ai-cartoon-shorts | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 54 |
+| ai-business-automation | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 27 |
+| python-data-science | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| context-engineering | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 43 |
+| agent-harness | 30 | 0 | 0 | 0 | — | 0 | 0 | 40 / 44 |
 | digital-marketing | 30 | 0 | 0 | 0 | — | 0 | 0 | 99 / 85 |
 | data-analytics | 30 | 0 | 0 | 0 | — | 0 | 0 | 99 / 92 |
 | business-foundations | 30 | 0 | 0 | 0 | — | 0 | 2 | 99 / 95 |
@@ -48,11 +56,28 @@ Short-course authoring remaining: none. Missing stage programs: 34. The five cur
 | digital-literacy | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 36 |
 | personal-productivity | 22 | 0 | 0 | 0 | — | 0 | 0 | 33 / 20 |
 | management-foundations | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 23 |
+| figma-ui-design | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| smm-targeting | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| video-editing | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| excel-sheets-ai | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| freelance-career | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 27 |
+| ecommerce-marketplaces | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| personal-finance | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| office-productivity | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| english-for-it | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| ielts-prep | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| russian-business | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| kids-game-dev | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
 | javascript-pro | 30 | 0 | 0 | 0 | — | 0 | 24 | 57 / 87 |
 | backend-pro | 30 | 0 | 0 | 0 | — | 0 | 0 | 37 / 57 |
 | architecture-expert | 30 | 0 | 0 | 0 | — | 0 | 0 | 46 / 92 |
 | ux-pro | 30 | 0 | 0 | 0 | — | 0 | 3 | 51 / 68 |
 | business-pro | 30 | 0 | 0 | 0 | — | 0 | 5 | 69 / 66 |
+| react-advanced | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| nextjs-advanced | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| python-advanced | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| nodejs-advanced | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
+| sql-advanced | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 0 |
 
 ## How to use this queue
 
@@ -62,7 +87,7 @@ Short-course authoring remaining: none. Missing stage programs: 34. The five cur
 - Four sections and three questions are the current minimum authored-day structural contract, not a definition of full delivery. Approved strict delivery also calls for meaningful assessment/retry variants, 5–10 checks where appropriate, projects, source/version/license evidence and honest review methods. Do not duplicate questions or pad prose to reach counts.
 - Empty React explanation fields are observed data, but the answer is still displayed by QuestionAnswer. This is a meaningful-feedback review candidate, not proof that the UI gives no feedback.
 - React and Next.js already have at least4 sections and3 questions on every scheduled day. Their old 2026-11-15 thin-theory handoff is stale. Inspect remaining independent-practice, translation, execution and assessment evidence instead of recreating finished additions.
-- The 34 missing stages require curricula with an accepted stage syllabus, prerequisites, defined source scope and separate progress.
+- The 47 missing stages require curricula with an accepted stage syllabus, prerequisites, defined source scope and separate progress.
 - A source URL is not proof of source review. Read authoritative primary sources, retain exact inspected URLs/version/license notes, create original RU/TG/EN text, and execute code in real suitable runtimes. Unavailable runtimes remain unverified.
 - The primary agent must review each completed course, return concrete findings to its owning agent, rerun relevant checks after fixes, and integrate only the reviewed course. A status report by the author is not independent review.
 

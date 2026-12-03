@@ -95,29 +95,25 @@ export function Header() {
         >
           {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
         </button>
-        <button
-          type="button"
+        <Link
           className="icon-button workspace-back"
-          onClick={() => {
-            // The Navigation API only exposes same-origin history entries.
+          href={workspaceParent(pathname, course, chosen, course !== selected ? reactMonth : undefined)}
+          replace
+          prefetch={false}
+          onNavigate={(event) => {
+            // This history list only exposes same-origin entries. Direct visits use the link.
             const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
             if (navigation?.canGoBack) {
+              event.preventDefault();
               router.back();
-              return;
             }
-            const parent = workspaceParent(
-              pathname,
-              course,
-              chosen,
-              course !== selected ? reactMonth : undefined,
-            );
-            router.replace(parent, { transitionTypes: ['nav-back'] });
           }}
+          transitionTypes={['nav-back']}
           aria-label={copy.back}
           title={copy.back}
         >
           <ArrowLeft size={18} aria-hidden="true" />
-        </button>
+        </Link>
         {chosen && (
           <span className="header-caption">
             <ChevronRight size={15} aria-hidden="true" />

@@ -17,6 +17,7 @@ import {
 import type { TutorStrikeNotice } from '@/lib/tutor/shared';
 import { cn } from '@/lib/utils';
 import { COMMUNITY_COPY } from './community-copy';
+import { StudentShowcase } from './student-showcase';
 
 /** Touch targets stay at least 44×44 px. */
 const TOUCH = { width: 44, height: 44 };
@@ -112,6 +113,7 @@ function CommunitySession() {
   const [online, setOnline] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | ErrorKey>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [activeView, setActiveView] = useState<'chat' | 'showcase'>('chat');
   const [text, setText] = useState('');
   const [codeMode, setCodeMode] = useState(false);
   const [codeLanguage, setCodeLanguage] = useState('js');
@@ -265,16 +267,47 @@ function CommunitySession() {
 
   return (
     <section className="mx-auto grid max-w-[880px] gap-4">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-2xl font-semibold tracking-tight">{copy.title}</h1>
-        {state === 'ready' && (
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <span aria-hidden="true" className="size-2 rounded-full bg-success" />
-            {online} {copy.online}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          <div role="tablist" className="inline-flex rounded-xl border border-border bg-muted/50 p-1">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'chat'}
+              onClick={() => setActiveView('chat')}
+              className={cn(
+                'rounded-lg px-3 py-1 text-xs font-semibold transition',
+                activeView === 'chat' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
+              )}
+            >
+              {locale === 'tg' ? 'Чат' : locale === 'ru' ? 'Чат' : 'Chat'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'showcase'}
+              onClick={() => setActiveView('showcase')}
+              className={cn(
+                'rounded-lg px-3 py-1 text-xs font-semibold transition',
+                activeView === 'showcase' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
+              )}
+            >
+              {locale === 'tg' ? 'Showcase (Корҳо)' : locale === 'ru' ? 'Showcase (Проекты)' : 'Showcase'}
+            </button>
+          </div>
+          {activeView === 'chat' && state === 'ready' && (
+            <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+              {online} {copy.online}
+            </span>
+          )}
+        </div>
       </header>
 
+      {activeView === 'showcase' ? (
+        <StudentShowcase locale={locale} />
+      ) : (
       <div className="flex min-h-[60vh] flex-col overflow-hidden rounded-2xl border border-border bg-card">
         {state === 'loading' ? (
           <p role="status" className="m-auto text-sm text-muted-foreground">
@@ -433,7 +466,8 @@ function CommunitySession() {
           </>
         )}
       </div>
-      {!muted && moderationText && (
+      )}
+      {activeView === 'chat' && !muted && moderationText && (
         <p
           className="m-0 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
           role="alert"

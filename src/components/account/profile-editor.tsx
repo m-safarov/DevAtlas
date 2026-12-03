@@ -105,15 +105,7 @@ function ProfileForm({ owner, profile }: { owner: string; profile: AccountProfil
         className="account-form profile-form"
         onSubmit={(event) => {
           event.preventDefault();
-          const trimmedName = name.trim();
-          void perform(
-            async () => {
-              await account.saveProfile(trimmedName);
-              setName(trimmedName);
-            },
-            'profileSaved',
-            'profileError',
-          );
+          void perform(() => account.saveProfile(name), 'profileSaved', 'profileError');
         }}
       >
         <label>

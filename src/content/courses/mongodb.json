@@ -1431,31 +1431,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "Сохраните main.js в отдельной учебной папке и выполните в её терминале:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nОжидаемый вывод:\nCoffee\nHoney\nKettle\nThermos\nBread: 35\nChocolate: 95\n5\n\nЗатем самостоятельно:\n1. Выведите имена товаров дешевле 100 — ожидается Bread и Chocolate.\n2. Посчитайте товары с ценой не ниже 250 — ожидается 5.\n3. Посчитайте товары не из категории drinks — ожидается 6, и объясните, почему не 5.",
-     "tg": "main.js-ро дар папкаи алоҳидаи омӯзишӣ сабт карда, дар терминали он иҷро кунед:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nНатиҷаи интизорӣ:\nCoffee\nHoney\nKettle\nThermos\nBread: 35\nChocolate: 95\n5\n\nБаъд мустақилона:\n1. Номҳои молҳои арзонтар аз 100-ро чоп кунед — интизор мешавад Bread ва Chocolate.\n2. Молҳои бо нархи на камтар аз 250-ро шуморед — интизор мешавад 5.\n3. Молҳои берун аз категорияи drinks-ро шуморед — интизор мешавад 6 ва шарҳ диҳед, чаро на 5.",
-     "en": "Save main.js in a separate learning folder and run in that folder's terminal:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nExpected output:\nCoffee\nHoney\nKettle\nThermos\nBread: 35\nChocolate: 95\n5\n\nThen work on your own:\n1. Print the names of products cheaper than 100 — expect Bread and Chocolate.\n2. Count products priced at 250 or more — expect 5.\n3. Count products not in the drinks category — expect 6, and explain why it is not 5."
+     "en": "For the sample orders, report IDs where units are at least 3 and below 8 and state is open. Sort by ID. Use a database aggregate with $documents on MongoDB 6+ so the fixture stays in memory.\n\nid | units | state\nB | 7 | open\nA | 3 | open\nC | 8 | open\nD | 5 | done\n\nExpected output\nA\nB",
+     "ru": "Для заказов выберите ID со значением units от 3 включительно до 8 исключительно и состоянием open. Отсортируйте ID. Используйте агрегацию базы с $documents в MongoDB 6+.\n\nid | units | state\nB | 7 | open\nA | 3 | open\nC | 8 | open\nD | 5 | done\n\nОжидаемый вывод\nA\nB",
+     "tg": "Аз фармоишҳо ID-ҳои ҳолаташон open ва шумораашон аз 3 то камтар аз 8-ро гиред. ID-ҳоро ҷудо кунед. Дар MongoDB 6+ аз агрегатсияи база бо $documents истифода баред.\n\nid | units | state\nB | 7 | open\nA | 3 | open\nC | 8 | open\nD | 5 | done\n\nНатиҷаи интизорӣ\nA\nB"
     },
     "hint": {
-     "ru": "Оператор сравнения — это объект внутри поля фильтра: {price:{$gt:300}}. $gt/$lt не включают границу, $gte/$lte — включают. countDocuments принимает те же фильтры, что find. В шаге 3 подумайте, сколько документов с категорией drinks, и вычтите из общего числа 8: 8 − 2 = 6.",
-     "tg": "Операторы муқоиса объект дар дохили майдони филтр аст: {price:{$gt:300}}. $gt/$lt сарҳадро дар бар намегиранд, $gte/$lte мегиранд. countDocuments ҳамон филтрҳоеро мепазирад, ки find. Дар қадами 3 фикр кунед, чанд ҳуҷҷат бо категорияи drinks ҳаст ва аз умумии 8 кам кунед: 8 − 2 = 6.",
-     "en": "A comparison operator is an object inside a filter field: {price:{$gt:300}}. $gt/$lt exclude the boundary, $gte/$lte include it. countDocuments accepts the same filters as find. In step 3, think how many documents have category drinks and subtract from the total of 8: 8 − 2 = 6."
+     "en": "Both numeric conditions belong to the units field.",
+     "ru": "Обе границы относятся к полю units.",
+     "tg": "Ҳар ду ҳадд ба майдони units тааллуқ доранд."
     },
-    "solution": "const shop = db.getSiblingDB(\"devatlas_learning\");\nshop.shop_products.deleteMany({});\nshop.shop_products.insertMany([\n  { _id: \"p1\", name: \"Tea\", price: 120, stock: 40, category: \"drinks\", tags: [\"hot\", \"bulk\"], supplier: { city: \"Dushanbe\", rating: 5 } },\n  { _id: \"p2\", name: \"Coffee\", price: 350, stock: 12, category: \"drinks\", tags: [\"hot\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p3\", name: \"Honey\", price: 460, stock: 8, category: \"food\", tags: [\"sweet\", \"bulk\"], supplier: { city: \"Kulob\", rating: 5 } },\n  { _id: \"p4\", name: \"Bread\", price: 35, stock: 60, category: \"food\", supplier: { city: \"Dushanbe\", rating: 3 } },\n  { _id: \"p5\", name: \"Mug\", price: 250, stock: 25, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p6\", name: \"Kettle\", price: 890, stock: 4, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Bokhtar\", rating: 4 } },\n  { _id: \"p7\", name: \"Chocolate\", price: 95, stock: 0, category: \"food\", tags: [\"sweet\"], supplier: { city: \"Dushanbe\", rating: 2 } },\n  { _id: \"p8\", name: \"Thermos\", price: 720, stock: 15, category: \"home\", tags: [\"gift\", \"travel\"], supplier: { city: \"Kulob\", rating: 3 } }\n]);\nshop.shop_products.find({ price: { $gt: 300 } }, { name: 1, _id: 0 }).sort({ _id: 1 }).forEach(p => print(p.name));\nshop.shop_products.find({ price: { $lte: 95 } }, { name: 1, price: 1, _id: 0 }).sort({ _id: 1 }).forEach(p => print(p.name + \": \" + p.price));\nprint(shop.shop_products.countDocuments({ category: { $ne: \"food\" } }));\n",
+    "solution": "const orders = [{id:'B',units:7,state:'open'},{id:'A',units:3,state:'open'},{id:'C',units:8,state:'open'},{id:'D',units:5,state:'done'}];\ndb.aggregate([{$documents: orders}, {$match:{units:{$gte:3,$lt:8},state:'open'}}, {$sort:{id:1}}]).forEach(row=>print(row.id));",
     "criteria": [
      {
-      "ru": "Файл main.js выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.js бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run main.js using the stated command; output matches the expected result."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "Шаги 1–3 выполнены; получены Bread и Chocolate, число 5 и число 6 с объяснением.",
-      "tg": "Қадамҳои 1–3 иҷро шуданд; Bread ва Chocolate, адади 5 ва адади 6 бо шарҳ гирифта шуданд.",
-      "en": "Steps 1-3 are done; Bread and Chocolate, the number 5 and the number 6 with an explanation were obtained."
-     },
-     {
-      "ru": "Могу объяснить разницу между $gt и $gte своими словами; имена переменных могут отличаться.",
-      "tg": "Фарқи байни $gt ва $gte-ро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад дигар бошад.",
-      "en": "I can explain the difference between $gt and $gte in my own words; variable names may differ."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -3429,31 +3424,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "Сохраните main.js в отдельной учебной папке и выполните в её терминале:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nОжидаемый вывод:\n7\n2\n5\n\nЗатем самостоятельно:\n1. Перед удалением посчитайте countDocuments({stock:0}) — ожидается 1; удалите закончившиеся товары через deleteMany({stock:0}) — ожидается deletedCount 1.\n2. Удалите чайник и термос одним запросом {_id:{$in:[\"p6\",\"p8\"]}} — ожидается deletedCount 2 и итоговый countDocuments({}) равный 5.\n3. Объясните своими словами, почему перед deleteMany полезно запускать find с тем же фильтром.",
-     "tg": "main.js-ро дар папкаи алоҳидаи омӯзишӣ сабт карда, дар терминали он иҷро кунед:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nНатиҷаи интизорӣ:\n7\n2\n5\n\nБаъд мустақилона:\n1. Пеш аз несткунӣ countDocuments({stock:0})-ро санҷед — интизор мешавад 1; молҳои тамомшударо тавассути deleteMany({stock:0}) нест кунед — интизор мешавад deletedCount 1.\n2. Чойник ва термосро бо як дархости {_id:{$in:[\"p6\",\"p8\"]}} нест кунед — интизор мешавад deletedCount 2 ва countDocuments({})-и ниҳоӣ баробари 5.\n3. Бо суханони худ шарҳ диҳед, чаро пеш аз deleteMany муфид аст find бо ҳамон филтрро иҷро кардан.",
-     "en": "Save main.js in a separate learning folder and run in that folder's terminal:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nExpected output:\n7\n2\n5\n\nThen work on your own:\n1. Before deleting, run countDocuments({stock:0}) — expect 1; remove sold-out products with deleteMany({stock:0}) — expect deletedCount 1.\n2. Delete the kettle and the thermos in one query {_id:{$in:[\"p6\",\"p8\"]}} — expect deletedCount 2 and a final countDocuments({}) of 5.\n3. Explain in your own words why running find with the same filter before deleteMany is useful."
+     "en": "Preview a records-cleanup decision using a read-only pipeline. A document qualifies only when archived is exactly true and age is greater than 90. Show qualifying IDs in ascending order. Check what happens when age or archived is missing.\n\nid | archived | age\nD | true | 130\nB | true | 91\nA | true | 90\nC | false | 120\nE | true | (missing)\n\nExpected output\nB\nD",
+     "ru": "Подготовьте предварительный список для очистки только чтением. Подходит документ с archived строго true и age больше 90. Покажите ID по возрастанию. Проверьте пропущенные age и archived.\n\nid | archived | age\nD | true | 130\nB | true | 91\nA | true | 90\nC | false | 120\nE | true | (missing)\n\nОжидаемый вывод\nB\nD",
+     "tg": "Пеш аз тозакунӣ танҳо бо хондан рӯйхати сабтҳоро муайян кунед. Сабт фақат вақте мувофиқ аст, ки archived баробари true ва age аз 90 зиёд бошад. ID-ҳоро афзоянда бароред. Набудани age ё archived-ро ҳам санҷед.\n\nid | archived | age\nD | true | 130\nB | true | 91\nA | true | 90\nC | false | 120\nE | true | (missing)\n\nНатиҷаи интизорӣ\nB\nD"
     },
     "hint": {
-     "ru": "Протокол удаления: countDocuments и find с фильтром — удалить — сверить deletedCount. deleteOne удобен для точного ключа. Пустой фильтр удаляет все документы; коллекция остаётся. Скрипт пересоздаёт каталог перед удалениями, поэтому повторные запуски дают одинаковый вывод.",
-     "tg": "Протоколи несткунӣ: countDocuments ва find бо филтр — нест кардан — deletedCount-ро муқоиса кардан. deleteOne барои калиди дақиқ муфид аст. Филтри холӣ ҳамаи ҳуҷҷатҳоро нест мекунад; маҷмуа мемонад. Скрипт пеш аз несткуниҳо каталогро аз нав месозад, бинобар ин иҷроҳои такрорӣ натиҷаи якхела медиҳанд.",
-     "en": "The deletion protocol: countDocuments and find with the filter — delete — compare deletedCount. deleteOne suits an exact key. An empty filter deletes every document; the collection stays. The script rebuilds the catalog before deleting, so reruns give identical output."
+     "en": "Build the exact filter and inspect its matches before considering any modification.",
+     "ru": "Составьте точный фильтр и изучите совпадения до любых изменений.",
+     "tg": "Аввал филтри дақиқ созед ва сабтҳои мувофиқро пеш аз ҳар гуна тағйирот бинед."
     },
-    "solution": "const shop = db.getSiblingDB(\"devatlas_learning\");\nshop.shop_products.deleteMany({});\nshop.shop_products.insertMany([\n  { _id: \"p1\", name: \"Tea\", price: 120, stock: 40, category: \"drinks\", tags: [\"hot\", \"bulk\"], supplier: { city: \"Dushanbe\", rating: 5 } },\n  { _id: \"p2\", name: \"Coffee\", price: 350, stock: 12, category: \"drinks\", tags: [\"hot\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p3\", name: \"Honey\", price: 460, stock: 8, category: \"food\", tags: [\"sweet\", \"bulk\"], supplier: { city: \"Kulob\", rating: 5 } },\n  { _id: \"p4\", name: \"Bread\", price: 35, stock: 60, category: \"food\", supplier: { city: \"Dushanbe\", rating: 3 } },\n  { _id: \"p5\", name: \"Mug\", price: 250, stock: 25, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p6\", name: \"Kettle\", price: 890, stock: 4, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Bokhtar\", rating: 4 } },\n  { _id: \"p7\", name: \"Chocolate\", price: 95, stock: 0, category: \"food\", tags: [\"sweet\"], supplier: { city: \"Dushanbe\", rating: 2 } },\n  { _id: \"p8\", name: \"Thermos\", price: 720, stock: 15, category: \"home\", tags: [\"gift\", \"travel\"], supplier: { city: \"Kulob\", rating: 3 } }\n]);\nshop.shop_products.deleteOne({ _id: \"p7\" });\nprint(shop.shop_products.countDocuments({}));\nconst removed = shop.shop_products.deleteMany({ category: \"food\" });\nprint(removed.deletedCount);\nprint(shop.shop_products.countDocuments({}));\n",
+    "solution": "const rows=[{id:'D',archived:true,age:130},{id:'B',archived:true,age:91},{id:'A',archived:true,age:90},{id:'C',archived:false,age:120},{id:'E',archived:true}];\ndb.aggregate([{$documents:rows},{$match:{archived:true,age:{$gt:90}}},{$sort:{id:1}}]).forEach(row=>print(row.id));",
     "criteria": [
      {
-      "ru": "Файл main.js выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.js бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run main.js using the stated command; output matches the expected result."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "Шаги 1 и 2 выполнены; получены 1, 1, 2 и итоговые 5.",
-      "tg": "Қадамҳои 1 ва 2 иҷро шуданд; 1, 1, 2 ва ниҳоии 5 гирифта шуданд.",
-      "en": "Steps 1 and 2 are done; 1, 1, 2 and the final 5 were obtained."
-     },
-     {
-      "ru": "Могу объяснить протокол безопасного удаления своими словами.",
-      "tg": "Протоколи несткунии бехатарро бо суханони худ шарҳ дода метавонам.",
-      "en": "I can explain the safe-deletion protocol in my own words."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -6760,35 +6750,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "Сохраните main.js в отдельной учебной папке и выполните в её терминале:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nОжидаемый вывод:\nChocolate 0\nKettle 4\nHoney 8\ndrinks 2 52\nfood 3 68\nhome 3 44\n3\n\nЗатем самостоятельно:\n1. Выведите товары с остатком не меньше 40 по возрастанию — ожидается Bread 60 и Tea 40.\n2. Напечатайте сами значения категорий через distinct(\"category\") с forEach — ожидается drinks, food, home, каждое на своей строке.\n3. Напишите своими словами, что вы умеете после тридцати дней: три примера задач от фильтра до агрегата.",
-     "tg": "main.js-ро дар папкаи алоҳидаи омӯзишӣ сабт карда, дар терминали он иҷро кунед:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nНатиҷаи интизорӣ:\nChocolate 0\nKettle 4\nHoney 8\ndrinks 2 52\nfood 3 68\nhome 3 44\n3\n\nБаъд мустақилона:\n1. Молҳои бо захираи на камтар аз 40-ро аз рӯи афзоиш чоп кунед — интизор мешавад Bread 60 ва Tea 40.\n2. Худи қиматҳои категорияҳоро тавассути distinct(\"category\") бо forEach чоп кунед — интизор мешавад drinks, food, home, ҳар яке дар хатти худ.\n3. Бо суханони худ навсед, ки баъди си рӯз чиро медонед: се мисоли масъала аз филтр то агрегат.",
-     "en": "Save main.js in a separate learning folder and run in that folder's terminal:\nmongosh \"mongodb://127.0.0.1:27017/devatlas_learning\" --file main.js\nExpected output:\nChocolate 0\nKettle 4\nHoney 8\ndrinks 2 52\nfood 3 68\nhome 3 44\n3\n\nThen work on your own:\n1. Print products with stock of at least 40, ascending — expect Bread 60 and Tea 40.\n2. Print the category values themselves via distinct(\"category\") with forEach — expect drinks, food, home, one per line.\n3. Write in your own words what you can do after thirty days: three example tasks from filters to aggregates."
+     "ru": "Откройте «Итоговый проект» (/courses/mongodb/project), скачайте стартовый комплект и реализуйте решение в orders.js.\n\nВ stdin передаётся один JSON-массив учебных заказов. Каждый содержит status paid или pending и массив items с { sku, qty }. sku — заглавные латинские буквы и цифры, qty — положительное целое. Нужен локальный учебный MongoDB 6.0+. Начните агрегацию уровня базы с $documents. Оставьте оплаченные заказы, разверните items и просуммируйте количество по SKU. Выведите sku|totalQty по возрастанию либо EMPTY, если оплаченных позиций нет. Используйте только входные документы и агрегацию на чтение.\n\n1. Передайте разобранные документы в db.aggregate() первой стадией $documents.\n\n2. Отберите оплаченные заказы, разверните позиции, затем сгруппируйте и отсортируйте по SKU.\n\n3. Сверьте повторяющиеся SKU в разных заказах и отчёт без оплаченных позиций.\n\nПример ввода и ожидаемого результата:\n[{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":2},{\"sku\":\"A1\",\"qty\":1}]},{\"status\":\"pending\",\"items\":[{\"sku\":\"A1\",\"qty\":50}]},{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":3},{\"sku\":\"C3\",\"qty\":4}]}]\nОжидаемый вывод:\nA1|1\nB2|5\nC3|4\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/mongodb/project), starter-ро гиред ва ҳалли худро дар orders.js нависед.\n\nАз stdin як массиви JSON-и фармоишҳои омӯзиширо хонед. Ҳар фармоиш status-и paid ё pending ва items бо { sku, qty } дорад. sku аз ҳарфҳои калони лотинӣ ва рақам иборат аст, qty адади бутуни мусбат. MongoDB 6.0+-и маҳаллии омӯзишӣ лозим аст. Агрегатсияи сатҳи базаро аз $documents оғоз кунед. Танҳо paid-ро гиред, items-ро ҷудо кунед ва шумораро барои ҳар SKU ҷамъ кунед. sku|totalQty-ро болорав чоп кунед, агар мол нест EMPTY диҳед. Танҳо сабтҳои вурудӣ ва агрегатсияи хонданро истифода баред.\n\n1. Ҳуҷҷатҳои хондашударо дар db.aggregate() ҳамчун марҳилаи аввалини $documents диҳед.\n\n2. Фармоишҳои paid-ро интихоб кунед, items-ро ҷудо кунед, баъд аз рӯи SKU ҷамъ ва ҷобаҷо кунед.\n\n3. Шумораи SKU-и такроршударо байни фармоишҳо ва ҳолати бе моли пардохтшуда санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\n[{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":2},{\"sku\":\"A1\",\"qty\":1}]},{\"status\":\"pending\",\"items\":[{\"sku\":\"A1\",\"qty\":50}]},{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":3},{\"sku\":\"C3\",\"qty\":4}]}]\nНатиҷаи интизорӣ:\nA1|1\nB2|5\nC3|4\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.",
+     "en": "Open the Final project (/courses/mongodb/project), download the starter and implement your solution in orders.js.\n\nRead one JSON array of synthetic orders from stdin. Each has status paid or pending and an items array of { sku, qty }, with ASCII uppercase letters and digits in sku and positive whole qty. Use a MongoDB 6.0+ local training server. Start a database-level aggregation with $documents. Keep only paid orders, unwind items, and sum quantities by SKU. Print sku|totalQty by SKU ascending, or EMPTY when no paid order has items. Use only the inline fixture and a read-only aggregation.\n\n1. Supply the parsed documents to db.aggregate() as the first $documents stage.\n\n2. Select paid orders, expand their items, then group and sort by SKU.\n\n3. Compare repeated SKU quantities across orders and the case with no paid items.\n\nSample input and expected output:\n[{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":2},{\"sku\":\"A1\",\"qty\":1}]},{\"status\":\"pending\",\"items\":[{\"sku\":\"A1\",\"qty\":50}]},{\"status\":\"paid\",\"items\":[{\"sku\":\"B2\",\"qty\":3},{\"sku\":\"C3\",\"qty\":4}]}]\nExpected output:\nA1|1\nB2|5\nC3|4\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome."
     },
     "hint": {
-     "ru": "Тревожный список — find с $lt и sort по возрастанию. Сводка категорий — $group с {$sum:1} и {$sum:\"$stock\"}. distinct возвращает массив уникальных значений поля, а не документы. Кросс-проверка: суммы позиций и единиц по категориям равны общим числам каталога.",
-     "tg": "Рӯйхати огоҳӣ — find бо $lt ва sort аз рӯи афзоиш. Сводкаи категорияҳо — $group бо {$sum:1} ва {$sum:\"$stock\"}. distinct массиви қиматҳои беназири майдонро бармегардонад, на ҳуҷҷатҳоро. Санҷиши чорчӯба: суммаҳои мавқеъҳо ва воҳидҳо аз рӯи категорияҳо ба ададҳои умумии каталог баробаранд.",
-     "en": "The alert list is find with $lt and an ascending sort. The category summary is $group with {$sum:1} and {$sum:\"$stock\"}. distinct returns the field's unique values, not documents. Cross-check: the category sums of items and units equal the catalog's totals."
+     "ru": "Передайте разобранные документы в db.aggregate() первой стадией $documents. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Ҳуҷҷатҳои хондашударо дар db.aggregate() ҳамчун марҳилаи аввалини $documents диҳед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Supply the parsed documents to db.aggregate() as the first $documents stage. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "const shop = db.getSiblingDB(\"devatlas_learning\");\nshop.shop_products.deleteMany({});\nshop.shop_products.insertMany([\n  { _id: \"p1\", name: \"Tea\", price: 120, stock: 40, category: \"drinks\", tags: [\"hot\", \"bulk\"], supplier: { city: \"Dushanbe\", rating: 5 } },\n  { _id: \"p2\", name: \"Coffee\", price: 350, stock: 12, category: \"drinks\", tags: [\"hot\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p3\", name: \"Honey\", price: 460, stock: 8, category: \"food\", tags: [\"sweet\", \"bulk\"], supplier: { city: \"Kulob\", rating: 5 } },\n  { _id: \"p4\", name: \"Bread\", price: 35, stock: 60, category: \"food\", supplier: { city: \"Dushanbe\", rating: 3 } },\n  { _id: \"p5\", name: \"Mug\", price: 250, stock: 25, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Khujand\", rating: 4 } },\n  { _id: \"p6\", name: \"Kettle\", price: 890, stock: 4, category: \"home\", tags: [\"kitchen\", \"gift\"], supplier: { city: \"Bokhtar\", rating: 4 } },\n  { _id: \"p7\", name: \"Chocolate\", price: 95, stock: 0, category: \"food\", tags: [\"sweet\"], supplier: { city: \"Dushanbe\", rating: 2 } },\n  { _id: \"p8\", name: \"Thermos\", price: 720, stock: 15, category: \"home\", tags: [\"gift\", \"travel\"], supplier: { city: \"Kulob\", rating: 3 } }\n]);\nshop.shop_products.find({ stock: { $lt: 10 } }, { name: 1, stock: 1, _id: 0 }).sort({ stock: 1 }).forEach(p => print(p.name + \" \" + p.stock));\nshop.shop_products.aggregate([\n  { $group: { _id: \"$category\", items: { $sum: 1 }, units: { $sum: \"$stock\" } } },\n  { $sort: { _id: 1 } }\n]).forEach(g => print(g._id + \" \" + g.items + \" \" + g.units));\nprint(shop.shop_products.distinct(\"category\").length);\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nA1|1\nB2|5\nC3|4",
     "criteria": [
      {
-      "ru": "Файл main.js выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.js бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run main.js using the stated command; output matches the expected result."
+      "en": "Select paid orders, expand their items, then group and sort by SKU.",
+      "ru": "Отберите оплаченные заказы, разверните позиции, затем сгруппируйте и отсортируйте по SKU.",
+      "tg": "Фармоишҳои paid-ро интихоб кунед, items-ро ҷудо кунед, баъд аз рӯи SKU ҷамъ ва ҷобаҷо кунед."
      },
      {
-      "ru": "Шаги 1 и 2 выполнены; получены Bread 60 с Tea 40 и три категории.",
-      "tg": "Қадамҳои 1 ва 2 иҷро шуданд; Bread 60 бо Tea 40 ва се категория гирифта шуданд.",
-      "en": "Steps 1 and 2 are done; Bread 60 with Tea 40 and the three categories were obtained."
+      "en": "Compare repeated SKU quantities across orders and the case with no paid items.",
+      "ru": "Сверьте повторяющиеся SKU в разных заказах и отчёт без оплаченных позиций.",
+      "tg": "Шумораи SKU-и такроршударо байни фармоишҳо ва ҳолати бе моли пардохтшуда санҷед."
      },
      {
-      "ru": "Могу назвать три задачи, которые теперь решаю, и объяснить каждый блок отчёта своими словами.",
-      "tg": "Се масъалае, ки акнун ҳал мекунам, номбар ва ҳар блоки ҳисоботро бо суханони худ шарҳ дода метавонам.",
-      "en": "I can name three tasks I can now solve and explain every report block in my own words."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\nA1|1\nB2|5\nC3|4",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\nA1|1\nB2|5\nC3|4",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nA1|1\nB2|5\nC3|4"
+    }
    }
   }
  ]

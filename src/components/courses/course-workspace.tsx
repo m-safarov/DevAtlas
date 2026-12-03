@@ -144,10 +144,14 @@ export function CourseWorkspace({
   section,
   initialWorkspace,
   day: requestedDay,
+  practiceExtras,
+  finalLink,
 }: {
   courseId: ImportedCourseId;
   section: string;
   initialWorkspace?: CourseWorkspaceDelivery;
+  practiceExtras?: React.ReactNode;
+  finalLink?: React.ReactNode;
   day?: number;
 }) {
   const state = useLearningStore();
@@ -387,9 +391,12 @@ export function CourseWorkspace({
         <LoadingState label={copy.loading} />
       ) : (
         <>
+          {section === 'plan' && finalLink}
           {section === 'plan' && <CourseMaterials files={index.files} />}
           {renderSection()}
+          {section === 'home' && lesson && [Math.ceil(plan.length / 3), Math.ceil(2 * plan.length / 3), plan.length].includes(day) && finalLink}
           {section === 'home' && <CourseMaterials files={index.files} />}
+          {(section === 'plan' || (section === 'home' && day === 1 && lesson)) && practiceExtras}
         </>
       )}
     </section>

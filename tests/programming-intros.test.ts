@@ -67,24 +67,35 @@ describe('programming course examples', () => {
   it.skipIf(!hasJava)('Java course: every executable day runs with the real JDK and matches its recorded output', () => {
     let verified = 0;
     for (const lesson of load('java').lessons) {
-      if (lesson.practice!.kind !== 'code') continue;
       const section = lesson.sections.find(item => item.output?.en !== undefined);
-      if (!section) continue;
-      writeFileSync(path.join(root, 'Main.java'), lesson.practice!.solution);
+      if (!section || (!section.code && lesson.practice?.kind !== 'code')) continue;
+      writeFileSync(path.join(root, 'Main.java'), section.code ?? lesson.practice!.solution);
       // Java println uses the platform separator; course JSON stores LF.
       expect(runTrusted('java', ['Main.java']).replace(/\r/g, ''), lesson.id).toBe(section.output!.en);
       verified++;
     }
     expect(verified).toBeGreaterThanOrEqual(27);
   }, 300000);
+  it.skipIf(!hasJava)('Java independent practice covers ticket boundaries and abstract dispatch', () => {
+    const course = load('java');
+    const cases = [
+      [6, '12\n0\n5\ninvalid\nclosed'],
+      [15, 'Print A: 8\nScan B: 8\nScan C: 3\nTotal: 19'],
+    ] as const;
+    for (const [day, expected] of cases) {
+      const lesson = course.lessons.find(item => item.day === day)!;
+      writeFileSync(path.join(root, 'Main.java'), lesson.practice!.solution);
+      expect(runTrusted('java', ['Main.java']).replace(/\r/g, ''), lesson.id).toBe(expected);
+    }
+  }, 60000);
   it.skipIf(!hasNode)('Node course: every executable day runs and matches its recorded output', () => {
     let verified = 0;
     for (const lesson of load('nodejs').lessons) {
-      if (lesson.practice!.kind !== 'code') continue;
       const section = lesson.sections.find(item => item.output?.en !== undefined);
-      if (!section) continue;
-      const extension = /require\(/.test(lesson.practice!.solution) && !/import /.test(lesson.practice!.solution) ? 'main.cjs' : 'main.mjs';
-      writeFileSync(path.join(root, extension), lesson.practice!.solution);
+      if (!section || (!section.code && lesson.practice?.kind !== 'code')) continue;
+      const source = section.code ?? lesson.practice!.solution;
+      const extension = /require\(/.test(source) && !/import /.test(source) ? 'main.cjs' : 'main.mjs';
+      writeFileSync(path.join(root, extension), source);
       expect(runTrusted(process.execPath, [extension]).replace(/\r/g, ''), lesson.id).toBe(section.output!.en);
       verified++;
     }
@@ -95,6 +106,31 @@ describe('programming course examples', () => {
     expect(broken.status).not.toBe(0);
     expect(broken.stderr).toContain('AssertionError');
   }, 120000);
+  it.skipIf(!hasNode)('Node independent practice checks exit channels and HTTP status distinctions', () => {
+    const course = load('nodejs');
+    const input = course.lessons.find(lesson => lesson.day === 6)!.practice!.solution;
+    writeFileSync(path.join(root, 'seats.mjs'), input);
+    for (const args of [['seats', '0'], [], ['seats', 'abc'], ['seats', '1', '2']]) {
+      const result = spawnSync(process.execPath, ['seats.mjs', ...args], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      expect(result.status).toBe(2);
+      expect(result.stdout).toBe('');
+      expect(result.stderr.trim()).toBe('Usage: seats <positive integer>');
+    }
+    const success = spawnSync(process.execPath, ['seats.mjs', 'seats', '7'], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+    expect(success.status).toBe(0);
+    expect(success.stderr).toBe('');
+    expect(success.stdout.trim()).toBe('Seats: 7');
+
+    const http = course.lessons.find(lesson => lesson.day === 15)!.practice!.solution;
+    writeFileSync(path.join(root, 'rooms.mjs'), http);
+    expect(runTrusted(process.execPath, ['rooms.mjs']).replace(/\r/g, '')).toBe(
+      '200 Room list\n405 Method not allowed Allow: GET\n404 Not found',
+    );
+  });
   it.skipIf(!hasBash)('Bash course: every executable day runs and the day-2 validation still rejects nonnumeric input', () => {
     let verified = 0;
     for (const lesson of load('bash').lessons) {
@@ -112,6 +148,11 @@ describe('programming course examples', () => {
     writeFileSync(path.join(root, 'report.sh'), report);
     writeFileSync(path.join(root, 'requests.txt'), '/store 200\n/store 503\n/help 302\n/cart 404\ninvalid line\n');
     expect(runTrusted(bashCommand!, ['report.sh', 'requests.txt'])).toBe('valid=4\nok=1\nredirects=1\nerrors=2\nskipped=1');
+    const bashLessons = load('bash').lessons;
+    writeFileSync(path.join(root, 'tickets.sh'), bashLessons.find(lesson => lesson.day === 6)!.practice!.solution);
+    expect(runTrusted(bashCommand!, ['tickets.sh', '0', '03', '4', 'x', '-1'])).toBe('sold\nlast\navailable\ninvalid\ninvalid');
+    writeFileSync(path.join(root, 'manifest.sh'), bashLessons.find(lesson => lesson.day === 15)!.practice!.solution);
+    expect(runTrusted(bashCommand!, ['manifest.sh'], 'Zar Khan|4\n|2\nBad|9|extra\nMehr|7')).toBe('4: Zar Khan\n7: Mehr');
     // Without an argument the script builds the same sample fixture itself;
     // more than one argument is a usage error.
     expect(runTrusted(bashCommand!, ['report.sh'])).toBe('valid=4\nok=1\nredirects=1\nerrors=2\nskipped=1');
@@ -137,11 +178,15 @@ describe('programming course examples', () => {
       const section = lesson.sections.find(item => item.output?.en !== undefined);
       if (!section) continue;
       // Windows pipes CRLF; course JSON stores LF like a Linux CI.
-      const out = runTrusted(python!.command, [...python!.prefixArgs, '-c', sqlite], lesson.practice!.solution).replace(/\r/g, '');
+      const out = runTrusted(python!.command, [...python!.prefixArgs, '-c', sqlite], section.code ?? lesson.practice!.solution).replace(/\r/g, '');
       expect(out, lesson.id).toBe(section.output!.en);
       verified++;
     }
     expect(verified).toBeGreaterThanOrEqual(26);
+    for (const [day, expected] of [[6, 'A|2\nZ|2'], [15, 'A|1\nB|0\nC|2']] as const) {
+      const practice = load('sql').lessons.find(lesson => lesson.day === day)!.practice!;
+      expect(runTrusted(python!.command, [...python!.prefixArgs, '-c', sqlite], practice.solution).replace(/\r/g, '')).toBe(expected);
+    }
   }, 180000);
   it.skipIf(!hasGo || !hasPython)('Go course: all independent solutions and examples run with their own expected output', () => {
     // Practice deliberately differs from the teaching example. The shared

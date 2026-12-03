@@ -104,7 +104,12 @@ async function main() {
   await tg('setMyCommands', {
     commands: [
       { command: 'start', description: 'Главное меню и запуск DevAtlas App' },
-      { command: 'courses', description: '43 курса и Code Sandbox' },
+      { command: 'courses', description: 'Каталог всех курсов и Code Sandbox' },
+      { command: 'daily', description: '5-минутное повторение и карточки' },
+      { command: 'visualizers', description: 'Визуализаторы: Flexbox, Git, SQL, Event Loop' },
+      { command: 'sandbox', description: 'Live HTML/CSS, SQLite WASM и JS Sandbox' },
+      { command: 'programs', description: 'Профессии (Career Bundles) и буткемпы' },
+      { command: 'certificates', description: 'QR-сертификаты и публичное резюме' },
       { command: 'workshops', description: '6 практических воркшопов' },
       { command: 'career', description: 'Тест выбора IT-профессии (2 мин)' },
       { command: 'arena', description: 'Арена 1v1 и недельный рейтинг' },

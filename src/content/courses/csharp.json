@@ -1407,31 +1407,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте папку day-06 и выполните в ней: dotnet new console.\n2. Замените содержимое Program.cs кодом из решения.\n3. Выполните dotnet run — ожидаемый вывод:\nWarm\nGood\n4. Эксперимент: temperature = 30 — ожидаемый вывод Hot и Good.\n5. Эксперимент: grade = 50 — ожидаемый вывод Warm и Fail.",
-     "tg": "1. Папкаи day-06 сохта, дар он иҷро кунед: dotnet new console.\n2. Муҳтавои Program.cs-ро бо рамзи ҳалл иваз кунед.\n3. dotnet run-ро иҷро кунед — натиҷаи интизорӣ:\nWarm\nGood\n4. Таҷриба: temperature = 30 — натиҷаи интизорӣ Hot ва Good.\n5. Таҷриба: grade = 50 — натиҷаи интизорӣ Warm ва Fail.",
-     "en": "1. Create a folder day-06 and run inside it: dotnet new console.\n2. Replace the contents of Program.cs with the solution code.\n3. Run dotnet run — expected output:\nWarm\nGood\n4. Experiment: temperature = 30 — expect Hot and Good.\n5. Experiment: grade = 50 — expect Warm and Fail."
+     "en": "For locker rental implement Quote(hours, reserved). A reserved locker always returns \"reserved\". Otherwise use a switch expression: 0 through 2 hours → \"short\", 3 through 8 → \"regular\", more than 8 → \"extended\". Negative hours return \"invalid\". In a .NET console project, print Quote for 2, 3, 8, 9 and -1 hours with reserved=false, then 3 hours with reserved=true.\n\nExpected output:\nshort\nregular\nregular\nextended\ninvalid\nreserved",
+     "ru": "Для проката шкафчика реализуйте Quote(hours, reserved). Для забронированного сначала дайте \"reserved\". Иначе через switch-выражение: 0–2 часа → \"short\", 3–8 → \"regular\", больше 8 → \"extended\". Для отрицательного времени верните \"invalid\". В консольном проекте .NET выведите 2, 3, 8, 9 и -1 час с reserved=false, затем 3 часа с reserved=true.\n\nОжидаемый вывод:\nshort\nregular\nregular\nextended\ninvalid\nreserved",
+     "tg": "Барои иҷораи ҷевон Quote(hours, reserved) нависед. Барои ҷевони аллакай фармоишшуда аввал \"reserved\" диҳед. Вагарна бо switch: 0–2 соат → \"short\", 3–8 → \"regular\", бештар аз 8 → \"extended\". Барои вақти манфӣ \"invalid\" диҳед. Дар console project-и .NET барои 2, 3, 8, 9 ва -1 бо reserved=false, баъд барои 3 бо reserved=true чоп кунед.\n\nНатиҷаи интизорӣ:\nshort\nregular\nregular\nextended\ninvalid\nreserved"
     },
     "hint": {
-     "ru": "1. Сайт не исполняет C# — запускайте локально с .NET SDK.\n2. Первое совпавшее условие выигрывает; остальные ветки не проверяются.\n3. В switch-выражении каждая ветка: образец => результат; _ перехватывает всё остальное.\n4. Проверяйте граничные значения отдельно.",
-     "tg": "1. Сайт C#-ро иҷро намекунад — маҳаллан бо .NET SDK иҷро кунед.\n2. Аввалин шартҳои мувофиқ ғолиб мешавад; шохаҳои дигар санҷида намешаванд.\n3. Дар ибораи switch ҳар шоха: намуна => натиҷа; _ ҳамаи боқимондаро мегирад.\n4. Қиматҳои канориро алоҳида санҷед.",
-     "en": "1. The website does not execute C# — run it locally with the .NET SDK.\n2. The first matching condition wins; other arms are not checked.\n3. In a switch expression each arm is: pattern => result; _ catches everything else.\n4. Check boundary values separately."
+     "en": "Check the reserved flag first. In the switch, reject the negative range before using upper bounds alone.",
+     "ru": "Сначала проверьте reserved. В switch отклоните отрицательный диапазон до веток с верхней границей.",
+     "tg": "Аввал reserved-ро санҷед. Дар switch пеш аз шохаҳои ҳадди болоӣ вақти манфиро рад кунед."
     },
-    "solution": "using System;\n\nvar temperature = 15;\n\nif (temperature > 25)\n{\n    Console.WriteLine(\"Hot\");\n}\nelse if (temperature > 10)\n{\n    Console.WriteLine(\"Warm\");\n}\nelse\n{\n    Console.WriteLine(\"Cold\");\n}\n\nvar grade = 82;\nvar label = grade switch\n{\n    >= 90 => \"Excellent\",\n    >= 75 => \"Good\",\n    >= 60 => \"Pass\",\n    _ => \"Fail\"\n};\nConsole.WriteLine(label);\n",
+    "solution": "using System;\n\nstatic string Quote(int hours, bool reserved)\n{\n    if (reserved) return \"reserved\";\n    return hours switch\n    {\n        < 0 => \"invalid\",\n        <= 2 => \"short\",\n        <= 8 => \"regular\",\n        _ => \"extended\"\n    };\n}\n\nforeach (var hours in new[] { 2, 3, 8, 9, -1 })\n    Console.WriteLine(Quote(hours, false));\nConsole.WriteLine(Quote(3, true));\n",
     "criteria": [
      {
-      "ru": "Программа компилируется и выводит Warm и Good.",
-      "tg": "Барнома компилятсия шуда, Warm ва Good-ро мебарорад.",
-      "en": "The program compiles and prints Warm and Good."
-     },
-     {
-      "ru": "Эксперименты с 30 и 50 дают Hot/Good и Warm/Fail соответственно.",
-      "tg": "Таҷрибаҳо бо 30 ва 50 мутаносибан Hot/Good ва Warm/Fail-ро медиҳанд.",
-      "en": "Experiments with 30 and 50 yield Hot/Good and Warm/Fail respectively."
-     },
-     {
-      "ru": "Могу объяснить своими словами, чем switch-выражение отличается от цепочки if/else.",
-      "tg": "Бо суханони худ тавонам шарҳ диҳам, ки ибораи switch аз занҷири if/else чӣ фарқ дорад.",
-      "en": "I can explain in my own words how a switch expression differs from an if/else chain."
+      "en": "All six cases print one line. The upper bounds 2 and 8 remain in their stated categories.",
+      "ru": "Все шесть случаев дают по строке. Значения 2 и 8 включены в свои категории.",
+      "tg": "Ҳар шаш ҳолат як сатр медиҳад. 2 ва 8 ба гурӯҳҳои худ дохиланд."
      }
     ]
    }
@@ -3405,31 +3395,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте папку day-15 и выполните в ней: dotnet new console.\n2. Замените содержимое Program.cs кодом из решения.\n3. Выполните dotnet run — ожидаемый вывод:\nSquare: 16\nSquare: 100\nRect: 18\n4. Эксперимент: добавьте Triangle(6, 8) — ожидается четвёртая строка Triangle: 24.\n5. Эксперимент: Shape s = new Rect(3, 6); и печать s.Info() — ожидается Rect: 18.",
-     "tg": "1. Папкаи day-15 сохта, дар он иҷро кунед: dotnet new console.\n2. Муҳтавои Program.cs-ро бо рамзи ҳалл иваз кунед.\n3. dotnet run-ро иҷро кунед — натиҷаи интизорӣ:\nSquare: 16\nSquare: 100\nRect: 18\n4. Таҷриба: Triangle(6, 8)-ро илова кунед — сатри чоруми интизори Triangle: 24.\n5. Таҷриба: Shape s = new Rect(3, 6); ва чопи s.Info() — интизор Rect: 18.",
-     "en": "1. Create a folder day-15 and run inside it: dotnet new console.\n2. Replace the contents of Program.cs with the solution code.\n3. Run dotnet run — expected output:\nSquare: 16\nSquare: 100\nRect: 18\n4. Experiment: add Triangle(6, 8) — expect the fourth line Triangle: 24.\n5. Experiment: Shape s = new Rect(3, 6); and print s.Info() — expect Rect: 18."
+     "en": "Write Delivery with a virtual Fee() and two overrides. Pickup costs 0. Courier charges 4 plus 2 per kilometre, with nonnegative integer distance. Store Pickup(\"Desk\"), Courier(\"Parcel\", 3) and Courier(\"Nearby\", 0) in one Delivery[] and print each label and fee without type tests. Then use pattern matching to count courier jobs, and print fees and courier counts in a .NET console project.\n\nExpected output:\nDesk: 0\nParcel: 10\nNearby: 4\nFees: 14\nCouriers: 2",
+     "ru": "Создайте Delivery с виртуальным Fee() и двумя переопределениями. Самовывоз стоит 0, курьер — 4 плюс 2 за каждый километр. Расстояние — неотрицательное целое. Поместите Pickup(\"Desk\"), Courier(\"Parcel\", 3) и Courier(\"Nearby\", 0) в один Delivery[] и выведите подписи и цены без проверки типов. Затем через pattern matching подсчитайте курьерские заказы. Выведите итоги в консоли .NET.\n\nОжидаемый вывод:\nDesk: 0\nParcel: 10\nNearby: 4\nFees: 14\nCouriers: 2",
+     "tg": "Delivery бо Fee()-и virtual ва ду override созед. Худгирифтан 0, расондан 4 ва барои ҳар километр боз 2 аст. Масофа адади бутуни ғайриманфӣ. Pickup(\"Desk\"), Courier(\"Parcel\", 3) ва Courier(\"Nearby\", 0)-ро дар Delivery[] монед ва лавҳачаву нархро бе санҷиши type чоп кунед. Сипас бо pattern matching курьерҳоро шуморед ва натиҷаро дар console-и .NET диҳед.\n\nНатиҷаи интизорӣ:\nDesk: 0\nParcel: 10\nNearby: 4\nFees: 14\nCouriers: 2"
     },
     "hint": {
-     "ru": "1. Сайт не исполняет C# — запускайте локально с .NET SDK.\n2. Ссылка базового типа может указывать на любой наследник.\n3. Виртуальный метод выбирается по фактическому объекту, а не по типу переменной.\n4. Новый тип — новый класс; цикл менять не нужно.",
-     "tg": "1. Сайт C#-ро иҷро намекунад — маҳаллан бо .NET SDK иҷро кунед.\n2. Пайванди типи асосӣ метавонад ба ҳар меросгир ишора кунад.\n3. Методи виртуалӣ аз рӯи объект — и воқеӣ интихоб мешавад, на типи тағйирёбанда.\n4. Типи нав — синфи нав; ҳалқа тағйир додан лозим нест.",
-     "en": "1. The website does not execute C# — run it locally with the .NET SDK.\n2. A base-type reference can point to any inheritor.\n3. The virtual method is chosen by the actual object, not the variable's type.\n4. A new type is a new class; the loop does not need changes."
+     "en": "Call Fee through the base type, so virtual dispatch selects the price formula. Use is only for counting couriers.",
+     "ru": "Вызывайте Fee через базовый тип: виртуальный вызов выбирает формулу. is нужен только для подсчёта курьеров.",
+     "tg": "Fee-ро аз type-и асосӣ даъват кунед, то virtual формуларо интихоб кунад. is танҳо барои шумориши курьерҳо лозим аст."
     },
-    "solution": "using System;\nusing System.Collections.Generic;\n\nList<Shape> shapes = new List<Shape>\n{\n    new Square(4),\n    new Square(10),\n    new Rect(3, 6)\n};\n\nforeach (var shape in shapes)\n{\n    Console.WriteLine(shape.Info());\n}\n\nclass Shape\n{\n    public virtual int Area()\n    {\n        return 0;\n    }\n\n    public string Info()\n    {\n        return GetType().Name + \": \" + Area();\n    }\n}\n\nclass Square : Shape\n{\n    private int side;\n\n    public Square(int side)\n    {\n        this.side = side;\n    }\n\n    public override int Area()\n    {\n        return side * side;\n    }\n}\n\nclass Rect : Shape\n{\n    private int width;\n    private int height;\n\n    public Rect(int width, int height)\n    {\n        this.width = width;\n        this.height = height;\n    }\n\n    public override int Area()\n    {\n        return width * height;\n    }\n}\n",
+    "solution": "using System;\n\nDelivery[] jobs = { new Pickup(\"Desk\"), new Courier(\"Parcel\", 3), new Courier(\"Nearby\", 0) };\nvar fees = 0;\nvar couriers = 0;\nforeach (Delivery job in jobs)\n{\n    var fee = job.Fee();\n    Console.WriteLine($\"{job.Label}: {fee}\");\n    fees += fee;\n    if (job is Courier) couriers++;\n}\nConsole.WriteLine($\"Fees: {fees}\");\nConsole.WriteLine($\"Couriers: {couriers}\");\n\nclass Delivery\n{\n    public string Label { get; }\n    protected Delivery(string label) { Label = label; }\n    public virtual int Fee() => 0;\n}\n\nclass Pickup : Delivery\n{\n    public Pickup(string label) : base(label) { }\n    public override int Fee() => 0;\n}\n\nclass Courier : Delivery\n{\n    private readonly int kilometres;\n    public Courier(string label, int kilometres) : base(label) { this.kilometres = kilometres; }\n    public override int Fee() => 4 + kilometres * 2;\n}\n",
     "criteria": [
      {
-      "ru": "Программа компилируется и выводит Square: 16, Square: 100, Rect: 18.",
-      "tg": "Барнома компилятсия шуда, Square: 16, Square: 100, Rect: 18-ро мебарорад.",
-      "en": "The program compiles and prints Square: 16, Square: 100, Rect: 18."
-     },
-     {
-      "ru": "Triangle добавлен без правки цикла; четвёртая строка — Triangle: 24.",
-      "tg": "Triangle бе ислоҳи ҳалқа илова шуд; сатри чорум — Triangle: 24.",
-      "en": "Triangle is added without editing the loop; the fourth line is Triangle: 24."
-     },
-     {
-      "ru": "Могу объяснить, почему поведение определяется объектом, а не типом переменной.",
-      "tg": "Тавонам шарҳ диҳам, ки чаро рафторро объект муайян мекунад, на типи тағйирёбанда.",
-      "en": "I can explain why behavior is determined by the object, not the variable's type."
+      "en": "Pickup is free, the zero-distance courier still charges 4, and two entries are couriers.",
+      "ru": "Самовывоз бесплатен, при нулевой дистанции остаётся тариф 4, курьерских записей две.",
+      "tg": "Худгирифтан ройгон, курьери масофаи сифр 4 мегирад ва ду сабт курьер аст."
      }
     ]
    }
@@ -6736,35 +6716,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "1. Создайте папку day-30 и выполните в ней: dotnet new console.\n2. Замените содержимое Program.cs кодом из решения.\n3. Выполните dotnet run — ожидаемый вывод:\nAvailable: 2\nLearn C# - in stock\nClean Code - on loan\nEpic Tales - in stock\nCode: 2\nHistory: 1\n4. Эксперимент: добавьте книгу и повторите предсказание вывода перед запуском.\n5. Финальный экзамен: перепечатайте программу по памяти и сверьте с решением.",
-     "tg": "1. Папкаи day-30 сохта, дар он иҷро кунед: dotnet new console.\n2. Муҳтавои Program.cs-ро бо рамзи ҳалл иваз кунед.\n3. dotnet run-ро иҷро кунед — натиҷаи интизорӣ:\nAvailable: 2\nLearn C# - in stock\nClean Code - on loan\nEpic Tales - in stock\nCode: 2\nHistory: 1\n4. Таҷриба: китоб илова карда, пешгӯии натиҷаро пеш аз иҷро такрор кунед.\n5. Имтиҳони ниҳоӣ: барномаро аз ёд аз нав нависед ва бо ҳалл муқоиса кунед.",
-     "en": "1. Create a folder day-30 and run inside it: dotnet new console.\n2. Replace the contents of Program.cs with the solution code.\n3. Run dotnet run — expected output:\nAvailable: 2\nLearn C# - in stock\nClean Code - on loan\nEpic Tales - in stock\nCode: 2\nHistory: 1\n4. Experiment: add a book and repeat the output prediction before running.\n5. Final exam: retype the program from memory and compare with the solution."
+     "ru": "Откройте «Итоговый проект» (/courses/csharp/project), скачайте стартовый комплект и реализуйте решение в Program.cs.\n\nЧитайте закрытые заявки из stdin в формате queue|minutes. queue состоит из строчных латинских букв, время — целое число 0–1440 минут. Пропускайте пустые и неверные строки. Для каждой непустой очереди выведите queue|count|totalMinutes|maxMinutes, сначала по убыванию общего времени, затем по возрастанию имени (ordinal). Если корректных заявок нет, выведите EMPTY.\n\n1. Разберите строку через TryParse и отклоните время вне диапазона до подсчёта.\n\n2. Соберите количество, сумму и максимум очереди с помощью словаря или группировки LINQ.\n\n3. На .NET 8 SDK проверьте сортировку при равенстве итогов, нулевое время и неверный ввод.\n\nПример ввода и ожидаемого результата:\npayments|18\nsupport|45\npayments|27\nsupport|0\nОжидаемый вывод:\npayments|2|45|27\nsupport|2|45|45\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/csharp/project), starter-ро гиред ва ҳалли худро дар Program.cs нависед.\n\nТикетҳои анҷомшударо аз stdin бо шакли queue|minutes хонед. queue аз ҳарфҳои хурди лотинӣ аст, вақт адади бутуни 0–1440 дақиқа. Сатрҳои холӣ ва нодурустро гузаронед. Барои ҳар навбати ғайрихолӣ queue|count|totalMinutes|maxMinutes чоп кунед: аввал аз вақти бештар ба камтар, барои баробарҳо аз рӯи номи навбат бо тартиби ordinal. Агар тикети дуруст нест, EMPTY чоп кунед.\n\n1. Сатрро бо TryParse хонед ва вақти берун аз ҳадро пеш аз ҳисоб рад кунед.\n\n2. Шумора, ҷамъ ва ҳадди калонро дар ҳар навбат бо dictionary ё гурӯҳбандии LINQ ҳисоб кунед.\n\n3. Дар .NET 8 SDK ҷамъҳои баробар, тикети сифрдақиқа ва вуруди нодурустро санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\npayments|18\nsupport|45\npayments|27\nsupport|0\nНатиҷаи интизорӣ:\npayments|2|45|27\nsupport|2|45|45\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.",
+     "en": "Open the Final project (/courses/csharp/project), download the starter and implement your solution in Program.cs.\n\nRead completed tickets from stdin as queue|minutes, with a lowercase ASCII queue and a duration of 0–1440 whole minutes. Ignore blank and invalid lines. Print queue|count|totalMinutes|maxMinutes for each nonempty queue, by largest total first and then queue name in ascending ordinal order. Print EMPTY if no ticket is valid.\n\n1. Parse each line with TryParse and reject out-of-range durations before aggregation.\n\n2. Accumulate count, total and maximum for each queue using a dictionary or LINQ grouping.\n\n3. Run tests for a sorting tie, a zero-minute ticket and invalid input with the .NET 8 SDK.\n\nSample input and expected output:\npayments|18\nsupport|45\npayments|27\nsupport|0\nExpected output:\npayments|2|45|27\nsupport|2|45|45\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome."
     },
     "hint": {
-     "ru": "1. Сайт не исполняет C# — запускайте локально с .NET SDK.\n2. Модель: record с флагом IsAvailable.\n3. Count с предикатом считает доступные; GroupBy собирает категории.\n4. Тренеруйте: предсказание → запуск → сверка.",
-     "tg": "1. Сайт C#-ро иҷро намекунад — маҳаллан бо .NET SDK иҷро кунед.\n2. Модел: record бо аломати IsAvailable.\n3. Count бо предикат дастрасҳоро месуморад; GroupBy категорияҳоро ҷамъ меоварад.\n4. Машқ кунед: пешгӯӣ → иҷро → муқоиса.",
-     "en": "1. The website does not execute C# — run it locally with the .NET SDK.\n2. The model: a record with the IsAvailable flag.\n3. Count with a predicate counts available ones; GroupBy collects categories.\n4. Train: predict → run → compare."
+     "ru": "Разберите строку через TryParse и отклоните время вне диапазона до подсчёта. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Сатрро бо TryParse хонед ва вақти берун аз ҳадро пеш аз ҳисоб рад кунед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Parse each line with TryParse and reject out-of-range durations before aggregation. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar books = new List<Book>\n{\n    new Book(\"Learn C#\", \"Code\", true),\n    new Book(\"Clean Code\", \"Code\", false),\n    new Book(\"Epic Tales\", \"History\", true)\n};\n\nvar available = books.Count(b => b.IsAvailable);\nConsole.WriteLine(\"Available: \" + available);\n\nforeach (var book in books)\n{\n    var status = book.IsAvailable ? \"in stock\" : \"on loan\";\n    Console.WriteLine(book.Title + \" - \" + status);\n}\n\nvar byCategory = books.GroupBy(b => b.Category);\nforeach (var group in byCategory)\n{\n    Console.WriteLine(group.Key + \": \" + group.Count());\n}\n\nrecord Book(string Title, string Category, bool IsAvailable);\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\npayments|2|45|27\nsupport|2|45|45",
     "criteria": [
      {
-      "ru": "Программа компилируется и выводит шесть строк, совпадающих с ожидаемыми.",
-      "tg": "Барнома компилятсия шуда, шаш сатреро мебарорад, ки ба натиҷаи интизорӣ мувофиқанд.",
-      "en": "The program compiles and prints six lines matching the expected output."
+      "en": "Accumulate count, total and maximum for each queue using a dictionary or LINQ grouping.",
+      "ru": "Соберите количество, сумму и максимум очереди с помощью словаря или группировки LINQ.",
+      "tg": "Шумора, ҷамъ ва ҳадди калонро дар ҳар навбат бо dictionary ё гурӯҳбандии LINQ ҳисоб кунед."
      },
      {
-      "ru": "После добавления книги предсказание и вывод совпали.",
-      "tg": "Баъд аз иловаи китоб пешгӯӣ ва натиҷа мувофиқ омаданд.",
-      "en": "After adding a book the prediction and the output matched."
+      "en": "Run tests for a sorting tie, a zero-minute ticket and invalid input with the .NET 8 SDK.",
+      "ru": "На .NET 8 SDK проверьте сортировку при равенстве итогов, нулевое время и неверный ввод.",
+      "tg": "Дар .NET 8 SDK ҷамъҳои баробар, тикети сифрдақиқа ва вуруди нодурустро санҷед."
      },
      {
-      "ru": "Программа перепечатана по памяти и работает.",
-      "tg": "Барнома аз ёд аз нав навишта шуд ва кор мекунад.",
-      "en": "The program was retyped from memory and works."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\npayments|2|45|27\nsupport|2|45|45",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\npayments|2|45|27\nsupport|2|45|45",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\npayments|2|45|27\nsupport|2|45|45"
+    }
    }
   }
  ]

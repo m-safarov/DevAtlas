@@ -112,7 +112,7 @@ test('the code ordering game is readable and touch friendly', async ({ page }) =
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/courses/html/home?day=1');
       // The game sits in a closed block of the lesson step.
-      await page.locator('summary').getByText('Мини-игра', { exact: true }).click();
+      await page.locator('details:has(.code-game) > summary').click();
       const game = page.locator('.code-game');
       await expect(game).toBeVisible({ timeout: 30000 });
       await noOverflow(page, `${theme} ${width} lesson`);

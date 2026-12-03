@@ -9,6 +9,7 @@ import { PageHeading } from './page-heading';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { localizedReactLessonTitle, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { WrittenAnswer } from './written-answer';
+import { QuickFlashcardsDrill } from './quick-flashcards';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
 export { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
 
@@ -96,6 +97,7 @@ export function ReactRevision({ index }: { index: ReactReviewIndex }) {
     <>
       <PageHeading title={REVIEW_COPY.title[state.language]} subtitle="React" />
       <ReviewBoard lessons={lessons} progress={state} />
+      <QuickFlashcardsDrill />
       {unique.map(({ month, day, question, topicId }) => (
         <article className="panel mt-4 grid gap-3" key={question.id}>
           <span className="badge w-fit">

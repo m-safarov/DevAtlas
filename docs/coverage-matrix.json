@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "tracks": 38,
-    "stages": 76,
-    "courses": 45,
-    "publishedDays": 1268,
+    "tracks": 57,
+    "stages": 114,
+    "courses": 70,
+    "publishedDays": 2152,
     "statuses": {
-      "Missing": 34,
+      "Missing": 47,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 42,
+      "Published": 67,
       "Verified": 0
     }
   },
@@ -127,7 +127,7 @@
       "courseIds": [
         "typescript"
       ],
-      "publishedDays": 14,
+      "publishedDays": 30,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",
@@ -175,16 +175,18 @@
       "trackId": "react",
       "trackName": "React",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "react-advanced",
+      "status": "Published",
+      "courseIds": [
+        "react-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -209,16 +211,18 @@
       "trackId": "nextjs",
       "trackName": "Next.js",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "nextjs-advanced",
+      "status": "Published",
+      "courseIds": [
+        "nextjs-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -243,16 +247,18 @@
       "trackId": "python",
       "trackName": "Python",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "python-advanced",
+      "status": "Published",
+      "courseIds": [
+        "python-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -263,7 +269,7 @@
       "courseIds": [
         "algorithms"
       ],
-      "publishedDays": 14,
+      "publishedDays": 30,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",
@@ -585,16 +591,18 @@
       "trackId": "nodejs",
       "trackName": "Node.js",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "nodejs-advanced",
+      "status": "Published",
+      "courseIds": [
+        "nodejs-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -619,16 +627,18 @@
       "trackId": "sql",
       "trackName": "SQL",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "sql-advanced",
+      "status": "Published",
+      "courseIds": [
+        "sql-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -836,6 +846,176 @@
       ]
     },
     {
+      "trackId": "telegram-bots",
+      "trackName": "Telegram Bots",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "telegram-bots"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "telegram-bots",
+      "trackName": "Telegram Bots",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "telegram-bots-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "qa-testing",
+      "trackName": "QA & Testing",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "qa-testing"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "qa-testing",
+      "trackName": "QA & Testing",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "qa-testing-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "devops-docker",
+      "trackName": "DevOps & Docker",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "devops-docker"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "devops-docker",
+      "trackName": "DevOps & Docker",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "devops-docker-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "supabase-saas",
+      "trackName": "Supabase SaaS",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "supabase-saas"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "supabase-saas",
+      "trackName": "Supabase SaaS",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "supabase-saas-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "cybersecurity",
+      "trackName": "Cybersecurity",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "cybersecurity"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "cybersecurity",
+      "trackName": "Cybersecurity",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "cybersecurity-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "ai-fundamentals",
       "trackName": "AI Fundamentals",
       "stage": "beginner",
@@ -845,7 +1025,7 @@
         "ai-coding-tools",
         "ai-cartoon-shorts"
       ],
-      "publishedDays": 20,
+      "publishedDays": 90,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",
@@ -872,6 +1052,74 @@
       ]
     },
     {
+      "trackId": "ai-business-automation",
+      "trackName": "AI Business Automation",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "ai-business-automation"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "ai-business-automation",
+      "trackName": "AI Business Automation",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "ai-business-automation-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "python-data-science",
+      "trackName": "Python Data Science",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "python-data-science"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "python-data-science",
+      "trackName": "Python Data Science",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "python-data-science-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "context-engineering",
       "trackName": "Context Engineering",
       "stage": "beginner",
@@ -879,7 +1127,7 @@
       "courseIds": [
         "context-engineering"
       ],
-      "publishedDays": 14,
+      "publishedDays": 30,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",
@@ -913,7 +1161,7 @@
       "courseIds": [
         "agent-harness"
       ],
-      "publishedDays": 14,
+      "publishedDays": 30,
       "proposedCourseId": null,
       "pendingVerification": [
         "content-and-source-review",
@@ -976,6 +1224,40 @@
       ]
     },
     {
+      "trackId": "figma-ui-design",
+      "trackName": "Figma & UI Design",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "figma-ui-design"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "figma-ui-design",
+      "trackName": "Figma & UI Design",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "figma-ui-design-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "digital-marketing",
       "trackName": "Digital Marketing",
       "stage": "beginner",
@@ -1001,6 +1283,40 @@
       "courseIds": [],
       "publishedDays": 0,
       "proposedCourseId": "digital-marketing-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "smm-targeting",
+      "trackName": "SMM & Targeting",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "smm-targeting"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "smm-targeting",
+      "trackName": "SMM & Targeting",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "smm-targeting-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -1044,6 +1360,40 @@
       ]
     },
     {
+      "trackId": "excel-sheets-ai",
+      "trackName": "Excel & Google Sheets + AI",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "excel-sheets-ai"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "excel-sheets-ai",
+      "trackName": "Excel & Google Sheets + AI",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "excel-sheets-ai-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "business",
       "trackName": "Business",
       "stage": "beginner",
@@ -1077,6 +1427,74 @@
         "assessment-and-project-evidence",
         "ru-tg-en-review",
         "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "freelance-career",
+      "trackName": "Freelance & Tech Career",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "freelance-career"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "freelance-career",
+      "trackName": "Freelance & Tech Career",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "freelance-career-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "ecommerce-marketplaces",
+      "trackName": "E-Commerce & Marketplaces",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "ecommerce-marketplaces"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "ecommerce-marketplaces",
+      "trackName": "E-Commerce & Marketplaces",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "ecommerce-marketplaces-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
       ]
     },
     {
@@ -1182,6 +1600,40 @@
       ]
     },
     {
+      "trackId": "video-editing",
+      "trackName": "Video Editing",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "video-editing"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "video-editing",
+      "trackName": "Video Editing",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "video-editing-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "english",
       "trackName": "English",
       "stage": "beginner",
@@ -1207,6 +1659,108 @@
       "courseIds": [],
       "publishedDays": 0,
       "proposedCourseId": "english-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "english-for-it",
+      "trackName": "English for IT",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "english-for-it"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "english-for-it",
+      "trackName": "English for IT",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "english-for-it-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "ielts-prep",
+      "trackName": "IELTS Preparation",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "ielts-prep"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "ielts-prep",
+      "trackName": "IELTS Preparation",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "ielts-prep-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "russian-business",
+      "trackName": "Business Russian",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "russian-business"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "russian-business",
+      "trackName": "Business Russian",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "russian-business-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
@@ -1250,6 +1804,40 @@
       ]
     },
     {
+      "trackId": "kids-game-dev",
+      "trackName": "Kids Game Development",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "kids-game-dev"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "kids-game-dev",
+      "trackName": "Kids Game Development",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "kids-game-dev-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
       "trackId": "personal-productivity",
       "trackName": "Personal Productivity",
       "stage": "beginner",
@@ -1284,19 +1872,89 @@
       ]
     },
     {
-      "trackId": "architecture",
-      "trackName": "Software Architecture",
+      "trackId": "personal-finance",
+      "trackName": "Personal Finance",
       "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "personal-finance"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "personal-finance",
+      "trackName": "Personal Finance",
+      "stage": "advanced",
       "status": "Missing",
       "courseIds": [],
       "publishedDays": 0,
-      "proposedCourseId": "architecture-foundations",
+      "proposedCourseId": "personal-finance-advanced",
       "pendingVerification": [
         "authored-syllabus",
         "complete-lessons",
         "practice-and-capstone",
         "assessment-and-feedback",
         "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "office-productivity",
+      "trackName": "PC & Office Skills",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "office-productivity"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
+      ]
+    },
+    {
+      "trackId": "office-productivity",
+      "trackName": "PC & Office Skills",
+      "stage": "advanced",
+      "status": "Missing",
+      "courseIds": [],
+      "publishedDays": 0,
+      "proposedCourseId": "office-productivity-advanced",
+      "pendingVerification": [
+        "authored-syllabus",
+        "complete-lessons",
+        "practice-and-capstone",
+        "assessment-and-feedback",
+        "ru-tg-en-review"
+      ]
+    },
+    {
+      "trackId": "architecture",
+      "trackName": "Software Architecture",
+      "stage": "beginner",
+      "status": "Published",
+      "courseIds": [
+        "architecture-foundations"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
+      "pendingVerification": [
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {

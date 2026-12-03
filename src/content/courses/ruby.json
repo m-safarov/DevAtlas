@@ -1364,31 +1364,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1) В отдельной учебной папке создайте файл main.rb с кодом из первого раздела.\n2) Выполните в терминале папки: ruby main.rb\nОжидаемый вывод:\nAttempt 1\nAttempt 2\nAttempt 3\n20\n40\n60\n3\n2\n1\n3) Предскажите и проверьте: 5.times → пять строк; count = 5 → вывод от 5 до 1.\n4) Объясните вслух, с какого числа начинается счётчик times и почему.",
-     "tg": "1) Дар папкаи алоҳидаи омӯзишӣ файл main.rb-ро бо коди бахши аввал созед.\n2) Дар терминали папка иҷро кунед: ruby main.rb\nНатиҷаи интизорӣ:\nAttempt 1\nAttempt 2\nAttempt 3\n20\n40\n60\n3\n2\n1\n3) Пешгӯӣ карда санҷед: 5.times → панҷ сатр; count = 5 → чоп аз 5 то 1.\n4) Ба оҳон фаҳмонед, ки ҳисобкунаки times аз кадом рақам оғоз мешавад ва чаро.",
-     "en": "1) In a separate learning folder create main.rb with the code from the first section.\n2) Run in the folder's terminal: ruby main.rb\nExpected output:\nAttempt 1\nAttempt 2\nAttempt 3\n20\n40\n60\n3\n2\n1\n3) Predict and check: 5.times → five lines; count = 5 → output from 5 down to 1.\n4) Explain aloud at which number the times counter starts and why."
+     "en": "In main.rb write sum_valid(readings) with each. Add values between 0 and 10 inclusive and ignore any outside that range. Print the totals for [7, -2, 10, 11, 0, 3] and []. Then use times to print labels \"Probe 1\", \"Probe 2\" and \"Probe 3\". Run ruby main.rb.\n\nExpected output:\n20\n0\nProbe 1\nProbe 2\nProbe 3",
+     "ru": "В main.rb напишите sum_valid(readings) через each. Складывайте показания от 0 до 10 включительно, остальные пропускайте. Выведите суммы для [7, -2, 10, 11, 0, 3] и []. Затем через times напечатайте \"Probe 1\", \"Probe 2\", \"Probe 3\". Запустите ruby main.rb.\n\nОжидаемый вывод:\n20\n0\nProbe 1\nProbe 2\nProbe 3",
+     "tg": "Дар main.rb sum_valid(readings)-ро бо each нависед. Қиматҳои 0 то 10 бо ҳамон ҳадҳоро ҷамъ карда дигарҳоро гузаронед. Барои [7, -2, 10, 11, 0, 3] ва [] ҷамъро чоп кунед. Баъд бо times \"Probe 1\", \"Probe 2\" ва \"Probe 3\" диҳед. ruby main.rb иҷро кунед.\n\nНатиҷаи интизорӣ:\n20\n0\nProbe 1\nProbe 2\nProbe 3"
     },
     "hint": {
-     "ru": "1) times даёт параметр с нуля, поэтому печатайте i + 1.\n2) each передаёт в блок каждый элемент коллекции.\n3) while продолжается, пока условие истинно; не забывайте менять переменную.",
-     "tg": "1) times параметри аз нол медиҳад, бинобар ин i + 1 чоп кунед.\n2) each ҳар унсури коллексияро ба блок медиҳад.\n3) while то дурусти шарт идома меёбад; тағйирёбандаро тағйир додан фаромӯш накунед.",
-     "en": "1) times gives the parameter from zero, so print i + 1.\n2) each passes every collection element into the block.\n3) while continues while the condition is true; remember to change the variable."
+     "en": "Start the sum at zero. times passes indexes starting at zero, so the display is one higher.",
+     "ru": "Начните сумму с нуля. times передаёт индексы с нуля, поэтому в подписи прибавьте единицу.",
+     "tg": "Ҷамъро аз сифр сар кунед. times индексро аз сифр медиҳад, дар лавҳача як илова кунед."
     },
-    "solution": "3.times do |i|\n  puts \"Attempt #{i + 1}\"\nend\n\n[10, 20, 30].each do |n|\n  puts n * 2\nend\n\ncount = 3\nwhile count > 0\n  puts count\n  count -= 1\nend\n",
+    "solution": "def sum_valid(readings)\n  total = 0\n  readings.each do |value|\n    total += value if value >= 0 && value <= 10\n  end\n  total\nend\n\nputs sum_valid([7, -2, 10, 11, 0, 3])\nputs sum_valid([])\n3.times { |index| puts \"Probe #{index + 1}\" }\n",
     "criteria": [
      {
-      "ru": "Файл main.rb выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.rb бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run main.rb using the stated command; output matches the expected result."
-     },
-     {
-      "ru": "Проверьте 5.times → пять строк и count = 5 → вывод от 5 до 1.",
-      "tg": "5.times → панҷ сатр ва count = 5 → чоп аз 5 то 1-ро санҷед.",
-      "en": "Check 5.times → five lines and count = 5 → output from 5 down to 1."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "Explain the result in your own words; variable names may differ from the example."
+      "en": "The invalid readings are excluded and the empty list totals zero. Probe labels begin at 1.",
+      "ru": "Неверные показания исключены, пустой список даёт ноль, номера проб начинаются с 1.",
+      "tg": "Қиматҳои нодуруст намеоянд, рӯйхати холӣ сифр ва рақами Probe аз 1 аст."
      }
     ]
    }
@@ -3362,31 +3352,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1) В отдельной учебной папке создайте файл main.rb с кодом из первого раздела.\n2) Выполните в терминале папки: ruby main.rb\nОжидаемый вывод:\nRuby Basics (180 pages)\ntrue\nShort Guide (90 pages)\n3) Предскажите и проверьте: Book.new(\"Short Guide\", 90).thick? → false; book.pages = 200 → Ruby Basics (200 pages).\n4) Объясните вслух, почему to_s показал 200, а не 180, после изменения поля.",
-     "tg": "1) Дар папкаи алоҳидаи омӯзишӣ файл main.rb-ро бо коди бахши аввал созед.\n2) Дар терминали папка иҷро кунед: ruby main.rb\nНатиҷаи интизорӣ:\nRuby Basics (180 pages)\ntrue\nShort Guide (90 pages)\n3) Пешгӯӣ карда санҷед: Book.new(\"Short Guide\", 90).thick? → false; book.pages = 200 → Ruby Basics (200 pages).\n4) Ба оҳон фаҳмонед, ки чаро to_s баъди тағйири майдон 200-ро нишон дод, на 180.",
-     "en": "1) In a separate learning folder create main.rb with the code from the first section.\n2) Run in the folder's terminal: ruby main.rb\nExpected output:\nRuby Basics (180 pages)\ntrue\nShort Guide (90 pages)\n3) Predict and check: Book.new(\"Short Guide\", 90).thick? → false; book.pages = 200 → Ruby Basics (200 pages).\n4) Explain aloud why to_s showed 200, not 180, after the field changed."
+     "en": "In main.rb model a workshop SeatBooking with a name, maximum seats and mutable reserved count. Define open? as reserved below maximum. Implement to_s as \"Name: reserved/maximum\". Print Ceramic with maximum 8 and reserved 6, then its open? result. Update that same booking to 8 reserved and print both again. Finally test an unused workshop with maximum 2 and no reserved seats. Run ruby main.rb.\n\nExpected output:\nCeramic: 6/8\ntrue\nCeramic: 8/8\nfalse\ntrue",
+     "ru": "В main.rb опишите SeatBooking для мастерской: имя, вместимость и изменяемое число броней. open? возвращает true, если броней меньше вместимости. to_s даёт \"Name: reserved/maximum\". Выведите Ceramic с вместимостью 8 и бронью 6, затем open?. Обновите ту же запись до 8 и повторите вывод. Проверьте пустую мастерскую на 2 места. Запустите ruby main.rb.\n\nОжидаемый вывод:\nCeramic: 6/8\ntrue\nCeramic: 8/8\nfalse\ntrue",
+     "tg": "Дар main.rb барои устохона SeatBooking бо ном, ҳадди ҷой ва шумораи тағйирёбандаи фармоиш созед. open? ҳангоми камтар будани фармоиш аз ҳад true медиҳад. to_s шакли \"Name: reserved/maximum\" дорад. Ceramic бо 8 ҷой ва 6 фармоиш ва open?-ро чоп кунед. Ҳамон сабтро ба 8 фармоиш иваз карда боз чоп кунед. Устохонаи холии 2-ҷоиро ҳам санҷед. ruby main.rb иҷро кунед.\n\nНатиҷаи интизорӣ:\nCeramic: 6/8\ntrue\nCeramic: 8/8\nfalse\ntrue"
     },
     "hint": {
-     "ru": "1) puts вызывает to_s у каждого печатаемого объекта.\n2) Метод с ? по соглашению возвращает true или false.\n3) Методы экземпляра читают текущие @-переменные, а не старые значения.",
-     "tg": "1) puts барои ҳар объекте, ки чоп мешавад, to_s-ро даъват мекунад.\n2) Методи бо ? тибқи созишнома true ё false бармегардонад.\n3) Методҳои экземпляр @-тағйирёбандаҳои ҷориянро мехонанд, на қиматҳои кӯҳна.",
-     "en": "1) puts calls to_s on every printed object.\n2) A ?-method by convention returns true or false.\n3) Instance methods read current @-variables, not stale values."
+     "en": "to_s reads the current instance fields. The capacity boundary needs < rather than <=.",
+     "ru": "to_s читает текущие поля экземпляра. Для проверки вместимости используйте <.",
+     "tg": "to_s майдонҳои ҷории объектро мехонад. Барои ҳадди ҷой < истифода кунед."
     },
-    "solution": "class Book\n  attr_accessor :title, :pages\n\n  def initialize(title, pages)\n    @title = title\n    @pages = pages\n  end\n\n  def to_s\n    \"#{@title} (#{@pages} pages)\"\n  end\n\n  def thick?\n    @pages > 150\n  end\nend\n\nbook = Book.new(\"Ruby Basics\", 180)\nputs book\nputs book.thick?\nputs Book.new(\"Short Guide\", 90)\n",
+    "solution": "class SeatBooking\n  attr_accessor :reserved\n\n  def initialize(name, maximum, reserved)\n    @name = name\n    @maximum = maximum\n    @reserved = reserved\n  end\n\n  def open?\n    @reserved < @maximum\n  end\n\n  def to_s\n    \"#{@name}: #{@reserved}/#{@maximum}\"\n  end\nend\n\nbooking = SeatBooking.new(\"Ceramic\", 8, 6)\nputs booking\nputs booking.open?\nbooking.reserved = 8\nputs booking\nputs booking.open?\nputs SeatBooking.new(\"Wood\", 2, 0).open?\n",
     "criteria": [
      {
-      "ru": "Файл main.rb выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.rb бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run main.rb using the stated command; output matches the expected result."
-     },
-     {
-      "ru": "Проверьте Book.new(\"Short Guide\", 90).thick? → false и обновление до 200 pages.",
-      "tg": "Book.new(\"Short Guide\", 90).thick? → false ва навсозӣ то 200 pages-ро санҷед.",
-      "en": "Check Book.new(\"Short Guide\", 90).thick? → false and the update to 200 pages."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "Explain the result in your own words; variable names may differ from the example."
+      "en": "The same booking has a new label after editing, becomes closed at 8, and the unused workshop is open.",
+      "ru": "После правки подпись той же записи меняется, при 8 она закрывается, пустая мастерская открыта.",
+      "tg": "Баъди иваз матни ҳамон сабт нав мешавад, дар 8 баста ва устохонаи холӣ кушода аст."
      }
     ]
    }
@@ -6684,37 +6664,37 @@
    "practice": {
     "kind": "written",
     "task": {
-     "ru": "1) Выпишите 8–10 тем курса (дни 1–29) своими словами, без подглядывания в карту.\n2) Отметьте 2 темы для повторения на этой неделе и напишите по одному предложению, почему именно они.\n3) Запишите 3 конкретных следующих шага: что сделаете, где и когда.",
-     "tg": "1) 8–10 мавзӯъи курсро (рӯзҳои 1–29) бо суханони худ, бе тамошои харита нависед.\n2) 2 мавзӯъро барои такрор дар ҳафтаи ҳозира қайд кунед ва барои ҳар яке як ҷумла нависед, ки чаро ҳаминҳо.\n3) 3 қадами муайянро сабт кунед: чӣ мекунед, дар куҷо ва кай.",
-     "en": "1) Write out 8-10 course topics (days 1-29) in your own words, without peeking at the map.\n2) Mark 2 topics for review this week and write one sentence each on why exactly those.\n3) Record 3 concrete next steps: what you will do, where and when."
+     "ru": "Откройте «Итоговый проект» (/courses/ruby/project), скачайте стартовый комплект и реализуйте решение в workshops.rb.\n\nЧитайте из stdin бронирования в формате workshop|state|seats. workshop — строчные латинские буквы, state — booked или cancelled, seats — целое число от 1 до 50. Пропускайте неверные строки. Для каждой мастерской с корректной записью выведите workshop|bookedSeats|cancelledSeats по алфавиту. Покажите и мастерскую с одними отменами. Если корректных записей нет, выведите EMPTY.\n\n1. Разбирайте ровно три поля и проверяйте число мест до любого обновления.\n\n2. Храните отдельную пару счётчиков для каждой мастерской в Hash.\n\n3. Проверьте мастерскую с одними отменами, большую бронь и пустой отчёт.\n\nПример ввода и ожидаемого результата:\ncraft|booked|8\nart|cancelled|3\ncraft|booked|5\ncraft|cancelled|2\nОжидаемый вывод:\nart|0|3\ncraft|13|2\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.\n\nПо желанию сохраните ретроспективу: назовите две изученные темы для повторения и три конкретных следующих шага с датами.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/ruby/project), starter-ро гиред ва ҳалли худро дар workshops.rb нависед.\n\nСабтҳои ҷойро аз stdin бо шакли workshop|state|seats хонед. workshop ҳарфҳои хурди лотинӣ дорад, state booked ё cancelled ва seats адади бутуни 1 то 50 аст. Сатри нодурустро гузаронед. Барои ҳар устохонаи сабти дуруст workshop|bookedSeats|cancelledSeats-ро бо тартиби алифбо чоп кунед. Устохонаи фақат бекоршуда ҳам меояд. Агар сабти дуруст нест, EMPTY диҳед.\n\n1. Маҳз се майдон хонед ва шумораи ҷойро пеш аз навсозӣ санҷед.\n\n2. Дар Hash барои ҳар устохона ду ҳисобкунаки ҷудо нигоҳ доред.\n\n3. Устохонаи фақат бекоршуда, сабти калон ва гузориши холиро санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\ncraft|booked|8\nart|cancelled|3\ncraft|booked|5\ncraft|cancelled|2\nНатиҷаи интизорӣ:\nart|0|3\ncraft|13|2\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.\n\nАгар хоҳед, хулоса нависед: ду мавзӯъро барои такрор ва се қадами навбатиро бо сана нишон диҳед.",
+     "en": "Open the Final project (/courses/ruby/project), download the starter and implement your solution in workshops.rb.\n\nRead workshop bookings from stdin as workshop|state|seats. A workshop uses lowercase ASCII letters. state is booked or cancelled, and seats is an integer from 1 to 50. Skip invalid rows. For every workshop with a valid row, print workshop|bookedSeats|cancelledSeats sorted by workshop name. A workshop with only cancellations still appears. Print EMPTY if there are no valid rows.\n\n1. Parse exactly three fields and validate the seat count before updating anything.\n\n2. Use a Hash with a separate pair of counters for each workshop.\n\n3. Test a cancellation-only workshop, a large booking and the empty report.\n\nSample input and expected output:\ncraft|booked|8\nart|cancelled|3\ncraft|booked|5\ncraft|cancelled|2\nExpected output:\nart|0|3\ncraft|13|2\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome.\n\nOptional retrospective: choose two course topics to revisit and three concrete next steps with dates."
     },
     "hint": {
-     "ru": "1) Идите по дням: значения, числа, строки, условия, циклы, диапазоны, массивы, хэши, методы, блоки, классы, наследование, модули, исключения, nil, коллекции, файлы, JSON, мини-проект.\n2) Выбирайте темы, где ваш прогноз расходился с выводом.\n3) Шаги формулируйте проверяемо: «перепишу каталог книг по памяти в субботу».",
-     "tg": "1) Аз рӯи рӯзҳо равед: қиматҳо, рақамҳо, сатрҳо, шартҳо, ҳалқаҳо, диапазонҳо, массивҳо, хэшҳо, методҳо, блокҳо, синфҳо, мерос, модулҳо, истисноҳо, nil, коллексияҳо, файлҳо, JSON, лоиҳаи хурд.\n2) Мавзӯъҳоиеро интихоб кунед, ки пешгӯии шумо бо натиҷа фарқ мекард.\n3) Қадамҳоро санҷишӣ нависед: «шанбе каталоги китобҳоро аз хотира менависам».",
-     "en": "1) Walk the days: values, numbers, strings, conditionals, loops, ranges, arrays, hashes, methods, blocks, classes, inheritance, modules, exceptions, nil, collections, files, JSON, the mini-project.\n2) Pick topics where your prediction diverged from the output.\n3) Phrase steps checkably: «I will rewrite the book catalog from memory on Saturday»."
+     "ru": "Разбирайте ровно три поля и проверяйте число мест до любого обновления. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Маҳз се майдон хонед ва шумораи ҷойро пеш аз навсозӣ санҷед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Parse exactly three fields and validate the seat count before updating anything. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "За тридцать дней путь лежал от первого puts до собственного мини-проекта: значения и переменные, числа и строки, условия и циклы, диапазоны, массивы и хэши, методы с параметрами по умолчанию и splat, блоки и yield, символы, классы с attr_accessor и to_s, наследование с super, модули-миксины, исключения begin/rescue/ensure, nil и безопасная навигация, sort_by, group_by и tally, файлы и JSON. На повтор выбраны reduce и исключения: они чаще всего встречались в отчёте библиотеки, и прогнозы по ним расходились чаще всего. Следующие шаги: переписать мини-проект библиотеки по памяти без подглядывания, добавить в него новую функцию самостоятельно и разобрать один чужой небольшой Ruby-скрипт, объясняя каждую строку вслух.",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nart|0|3\ncraft|13|2",
     "criteria": [
      {
-      "ru": "Выписано 8–10 тем своими словами без подглядывания.",
-      "tg": "8–10 мавзӯъ бо суханони худ бе тамошо навишта шудааст.",
-      "en": "8-10 topics are written out in your own words without peeking."
+      "en": "Use a Hash with a separate pair of counters for each workshop.",
+      "ru": "Храните отдельную пару счётчиков для каждой мастерской в Hash.",
+      "tg": "Дар Hash барои ҳар устохона ду ҳисобкунаки ҷудо нигоҳ доред."
      },
      {
-      "ru": "Указаны 2 темы для повторения с обоснованием по одному предложению.",
-      "tg": "2 мавзӯъ барои такрор бо асоснокии як ҷумла зикр шудааст.",
-      "en": "2 topics for review are named with one-sentence justification each."
+      "en": "Test a cancellation-only workshop, a large booking and the empty report.",
+      "ru": "Проверьте мастерскую с одними отменами, большую бронь и пустой отчёт.",
+      "tg": "Устохонаи фақат бекоршуда, сабти калон ва гузориши холиро санҷед."
      },
      {
-      "ru": "Записаны 3 проверяемых шага: что, где и когда.",
-      "tg": "3 қадами санҷишӣ сабт шудааст: чӣ, дар куҷо ва кай.",
-      "en": "3 checkable steps are recorded: what, where and when."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
     ],
     "referenceAnswer": {
-     "ru": "За тридцать дней путь лежал от первого puts до собственного мини-проекта: значения и переменные, числа и строки, условия и циклы, диапазоны, массивы и хэши, методы с параметрами по умолчанию и splat, блоки и yield, символы, классы с attr_accessor и to_s, наследование с super, модули-миксины, исключения begin/rescue/ensure, nil и безопасная навигация, sort_by, group_by и tally, файлы и JSON. На повтор выбраны reduce и исключения: они чаще всего встречались в отчёте библиотеки, и прогнозы по ним расходились чаще всего. Следующие шаги: переписать мини-проект библиотеки по памяти без подглядывания, добавить в него новую функцию самостоятельно и разобрать один чужой небольшой Ruby-скрипт, объясняя каждую строку вслух.",
-     "tg": "Дар сӣ рӯз роҳ аз аввалин puts то лоиҳаи хурди худ гузашт: қиматҳо ва тағйирёбандаҳо, рақамҳо ва сатрҳо, шартҳо ва ҳалқаҳо, диапазонҳо, массивҳо ва хэшҳо, методҳо бо параметрҳои пешфрз ва splat, блокҳо ва yield, символҳо, синфҳо бо attr_accessor ва to_s, мерос бо super, модулҳо-миксинҳо, истисноҳои begin/rescue/ensure, nil ва навигатсияи бехатар, sort_by, group_by ва tally, файлҳо ва JSON. Барои такрор reduce ва истисноҳо интихоб шуданд: дар ҳисоботи китобхона бештар вомехӯранд ва пешгӯиҳо нисбат ба онҳо бештар фарқ мекарданд. Қадамҳои оянда: навиштани лоиҳаи китобхона аз хотира бе тамошо, илова кардани функсияи нав ба он мустақилона ва таҳлили як скрипти хурди Ruby-и дигарон бо шарҳи ҳар сатр бо овоз.",
-     "en": "Over thirty days the road ran from the first puts to your own mini-project: values and variables, numbers and strings, conditionals and loops, ranges, arrays and hashes, methods with default parameters and splat, blocks and yield, symbols, classes with attr_accessor and to_s, inheritance with super, mixin modules, begin/rescue/ensure exceptions, nil and safe navigation, sort_by, group_by and tally, files and JSON. reduce and exceptions were chosen for review: they appear most often in the library report, and predictions about them diverged most often. Next steps: rewrite the library mini-project from memory without peeking, add a new feature to it on your own, and work through one small Ruby script by someone else, explaining every line aloud."
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\nart|0|3\ncraft|13|2",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\nart|0|3\ncraft|13|2",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nart|0|3\ncraft|13|2"
     }
    }
   }

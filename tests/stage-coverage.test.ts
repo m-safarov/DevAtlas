@@ -8,22 +8,22 @@ const courses=COURSE_CATALOG.map(course=>{
  return {courseId:course.id,learningStage,publishedDays:course.publishedDays??0};
 });
 describe('strict track × stage coverage',()=>{
- it('accounts for all 76 stages without treating published data as verified education',()=>{
+ it('accounts for all 114 stages without treating published data as verified education',()=>{
   const rows=buildStageCoverage(courses,LEARNING_TRACKS);
-  expect(rows).toHaveLength(76);
-  expect(new Set(rows.map(row=>`${row.trackId}/${row.stage}`)).size).toBe(76);
-  expect(rows.filter(row=>row.status==='Published')).toHaveLength(42);
-  expect(rows.filter(row=>row.status==='Missing')).toHaveLength(34);
+  expect(rows).toHaveLength(114);
+  expect(new Set(rows.map(row=>`${row.trackId}/${row.stage}`)).size).toBe(114);
+  expect(rows.filter(row=>row.status==='Published')).toHaveLength(67);
+  expect(rows.filter(row=>row.status==='Missing')).toHaveLength(47);
   expect(rows.some(row=>row.status==='Verified')).toBe(false);
-  expect(rows.reduce((sum,row)=>sum+row.publishedDays,0)).toBe(1268);
+  expect(rows.reduce((sum,row)=>sum+row.publishedDays,0)).toBe(2152);
  });
- it('preserves completed Kotlin and both JavaScript Beginner modules',()=>{
+ it('preserves completed Kotlin, both JavaScript Beginner modules and Architecture foundations',()=>{
   const rows=buildStageCoverage(courses,LEARNING_TRACKS);
   expect(rows.find(row=>row.trackId==='kotlin'&&row.stage==='beginner')).toMatchObject({status:'Published',publishedDays:30,courseIds:['kotlin'],proposedCourseId:null});
   expect(rows.find(row=>row.trackId==='javascript'&&row.stage==='beginner')).toMatchObject({publishedDays:60,courseIds:['javascript-1','javascript-2']});
   expect(rows.find(row=>row.trackId==='javascript'&&row.stage==='advanced')).toMatchObject({status:'Published',publishedDays:30,courseIds:['javascript-pro']});
   expect(rows.find(row=>row.trackId==='architecture'&&row.stage==='advanced')).toMatchObject({status:'Published',publishedDays:30,courseIds:['architecture-expert']});
-  expect(rows.find(row=>row.trackId==='architecture'&&row.stage==='beginner')).toMatchObject({status:'Missing',proposedCourseId:'architecture-foundations'});
+  expect(rows.find(row=>row.trackId==='architecture'&&row.stage==='beginner')).toMatchObject({status:'Published',publishedDays:30,courseIds:['architecture-foundations'],proposedCourseId:null});
  });
  it('fails instead of hiding omitted, duplicated or contradictory source courses',()=>{
   expect(()=>buildStageCoverage(courses.slice(1),LEARNING_TRACKS)).toThrow('Unaudited');

@@ -7,8 +7,6 @@ import {QUIZ_QUESTIONS} from '@/content/course';
 import {emptyProgress} from '@/lib/account/progress';
 import {useLearningStore} from '@/stores/learning-store';
 import {dateKey} from '@/lib/learning';
-const config={mode:'revision',review:true} as const;
-const content=reactSessionContent(config);
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('keeps a review queue stable as successful answers move due dates into the future',async()=>{
  const questions=QUIZ_QUESTIONS.filter(question=>question.options.length).slice(0,2),p=emptyProgress(),today=dateKey();
@@ -17,7 +15,8 @@ it('keeps a review queue stable as successful answers move due dates into the fu
  // Mock only the API transport here: the assertion concerns queue behavior,
  // not production grading or live account persistence.
  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({correct:true})));
- render(<StudySession config={config} content={content}/>);
+ const config={mode:'revision',review:true} as const;
+ render(<StudySession config={config} content={reactSessionContent(config)}/>);
  expect(screen.getByText('Question 1 / 2')).toBeInTheDocument();
  fireEvent.click(screen.getAllByRole('button').find(button=>button.classList.contains('answer-option'))!);fireEvent.click(screen.getByRole('button',{name:'Check'}));
  await waitFor(()=>expect(screen.getByRole('button',{name:'Next'})).toBeEnabled());

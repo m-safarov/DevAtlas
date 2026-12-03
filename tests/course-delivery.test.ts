@@ -21,8 +21,6 @@ vi.mock('@/lib/courses/access', async (importOriginal) => {
   };
 });
 import { GET } from '@/app/api/courses/[courseId]/route';
-import CoursePage from '@/app/courses/[courseId]/[section]/page';
-import TestsPage from '@/app/tests/page';
 
 const canonical = courseContentSchema.parse(html);
 const nextCourse = courseContentSchema.parse(nextjs);
@@ -93,6 +91,8 @@ describe('public course delivery formats', () => {
 
   it.each([canonical, nextCourse])('delivers an index and only the selected $courseId day across route entries', async (source) => {
     const { courseId } = source;
+    const CoursePage = (await import('@/app/courses/[courseId]/[section]/page')).default;
+    const TestsPage = (await import('@/app/tests/page')).default;
     const course = await CoursePage({ params: Promise.resolve({ courseId, section: 'home' }), searchParams: Promise.resolve({ day: '1' }) });
     const tests = await TestsPage({ searchParams: Promise.resolve({ course: courseId, day: '1' }) });
     const plan = await CoursePage({ params: Promise.resolve({ courseId, section: 'plan' }), searchParams: Promise.resolve({}) });
@@ -211,6 +211,7 @@ describe('public course delivery formats', () => {
 
   it('keeps a restricted HTML day out of the initial page payload', async () => {
     mocks.paidCourse = 'html';
+    const CoursePage = (await import('@/app/courses/[courseId]/[section]/page')).default;
     const page = await CoursePage({
       params: Promise.resolve({ courseId: 'html', section: 'home' }),
       searchParams: Promise.resolve({ day: '1' }),

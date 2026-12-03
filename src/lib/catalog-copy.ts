@@ -38,6 +38,36 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Соҳибкорӣ · Пешрафта',
     'Negocios avanzados',
   ),
+  'react-advanced': text(
+    'React · Продвинутый',
+    'Advanced React',
+    'React · Пешрафта',
+    'React avanzado',
+  ),
+  'nextjs-advanced': text(
+    'Next.js · Продвинутый',
+    'Advanced Next.js',
+    'Next.js · Пешрафта',
+    'Next.js avanzado',
+  ),
+  'python-advanced': text(
+    'Python · Продвинутый',
+    'Advanced Python',
+    'Python · Пешрафта',
+    'Python avanzado',
+  ),
+  'nodejs-advanced': text(
+    'Node.js · Продвинутый',
+    'Advanced Node.js',
+    'Node.js · Пешрафта',
+    'Node.js avanzado',
+  ),
+  'sql-advanced': text(
+    'SQL · Продвинутый',
+    'Advanced SQL',
+    'SQL · Пешрафта',
+    'SQL avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',
@@ -120,6 +150,90 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Ingeniería de contexto',
   ),
   'agent-harness': text('Каркас агентов', 'Agent Harness', 'Каркаси агентҳо', 'Arnés de agentes'),
+  'ai-business-automation': text(
+    'Автоматизация бизнеса с ИИ',
+    'AI Business Automation',
+    'Автоматикунонии тиҷорат бо AI',
+    'Automatización empresarial con IA',
+  ),
+  'python-data-science': text(
+    'Data Science и ML на Python',
+    'Python Data Science',
+    'Data Science ва ML бо Python',
+    'Ciencia de datos con Python',
+  ),
+  'figma-ui-design': text(
+    'Figma и UI-дизайн',
+    'Figma & UI Design',
+    'Figma ва тарҳрезии UI',
+    'Diseño UI en Figma',
+  ),
+  'smm-targeting': text(
+    'SMM, Reels и таргет',
+    'SMM & Targeting',
+    'SMM, Reels ва таргетинг',
+    'SMM y publicidad segmentada',
+  ),
+  'video-editing': text(
+    'Видеомонтаж с нуля',
+    'Video Editing',
+    'Монтажи видео аз сифр',
+    'Edición de video desde cero',
+  ),
+  'excel-sheets-ai': text(
+    'Excel, Google Таблицы и ИИ',
+    'Excel & Google Sheets + AI',
+    'Excel, Google Sheets ва AI',
+    'Excel, Hojas de cálculo e IA',
+  ),
+  'freelance-career': text(
+    'Фриланс и IT-карьера',
+    'Freelance & Tech Career',
+    'Фриланс ва касби IT',
+    'Freelance y carrera tecnológica',
+  ),
+  'ecommerce-marketplaces': text(
+    'E-Commerce и маркетплейсы',
+    'E-Commerce & Marketplaces',
+    'Тиҷорати онлайн ва маркетплейсҳо',
+    'Comercio electrónico y marketplaces',
+  ),
+  'personal-finance': text(
+    'Личные финансы и учёт',
+    'Personal Finance',
+    'Молияи шахсӣ ва ҳисобдорӣ',
+    'Finanzas personales y contabilidad',
+  ),
+  'office-productivity': text(
+    'ПК с нуля, Word и Google Workspace',
+    'PC & Office Skills',
+    'Компютер аз сифр ва барномаҳои офисӣ',
+    'Ofimática y PC desde cero',
+  ),
+  'english-for-it': text(
+    'Английский для IT и собеседований',
+    'English for IT',
+    'Англисӣ барои IT ва мусоҳиба',
+    'Inglés para tecnología y entrevistas',
+  ),
+  'ielts-prep': text(
+    'Подготовка к IELTS',
+    'IELTS Preparation',
+    'Омодагӣ ба IELTS',
+    'Preparación para IELTS',
+  ),
+  'russian-business': text(
+    'Деловой русский для работы',
+    'Business Russian',
+    'Забони русии корӣ',
+    'Ruso profesional para negocios',
+  ),
+  'kids-game-dev': text(
+    'Создание игр для детей',
+    'Kids Game Development',
+    'Сохтани бозиҳо барои кӯдакон',
+    'Creación de videojuegos para niños',
+  ),
 };
 
 const INTRODUCTION = text(

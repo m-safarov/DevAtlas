@@ -47,7 +47,7 @@ describe('published course taxonomy',()=>{
   }
  });
  it('groups programming subjects by actual track instead of mixing languages and tools',()=>{
-  const tracks={frontend:['html','css','javascript-1','javascript-2','react','nextjs','javascript-pro','typescript'],backend:['backend','nodejs','php','java','csharp','backend-pro','architecture-expert'],languages:['python','go','rust','ruby','cpp'],mobile:['mobile','swift','kotlin'],databases:['sql','mongodb'],tools:['bash','git'],algorithms:['algorithms']};
+  const tracks={frontend:['html','css','javascript-1','javascript-2','react','nextjs','javascript-pro','typescript','react-advanced','nextjs-advanced'],backend:['backend','nodejs','php','java','csharp','backend-pro','architecture-expert','telegram-bots','architecture-foundations','supabase-saas','nodejs-advanced'],languages:['python','go','rust','ruby','cpp','python-advanced'],mobile:['mobile','swift','kotlin'],databases:['sql','mongodb','sql-advanced'],tools:['bash','git','qa-testing','devops-docker','cybersecurity'],algorithms:['algorithms']};
   for(const [subtrack,ids] of Object.entries(tracks))for(const id of ids)expect(COURSE_CATALOG.find(course=>course.id===id)).toMatchObject({category:'programming',subtrack});
  });
  it('keeps non-technical courses separate from runtime and code editor claims',()=>{
@@ -55,20 +55,20 @@ describe('published course taxonomy',()=>{
    expect(course.subtrack).toBeUndefined();expect(course.editorLanguage).toBeUndefined();expect(course.runtime).toBeUndefined();
   }
  });
- it('publishes the AI engineering direction as free fourteen-day beginner courses',()=>{
+ it('publishes the AI engineering direction as free thirty-day beginner courses',()=>{
   const aiCourses={'ai-fundamentals':null,'context-engineering':'ai-fundamentals','agent-harness':'context-engineering'} as const;
   for(const [id,prerequisite] of Object.entries(aiCourses)){
    const course=COURSE_CATALOG.find(course=>course.id===id);
-   expect(course).toMatchObject({category:'ai',publishedDays:14,prerequisite});
+   expect(course).toMatchObject({category:'ai',publishedDays:30,prerequisite});
    expect(course?.accessTier).toBeUndefined();
    expect(course?.introductoryDays).toBeUndefined();
    expect(course?.subtrack).toBeUndefined();
    expect(['javascript','typescript']).toContain(course?.editorLanguage);
   }
  });
- it('groups the five existing advanced modules and preserves their published scope',()=>{
+ it('groups all ten advanced modules and preserves their published scope',()=>{
   const advanced=COURSE_CATALOG.filter(course=>course.learningStage==='advanced');
-  expect(advanced.map(course=>course.id)).toEqual(['javascript-pro','backend-pro','architecture-expert','ux-pro','business-pro']);
+  expect(advanced.map(course=>course.id)).toEqual(['javascript-pro','backend-pro','architecture-expert','ux-pro','business-pro','react-advanced','nextjs-advanced','python-advanced','nodejs-advanced','sql-advanced']);
   for(const course of advanced)expect(course.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='css')?.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='nextjs')?.publishedDays).toBe(20);

@@ -1,0 +1,157 @@
+<?php
+declare(strict_types=1);
+
+if ($argc !== 2) {
+    fwrite(STDERR, "Usage: php check.php DAY\n");
+    exit(2);
+}
+$day = (int) $argv[1];
+require __DIR__ . ($day === 13 ? '/fees.php' : '/answer.php');
+
+$fixture = $day === 24 ? tempnam(sys_get_temp_dir(), 'devatlas-notes-') : null;
+try {
+    $tests = match ($day) {
+        3 => [
+            ['readingType(null)', fn() => readingType(null), 'missing'],
+            ['readingType(0)', fn() => readingType(0), 'integer'],
+            ['readingType(\'0\')', fn() => readingType('0'), 'text'],
+        ],
+        4 => [
+            ['shelfLabel(\' ab \', \' Kit \')', fn() => shelfLabel(' ab ', ' Kit '), 'AB:3'],
+            ['shelfLabel(\'r\', \'Я\')', fn() => shelfLabel('r', 'Я'), 'R:2'],
+            ['shelfLabel(\'s\', \' \')', fn() => shelfLabel('s', ' '), 'S:0'],
+        ],
+        5 => [
+            ['packItems(17, 5)', fn() => packItems(17, 5), [3, 2]],
+            ['packItems(12, 4)', fn() => packItems(12, 4), [3, 0]],
+            ['packItems(0, 4)', fn() => packItems(0, 4), [0, 0]],
+        ],
+        6 => [
+            ['stockState(0)', fn() => stockState(0), 'empty'],
+            ['stockState(4)', fn() => stockState(4), 'low'],
+            ['stockState(5)', fn() => stockState(5), 'ready'],
+        ],
+        7 => [
+            ['firstShortage([3,-3,-1])', fn() => firstShortage([3,-3,-1]), 3],
+            ['firstShortage([2,-2])', fn() => firstShortage([2,-2]), null],
+            ['firstShortage([])', fn() => firstShortage([]), null],
+        ],
+        8 => [
+            ['endpoints([\'a\',\'b\',\'c\'])', fn() => endpoints(['a','b','c']), ['a', 'c']],
+            ['endpoints([\'x\'])', fn() => endpoints(['x']), ['x', 'x']],
+            ['endpoints([])', fn() => endpoints([]), []],
+        ],
+        9 => [
+            ['unitPrice([\'A\'=>8], \'A\')', fn() => unitPrice(['A'=>8], 'A'), 8],
+            ['unitPrice([\'A\'=>0], \'A\')', fn() => unitPrice(['A'=>0], 'A'), 0],
+            ['unitPrice([], \'A\')', fn() => unitPrice([], 'A'), null],
+        ],
+        10 => [
+            ['saleLabels([3,0,1,3])', fn() => saleLabels([3,0,1,3]), [2, 6, 6]],
+            ['saleLabels([-2])', fn() => saleLabels([-2]), []],
+            ['saleLabels([11,2])', fn() => saleLabels([11,2]), [4, 22]],
+        ],
+        11 => [
+            ['fare(2)', fn() => fare(2), 360],
+            ['fare(3,25)', fn() => fare(3,25), 75],
+            ['fare(0)', fn() => fare(0), 0],
+        ],
+        12 => [
+            ['nextTicket(true)', fn() => nextTicket(true), 0],
+            ['nextTicket()', fn() => nextTicket(), 1],
+            ['nextTicket()', fn() => nextTicket(), 2],
+            ['nextTicket(true)', fn() => nextTicket(true), 0],
+            ['nextTicket()', fn() => nextTicket(), 1],
+        ],
+        13 => [
+            ['fee(0)', fn() => fee(0), 0],
+            ['fee(3)', fn() => fee(3), 150],
+            ['fee(1)', fn() => fee(1), 50],
+        ],
+        14 => [
+            ['priceLabel(\'T\',1205)', fn() => priceLabel('T',1205), 'T 12.05'],
+            ['priceLabel(\'S\',9)', fn() => priceLabel('S',9), 'S 0.09'],
+            ['priceLabel(\'A\',0)', fn() => priceLabel('A',0), 'A 0.00'],
+        ],
+        15 => [
+            ['queueCounts([\'web\',\'api\',\'web\'])', fn() => queueCounts(['web','api','web']), ['api' => 1, 'web' => 2]],
+            ['queueCounts([\'api\'])', fn() => queueCounts(['api']), ['api' => 1]],
+            ['queueCounts([])', fn() => queueCounts([]), []],
+        ],
+        16 => [
+            ['(new Basket())->count()', fn() => (new Basket())->count(), 0],
+            ['(function(){ $a=new Basket(); $b=new Basket(); $a->add(4); $a->add(-2); return [$a->count(),$b->count()]; })()', fn() => (function(){ $a=new Basket(); $b=new Basket(); $a->add(4); $a->add(-2); return [$a->count(),$b->count()]; })(), [4, 0]],
+        ],
+        17 => [
+            ['(new Parcel(320))->grams()', fn() => (new Parcel(320))->grams(), 320],
+            ['(new Parcel(0))->grams()', fn() => (new Parcel(0))->grams(), 0],
+            ['(function(){ try { new Parcel(-1); return false; } catch (InvalidArgumentException $e) { return true; } })()', fn() => (function(){ try { new Parcel(-1); return false; } catch (InvalidArgumentException $e) { return true; } })(), true],
+        ],
+        18 => [
+            ['(new StandardPost())->quote(2)', fn() => (new StandardPost())->quote(2), 80],
+            ['(new ExpressPost())->quote(2)', fn() => (new ExpressPost())->quote(2), 200],
+            ['(new ExpressPost())->quote(0)', fn() => (new ExpressPost())->quote(0), 0],
+        ],
+        19 => [
+            ['charge(new FlatRule(),3)', fn() => charge(new FlatRule(),3), 70],
+            ['charge(new UnitRule(),3)', fn() => charge(new UnitRule(),3), 75],
+            ['charge(new FlatRule(),0)', fn() => charge(new FlatRule(),0), 0],
+        ],
+        20 => [
+            ['reserve(4,2)', fn() => reserve(4,2), [2, 'checked']],
+            ['reserve(4,5)', fn() => reserve(4,5), ['rejected', 'checked']],
+            ['reserve(4,0)', fn() => reserve(4,0), ['rejected', 'checked']],
+        ],
+        21 => [
+            ['displayNick(null)', fn() => displayNick(null), 'guest'],
+            ['displayNick((object)[\'nickname\'=>\'\'])', fn() => displayNick((object)['nickname'=>'']), ''],
+            ['displayNick((object)[\'nickname\'=>\'Zar\'])', fn() => displayNick((object)['nickname'=>'Zar']), 'Zar'],
+        ],
+        22 => [
+            ['availableSkus([new Product(\'C\',2),new Product(\'B\',0),new Product(\'A\',1)])', fn() => availableSkus([new Product('C',2),new Product('B',0),new Product('A',1)]), ['C', 'A']],
+            ['availableSkus([])', fn() => availableSkus([]), []],
+        ],
+        23 => [
+            ['orderedIds([(object)[\'id\'=>9,\'priority\'=>2],(object)[\'id\'=>3,\'priority\'=>2],(object)[\'id\'=>1,\'priority\'=>1]])', fn() => orderedIds([(object)['id'=>9,'priority'=>2],(object)['id'=>3,'priority'=>2],(object)['id'=>1,'priority'=>1]]), [3, 9, 1]],
+            ['orderedIds([])', fn() => orderedIds([]), []],
+        ],
+        24 => [
+            ['saveNotes(__DIR__.\'/notes.txt\',[\'a\',\'\',\'0\'])', fn() => saveNotes($fixture,['a','','0']), ['a', '0']],
+            ['saveNotes(__DIR__.\'/notes.txt\',[])', fn() => saveNotes($fixture,[]), []],
+        ],
+        25 => [
+            ['readSku(\'{"sku":"0"}\')', fn() => readSku('{"sku":"0"}'), '0'],
+            ['readSku(\'{"sku":3}\')', fn() => readSku('{"sku":3}'), null],
+            ['readSku(\'{\')', fn() => readSku('{'), null],
+            ['readSku(\'{}\')', fn() => readSku('{}'), null],
+        ],
+        27 => [
+            ['(function(){ $lib=new Library(); return [$lib->add(7,\' Atlas \'),$lib->add(7,\'Copy\'),$lib->size()]; })()', fn() => (function(){ $lib=new Library(); return [$lib->add(7,' Atlas '),$lib->add(7,'Copy'),$lib->size()]; })(), [true, false, 1]],
+            ['(function(){ $lib=new Library(); return [$lib->add(9,\' \'),$lib->size()]; })()', fn() => (function(){ $lib=new Library(); return [$lib->add(9,' '),$lib->size()]; })(), [false, 0]],
+        ],
+        28 => [
+            ['searchTitles([12=>\'Atlas\',2=>\'ATOMS\',1=>\'SQL\'],\'at\')', fn() => searchTitles([12=>'Atlas',2=>'ATOMS',1=>'SQL'],'at'), [2, 12]],
+            ['searchTitles([7=>\'PHP\'],\'\')', fn() => searchTitles([7=>'PHP'],''), [7]],
+            ['searchTitles([7=>\'PHP\'],\'x\')', fn() => searchTitles([7=>'PHP'],'x'), []],
+        ],
+        29 => [
+            ['libraryReport([\'Zoo\'=>0,\'Atlas\'=>3,\'City\'=>0])', fn() => libraryReport(['Zoo'=>0,'Atlas'=>3,'City'=>0]), [3, 3, ['City', 'Zoo']]],
+            ['libraryReport([])', fn() => libraryReport([]), [0, 0, []]],
+            ['libraryReport([\'A\'=>2])', fn() => libraryReport(['A'=>2]), [2, 1, []]],
+        ],
+        default => throw new InvalidArgumentException('No checks for this exercise'),
+    };
+    foreach ($tests as [$name, $run, $expected]) {
+        echo "Checking ", $name, PHP_EOL;
+        $actual = $run();
+        if ($actual !== $expected) {
+            throw new RuntimeException("Expected " . json_encode($expected, JSON_UNESCAPED_UNICODE)
+                . ", got " . json_encode($actual, JSON_UNESCAPED_UNICODE));
+        }
+    }
+    echo "OK", PHP_EOL;
+} finally {
+    if (is_string($fixture) && is_file($fixture)) {
+        unlink($fixture);
+    }
+}

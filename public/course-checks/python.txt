@@ -1,0 +1,81 @@
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+import importlib.util
+import sys
+
+
+def check(day, work):
+    test = TestCase()
+    # Each group calls the learner's function with independent inputs.
+    groups = {
+        2: ("shipping_fee", [((3, 7), 21), ((0, 9), 0), ((-1, 1), ValueError), ((1, -2), ValueError)]),
+        5: ("delivery_band", [((2,), "near"), ((3,), "standard"), ((8,), "standard"), ((9,), "far")]),
+        6: ("can_borrow", [((False, False, True), False), ((True, True, False), False), ((True, False, False), True), ((True, True, True), True)]),
+        7: ("weeks_to_save", [((13, 5), 3), ((15, 5), 3), ((0, 5), 0), ((-1, 5), ValueError), ((5, 0), ValueError)]),
+        8: ("aisle_seats", [((4, 8), [4, 6, 8]), ((3, 6), [3, 5]), ((5, 4), [])]),
+        12: ("station_label", [((("Kulob", (3, 9)),), "Kulob: row 3, shelf 9"), ((("Dushanbe", (2, 4)),), "Dushanbe: row 2, shelf 4")]),
+        14: ("count_routes", [((["a", "b", "a"],), {"a": 2, "b": 1}), (([],), {}), ((["x"] * 3,), {"x": 3})]),
+        16: ("days_to_read", [((31, 10), 4), ((30, 10), 3), ((0, 10), 0)]),
+        17: ("bill", [((10,), 15), ((11, 2, 3), 21)]),
+        18: ("make_label", [(("tea",), "stock: tea"), (("pen",), "stock: pen")]),
+        19: ("parse_mark", [((" 13 ",), 13), (("100",), 100), (("0",), 0), (("3.5",), None), (("101",), None), (("-1",), None)]),
+        21: ("workshop", [((date(2024, 2, 27), n, 6), (tables, date(2024, 3, 5))) for n, tables in [(17, 3), (12, 2), (0, 0)]]),
+        22: ("even_squares", [(([-2, 1, 0, 6],), [4, 0, 36]), (([1, 3],), []), (([],), [])]),
+        23: ("clean_tags", [(("  tea; ; milk; ",), "tea | milk"), (("   pen ",), "pen"), ((" ; ; ",), "")]),
+        24: ("utf8_sizes", [(("AӮ",), (2, 3)), (("Тоҷик",), (5, 10)), (("",), (0, 0))]),
+        25: ("average", [(([2, 4, 9],), 5.0), (([6, 8],), 7.0), (([],), ValueError)]),
+        26: ("main", [(([],), "Words: 0"), ((["red", "blue"],), "Words: 2")]),
+    }
+    if day in groups:
+        name, cases = groups[day]
+        fn = getattr(work, name)
+        for args, expected in cases:
+            print(f"Checking {name}{args!r}", flush=True)
+            if expected is ValueError:
+                with test.assertRaises(ValueError):
+                    fn(*args)
+            else:
+                test.assertEqual(fn(*args), expected)
+        if day == 17:
+            test.assertEqual(fn(base=12, delivery=0), 12)
+        if day == 18:
+            test.assertEqual(work.category, "general")
+            test.assertTrue(fn.__doc__)
+    elif day == 20:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "names.txt"
+            for text, expected in [("  Меҳр\n\n Нилу \n", ["Меҳр", "Нилу"]), ("", [])]:
+                path.write_text(text, encoding="utf-8")
+                test.assertEqual(work.load_names(path), expected)
+    elif day in (28, 29):
+        board = {"tasks": [], "next_id": 1}
+        for title in [" A ", "B", "C"]:
+            work.add_task(board, title)
+        test.assertEqual(board["tasks"][0], {"id": 1, "title": "A", "done": False})
+        if day == 28:
+            with test.assertRaises(ValueError):
+                work.add_task(board, "   ")
+            test.assertEqual(board["next_id"], 4)
+            test.assertEqual(len(board["tasks"]), 3)
+        else:
+            test.assertIs(work.complete_task(board, 2), True)
+            test.assertIs(work.remove_task(board, 1), True)
+            work.add_task(board, "D")
+            test.assertEqual([row["id"] for row in board["tasks"]], [2, 3, 4])
+            test.assertEqual([row["done"] for row in board["tasks"]], [True, False, False])
+            test.assertIs(work.complete_task(board, 99), False)
+            test.assertIs(work.remove_task(board, 99), False)
+    else:
+        raise ValueError("No checks for this exercise")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: python check.py DAY")
+    spec = importlib.util.spec_from_file_location("answer", Path(__file__).with_name("answer.py"))
+    answer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(answer)
+    check(int(sys.argv[1]), answer)
+    print("OK")

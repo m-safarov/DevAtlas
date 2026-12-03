@@ -11,11 +11,19 @@ import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { gradeHtmlDocument, safeHtmlPreview, type HtmlCheck } from '@/lib/grading/html-grader';
+import { runJavaScriptLocally } from '@/lib/sandbox/browser-runner';
+import {
+  buildCssPreviewHtml,
+  checkPythonLocally,
+  runSqlLocally,
+  runTypeScriptLocally,
+} from '@/lib/sandbox/local-runners';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getSessionWithTimeout } from '@/lib/supabase/session';
 import type { PracticeSubmissionResult } from '@/lib/practice/types';
 import dynamic from 'next/dynamic';
 import { HintGate } from './hint-gate';
+import { LocalPracticeDownload } from './local-practice-download';
 import { PRACTICE_COPY, RUBRIC, practiceFileName, type HtmlCheckId } from './course-practice-copy';
 
 // Heavy practice tools load only when a lesson needs them.
@@ -48,6 +56,8 @@ export function CoursePractice({
   const [checks, setChecks] = useState<number[]>([]);
   const [results, setResults] = useState<HtmlCheck[] | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [sandboxOut, setSandboxOut] = useState<{ stdout: string; stderr: string } | null>(null);
+  const [runningLocal, setRunningLocal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverStatus, setServerStatus] = useState<'verified' | 'unavailable' | null>(null);
   const code = state.courses[courseId]?.drafts[lesson.id] ?? practice.execution?.starter ?? '';
@@ -57,9 +67,36 @@ export function CoursePractice({
   const written = practice.kind === 'written';
   const language =
     COURSE_CATALOG.find((course) => course.id === courseId)?.editorLanguage ?? 'typescript';
+  const canRunBrowserCode =
+    !written &&
+    !practice.execution &&
+    !(courseId === 'sql' && lesson.id === 'sql-day-01') &&
+    (language === 'javascript' ||
+      language === 'typescript' ||
+      language === 'sql' ||
+      language === 'python');
   const filename = practiceFileName(courseId, language);
   const rubric = RUBRIC[state.language];
   const labels = PRACTICE_COPY[state.language];
+
+  async function runInBrowserSandbox() {
+    if (!code.trim()) return;
+    setRunningLocal(true);
+    setSandboxOut(null);
+    try {
+      const out =
+        language === 'sql'
+          ? await runSqlLocally(code)
+          : language === 'typescript'
+            ? await runTypeScriptLocally(code)
+            : language === 'python'
+              ? checkPythonLocally(code)
+              : await runJavaScriptLocally(code);
+      setSandboxOut(out);
+    } finally {
+      setRunningLocal(false);
+    }
+  }
 
   function update(value: string) {
     state.saveCourseDraft(courseId, lesson.id, value);
@@ -158,14 +195,25 @@ export function CoursePractice({
           <div className="editor-footer">
             <span>{copy.saved}</span>
             <div className="button-row">
-              {courseId === 'html' && (
+              {(courseId === 'html' || courseId === 'css') && (
                 <button
                   className="button subtle"
                   disabled={!code.trim()}
-                  onClick={() => setPreview(code)}
+                  onClick={() => setPreview(courseId === 'css' ? buildCssPreviewHtml(code) : code)}
                 >
                   <Eye size={16} />
                   {ui.showHtml}
+                </button>
+              )}
+              {canRunBrowserCode && (
+                <button
+                  type="button"
+                  className="button subtle"
+                  disabled={!code.trim() || runningLocal}
+                  onClick={() => void runInBrowserSandbox()}
+                >
+                  <Play size={16} />
+                  {runningLocal ? copy.loading : 'Run'}
                 </button>
               )}
               {automatic && (
@@ -182,7 +230,7 @@ export function CoursePractice({
           </div>
         </div>
       )}
-      {courseId === 'html' && preview !== null && (
+      {(courseId === 'html' || courseId === 'css') && preview !== null && (
         <iframe
           title={ui.htmlResult}
           className="html-preview"
@@ -190,6 +238,24 @@ export function CoursePractice({
           referrerPolicy="no-referrer"
           srcDoc={safeHtmlPreview(preview)}
         />
+      )}
+      {sandboxOut && (
+        <div
+          className="rounded-xl border border-border bg-[#0b1020] p-3 font-mono text-xs text-slate-100"
+          role="region"
+          aria-live="polite"
+        >
+          {sandboxOut.stdout && (
+            <pre className="m-0 whitespace-pre-wrap text-emerald-300">{sandboxOut.stdout}</pre>
+          )}
+          {sandboxOut.stderr && (
+            <pre className="m-0 mt-1 whitespace-pre-wrap text-rose-300">{sandboxOut.stderr}</pre>
+          )}
+        </div>
+      )}
+      {(courseId === 'python' || courseId === 'php') && !written && (
+        <LocalPracticeDownload key={lesson.id} courseId={courseId} day={lesson.day} locale={state.language}
+          code={code} task={courseText(practice.task, state.contentLanguage)} />
       )}
       {practice.execution && <FunctionPractice code={code} execution={practice.execution} />}
       {courseId === 'sql' && lesson.id === 'sql-day-01' && <SqlitePractice code={code} />}

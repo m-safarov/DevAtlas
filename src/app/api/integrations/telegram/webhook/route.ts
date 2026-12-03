@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
@@ -15,7 +16,20 @@ import {
 } from '@/lib/integrations/telegram-notify';
 
 export type BotLang = 'ru' | 'tg' | 'en';
-export type BotView = 'lang' | 'home' | 'courses' | 'workshops' | 'career' | 'arena' | 'plans' | 'help';
+export type BotView =
+  | 'lang'
+  | 'home'
+  | 'courses'
+  | 'workshops'
+  | 'career'
+  | 'arena'
+  | 'plans'
+  | 'daily'
+  | 'visualizers'
+  | 'sandbox'
+  | 'programs'
+  | 'certificates'
+  | 'help';
 
 const TelegramUser = z.object({
   first_name: z.string().optional(),
@@ -127,24 +141,25 @@ export function buildTelegramView(params: {
   ];
 
   if (view === 'courses') {
+    const courseCount = COURSE_CATALOG.length;
     const textByLang: Record<BotLang, string> = {
       ru:
-        `<b>DevAtlas · 43 структурированных курса</b>\n\n` +
+        `<b>DevAtlas · ${courseCount} структурированных курсов</b>\n\n` +
         `<blockquote>• <b>Frontend и Web</b>: HTML, CSS, JavaScript, TypeScript, React (60 дн.), Next.js\n` +
-        `• <b>Backend и данные</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift\n` +
-        `• <b>AI и карьера</b>: AI-инженерия, UX-дизайн, Аналитика, Маркетинг, Бизнес, Английский</blockquote>\n\n` +
+        `• <b>Backend и данные</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift, QA, DevOps\n` +
+        `• <b>AI, Бизнес и карьера</b>: AI-инженерия, Telegram-боты, UX/Figma, SMM, Видео, Английский, IELTS</blockquote>\n\n` +
         `В каждом дне — понятная теория, практика в редакторе и фиксация прогресса.`,
       tg:
-        `<b>DevAtlas · 43 курси сохторӣ</b>\n\n` +
+        `<b>DevAtlas · ${courseCount} курси сохторӣ</b>\n\n` +
         `<blockquote>• <b>Frontend ва Web</b>: HTML, CSS, JavaScript, TypeScript, React (60 рӯз), Next.js\n` +
-        `• <b>Backend ва маълумот</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift\n` +
-        `• <b>AI ва карьера</b>: AI-муҳандисӣ, UX-дизайн, Аналитика, Маркетинг, Бизнес, Англисӣ</blockquote>\n\n` +
+        `• <b>Backend ва маълумот</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift, QA, DevOps\n` +
+        `• <b>AI, Бизнес ва карьера</b>: AI-муҳандисӣ, Telegram-ботҳо, UX/Figma, SMM, Видео, Англисӣ, IELTS</blockquote>\n\n` +
         `Дар ҳар рӯз назарияи фаҳмо, машқи код ва назорати пешрафт ҳаст.`,
       en:
-        `<b>DevAtlas · 43 Structured Courses</b>\n\n` +
+        `<b>DevAtlas · ${courseCount} Structured Courses</b>\n\n` +
         `<blockquote>• <b>Frontend &amp; Web</b>: HTML, CSS, JavaScript, TypeScript, React (60 days), Next.js\n` +
-        `• <b>Backend &amp; Data</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift\n` +
-        `• <b>AI &amp; Career</b>: AI Engineering, UX Design, Analytics, Marketing, Business, English</blockquote>\n\n` +
+        `• <b>Backend &amp; Data</b>: Python, Node.js, SQL, MongoDB, Go, Rust, Java, C#, Kotlin, Swift, QA, DevOps\n` +
+        `• <b>AI, Business &amp; Career</b>: AI Engineering, Telegram Bots, UX/Figma, SMM, Video, English, IELTS</blockquote>\n\n` +
         `Every day includes clear theory, interactive code checks, and progress tracking.`,
     };
     const openLabel: Record<BotLang, string> = {
@@ -168,6 +183,76 @@ export function buildTelegramView(params: {
       buttons: [
         [appBtn('/courses', openLabel[lang])],
         [appBtn('/sandbox', sandboxLabel[lang]), appBtn('/progress', progressLabel[lang])],
+        backRow,
+      ],
+    };
+  }
+
+  if (view === 'daily') {
+    const textByLang: Record<BotLang, string> = {
+      ru: '<b>Ежедневный 5-минутный квиз DevAtlas</b>\n\nПовторите ключевые карточки по Frontend, SQL, AI и карьере прямо с телефона и сохраните серию дней.',
+      tg: '<b>Квизи 5-дақиқагии рӯзи DevAtlas</b>\n\nКарточкаҳои асосии Frontend, SQL, AI ва касбро аз телефон такрор кунед ва Streak-атонро нигоҳ доред.',
+      en: '<b>DevAtlas 5-Minute Daily Drill</b>\n\nReview key flashcards across Frontend, SQL, AI, and Career on your phone and protect your study streak.',
+    };
+    const btnLabel: Record<BotLang, string> = {
+      ru: 'Открыть 5-минутное повторение',
+      tg: 'Оғози такрори 5-дақиқаӣ',
+      en: 'Start 5-Min Quick Drill',
+    };
+    return { withBanner: false, text: textByLang[lang], buttons: [[appBtn('/revision', btnLabel[lang])], backRow] };
+  }
+
+  if (view === 'visualizers') {
+    const textByLang: Record<BotLang, string> = {
+      ru: '<b>Интерактивные визуализаторы DevAtlas</b>\n\nFlexbox & Grid, Git-ветки, SQL JOIN, JavaScript Event Loop и алгоритмы сортировки наглядно в браузере.',
+      tg: '<b>Визуализаторҳои интерактивии DevAtlas</b>\n\nFlexbox & Grid, шохаҳои Git, SQL JOIN, JS Event Loop ва алгоритмҳои сорткуниро бо чашм бинед.',
+      en: '<b>DevAtlas Interactive Visualizers</b>\n\nExplore CSS Flexbox/Grid, Git Branches, SQL JOINs, JS Event Loop, and Sorting visually.',
+    };
+    return {
+      withBanner: false,
+      text: textByLang[lang],
+      buttons: [[appBtn('/visualizers', lang === 'tg' ? 'Кушодани визуализаторҳо' : lang === 'ru' ? 'Открыть визуализаторы' : 'Open Visualizers')], backRow],
+    };
+  }
+
+  if (view === 'sandbox') {
+    const textByLang: Record<BotLang, string> = {
+      ru: '<b>Code Sandbox · HTML/CSS Live + SQLite WASM + JavaScript</b>\n\nЗапускайте код прямо в браузере без установки программ и экспортируйте ZIP для GitHub.',
+      tg: '<b>Code Sandbox · HTML/CSS Live + SQLite WASM + JavaScript</b>\n\nКодро бе насби барнома рост дар браузер санҷед ва ZIP-и GitHub зеркашӣ кунед.',
+      en: '<b>Code Sandbox · HTML/CSS Live + SQLite WASM + JavaScript</b>\n\nRun code directly in your browser with zero setup and export GitHub-ready ZIPs.',
+    };
+    return {
+      withBanner: false,
+      text: textByLang[lang],
+      buttons: [[appBtn('/sandbox', 'Code Sandbox')], backRow],
+    };
+  }
+
+  if (view === 'programs') {
+    const textByLang: Record<BotLang, string> = {
+      ru: '<b>Профессии (Career Bundles) и буткемпы DevAtlas</b>\n\nГотовые маршруты «с нуля до профессии»: Frontend, Backend, AI-специалист, Дизайн и Маркетинг.',
+      tg: '<b>Профессияҳо (Career Bundles) ва марафонҳои DevAtlas</b>\n\nРоҳҳои тайёр «аз 0 то касб»: Frontend, Backend, AI-мутахассис, Дизайн ва Маркетинг.',
+      en: '<b>DevAtlas Career Bundles & Bootcamps</b>\n\nStructured zero-to-job tracks for Frontend, Backend, AI Engineering, Design, and Marketing.',
+    };
+    return {
+      withBanner: false,
+      text: textByLang[lang],
+      buttons: [[appBtn('/programs', lang === 'tg' ? 'Дидани профессияҳо' : lang === 'ru' ? 'Открыть профессии' : 'Explore Career Bundles')], backRow],
+    };
+  }
+
+  if (view === 'certificates') {
+    const textByLang: Record<BotLang, string> = {
+      ru: '<b>QR-сертификаты и публичное портфолио DevAtlas</b>\n\nСкачивайте сертификаты с QR-проверкой и собирайте живое CV для работодателей.',
+      tg: '<b>QR-сертификатҳо ва портфолиои оммавии DevAtlas</b>\n\nСертификати QR-дор зеркашӣ кунед ва резюмеи зинда барои корфармоён созед.',
+      en: '<b>QR Certificates & Public Portfolio</b>\n\nGenerate verifiable QR certificates and shareable developer CVs.',
+    };
+    return {
+      withBanner: false,
+      text: textByLang[lang],
+      buttons: [
+        [appBtn('/certificates', lang === 'tg' ? 'Сертификатҳо' : lang === 'ru' ? 'Сертификаты' : 'Certificates')],
+        [appBtn('/portfolio', 'Portfolio / CV')],
         backRow,
       ],
     };
@@ -517,6 +602,11 @@ export function buildTelegramReply(
     '/career': 'career',
     '/arena': 'arena',
     '/plans': 'plans',
+    '/daily': 'daily',
+    '/visualizers': 'visualizers',
+    '/sandbox': 'sandbox',
+    '/programs': 'programs',
+    '/certificates': 'certificates',
     '/help': 'help',
   };
   const view: BotView = viewMap[cmd] ?? 'home';
@@ -536,7 +626,22 @@ export async function GET() {
     configured: isTelegramBotConfigured() && webhookSecret() !== null,
     botUsername: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || 'devatlas_official_bot',
     languages: ['ru', 'tg', 'en'],
-    commands: ['/start', '/courses', '/workshops', '/career', '/arena', '/plans', '/remind', '/lang', '/help'],
+    commands: [
+      '/start',
+      '/courses',
+      '/daily',
+      '/visualizers',
+      '/sandbox',
+      '/programs',
+      '/certificates',
+      '/workshops',
+      '/career',
+      '/arena',
+      '/plans',
+      '/remind',
+      '/lang',
+      '/help',
+    ],
   });
 }
 
@@ -572,7 +677,7 @@ export async function POST(request: Request) {
     const data = cb.data?.trim() || '';
 
     const langPick = /^lang:(ru|tg|en)(?::([a-zA-Z0-9_-]{2,32}))?$/.exec(data);
-    const viewSwitch = /^view:(lang|home|courses|workshops|career|arena|plans|help):(ru|tg|en)$/.exec(
+    const viewSwitch = /^view:(lang|home|courses|workshops|career|arena|plans|daily|visualizers|sandbox|programs|certificates|help):(ru|tg|en)$/.exec(
       data,
     );
 

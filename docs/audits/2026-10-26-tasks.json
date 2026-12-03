@@ -904,9 +904,7 @@
       "title": "Extend and review: typescript",
       "status": "PARTIAL",
       "evidence": [
-        "14 published days; each has four sections, three checks with hints, and original practice",
-        "Continuation beyond the 14-day block remains pending",
-        "docs/CURRICULUM-AUDIT-2026-11-15.md"
+        "30 published days (days 1-14 preserved verbatim; days 15-30 authored in RU/TG/EN)"
       ],
       "acceptance": "Review days 1–14, fill missing concepts, author coherent continuation and practical capstone without duplicated days",
       "validation": []
@@ -917,7 +915,7 @@
       "title": "Extend and review: algorithms",
       "status": "PARTIAL",
       "evidence": [
-        "14 published days"
+        "30 published days (days 1-14 preserved verbatim; days 15-30 authored in RU/TG/EN)"
       ],
       "acceptance": "Review days 1–14, fill missing concepts, author coherent continuation and practical capstone without duplicated days",
       "validation": []
@@ -928,7 +926,7 @@
       "title": "Extend and review: ai-fundamentals",
       "status": "PARTIAL",
       "evidence": [
-        "14 published days"
+        "30 published days (days 1-14 preserved verbatim; days 15-30 authored in RU/TG/EN)"
       ],
       "acceptance": "Review days 1–14, fill missing concepts, author coherent continuation and practical capstone without duplicated days",
       "validation": []
@@ -939,7 +937,7 @@
       "title": "Extend and review: context-engineering",
       "status": "PARTIAL",
       "evidence": [
-        "14 published days"
+        "30 published days (days 1-14 preserved verbatim; days 15-30 authored in RU/TG/EN)"
       ],
       "acceptance": "Review days 1–14, fill missing concepts, author coherent continuation and practical capstone without duplicated days",
       "validation": []
@@ -950,7 +948,7 @@
       "title": "Extend and review: agent-harness",
       "status": "PARTIAL",
       "evidence": [
-        "14 published days"
+        "30 published days (days 1-14 preserved verbatim; days 15-30 authored in RU/TG/EN)"
       ],
       "acceptance": "Review days 1–14, fill missing concepts, author coherent continuation and practical capstone without duplicated days",
       "validation": []
@@ -1116,9 +1114,9 @@
       "id": "stage-react-pro",
       "priority": "P1",
       "title": "React / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: react-advanced; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -1153,9 +1151,9 @@
       "id": "stage-nextjs-pro",
       "priority": "P1",
       "title": "Next.js / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: nextjs-advanced; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -1189,9 +1187,9 @@
       "id": "stage-python-pro",
       "priority": "P1",
       "title": "Python / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: python-advanced; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -1563,9 +1561,9 @@
       "id": "stage-nodejs-pro",
       "priority": "P1",
       "title": "Node.js / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: nodejs-advanced; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -1599,9 +1597,9 @@
       "id": "stage-sql-pro",
       "priority": "P1",
       "title": "SQL / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: sql-advanced; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -2318,9 +2316,9 @@
       "id": "stage-architecture-beginner",
       "priority": "P1",
       "title": "Software Architecture / beginner",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: architecture-foundations; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -2330,9 +2328,9 @@
       "id": "stage-architecture-pro",
       "priority": "P1",
       "title": "Software Architecture / pro",
-      "status": "TODO",
+      "status": "PARTIAL",
       "evidence": [
-        "0 published days; courses: none; docs/coverage-matrix.json",
+        "30 published days; courses: architecture-expert; docs/coverage-matrix.json",
         "docs/coverage-matrix.json"
       ],
       "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
@@ -2381,6 +2379,690 @@
         "node scripts/audit-backlog.mjs --check, coverage-matrix.mjs --check, delivery-report.mjs --check passed at checkpoint",
         "Historical launch checklist explicitly labeled; baseline422 files/hash inventory and163 retained task records; no draft-to-lesson inflation"
       ]
+    },
+    {
+      "id": "stage-telegram-bots-beginner",
+      "priority": "P1",
+      "title": "Telegram Bots / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: telegram-bots; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-telegram-bots-pro",
+      "priority": "P1",
+      "title": "Telegram Bots / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-telegram-bots-expert",
+      "priority": "P1",
+      "title": "Telegram Bots / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-qa-testing-beginner",
+      "priority": "P1",
+      "title": "QA & Testing / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: qa-testing; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-qa-testing-pro",
+      "priority": "P1",
+      "title": "QA & Testing / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-qa-testing-expert",
+      "priority": "P1",
+      "title": "QA & Testing / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-devops-docker-beginner",
+      "priority": "P1",
+      "title": "DevOps & Docker / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: devops-docker; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-devops-docker-pro",
+      "priority": "P1",
+      "title": "DevOps & Docker / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-devops-docker-expert",
+      "priority": "P1",
+      "title": "DevOps & Docker / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-supabase-saas-beginner",
+      "priority": "P1",
+      "title": "Supabase SaaS / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: supabase-saas; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-supabase-saas-pro",
+      "priority": "P1",
+      "title": "Supabase SaaS / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-supabase-saas-expert",
+      "priority": "P1",
+      "title": "Supabase SaaS / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-cybersecurity-beginner",
+      "priority": "P1",
+      "title": "Cybersecurity / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: cybersecurity; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-cybersecurity-pro",
+      "priority": "P1",
+      "title": "Cybersecurity / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-cybersecurity-expert",
+      "priority": "P1",
+      "title": "Cybersecurity / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ai-business-automation-beginner",
+      "priority": "P1",
+      "title": "AI Business Automation / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: ai-business-automation; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-ai-business-automation-pro",
+      "priority": "P1",
+      "title": "AI Business Automation / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ai-business-automation-expert",
+      "priority": "P1",
+      "title": "AI Business Automation / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-python-data-science-beginner",
+      "priority": "P1",
+      "title": "Python Data Science / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: python-data-science; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-python-data-science-pro",
+      "priority": "P1",
+      "title": "Python Data Science / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-python-data-science-expert",
+      "priority": "P1",
+      "title": "Python Data Science / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-figma-ui-design-beginner",
+      "priority": "P1",
+      "title": "Figma & UI Design / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: figma-ui-design; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-figma-ui-design-pro",
+      "priority": "P1",
+      "title": "Figma & UI Design / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-figma-ui-design-expert",
+      "priority": "P1",
+      "title": "Figma & UI Design / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-smm-targeting-beginner",
+      "priority": "P1",
+      "title": "SMM & Targeting / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: smm-targeting; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-smm-targeting-pro",
+      "priority": "P1",
+      "title": "SMM & Targeting / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-smm-targeting-expert",
+      "priority": "P1",
+      "title": "SMM & Targeting / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-excel-sheets-ai-beginner",
+      "priority": "P1",
+      "title": "Excel & Google Sheets + AI / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: excel-sheets-ai; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-excel-sheets-ai-pro",
+      "priority": "P1",
+      "title": "Excel & Google Sheets + AI / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-excel-sheets-ai-expert",
+      "priority": "P1",
+      "title": "Excel & Google Sheets + AI / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-freelance-career-beginner",
+      "priority": "P1",
+      "title": "Freelance & Tech Career / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: freelance-career; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-freelance-career-pro",
+      "priority": "P1",
+      "title": "Freelance & Tech Career / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-freelance-career-expert",
+      "priority": "P1",
+      "title": "Freelance & Tech Career / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ecommerce-marketplaces-beginner",
+      "priority": "P1",
+      "title": "E-Commerce & Marketplaces / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: ecommerce-marketplaces; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-ecommerce-marketplaces-pro",
+      "priority": "P1",
+      "title": "E-Commerce & Marketplaces / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ecommerce-marketplaces-expert",
+      "priority": "P1",
+      "title": "E-Commerce & Marketplaces / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-video-editing-beginner",
+      "priority": "P1",
+      "title": "Video Editing / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: video-editing; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-video-editing-pro",
+      "priority": "P1",
+      "title": "Video Editing / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-video-editing-expert",
+      "priority": "P1",
+      "title": "Video Editing / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-english-for-it-beginner",
+      "priority": "P1",
+      "title": "English for IT / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: english-for-it; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-english-for-it-pro",
+      "priority": "P1",
+      "title": "English for IT / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-english-for-it-expert",
+      "priority": "P1",
+      "title": "English for IT / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ielts-prep-beginner",
+      "priority": "P1",
+      "title": "IELTS Preparation / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: ielts-prep; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-ielts-prep-pro",
+      "priority": "P1",
+      "title": "IELTS Preparation / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-ielts-prep-expert",
+      "priority": "P1",
+      "title": "IELTS Preparation / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-russian-business-beginner",
+      "priority": "P1",
+      "title": "Business Russian / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: russian-business; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-russian-business-pro",
+      "priority": "P1",
+      "title": "Business Russian / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-russian-business-expert",
+      "priority": "P1",
+      "title": "Business Russian / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-kids-game-dev-beginner",
+      "priority": "P1",
+      "title": "Kids Game Development / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: kids-game-dev; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-kids-game-dev-pro",
+      "priority": "P1",
+      "title": "Kids Game Development / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-kids-game-dev-expert",
+      "priority": "P1",
+      "title": "Kids Game Development / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-personal-finance-beginner",
+      "priority": "P1",
+      "title": "Personal Finance / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: personal-finance; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-personal-finance-pro",
+      "priority": "P1",
+      "title": "Personal Finance / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-personal-finance-expert",
+      "priority": "P1",
+      "title": "Personal Finance / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-office-productivity-beginner",
+      "priority": "P1",
+      "title": "PC & Office Skills / beginner",
+      "status": "PARTIAL",
+      "evidence": [
+        "30 published days; courses: office-productivity; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation",
+      "validation": []
+    },
+    {
+      "id": "stage-office-productivity-pro",
+      "priority": "P1",
+      "title": "PC & Office Skills / pro",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
+    },
+    {
+      "id": "stage-office-productivity-expert",
+      "priority": "P1",
+      "title": "PC & Office Skills / expert",
+      "status": "TODO",
+      "evidence": [
+        "0 published days; courses: none; docs/coverage-matrix.json",
+        "docs/coverage-matrix.json"
+      ],
+      "acceptance": "Complete distinct stage curriculum, assessments/projects, prerequisites, separate progress, RU/TG/EN content; Beginner free and advanced bodies authorized on server; authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review",
+      "validation": []
     }
   ]
 }

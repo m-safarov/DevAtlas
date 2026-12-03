@@ -1,4 +1,3 @@
-import PracticePage from '@/app/practice/page';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readBoundedJson } from '@/lib/security/request';
 import { runFunction } from '@/lib/grading/function-runner';
@@ -192,6 +191,7 @@ describe('function-runner browser isolation and message-bridge hardening', () =>
 
 describe('PracticePage month=3 redirect parameter validation', () => {
   it('redirects valid month=3 day queries and rejects injected or out-of-range day parameters', async () => {
+    const { default: PracticePage } = await import('@/app/practice/page');
 
     await expect(
       PracticePage({ searchParams: Promise.resolve({ month: '3', day: '2' }) }),

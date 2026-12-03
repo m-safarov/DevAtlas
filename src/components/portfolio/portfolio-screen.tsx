@@ -239,7 +239,8 @@ export function PortfolioScreen() {
     savePortfolioDraft(accountKey, draft);
   }, [accountKey, draft]);
 
-  const hasProAccess = membership.isPrivileged || planIncludes(membership.plan, 'portfolioCv');
+  const hasProAccess =
+    !account.configured || membership.isPrivileged || planIncludes(membership.plan, 'portfolioCv');
 
   const report = useMemo(() => {
     const sources = buildReportSources(state);

@@ -27,7 +27,7 @@ describe('plan feature split', () => {
   });
 
   it('puts certificates, portfolio CV and AI Tutor chat in Pro', () => {
-    expect(planOwnFeatures('pro')).toEqual(['certificate', 'portfolioCv', 'aiTutor']);
+    expect(planOwnFeatures('pro')).toEqual(['certificate', 'portfolioCv', 'aiTutor', 'helpdeskWorkspace', 'inventoryLab']);
   });
 
   it('puts the mentor, project review, job preparation, Ultra career studio and voice assistant in Ultra', () => {
@@ -37,6 +37,9 @@ describe('plan feature split', () => {
       'jobPrep',
       'careerStudio',
       'voiceAssistant',
+      'helpdeskOperations',
+      'helpdeskDossier',
+      'productAnalyticsLab',
     ]);
   });
 

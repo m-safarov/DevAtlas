@@ -1367,31 +1367,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте проект: cargo new day06.\n2. Вставьте код из первого раздела в src/main.rs и выполните cargo run.\nОжидаемый вывод:\nWarm\nnot hot\n3. Граничный случай: замените 18 на 30 — вывод должен стать Hot и hot; затем проверьте 25 — сработает Warm.\n4. Самостоятельно: добавьте ветку для отрицательной температуры, например вывод Freezing при temperature < 0, и проверьте со значением -5.",
-     "tg": "1. Лоиҳа созед: cargo new day06.\n2. Коди бахши аввалро ба src/main.rs гузоред ва cargo run-ро иҷро кунед.\nНатиҷаи интизорӣ:\nWarm\nnot hot\n3. Ҳолати канорӣ: 18-ро ба 30 иваз кунед — натиҷа Hot ва hot мешавад; баъд 25-ро санҷед — Warm кор мекунад.\n4. Мустақилона: шохае барои ҳарорати манфӣ илова кунед, масалан чопи Freezing ҳангоми temperature < 0, ва бо қимати -5 санҷед.",
-     "en": "1. Create a project: cargo new day06.\n2. Paste the first-section code into src/main.rs and run cargo run.\nExpected output:\nWarm\nnot hot\n3. Boundary case: replace 18 with 30 — the output becomes Hot and hot; then check 25 — Warm fires.\n4. On your own: add a branch for negative temperature, for example printing Freezing when temperature < 0, and test it with -5."
+     "en": "A print queue labels jobs by remaining pages. In src/main.rs assign the result of an if/else expression to a variable: negative pages are \"invalid\", 0 is \"empty\", 1–10 are \"standard\", more than 10 are \"large\". Print the labels for -1, 0, 1, 10, and 11 in order. Run cargo run.\n\nExpected output:\ninvalid\nempty\nstandard\nstandard\nlarge",
+     "ru": "В src/main.rs присвойте переменной результат if/else для очереди печати: отрицательное число страниц — \"invalid\", 0 — \"empty\", 1–10 — \"standard\", больше 10 — \"large\". По порядку выведите ответы для -1, 0, 1, 10 и 11 страниц. Запустите cargo run.\n\nОжидаемый вывод:\ninvalid\nempty\nstandard\nstandard\nlarge",
+     "tg": "Дар src/main.rs натиҷаи if/else-ро барои навбати чоп ба тағйирёбанда таъин кунед: саҳифаҳои манфӣ \"invalid\", 0 \"empty\", 1–10 \"standard\" ва бештар аз 10 \"large\". Барои -1, 0, 1, 10 ва 11 бо тартиб чоп кунед. cargo run иҷро кунед.\n\nНатиҷаи интизорӣ:\ninvalid\nempty\nstandard\nstandard\nlarge"
     },
     "hint": {
-     "ru": "if — выражение: ветки должны возвращать значения одного типа. Условие всегда bool, без неявных преобразований. Скобки вокруг условия не нужны, фигурные — обязательны.",
-     "tg": "if — ибора аст: шохаҳо бояд қиматҳои як намуд баргардонанд. Шарт ҳамеша bool аст, бе табдилҳои пинҳонӣ. Қавс дар атрофи шарт лозим нест, қавсҳои фигурӣ ҳаттӣ анд.",
-     "en": "if is an expression: arms must return values of one type. The condition is always bool, without implicit conversions. No parentheses around the condition; curly braces are mandatory."
+     "en": "Each branch ends with a string expression of the same type. Check zero before the 1–10 range.",
+     "ru": "Каждая ветка заканчивается строковым выражением одного типа. Ноль проверяйте до диапазона 1–10.",
+     "tg": "Ҳар шоха бо ифодаи матнии ҳамон type тамом мешавад. Сифрро пеш аз ҳадди 1–10 санҷед."
     },
-    "solution": "fn main() {\n    let temperature: i32 = 18;\n    if temperature > 25 {\n        println!(\"Hot\");\n    } else if temperature > 15 {\n        println!(\"Warm\");\n    } else {\n        println!(\"Cold\");\n    }\n    let label: &str = if temperature > 25 { \"hot\" } else { \"not hot\" };\n    println!(\"{}\", label);\n}\n",
+    "solution": "fn main() {\n    for pages in [-1, 0, 1, 10, 11] {\n        let label = if pages < 0 {\n            \"invalid\"\n        } else if pages == 0 {\n            \"empty\"\n        } else if pages <= 10 {\n            \"standard\"\n        } else {\n            \"large\"\n        };\n        println!(\"{label}\");\n    }\n}\n",
     "criteria": [
      {
-      "ru": "Программа собрана и выполнена локально через cargo run; вывод полностью совпадает с ожидаемым.",
-      "tg": "Барнома дар муҳити маҳаллӣ бо cargo run тартиб дода ва иҷро шуд; натиҷа пурра ба интизорӣ мувофиқ аст.",
-      "en": "The program builds and runs locally with cargo run; the output matches the expected result exactly."
-     },
-     {
-      "ru": "Граничные случаи из шага 3 проверены; поведение объяснено своими словами.",
-      "tg": "Ҳолатҳои канорӣ аз қадами 3 санҷида шуданд; рафтор бо суханони худ шарҳ дода шуд.",
-      "en": "The boundary cases from step 3 are checked; the behavior is explained in your own words."
-     },
-     {
-      "ru": "Эксперимент из шага 4 выполнен; имена переменных и значения могут отличаться от образца.",
-      "tg": "Таҷриба аз қадами 4 иҷро шуд; номи тағйирёбандаҳо ва қиматҳо метавонанд аз мисол фарқ кунанд.",
-      "en": "The step 4 experiment is done; variable names and values may differ from the sample."
+      "en": "Negative and zero inputs behave differently, and 10 is still standard.",
+      "ru": "Отрицательное число и ноль различаются, а 10 по-прежнему относится к standard.",
+      "tg": "Адади манфӣ ва сифр ҷудоанд ва 10 ҳанӯз standard аст."
      }
     ]
    }
@@ -3366,31 +3356,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте проект: cargo new day15.\n2. Вставьте код из первого раздела в src/main.rs и выполните cargo run.\nОжидаемый вывод:\n300\nBook { title: \"Rust Book\", pages: 300 }\n300\n3. Граничный случай: замените {:?} на {} — компиляция должна упасть с сообщением о невозможности форматирования.\n4. Самостоятельно: добавьте поле author: String, заполните его и проверьте новый вывод {:?}.",
-     "tg": "1. Лоиҳа созед: cargo new day15.\n2. Коди бахши аввалро ба src/main.rs гузоред ва cargo run-ро иҷро кунед.\nНатиҷаи интизорӣ:\n300\nBook { title: \"Rust Book\", pages: 300 }\n300\n3. Ҳолати канорӣ: {:?}-ро ба {} иваз кунед — компилятсия бояд бо паёми имконнопазирии формат кардан қатъ шавад.\n4. Мустақилона: майдони author: String-ро илова кунед, пур кунед ва чопи нави {:?}-ро санҷед.",
-     "en": "1. Create a project: cargo new day15.\n2. Paste the first-section code into src/main.rs and run cargo run.\nExpected output:\n300\nBook { title: \"Rust Book\", pages: 300 }\n300\n3. Boundary case: replace {:?} with {} — compilation must fail saying the type cannot be formatted.\n4. On your own: add the field author: String, fill it, and check the new {:?} output."
+     "en": "Model a stock entry as #[derive(Debug)] struct Batch with sku: String, units: u32 and damaged: u32. Build A1 with 10 units and 2 damaged and B2 with 3 units and 3 damaged. For each batch print its Debug form and the saleable count (units minus damaged). Run cargo run, then explain what stays valid when all units are damaged.\n\nExpected output:\nBatch { sku: \"A1\", units: 10, damaged: 2 }\nA1 available: 8\nBatch { sku: \"B2\", units: 3, damaged: 3 }\nB2 available: 0",
+     "ru": "Опишите складскую партию как #[derive(Debug)] struct Batch с полями sku: String, units: u32, damaged: u32. Создайте A1 с 10 единицами и 2 повреждёнными и B2 с 3 единицами и 3 повреждёнными. Для каждой партии выведите Debug-представление и доступное количество (units минус damaged). Запустите cargo run и поясните случай полностью повреждённой партии.\n\nОжидаемый вывод:\nBatch { sku: \"A1\", units: 10, damaged: 2 }\nA1 available: 8\nBatch { sku: \"B2\", units: 3, damaged: 3 }\nB2 available: 0",
+     "tg": "Партияи анборро ҳамчун #[derive(Debug)] struct Batch бо sku: String, units: u32 ва damaged: u32 созед. A1 10 адад ва 2 вайрон, B2 3 адад ва 3 вайрон дорад. Барои ҳар партия шакли Debug ва миқдори фурӯшӣ (units минус damaged)-ро чоп кунед. cargo run иҷро кунед ва ҳолати пурра вайронро шарҳ диҳед.\n\nНатиҷаи интизорӣ:\nBatch { sku: \"A1\", units: 10, damaged: 2 }\nA1 available: 8\nBatch { sku: \"B2\", units: 3, damaged: 3 }\nB2 available: 0"
     },
     "hint": {
-     "ru": "Структура — свой тип с именованными полями; экземпляр требует все поля. #[derive(Debug)] включает печать через {:?}; обычный {} для структур запрещён, пока вы сами не определите Display.",
-     "tg": "Сохтор — намуди шахсӣ бо майдонҳои номдор; нусха ҳамаи майдонҳоро талаб мекунад. #[derive(Debug)] чоп тавассути {:?}-ро фаъол мекунад; {}-и оддӣ барои сохторҳо манъ аст, то худ Display-ро муайян кунед.",
-     "en": "A structure is your own type with named fields; an instance requires every field. #[derive(Debug)] enables printing via {:?}; the plain {} is forbidden for structs until you define Display yourself."
+     "en": "Put related fields in one struct. Use {:?} after including Debug, and access the counts by field name.",
+     "ru": "Соберите связанные поля в одной структуре. Для {:?} добавьте Debug, к числам обращайтесь по имени поля.",
+     "tg": "Майдонҳои вобастаро дар struct гиред. Барои {:?} Debug илова кунед ва ҳисобҳоро бо номи майдон хонед."
     },
-    "solution": "#[derive(Debug)]\nstruct Book {\n    title: String,\n    pages: i32,\n}\n\nfn main() {\n    let book: Book = Book {\n        title: String::from(\"Rust Book\"),\n        pages: 300,\n    };\n    println!(\"{}\", book.pages);\n    println!(\"{:?}\", book);\n    let pages: i32 = book.pages;\n    println!(\"{}\", pages);\n}\n",
+    "solution": "#[derive(Debug)]\nstruct Batch {\n    sku: String,\n    units: u32,\n    damaged: u32,\n}\n\nfn main() {\n    let batches = [\n        Batch { sku: String::from(\"A1\"), units: 10, damaged: 2 },\n        Batch { sku: String::from(\"B2\"), units: 3, damaged: 3 },\n    ];\n    for batch in batches {\n        println!(\"{batch:?}\");\n        println!(\"{} available: {}\", batch.sku, batch.units - batch.damaged);\n    }\n}\n",
     "criteria": [
      {
-      "ru": "Программа собрана и выполнена локально через cargo run; вывод полностью совпадает с ожидаемым.",
-      "tg": "Барнома дар муҳити маҳаллӣ бо cargo run тартиб дода ва иҷро шуд; натиҷа пурра ба интизорӣ мувофиқ аст.",
-      "en": "The program builds and runs locally with cargo run; the output matches the expected result exactly."
-     },
-     {
-      "ru": "Граничный случай из шага 3 проверен; поведение компилятора объяснено своими словами.",
-      "tg": "Ҳолати канорӣ аз қадами 3 санҷида шуд; рафтори компилятор бо суханони худ шарҳ дода шуд.",
-      "en": "The boundary case from step 3 is checked; the compiler behavior is explained in your own words."
-     },
-     {
-      "ru": "Эксперимент из шага 4 выполнен; имена переменных и значения могут отличаться от образца.",
-      "tg": "Таҷриба аз қадами 4 иҷро шуд; номи тағйирёбандаҳо ва қиматҳо метавонанд аз мисол фарқ кунанд.",
-      "en": "The step 4 experiment is done; variable names and values may differ from the sample."
+      "en": "Both entries show their named fields, and the available counts are 8 and 0.",
+      "ru": "В обеих строках видны имена полей, остатки равны 8 и 0.",
+      "tg": "Дар ҳар ду сабт номи майдонҳо дида мешавад ва бақияҳо 8 ва 0 аст."
      }
     ]
    }
@@ -6693,35 +6673,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "1. Создайте проект: cargo new day30.\n2. Вставьте код из первого раздела в src/main.rs и выполните cargo run.\nОжидаемый вывод:\n1 of 2 done\n[Task { title: \"Finish the course\", done: true }, Task { title: \"Build a small project\", done: false }]\n3. Граничный случай: вызовите notebook.complete(5); — отчёт должен остаться «1 of 2 done» без паники.\n4. Самостоятельно: добавьте третью задачу, завершите её и убедитесь, что отчёт показывает «2 of 3 done».",
-     "tg": "1. Лоиҳа созед: cargo new day30.\n2. Коди бахши аввалро ба src/main.rs гузоред ва cargo run-ро иҷро кунед.\nНатиҷаи интизорӣ:\n1 of 2 done\n[Task { title: \"Finish the course\", done: true }, Task { title: \"Build a small project\", done: false }]\n3. Ҳолати канорӣ: notebook.complete(5);-ро даъват кунед — ҳисобот бояд «1 of 2 done» бе паника мемонад.\n4. Мустақилона: вазифаи сеюмро илова кунед, онро тамом кунед ва мутмаин шавед, ки ҳисобот «2 of 3 done» нишон медиҳад.",
-     "en": "1. Create a project: cargo new day30.\n2. Paste the first-section code into src/main.rs and run cargo run.\nExpected output:\n1 of 2 done\n[Task { title: \"Finish the course\", done: true }, Task { title: \"Build a small project\", done: false }]\n3. Boundary case: call notebook.complete(5); — the report must stay \"1 of 2 done\" without a panic.\n4. On your own: add a third task, complete it, and confirm the report shows \"2 of 3 done\"."
+     "ru": "Откройте «Итоговый проект» (/courses/rust/project), скачайте стартовый комплект и реализуйте решение в main.rs.\n\nЧитайте одно складское движение на строку из stdin в формате sku|delta. SKU состоит из заглавных латинских букв и цифр, delta — целое от -10000 до 10000. Пропускайте пустые и неверные строки. Суммируйте движения по SKU и выведите sku|netDelta по возрастанию SKU. Оставляйте SKU с нулевой суммой. Если корректных строк нет, выведите EMPTY.\n\n1. Разберите запись через Option или Result. Ошибка формата не должна вызывать panic.\n\n2. Накопите суммы со знаком в упорядоченной карте или отсортируйте ключи после подсчёта.\n\n3. Проверьте нулевой и отрицательный остаток, а также неверные количество и SKU.\n\nПример ввода и ожидаемого результата:\nB20|5\nA01|10\nB20|-7\nA01|-10\nОжидаемый вывод:\nA01|0\nB20|-2\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/rust/project), starter-ро гиред ва ҳалли худро дар main.rs нависед.\n\nАз stdin ҳар ҳаракати анборро ҳамчун sku|delta дар як сатр хонед. SKU ҳарфҳои калони лотинӣ ва рақам дорад, delta адади бутуни аз -10000 то 10000 аст. Сатрҳои холӣ ва нодурустро гузаронед. Ҳаракатҳоро барои ҳар SKU ҷамъ карда sku|netDelta-ро аз рӯи SKU болорав чоп кунед. SKU-и ҷамъи сифр ҳам мемонад. Агар сабти дуруст нест, EMPTY диҳед.\n\n1. Ҳаракатро бо Option ё Result хонед. Шакли нодуруст набояд panic диҳад.\n\n2. Ҷамъҳои аломатдорро дар map-и тартибдор ҳисоб кунед ё баъд калидҳоро ҷобаҷо кунед.\n\n3. Бақияи сифр, бақияи манфӣ ва сатрҳои дорои шумора ё SKU-и нодурустро санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\nB20|5\nA01|10\nB20|-7\nA01|-10\nНатиҷаи интизорӣ:\nA01|0\nB20|-2\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.",
+     "en": "Open the Final project (/courses/rust/project), download the starter and implement your solution in main.rs.\n\nRead one warehouse adjustment per line from stdin as sku|delta. SKU uses uppercase ASCII letters and digits. delta is a signed integer between -10000 and 10000. Ignore blank and invalid lines. Sum changes by SKU and print sku|netDelta by SKU ascending. Keep observed SKUs whose net is zero. If no record is valid, print EMPTY.\n\n1. Parse a movement into Option or Result. Malformed input must not panic.\n\n2. Accumulate signed totals in an ordered map, or sort keys after collecting them.\n\n3. Check a zero balance, a negative balance, and invalid quantity and SKU lines.\n\nSample input and expected output:\nB20|5\nA01|10\nB20|-7\nA01|-10\nExpected output:\nA01|0\nB20|-2\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome."
     },
     "hint": {
-     "ru": "Notebook владеет Vec<Task>: new создаёт пустой блокнот, add добавляет, complete проверяет границы, report собирает строку через format!. Состояние живёт в памяти, пока работает программа.",
-     "tg": "Notebook Vec<Task>-ро соҳиб аст: new дефтарчаи холӣ месозад, add илова мекунад, complete ҳудудҳоро санҷад, report сатрро тавассути format! ҷамъ меоварад. Ҳолат то кори барнома дар хотира мемонад.",
-     "en": "Notebook owns a Vec<Task>: new creates an empty notebook, add appends, complete checks bounds, report builds a string via format!. The state lives in memory while the program runs."
+     "ru": "Разберите запись через Option или Result. Ошибка формата не должна вызывать panic. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Ҳаракатро бо Option ё Result хонед. Шакли нодуруст набояд panic диҳад. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Parse a movement into Option or Result. Malformed input must not panic. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "#[derive(Debug)]\nstruct Task {\n    title: String,\n    done: bool,\n}\n\nstruct Notebook {\n    tasks: Vec<Task>,\n}\n\nimpl Notebook {\n    fn new() -> Notebook {\n        Notebook { tasks: Vec::new() }\n    }\n\n    fn add(&mut self, title: &str) {\n        self.tasks.push(Task {\n            title: String::from(title),\n            done: false,\n        });\n    }\n\n    fn complete(&mut self, index: usize) {\n        if index < self.tasks.len() {\n            self.tasks[index].done = true;\n        }\n    }\n\n    fn report(&self) -> String {\n        let done: usize = self.tasks.iter().filter(|t| t.done).count();\n        format!(\"{} of {} done\", done, self.tasks.len())\n    }\n}\n\nfn main() {\n    let mut notebook: Notebook = Notebook::new();\n    notebook.add(\"Finish the course\");\n    notebook.add(\"Build a small project\");\n    notebook.complete(0);\n    println!(\"{}\", notebook.report());\n    println!(\"{:?}\", notebook.tasks);\n}\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nA01|0\nB20|-2",
     "criteria": [
      {
-      "ru": "Программа собрана и выполнена локально через cargo run; вывод полностью совпадает с ожидаемым.",
-      "tg": "Барнома дар муҳити маҳаллӣ бо cargo run тартиб дода ва иҷро шуд; натиҷа пурра ба интизорӣ мувофиқ аст.",
-      "en": "The program builds and runs locally with cargo run; the output matches the expected result exactly."
+      "en": "Accumulate signed totals in an ordered map, or sort keys after collecting them.",
+      "ru": "Накопите суммы со знаком в упорядоченной карте или отсортируйте ключи после подсчёта.",
+      "tg": "Ҷамъҳои аломатдорро дар map-и тартибдор ҳисоб кунед ё баъд калидҳоро ҷобаҷо кунед."
      },
      {
-      "ru": "Граничный случай из шага 3 проверен; поведение объяснено своими словами.",
-      "tg": "Ҳолати канорӣ аз қадами 3 санҷида шуд; рафтор бо суханони худ шарҳ дода шуд.",
-      "en": "The boundary case from step 3 is checked; the behavior is explained in your own words."
+      "en": "Check a zero balance, a negative balance, and invalid quantity and SKU lines.",
+      "ru": "Проверьте нулевой и отрицательный остаток, а также неверные количество и SKU.",
+      "tg": "Бақияи сифр, бақияи манфӣ ва сатрҳои дорои шумора ё SKU-и нодурустро санҷед."
      },
      {
-      "ru": "Эксперимент из шага 4 выполнен; имена переменных и значения могут отличаться от образца.",
-      "tg": "Таҷриба аз қадами 4 иҷро шуд; номи тағйирёбандаҳо ва қиматҳо метавонанд аз мисол фарқ кунанд.",
-      "en": "The step 4 experiment is done; variable names and values may differ from the sample."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\nA01|0\nB20|-2",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\nA01|0\nB20|-2",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nA01|0\nB20|-2"
+    }
    }
   }
  ]

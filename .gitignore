@@ -50,6 +50,7 @@ next-env.d.ts
 # Generated local Monaco assets
 /public/monaco/
 /public/sqlite/
+/public/react-board/
 
 # Browser test artifacts
 /test-results/

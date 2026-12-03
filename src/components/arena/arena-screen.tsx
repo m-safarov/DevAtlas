@@ -13,6 +13,11 @@ import {
   type ArenaChallenge,
   type ArenaTrack,
 } from '@/lib/arena/arena-engine';
+import {
+  loadCompletedChallengeSteps,
+  saveCompletedChallengeSteps,
+  WEEKLY_CHALLENGES,
+} from '@/lib/arena/weekly-challenges';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
@@ -163,6 +168,17 @@ export function ArenaScreen() {
   const [bestStreak, setBestStreak] = useState(0);
   const [rankedScore, setRankedScore] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [challengeChecks, setChallengeChecks] = useState<Record<string, boolean>>(() =>
+    loadCompletedChallengeSteps(),
+  );
+
+  function toggleChallengeStep(key: string) {
+    setChallengeChecks((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      saveCompletedChallengeSteps(next);
+      return next;
+    });
+  }
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
   const [boardConfigured, setBoardConfigured] = useState<boolean | null>(null);
   const round = useRef<Promise<string | null> | null>(null);
@@ -484,6 +500,92 @@ export function ArenaScreen() {
               ))}
             </ol>
           )}
+        </div>
+      </div>
+
+      {/* Weekly Practical Challenges */}
+      <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-foreground">
+              <Flame size={18} className="text-amber-500" aria-hidden="true" />
+              {({
+                tg: 'Чалленҷҳои ҳафтаинаи амалӣ',
+                ru: 'Еженедельные практические челленджи',
+                en: 'Weekly Practical Challenges',
+                es: 'Retos Prácticos Semanales',
+              } as Record<InterfaceLocale, string>)[locale]}
+            </h2>
+            <p className="m-0 mt-1 text-xs text-muted-foreground">
+              {({
+                tg: 'Лоиҳаҳои хурди 7-рӯзаро анҷом диҳед, қадамҳоро қайд кунед ва ба Showcase гузоред.',
+                ru: 'Выполняйте 7-дневные практические спринты и публикуйте результаты в Showcase.',
+                en: 'Complete 7-day build sprints, check off milestones, and share in Community Showcase.',
+                es: 'Completa retos de 7 días y publica tu resultado en el Showcase.',
+              } as Record<InterfaceLocale, string>)[locale]}
+            </p>
+          </div>
+          <Link href="/community" className="text-xs font-semibold text-brand no-underline hover:underline">
+            Showcase →
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {WEEKLY_CHALLENGES.map((challenge) => {
+            const doneCount = challenge.steps[locale].filter(
+              (_, idx) => challengeChecks[`${challenge.id}:${idx}`],
+            ).length;
+            return (
+              <article
+                key={challenge.id}
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                    <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-primary">
+                      {challenge.weekBadge}
+                    </span>
+                    <span className="text-amber-600 dark:text-amber-400">+{challenge.xpReward} XP</span>
+                  </div>
+                  <h3 className="m-0 text-sm font-bold text-foreground">{challenge.title[locale]}</h3>
+                  <p className="m-0 text-xs leading-relaxed text-muted-foreground">
+                    {challenge.brief[locale]}
+                  </p>
+                  <ul className="m-0 list-none space-y-1.5 p-0 pt-1">
+                    {challenge.steps[locale].map((stepText, idx) => {
+                      const key = `${challenge.id}:${idx}`;
+                      const checked = Boolean(challengeChecks[key]);
+                      return (
+                        <li key={key}>
+                          <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleChallengeStep(key)}
+                              className="mt-0.5"
+                            />
+                            <span className={checked ? 'line-through opacity-60' : ''}>{stepText}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-border/60 pt-2.5 text-xs">
+                  <span className="font-semibold text-muted-foreground">
+                    {doneCount}/{challenge.steps[locale].length}
+                  </span>
+                  <Link
+                    href={challenge.practiceHref}
+                    className="font-semibold text-brand no-underline hover:underline"
+                  >
+                    {locale === 'tg' ? 'Оғоз →' : locale === 'ru' ? 'Открыть →' : 'Open →'}
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

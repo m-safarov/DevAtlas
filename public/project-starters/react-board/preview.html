@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support ticket board preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #f4f6f5; color: #152724; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; line-height: 1.2; margin: 0 0 16px; }
+  label { display: block; font-size: 14px; font-weight: 650; }
+  input { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; padding: 7px 9px; color: #152724; background: #fff; border: 1px solid #80928b; border-radius: 6px; }
+  ul { padding: 0; margin: 16px 0 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #ccd5d0; }
+  [data-ticket-status] { color: #315c50; }
+  button { color: #124333; border: 1px solid #456c5e; background: #effcf6; border-radius: 6px; padding: 5px 8px; font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid #156548; outline-offset: 2px; }
+  @media (max-width: 300px) { li { grid-template-columns: 1fr auto; } li > span:first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* BOARD_RUNTIME */
+</script>
+</body>
+</html>

@@ -215,7 +215,7 @@ export const GUIDE_TEXT: Record<IntentKey, Record<GuideLanguage, Answer>> = {
     ru: () =>
       lines(
         'Есть три тарифа: Start, Pro и Ultra.',
-        'В бесплатный Start входят все курсы, практические задания и проверка знаний в редакторе.',
+        'В Start входят основные курсы и бесплатные практикумы. Тариф каждого практикума указан в каталоге.',
         'Pro добавляет сертификаты, инструменты для портфолио и чат с AI Tutor.',
         'Ultra — максимум: помощь наставника, проверка проектов, подготовка к работе и голосовой ассистент.',
         'Цены и условия подписки указаны в разделе «Тарифы».',
@@ -223,7 +223,7 @@ export const GUIDE_TEXT: Record<IntentKey, Record<GuideLanguage, Answer>> = {
     tg: () =>
       lines(
         'Се тариф ҳаст: Start, Pro ва Ultra.',
-        'Ба тарифи ройгони Start ҳамаи курсҳо, машқҳо ва санҷиши дониш дар муҳаррир дохил мешаванд.',
+        'Дар Start курсҳои асосӣ ва машқҳои ройгон дастрасанд. Тарифи ҳар практикум дар каталог нишон дода шудааст.',
         'Pro сертификатҳо, абзорҳои портфолио ва чат бо AI Tutor илова мекунад.',
         'Ultra — ҳадди аксар: кӯмаки мураббӣ, санҷиши лоиҳаҳо, тайёрӣ ба кор ва ёрдамчии овозӣ.',
         'Нархҳо ва шартҳои обуна дар бахши «Тарифҳо» оварда шудаанд.',
@@ -231,7 +231,7 @@ export const GUIDE_TEXT: Record<IntentKey, Record<GuideLanguage, Answer>> = {
     en: () =>
       lines(
         'There are three plans: Start, Pro and Ultra.',
-        'Start includes all courses, practice assignments and editor checks for free.',
+        'Start includes the core courses and free labs. The catalog shows the plan for each lab.',
         'Pro adds certificates, portfolio tools and the AI Tutor chat.',
         'Ultra is the maximum: mentor help, project review, job preparation and the voice assistant.',
         'See Plans for prices and subscription details.',
@@ -239,7 +239,7 @@ export const GUIDE_TEXT: Record<IntentKey, Record<GuideLanguage, Answer>> = {
     es: () =>
       lines(
         'Hay tres planes: Start, Pro y Ultra.',
-        'Start incluye gratis todos los cursos, las tareas prácticas y las comprobaciones en el editor.',
+        'Start incluye los cursos principales y los laboratorios gratuitos. El catálogo indica el plan de cada laboratorio.',
         'Pro añade certificados, herramientas para tu portafolio y el chat con AI Tutor.',
         'Ultra es el máximo: ayuda de un mentor, revisión de proyectos, preparación para el trabajo y asistente de voz.',
         'Consulta los precios y las condiciones de suscripción en «Planes».',

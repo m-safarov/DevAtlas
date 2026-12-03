@@ -1,0 +1,5 @@
+import { fixtureTickets } from "../../../lib/tickets";
+
+export function GET() {
+  return Response.json({ tickets: fixtureTickets });
+}

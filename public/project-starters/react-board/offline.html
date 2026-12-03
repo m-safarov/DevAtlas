@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React project: Support ticket board</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f5; color: #152724; font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 1200px; margin: auto; padding: 28px 16px; }
+  header { border-bottom: 1px solid #ccd5d0; padding-bottom: 12px; margin-bottom: 20px; }
+  h1 { margin: 0; line-height: 1.15; font-size: clamp(1.6rem, 4vw, 2.35rem); }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  ol { padding-left: 24px; max-width: 74ch; }
+  [data-text="hint"] { color: #315c50; max-width: 72ch; }
+  select, input, button, textarea { font: inherit; }
+  textarea { width: 100%; min-height: 350px; padding: 9px; font: 14px/1.5 ui-monospace, monospace; border: 1px solid #80928b; border-radius: 6px; resize: vertical; }
+  button, select { color: #164736; background: #fff; border: 1px solid #456c5e; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 2px solid #156548; outline-offset: 2px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+  .workspace { display: grid; gap: 20px; }
+  @media (min-width: 850px) { .workspace { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+  iframe { width: 100%; min-height: 310px; border: 1px solid #80928b; border-radius: 8px; background: #f4f6f5; }
+  iframe[hidden] { display: none; }
+  #error { overflow-wrap: anywhere; white-space: pre-wrap; }
+  #output { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <select id="language" aria-label="Language">
+    <option value="en">English</option><option value="ru">Русский</option><option value="tg">Тоҷикӣ</option>
+  </select>
+  <h1 data-text="title"></h1>
+  <p data-text="description"></p>
+  <ol id="requirements"></ol>
+  <p data-text="hint"></p>
+</header>
+<div class="workspace">
+  <section>
+    <h2><label for="code" data-text="source"></label></h2>
+    <textarea id="code" wrap="off" maxlength="12000" spellcheck="false"></textarea>
+    <div class="tools">
+      <button type="button" id="open" data-text="open"></button>
+      <button type="button" id="download" data-text="download"></button>
+      <button type="button" id="preview" data-text="preview"></button>
+      <button type="button" id="check" data-text="check"></button>
+      <input type="file" id="file" accept=".jsx,.txt,text/plain" hidden>
+    </div>
+  </section>
+  <section>
+    <h2 data-text="output"></h2>
+    <div id="output"></div>
+    <p id="status" role="status"></p>
+    <ul id="results"></ul>
+    <pre id="error"></pre>
+  </section>
+</div>
+</main>
+<script>
+const sources = /* BOARD_SOURCES */;
+
+const element = (id) => document.getElementById(id);
+const code = element('code');
+const output = element('output');
+const select = element('language');
+const detected = navigator.language?.slice(0, 2);
+select.value = Object.hasOwn(sources.copy, detected) ? detected : 'en';
+let copy = sources.copy[select.value];
+let statusKey = 'empty';
+let grade = [];
+let details = '';
+
+function list(container, entries) {
+  container.replaceChildren(...entries.map((entry) => {
+    const item = document.createElement('li');
+    item.textContent = entry;
+    return item;
+  }));
+}
+
+function renderStatus() {
+  element('status').textContent = statusKey === 'results'
+    ? grade.filter(Boolean).length + '/' + copy.checks.length
+    : copy[statusKey];
+  list(element('results'), grade.map((value, index) =>
+    (value ? copy.pass : copy.needsWork) + ' · ' + copy.checks[index]));
+  element('error').textContent = details;
+}
+
+function setCopy() {
+  copy = sources.copy[select.value];
+  document.documentElement.lang = select.value;
+  document.title = copy.title;
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = copy[node.dataset.text];
+  }
+  list(element('requirements'), copy.requirements);
+  renderStatus();
+}
+
+select.onchange = setCopy;
+setCopy();
+code.value = sources.starter;
+
+function clearResults() {
+  statusKey = 'empty';
+  grade = [];
+  details = '';
+  output.replaceChildren();
+  renderStatus();
+}
+
+code.oninput = clearResults;
+
+element('open').onclick = () => element('file').click();
+element('file').onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  let source = '';
+  try {
+    if (file.size <= 48000) source = await file.text();
+  } catch {
+    clearResults();
+    statusKey = 'failed';
+    renderStatus();
+    event.target.value = '';
+    return;
+  }
+  if (!source || source.length > 12000) {
+    statusKey = 'codeTooLarge';
+    grade = [];
+    details = '';
+    renderStatus();
+  } else {
+    code.value = source;
+    clearResults();
+  }
+  event.target.value = '';
+};
+element('download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([code.value], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'ticket-board.jsx';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function run(mode) {
+  code.disabled = true;
+  element('open').disabled = true;
+  element('preview').disabled = true;
+  element('check').disabled = true;
+  statusKey = 'waiting';
+  grade = [];
+  details = '';
+  renderStatus();
+
+  const frame = document.createElement('iframe');
+  frame.sandbox.add('allow-scripts');
+  frame.referrerPolicy = 'no-referrer';
+  frame.title = copy.output;
+  frame.srcdoc = sources.preview;
+  const channel = new MessageChannel();
+  const timer = setTimeout(() => finish('timeout'), 12000);
+
+  function finish(key, checks = [], error = '') {
+    clearTimeout(timer);
+    channel.port1.close();
+    channel.port2.close();
+    statusKey = key;
+    grade = checks;
+    details = error;
+    if (key === 'timeout' || key === 'failed') frame.remove();
+    code.disabled = false;
+    element('open').disabled = false;
+    element('preview').disabled = false;
+    element('check').disabled = false;
+    renderStatus();
+  }
+
+  channel.port1.onmessage = ({ data }) => {
+    if (typeof data?.error === 'string') finish('failed', [], data.error);
+    else if (Array.isArray(data?.checks) && data.checks.length === copy.checks.length)
+      finish('results', data.checks.map(Boolean));
+    else finish('previewReady');
+  };
+
+  const source = code.value;
+  frame.addEventListener('load', () => {
+    frame.contentWindow?.postMessage({ source, mode }, '*', [channel.port2]);
+  }, { once: true });
+  output.replaceChildren(frame);
+}
+
+element('preview').onclick = () => run('preview');
+element('check').onclick = () => run('check');
+</script>
+</body>
+</html>
+

@@ -11,6 +11,7 @@ import { isDodoUrl } from '@/lib/billing/dodo-client';
 import { PLAN_PRICE_USD, planName, planOwnFeatures, type PlanId } from '@/lib/billing/plans';
 import { isSmartPayUrl } from '@/lib/billing/smartpay-url';
 import type { InterfaceLocale } from '@/lib/locale';
+import { HELPDESK_COPY, HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 import styles from './membership.module.css';
 
 const PLAN_NAME: Record<PlanId, string> = { start: 'Start', pro: 'Pro', ultra: 'Ultra' };
@@ -512,7 +513,12 @@ export function PlansScreen() {
 
       {/* Pro & Ultra Interactive Feature Hub (uses div, keeping 3 <article> plan cards) */}
       <div className="mt-8 space-y-3">
-        <h2 className="m-0 text-lg font-semibold text-foreground">{growth.toolsTitle}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="m-0 text-lg font-semibold text-foreground">{growth.toolsTitle}</h2>
+          <Link href={HELPDESK_PATH} className="button subtle text-sm no-underline">
+            {HELPDESK_COPY[locale].open}
+          </Link>
+        </div>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="flex flex-col rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-brand">

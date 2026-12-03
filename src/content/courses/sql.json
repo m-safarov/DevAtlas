@@ -1364,31 +1364,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Сохраните решение урока как lesson.sql и выполните его в SQLite; вывод должен совпасть с записанным построчно.\n2. Измените LIMIT 3 на LIMIT 1 во втором запросе: ожидается единственная строка Honey|45.\n3. Самостоятельно: двумя запросами выведите топ-2 самых дешёвых товара (ожидаемо Water|3 и Cookie|4) и name, stock по убыванию остатка (первые строки: Cookie|100, Salt|60, Water|50).",
-     "tg": "1. Ҳалли дарсро ҳамчун lesson.sql сабт карда, дар SQLite иҷро кунед; натиҷа бояд сатр ба сатр мувофиқ ояд.\n2. LIMIT 3-ро дар дархости дуюм ба LIMIT 1 иваз кунед: як сатри Honey|45 интизор аст.\n3. Мустақилона: бо ду дархст топ-2 моли арзонтаринро (интизорӣ Water|3 ва Cookie|4) ва name, stock бо коҳиши боқимонда (сатрҳои аввал: Cookie|100, Salt|60, Water|50)-ро нишон диҳед.",
-     "en": "1. Save the lesson solution as lesson.sql and run it in SQLite; the output must match the recorded one line by line.\n2. Change LIMIT 3 to LIMIT 1 in the second query: the single row Honey|45 is expected.\n3. On your own: with two queries show the top 2 cheapest products (expected Water|3 and Cookie|4) and name, stock by descending stock (first rows: Cookie|100, Salt|60, Water|50)."
+     "en": "Write the fixture and SELECT the two available routes with the lowest wait. Return name and wait; break wait ties by name ascending. Unavailable routes never qualify.\n\nroutes(name, wait, active)\nZ|2|1\nA|2|1\nB|1|0\nC|3|1\n\nExpected output\nA|2\nZ|2",
+     "ru": "Создайте таблицу по образцу и выберите два доступных маршрута с наименьшим ожиданием. Верните name и wait. При равенстве сортируйте имя по возрастанию.\n\nroutes(name, wait, active)\nZ|2|1\nA|2|1\nB|1|0\nC|3|1\n\nОжидаемый вывод\nA|2\nZ|2",
+     "tg": "Ҷадвалро созед ва ду хатсайри дастраси бо интизории кӯтоҳтаринро интихоб кунед. name ва wait диҳед. Ҳангоми баробарӣ номҳоро бо алифбо тартиб диҳед.\n\nroutes(name, wait, active)\nZ|2|1\nA|2|1\nB|1|0\nC|3|1\n\nНатиҷаи интизорӣ\nA|2\nZ|2"
     },
     "hint": {
-     "ru": "Для убывания остатка: ORDER BY stock DESC. Для топ-2 дешёвых: ORDER BY price LIMIT 2. Не забывайте, что ASC — умолчание.",
-     "tg": "Барои коҳиши боқимонда: ORDER BY stock DESC. Барои топ-2 арзон: ORDER BY price LIMIT 2. Фаромӯш накунед, ки ASC пешфарз аст.",
-     "en": "For descending stock: ORDER BY stock DESC. For the cheap top 2: ORDER BY price LIMIT 2. Remember ASC is the default."
+     "en": "Filter before sorting and limiting.",
+     "ru": "Отфильтруйте строки перед сортировкой и LIMIT.",
+     "tg": "Пеш аз тартибдиҳӣ ва LIMIT сатрҳоро ҷудо кунед."
     },
-    "solution": "CREATE TABLE products (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  category TEXT,\n  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)\n);\nINSERT INTO products (id, name, price, category, stock) VALUES\n  (1, 'Tea', 12, 'drinks', 30),\n  (2, 'Coffee', 25, 'drinks', 20),\n  (3, 'Juice', 18, 'drinks', 15),\n  (4, 'Bread', 6, 'bakery', 40),\n  (5, 'Cake', 35, 'bakery', 8),\n  (6, 'Cookie', 4, 'bakery', 100),\n  (7, 'Water', 3, NULL, 50),\n  (8, 'Honey', 45, NULL, 10),\n  (9, 'Salt', 5, NULL, 60);\nSELECT name, price FROM products ORDER BY price;\nSELECT name, price FROM products ORDER BY price DESC LIMIT 3;\nSELECT name, price FROM products ORDER BY category DESC, name;\n",
+    "solution": "CREATE TABLE routes(name TEXT, wait INTEGER, active INTEGER);\nINSERT INTO routes VALUES ('Z',2,1),('A',2,1),('B',1,0),('C',3,1);\nSELECT name,wait FROM routes WHERE active=1 ORDER BY wait,name LIMIT 2;",
     "criteria": [
      {
-      "ru": "Скрипт выполняется в SQLite без ошибок; вывод совпадает с записанным построчно.",
-      "tg": "Скрипт дар SQLite бе хатогӣ иҷро мешавад; натиҷа сатр ба сатр мувофиқ аст.",
-      "en": "The script runs in SQLite without errors; the output matches the recorded one line by line."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "Изменённый запрос возвращает Honey|45, а самостоятельные запросы дают Water|3, Cookie|4 и список от Cookie|100.",
-      "tg": "Дархсти тағйирёфта Honey|45-ро медиҳад, дархстҳои мустақил Water|3, Cookie|4 ва рӯйхат аз Cookie|100-ро бармегардонанд.",
-      "en": "The changed query returns Honey|45, and the independent queries give Water|3, Cookie|4 and the list starting from Cookie|100."
-     },
-     {
-      "ru": "Могу своими словами объяснить, куда попадает NULL при ASC и DESC сортировке.",
-      "tg": "NULL дар мураттабсозии ASC ва DESC куҷо меравад — бо суханони худ шарҳ дода метавонам.",
-      "en": "I can explain in my own words where NULL lands in ASC and DESC sorting."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -3367,31 +3362,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Сохраните решение урока как lesson.sql и выполните его в SQLite; вывод должен совпасть с записанным построчно.\n2. Добавьте третий заказ для Farrukh: ожидается строка 3|2|2026-10-02.\n3. Самостоятельно: попробуйте вставить заказ с customer_id = 99, запишите ошибку, затем создайте покупателя с id 99 и повторите вставку. Вторая попытка должна пройти.",
-     "tg": "1. Ҳалли дарсро ҳамчун lesson.sql сабт карда, дар SQLite иҷро кунед; натиҷа бояд сатр ба сатр мувофиқ ояд.\n2. Фармоиши сеюмро барои Farrukh илова кунед: сатри 3|2|2026-10-02 интизор аст.\n3. Мустақилона: кӯшиш кунед фармоиш бо customer_id = 99 дарҷ кунед, хатогиро сабт кунед, баъд харидорро бо id 99 созед ва дарҷро такрор кунед. Кӯшиши дуюм бояд гузарад.",
-     "en": "1. Save the lesson solution as lesson.sql and run it in SQLite; the output must match the recorded one line by line.\n2. Add a third order for Farrukh: the row 3|2|2026-10-02 is expected.\n3. On your own: try to insert an order with customer_id = 99, write down the error, then create a customer with id 99 and repeat the insert. The second attempt must pass."
+     "en": "Model rooms and visits using a foreign key. Print each room ID and its visit count, including empty rooms. Sort by ID. Test adding a visit in a room that does not exist separately; the database should reject it.\n\nrooms(id): A, B, C\nvisits(id,room): (1,C), (2,A), (3,C)\n\nExpected output\nA|1\nB|0\nC|2",
+     "ru": "Свяжите комнаты и посещения внешним ключом. Выведите ID каждой комнаты и число посещений включая пустые комнаты. Сортируйте по ID. Отдельно попробуйте добавить визит в неизвестную комнату и проверьте отказ.\n\nrooms(id): A, B, C\nvisits(id,room): (1,C), (2,A), (3,C)\n\nОжидаемый вывод\nA|1\nB|0\nC|2",
+     "tg": "Ҳуҷра ва ташрифҳоро бо калиди беруна пайваст кунед. ID ва шумораи ташрифи ҳар ҳуҷраро бароред, ҳатто агар касе наомада бошад. Аз рӯйи ID ҷудо кунед. Алоҳида ташриф ба ҳуҷраи номаълумро санҷед: база бояд онро рад кунад.\n\nrooms(id): A, B, C\nvisits(id,room): (1,C), (2,A), (3,C)\n\nНатиҷаи интизорӣ\nA|1\nB|0\nC|2"
     },
     "hint": {
-     "ru": "PRAGMA foreign_keys = ON выполняется как обычный оператор перед CREATE TABLE. Ссылаться можно только на существующие строки: сначала — покупатель, потом — заказ.",
-     "tg": "PRAGMA foreign_keys = ON ҳамчун оператори маъмулӣ пеш аз CREATE TABLE иҷро мешавад. Ба сатрҳои мавҷуд ишора кардан мумкин аст: аввал харидор, баъд фармоиш.",
-     "en": "PRAGMA foreign_keys = ON runs as a regular statement before CREATE TABLE. You can only reference existing rows: first the customer, then the order."
+     "en": "Count a non-null column of visits after a LEFT JOIN.",
+     "ru": "После LEFT JOIN считайте непустой столбец из visits.",
+     "tg": "Баъди LEFT JOIN сутуни ғайрихолии visits-ро ҳисоб кунед."
     },
-    "solution": "PRAGMA foreign_keys = ON;\nCREATE TABLE customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  customer_id INTEGER NOT NULL REFERENCES customers(id),\n  created_at TEXT NOT NULL\n);\nINSERT INTO customers (id, name) VALUES (1, 'Anna'), (2, 'Farrukh');\nINSERT INTO orders (id, customer_id, created_at) VALUES (1, 1, '2026-10-01');\nINSERT INTO orders (id, customer_id, created_at) VALUES (2, 2, '2026-10-01');\nSELECT id, customer_id, created_at FROM orders;\n",
+    "solution": "PRAGMA foreign_keys=ON;\nCREATE TABLE rooms(id TEXT PRIMARY KEY);\nCREATE TABLE visits(id INTEGER PRIMARY KEY,room TEXT NOT NULL REFERENCES rooms(id));\nINSERT INTO rooms VALUES ('A'),('B'),('C');\nINSERT INTO visits VALUES (1,'C'),(2,'A'),(3,'C');\nSELECT r.id,COUNT(v.id) FROM rooms r LEFT JOIN visits v ON v.room=r.id GROUP BY r.id ORDER BY r.id;",
     "criteria": [
      {
-      "ru": "Скрипт выполняется в SQLite без ошибок; вывод совпадает с записанным построчно.",
-      "tg": "Скрипт дар SQLite бе хатогӣ иҷро мешавад; натиҷа сатр ба сатр мувофиқ аст.",
-      "en": "The script runs in SQLite without errors; the output matches the recorded one line by line."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "Третий заказ добавляет строку 3|2|2026-10-02, а вставка с customer_id = 99 сначала падает с ошибкой, потом проходит.",
-      "tg": "Фармоиши сеюм сатри 3|2|2026-10-02-ро илова мекунад, дарҷ бо customer_id = 99 аввал бо хатогӣ меафтад, баъд мегузарад.",
-      "en": "The third order adds the row 3|2|2026-10-02, and the insert with customer_id = 99 first fails with an error, then passes."
-     },
-     {
-      "ru": "Могу своими словами объяснить, что проверяет FOREIGN KEY и зачем PRAGMA.",
-      "tg": "FOREIGN KEY чиро месанҷад ва PRAGMA барои чист — бо суханони худ шарҳ дода метавонам.",
-      "en": "I can explain in my own words what FOREIGN KEY checks and why the PRAGMA is needed."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -6704,9 +6694,9 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Сохраните решение урока как lesson.sql и выполните его в SQLite; вывод должен совпасть с записанным построчно.\n2. Добавьте HAVING COUNT(DISTINCT o.id) > 1 в отчёт по клиентам: ожидается только Anna|2|107.\n3. Самостоятельно: добавьте итоговый SELECT со средним чеком через * 1.0. Ожидаемая строка: 43.2.",
-     "tg": "1. Ҳалли дарсро ҳамчун lesson.sql сабт карда, дар SQLite иҷро кунед; натиҷа бояд сатр ба сатр мувофиқ ояд.\n2. HAVING COUNT(DISTINCT o.id) > 1-ро ба ҳисоботи муштариён илова кунед: танҳо Anna|2|107 интизор аст.\n3. Мустақилона: SELECT-и ниҳоиро бо миёнаи фармоиш тавассути * 1.0 илова кунед. Сатри интизорӣ: 43.2.",
-     "en": "1. Save the lesson solution as lesson.sql and run it in SQLite; the output must match the recorded one line by line.\n2. Add HAVING COUNT(DISTINCT o.id) > 1 to the customer report: only Anna|2|107 is expected.\n3. On your own: add a final SELECT with the average order through * 1.0. Expected row: 43.2."
+     "ru": "Самостоятельный итоговый проект: откройте /courses/sql/project из плана, соберите три этапа, запустите свой код на тестовых данных и скачайте свою работу. Ниже дана разминка с примером.\n\n1. Сохраните решение урока как lesson.sql и выполните его в SQLite; вывод должен совпасть с записанным построчно.\n2. Добавьте HAVING COUNT(DISTINCT o.id) > 1 в отчёт по клиентам: ожидается только Anna|2|107.\n3. Самостоятельно: добавьте итоговый SELECT со средним чеком через * 1.0. Ожидаемая строка: 43.2.",
+     "tg": "Лоиҳаи ҷамъбастии мустақил: аз нақша /courses/sql/project-ро кушоед, се марҳиларо созед, коди худро бо додаҳои санҷишӣ иҷро кунед ва лоиҳаи худро боргирӣ кунед. Дар поён машқи омодагӣ бо намуна омадааст.\n\n1. Ҳалли дарсро ҳамчун lesson.sql сабт карда, дар SQLite иҷро кунед; натиҷа бояд сатр ба сатр мувофиқ ояд.\n2. HAVING COUNT(DISTINCT o.id) > 1-ро ба ҳисоботи муштариён илова кунед: танҳо Anna|2|107 интизор аст.\n3. Мустақилона: SELECT-и ниҳоиро бо миёнаи фармоиш тавассути * 1.0 илова кунед. Сатри интизорӣ: 43.2.",
+     "en": "Independent final project: open /courses/sql/project from the plan, build all three stages, run your own code on the test inputs and download your project. The exercise below is the guided warm-up.\n\n1. Save the lesson solution as lesson.sql and run it in SQLite; the output must match the recorded one line by line.\n2. Add HAVING COUNT(DISTINCT o.id) > 1 to the customer report: only Anna|2|107 is expected.\n3. On your own: add a final SELECT with the average order through * 1.0. Expected row: 43.2."
     },
     "hint": {
      "ru": "Средний чек — выручка 216, делённая на пять разных заказов: ROUND(SUM(...) * 1.0 / COUNT(DISTINCT oi.order_id), 2). Умножение на 1.0 делает деление дробным.",

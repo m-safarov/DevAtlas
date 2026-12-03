@@ -9,6 +9,7 @@ import { loadCourseContent } from '@/lib/courses/content';
 import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { notFound } from 'next/navigation';
 import { sessionConfig } from '@/lib/session-config';
+import { reactSessionContent, REACT_SESSION_COUNTS } from '@/lib/react-session-content';
 export function generateMetadata() {
   return titleMetadata('tests');
 }
@@ -48,8 +49,6 @@ export default async function Page({
       </PageTransition>
     );
   }
-  const { reactSessionContent, REACT_SESSION_COUNTS } =
-    await import('@/lib/react-session-content');
   const config = sessionConfig('interview', params);
   const scoped = config.daily || config.topic || config.group || config.review;
   return (

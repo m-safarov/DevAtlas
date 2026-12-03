@@ -118,7 +118,9 @@ describe('course storage releases', () => {
     await expect(loadCourseContent('html')).resolves.toEqual(course);
     for (const id of ['ai-coding-tools', 'ai-cartoon-shorts'] as const) {
       const aiCourse = await loadCourseContent(id);
-      expect(aiCourse.lessons.map((lesson) => lesson.day)).toEqual([1, 2, 3]);
+      expect(aiCourse.lessons.map((lesson) => lesson.day)).toEqual(
+        Array.from({ length: 30 }, (_, index) => index + 1),
+      );
     }
     expect(mocks.download.mock.calls).toEqual([[manifestPath], [objectPath]]);
   });

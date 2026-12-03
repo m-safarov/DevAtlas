@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/delivery-report.mjs`. CI checks `--check`. Inventory comes from every real catalog/content loader, including React and Next.js. Checkpoint metadata comes from [delivery-state.json](delivery-state.json); it is a recorded checkpoint, not a live deployment assertion.
 
-Recorded main checkpoint: `e87fac9d81b9c859ff1b385c9197f19cdf7a6a29` (recorded 2026-10-31; historical audit baseline `d5ed179175d3f524ec1d14956ff44ff98164467e`). 45 course IDs, 38 tracks, 76 stage requirements and 1268 scheduled days (1268 free, 0 membership-restricted). The curriculum includes 40 Beginner and 5 Advanced course IDs.
+Recorded main checkpoint: `e87fac9d81b9c859ff1b385c9197f19cdf7a6a29` (recorded 2026-10-31; historical audit baseline `d5ed179175d3f524ec1d14956ff44ff98164467e`). 70 course IDs, 57 tracks, 114 stage requirements and 2152 scheduled days (2152 free, 0 membership-restricted). The curriculum includes 60 Beginner and 10 Advanced course IDs.
 
-42 stages have published curricula. 34 stages are missing (1 Beginner, 33 Advanced). 4 tracks have both stages published. Published status records course availability. JavaScript 1 and 2 are two IDs in one Beginner stage.
+67 stages have published curricula. 47 stages are missing (0 Beginner, 47 Advanced). 10 tracks have both stages published. Published status records course availability. JavaScript 1 and 2 are two IDs in one Beginner stage.
 
 Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](audits/2026-10-26-tasks.md). Historical checklists are dated evidence, not today’s completion status.
 
@@ -19,8 +19,8 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 | react | beginner | free | 60 |
 | nextjs | beginner | free | 20 |
 | git | beginner | free | 30 |
-| typescript | beginner | free | 14 |
-| algorithms | beginner | free | 14 |
+| typescript | beginner | free | 30 |
+| algorithms | beginner | free | 30 |
 | python | beginner | free | 30 |
 | backend | beginner | free | 44 |
 | mobile | beginner | free | 44 |
@@ -37,12 +37,20 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 | mongodb | beginner | free | 30 |
 | swift | beginner | free | 30 |
 | kotlin | beginner | free | 30 |
+| telegram-bots | beginner | free | 30 |
+| architecture-foundations | beginner | free | 30 |
+| qa-testing | beginner | free | 30 |
+| devops-docker | beginner | free | 30 |
+| supabase-saas | beginner | free | 30 |
+| cybersecurity | beginner | free | 30 |
 | ux-design | beginner | free | 30 |
-| ai-fundamentals | beginner | free | 14 |
-| ai-coding-tools | beginner | free | 3 |
-| ai-cartoon-shorts | beginner | free | 3 |
-| context-engineering | beginner | free | 14 |
-| agent-harness | beginner | free | 14 |
+| ai-fundamentals | beginner | free | 30 |
+| ai-coding-tools | beginner | free | 30 |
+| ai-cartoon-shorts | beginner | free | 30 |
+| ai-business-automation | beginner | free | 30 |
+| python-data-science | beginner | free | 30 |
+| context-engineering | beginner | free | 30 |
+| agent-harness | beginner | free | 30 |
 | digital-marketing | beginner | free | 30 |
 | data-analytics | beginner | free | 30 |
 | business-foundations | beginner | free | 30 |
@@ -52,11 +60,28 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 | digital-literacy | beginner | free | 30 |
 | personal-productivity | beginner | free | 22 |
 | management-foundations | beginner | free | 30 |
+| figma-ui-design | beginner | free | 30 |
+| smm-targeting | beginner | free | 30 |
+| video-editing | beginner | free | 30 |
+| excel-sheets-ai | beginner | free | 30 |
+| freelance-career | beginner | free | 30 |
+| ecommerce-marketplaces | beginner | free | 30 |
+| personal-finance | beginner | free | 30 |
+| office-productivity | beginner | free | 30 |
+| english-for-it | beginner | free | 30 |
+| ielts-prep | beginner | free | 30 |
+| russian-business | beginner | free | 30 |
+| kids-game-dev | beginner | free | 30 |
 | javascript-pro | advanced | free | 30 |
 | backend-pro | advanced | free | 30 |
 | architecture-expert | advanced | free | 30 |
 | ux-pro | advanced | free | 30 |
 | business-pro | advanced | free | 30 |
+| react-advanced | advanced | free | 30 |
+| nextjs-advanced | advanced | free | 30 |
+| python-advanced | advanced | free | 30 |
+| nodejs-advanced | advanced | free | 30 |
+| sql-advanced | advanced | free | 30 |
 
 ## Implemented and bounded
 
@@ -69,15 +94,15 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 - Backend currently has 44 authored days with RU/TG/EN explanations and five checks per day, including its 44-day capstone sequence. Supported function tasks reuse the isolated browser runner; code traces are explanatory and local Node.js project tests are separate. Daily CLI graders exercise learner files against actual Node/SQLite cases; capstone gates load the supplied project modules and reject broken ownership. Reference success does not establish learner authorship or server attestation.
 - React function labs retain their existing isolated browser runner. Other native languages are not advertised as browser-compiled merely because an editor exists. Provision and test isolated trusted runners before enabling them.
 - Existing TutorDrawer and Floating Site Agent remain the two assistants. Owner-scoped local Agent history, cancellation and mandatory persistent AI budget reservations are implemented; live budget migration/configuration and shared persistent multi-chat remain pending. Do not represent local chat history as complete server history.
-- Current course access comes from `courseAccessTier` in src/lib/courses/access.ts. 45 courses are free and 0 require membership. Beginner and Advanced describe curriculum levels. The independent billing feature uses verified Dodo membership webhooks when configured.
+- Current course access comes from `courseAccessTier` in src/lib/courses/access.ts. 70 courses are free and 0 require membership. Beginner and Advanced describe curriculum levels. The independent billing feature uses verified Dodo membership webhooks when configured.
 
 ## Required remaining work
 
 All twelve short-course blueprints now have their planned scheduled lessons in the local loaders. Independent content review, assessment variants and verified learner outcomes remain separate requirements.
 
-All 5 fourteen-day programs still require a reviewed continuation: `typescript`, `algorithms`, `ai-fundamentals`, `context-engineering`, `agent-harness`.
+All 0 fourteen-day programs still require a reviewed continuation: .
 
-Complete the 34 missing programs in the track/stage matrix, deepen HTML/JS1/JS2/Git/C++ and other thin explanations, and roll out meaningful assessments/projects across full curricula. Do not publish a plan as a lesson or duplicate days to reach a number.
+Complete the 47 missing programs in the track/stage matrix, deepen HTML/JS1/JS2/Git/C++ and other thin explanations, and roll out meaningful assessments/projects across full curricula. Do not publish a plan as a lesson or duplicate days to reach a number.
 
 Subject visualizers, complete AI Mentor history and live quota activation, the full platform design update, personalized roadmap/placement/repetition, project portfolios and remaining product functions still require implementation and verification. Human review authority cannot come from learner-editable metadata. Subjective mastery needs actual authorized human review.
 

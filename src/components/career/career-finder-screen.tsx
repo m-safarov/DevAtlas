@@ -8,6 +8,7 @@ import {
   CAREER_QUESTIONS,
   recommendCareerTrack,
 } from '@/lib/career/career-finder';
+import { pickStartingCourse, type PlacementLevel } from '@/lib/programs/career-bundles';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
@@ -96,6 +97,7 @@ export function CareerFinderScreen() {
   const copy = COPY[locale];
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [placement, setPlacement] = useState<PlacementLevel>('zero');
 
   const finished = step >= CAREER_QUESTIONS.length;
   const currentQuestion = CAREER_QUESTIONS[step];
@@ -222,16 +224,50 @@ export function CareerFinderScreen() {
                 </ol>
               </div>
 
+              <div className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4">
+                <p className="m-0 text-xs font-semibold text-slate-300">
+                  {({
+                    tg: 'Сатҳи ҳозираи шумо (Placement):',
+                    ru: 'Ваш текущий уровень (Placement):',
+                    en: 'Your current experience level (Placement):',
+                    es: 'Tu nivel actual (Placement):',
+                  } as Record<InterfaceLocale, string>)[locale]}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['zero', { tg: 'Аз 0 (Навкор)', ru: 'С нуля', en: 'Complete Beginner', es: 'Desde cero' }],
+                      ['basics', { tg: 'Асосҳоро медонам', ru: 'Знаю базу', en: 'Know the basics', es: 'Sé lo básico' }],
+                      ['projects', { tg: 'Лоиҳа сохтаам', ru: 'Есть проекты', en: 'Built projects', es: 'Tengo proyectos' }],
+                    ] as const
+                  ).map(([level, labels]) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => setPlacement(level)}
+                      className={
+                        'rounded-xl border px-3 py-1.5 text-xs font-semibold transition ' +
+                        (placement === level
+                          ? 'border-indigo-400 bg-indigo-500/30 text-white'
+                          : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10')
+                      }
+                    >
+                      {labels[locale]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href={courseHref(result.roadmap[0])}
+                  href={courseHref(pickStartingCourse(result.roadmap, placement))}
                   className="inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white no-underline hover:bg-indigo-500"
                 >
-                  {copy.startFirst}
+                  {copy.startFirst} ({courseDisplayName(pickStartingCourse(result.roadmap, placement), locale)})
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/plans"
+                  href="/programs"
                   className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white no-underline hover:bg-white/10"
                 >
                   {copy.viewPlans}

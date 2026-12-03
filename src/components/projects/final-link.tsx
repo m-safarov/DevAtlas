@@ -1,0 +1,48 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { useLearningStore } from '@/stores/learning-store';
+
+export const FINAL_LABEL = { en: 'Final project', ru: 'Итоговый проект', tg: 'Лоиҳаи ҷамъбастӣ' };
+export function FinalLink({
+  courseId,
+  title,
+  preparation,
+}: {
+  courseId: string;
+  title: Record<'en' | 'tg' | 'ru', string>;
+  preparation?: 'steps' | 'local';
+}) {
+  const locale = useLearningStore((s) => s.language);
+  const path = '/courses/' + courseId + '/project';
+  return (
+    <div className="my-5">
+      <Link
+        href={path}
+        className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-foreground hover:border-primary"
+        prefetch={false}
+      >
+        <span>
+          <span className="block text-sm text-muted-foreground">{FINAL_LABEL[locale]}</span>
+          <strong>{title[locale]}</strong>
+        </span>
+        <ArrowRight size={18} aria-hidden="true" className="shrink-0" />
+      </Link>
+      {preparation && (
+        <div className="mt-2 flex flex-wrap gap-4 text-sm">
+          {[1, 2].map((n) => (
+            <Link
+              className="text-link"
+              prefetch={false}
+              key={n}
+              href={path + (preparation === 'steps' ? '?stage=' : '#milestone-') + n}
+            >
+              {{ en: 'Practice', ru: 'Практика', tg: 'Машқ' }[locale]} {n}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -23,7 +23,7 @@ type CatalogCopy = {
 export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   ru: {
     title: 'Все курсы',
-    intro: 'Найдите курс по названию или выберите направление. Все курсы бесплатны.',
+    intro: 'Ищите по теме, выбирайте тариф или откройте курс с интерактивными заданиями.',
     route: 'Рекомендуемый путь для веб-разработки',
     routeNote: 'Начните с HTML. Каждый следующий день открывается после завершения предыдущего.',
     selected: 'Выбрано',
@@ -40,7 +40,7 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   en: {
     title: 'All courses',
-    intro: 'Search by course name or choose a subject. All courses are free.',
+    intro: 'Search by subject, choose a plan or open a course with interactive exercises.',
     route: 'Recommended web development path',
     routeNote: 'Study Git alongside this path. C++ is a separate path.',
     selected: 'Selected',
@@ -58,7 +58,7 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   tg: {
     title: 'Ҳамаи курсҳо',
-    intro: 'Курсро аз рӯи ном ё самт ёбед. Ҳамаи курсҳо ройгонанд.',
+    intro: 'Курсро аз рӯи мавзӯъ ё тариф ёбед, ё курсеро бо машқҳои интерактивӣ кушоед.',
     route: 'Роҳи тавсияшавандаи веб-барномасозӣ',
     routeNote: 'Git-ро ҳамзамон омӯзед. C++ самти алоҳида аст.',
     selected: 'Интихоб шудааст',
@@ -75,7 +75,7 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   es: {
     title: 'Todos los cursos',
-    intro: 'Busca por nombre o elige un tema. Todos los cursos son gratuitos.',
+    intro: 'Busca por tema, elige un plan o abre un curso con ejercicios interactivos.',
     route: 'Ruta recomendada de desarrollo web',
     routeNote: 'Estudia Git junto con esta ruta. C++ es una ruta aparte.',
     selected: 'Elegido',

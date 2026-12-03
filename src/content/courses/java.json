@@ -1364,31 +1364,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Сохраните пример в Main.java внутри папки day06 и запустите java Main.java.\n2. Сверьте вывод с ожидаемым:\nWarm\nWeekend\n3. Поменяйте temperature на 30 и day на 3, запустите снова и объясните новые строки.\n4. Напишите цепочку оценок по баллам: 90+ — Excellent, 70–89 — Good, иначе — Keep trying, и проверьте все три ветки.\nОжидаемый итог: базовый вывод совпадает посимвольно, изменённые данные дают предсказанные строки, все ветки оценок проверены.",
-     "tg": "1. Мисолро дар Main.java дохили папкаи day06 сабт карда, java Main.java-ро иҷро кунед.\n2. Натиҷаро бо интизорӣ муқоиса кунед:\nWarm\nWeekend\n3. temperature-ро 30 ва day-ро 3 кунед, аз нав иҷро карда, сатрҳои навро шарҳ диҳед.\n4. Занҷири баҳоҳоро нависед: 90+ — Excellent, 70–89 — Good, вагайна — Keep trying ва ҳамаи се шохаро санҷед.\nНатиҷаи интизорӣ: натиҷаи асосӣ аломат ба аломат мувофиқ аст, додаҳои тағйирёфта сатрҳои пешгӯишударо медиҳанд ва ҳамаи шохаҳои баҳо санҷида шудаанд.",
-     "en": "1. Save the example as Main.java inside a day06 folder and run java Main.java.\n2. Compare the output with the expected text:\nWarm\nWeekend\n3. Set temperature to 30 and day to 3, run again and explain the new lines.\n4. Write a grade chain: 90+ — Excellent, 70–89 — Good, otherwise — Keep trying, and test all three branches.\nExpected result: the base output matches character for character, changed data produces the predicted lines, and all grade branches are tested."
+     "en": "A museum needs a ticket quote. In Main.java use a classic switch to choose the base price: adult 12, child 5, other invalid. Return \"closed\" before checking the type if the museum is closed. If open, entry is free for a child under 6, including age 0. Report adult 6, child 5, child 6, unknown type \"visitor\", and an adult on a closed day, in that order. Run java Main.java.\n\nExpected output:\n12\n0\n5\ninvalid\nclosed",
+     "ru": "В Main.java рассчитайте билет в музей. Базовый тариф через обычный switch: adult 12, child 5, другой тип недопустим. Если музей закрыт, сразу дайте \"closed\". В открытом музее ребёнок младше 6, включая возраст 0, проходит бесплатно. Выведите взрослого 6 лет, ребёнка 5 лет, ребёнка 6 лет, неверный тип \"visitor\" и взрослого в закрытый день по порядку. Запустите java Main.java.\n\nОжидаемый вывод:\n12\n0\n5\ninvalid\nclosed",
+     "tg": "Дар Main.java нархи чиптаи осорхонаро ҳисоб кунед. Бо switch нархи асосиро гиред: adult 12, child 5 ва навъи дигар нодуруст. Агар осорхона баста бошад, аввал \"closed\" диҳед. Кӯдаки то 6-сола, аз ҷумла 0-сола, дар рӯзи кушода ройгон аст. Бо тартиб adult 6-сола, child 5-сола, child 6-сола, \"visitor\" ва adult дар рӯзи бастаро санҷед. java Main.java иҷро кунед.\n\nНатиҷаи интизорӣ:\n12\n0\n5\ninvalid\nclosed"
     },
     "hint": {
-     "ru": "if выполняет блок при истинном boolean-условии; else if проверяется только после ложных предыдущих; else ловит остаток. switch сравнивает точные значения case, break прерывает его, отсутствие break даёт fallthrough. Условия комбинируются операторами &&, ||, !.",
-     "tg": "if блокро ҳангоми дуруст будани шарти boolean иҷро мекунад; else if танҳо пас аз дурӯғ будани пешинаҳо месанҷад; else боқимондаро мегирад. switch қиматҳои аниқи case-ро муқоиса мекунад, break онро қатъ мекунад, набудани break fallthrough медиҳад. Шартҳо бо операторҳои &&, ||, ! пайванд меёбанд.",
-     "en": "if runs a block when the boolean condition is true; else if is checked only after earlier branches were false; else catches the rest. switch compares exact case values, break ends it, missing break gives fallthrough. Conditions combine with the &&, || and ! operators."
+     "en": "Handle the closed case before choosing a tariff. Only the child branch needs the age boundary.",
+     "ru": "Проверьте закрытие до выбора тарифа. Возраст проверяется только внутри детской ветки.",
+     "tg": "Пеш аз тариф баста буданро санҷед. Ҳадди синну сол танҳо ба child дахл дорад."
     },
-    "solution": "public class Main {\n  public static void main(String[] args) {\n    int temperature = 15;\n\n    if (temperature > 25) {\n      System.out.println(\"Hot\");\n    } else if (temperature > 10) {\n      System.out.println(\"Warm\");\n    } else {\n      System.out.println(\"Cold\");\n    }\n\n    int day = 6;\n    switch (day) {\n      case 6:\n      case 7:\n        System.out.println(\"Weekend\");\n        break;\n      default:\n        System.out.println(\"Weekday\");\n    }\n  }\n}\n",
+    "solution": "public class Main {\n    static String quote(String kind, int age, boolean open) {\n        if (!open) return \"closed\";\n        switch (kind) {\n            case \"adult\":\n                return \"12\";\n            case \"child\":\n                return age < 6 ? \"0\" : \"5\";\n            default:\n                return \"invalid\";\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(quote(\"adult\", 6, true));\n        System.out.println(quote(\"child\", 5, true));\n        System.out.println(quote(\"child\", 6, true));\n        System.out.println(quote(\"visitor\", 20, true));\n        System.out.println(quote(\"adult\", 30, false));\n    }\n}\n",
     "criteria": [
      {
-      "ru": "Файл Main.java выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли Main.java бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run Main.java using the stated command; output matches the expected result."
-     },
-     {
-      "ru": "Поменяйте temperature на 30 и day на 3: ожидается Hot и Weekday.",
-      "tg": "temperature-ро 30 ва day-ро 3 кунед: Hot ва Weekday интизор аст.",
-      "en": "Set temperature to 30 and day to 3: expect Hot and Weekday."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "Explain the result in your own words; variable names may differ from the example."
+      "en": "Age 6 is charged, the invalid type is reported once, and closure always wins.",
+      "ru": "Ребёнок в 6 лет платит, неизвестный тип обрабатывается отдельно, закрытие имеет приоритет.",
+      "tg": "Child-и 6-сола пардохт мекунад, навъи ношинос ҷавоби ҷудо мегирад ва баста будан аввал меояд."
      }
     ]
    }
@@ -3363,31 +3353,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Сохраните классы в Main.java внутри папки day15 (Main первым) и запустите java Main.java.\n2. Сверьте вывод с ожидаемым:\n12.56\n3. Добавьте Square extends Shape (поле side, area() = side * side) и убедитесь, что без area() компилятор требует реализацию.\n4. Создайте Shape[] shapes = { new Circle(2), new Square(3) } и напечатайте обе площади в цикле.\nОжидаемый итог: строка 12.56 совпадает посимвольно, Square компилируется только с реализацией, цикл печатает 12.56 и 9.0.",
-     "tg": "1. Классҳоро ба Main.java дохили папкаи day15 сабт карда (Main аввал), java Main.java-ро иҷро кунед.\n2. Натиҷаро бо интизорӣ муқоиса кунед:\n12.56\n3. Square extends Shape-ро илова кунед (майдони side, area() = side * side) ва боварӣ ҳосил кунед, ки бе area() компилятор татбиқро талаб мекунад.\n4. Shape[] shapes = { new Circle(2), new Square(3) } созед ва ҳар ду масоҳатро дар ҳалқа чоп кунед.\nНатиҷаи интизорӣ: сатри 12.56 аломат ба аломат мувофиқ аст, Square танҳо бо татбиқ тартиб меёбад ва ҳалқа 12.56 ва 9.0-ро мебарорад.",
-     "en": "1. Save the classes into Main.java inside a day15 folder (Main first) and run java Main.java.\n2. Compare the output with the expected text:\n12.56\n3. Add Square extends Shape (a side field, area() = side * side) and confirm that without area() the compiler demands an implementation.\n4. Create Shape[] shapes = { new Circle(2), new Square(3) } and print both areas in a loop.\nExpected result: the line 12.56 matches character for character, Square compiles only with an implementation, and the loop prints 12.56 and 9.0."
+     "en": "In Main.java create an abstract Job with a name, an abstract minutes() method and a concrete label() that combines those two values. A PrintJob takes 2 minutes per page. A ScanJob takes 1 minute per page plus 3 to set up. Iterate through Job[] and report Print A with 4 pages, Scan B with 5 pages and Scan C with 0 pages, followed by the total minutes. Run java Main.java.\n\nExpected output:\nPrint A: 8\nScan B: 8\nScan C: 3\nTotal: 19",
+     "ru": "В Main.java создайте абстрактный Job с именем, абстрактным minutes() и обычным label(), объединяющим их. PrintJob требует 2 минуты на страницу. ScanJob требует 1 минуту на страницу и 3 на подготовку. Переберите Job[]: Print A на 4 страницы, Scan B на 5, Scan C на 0. Выведите также общее время. Запустите java Main.java.\n\nОжидаемый вывод:\nPrint A: 8\nScan B: 8\nScan C: 3\nTotal: 19",
+     "tg": "Дар Main.java class-и abstract Job бо ном, minutes()-и abstract ва label()-и одии якҷоякунандаи онҳо созед. PrintJob барои ҳар саҳифа 2 дақиқа мегирад. ScanJob барои ҳар саҳифа 1 дақиқа ва барои омодагӣ 3 мегирад. Job[]-ро бо Print A-и 4-саҳифа, Scan B-и 5 ва Scan C-и 0 гардонед ва ҳамагӣ вақтро диҳед. java Main.java иҷро кунед.\n\nНатиҷаи интизорӣ:\nPrint A: 8\nScan B: 8\nScan C: 3\nTotal: 19"
     },
     "hint": {
-     "ru": "abstract на классе запрещает new; на методе — обязывает потомков реализовать. Абстрактный метод — только сигнатура и точка с запятой. Ссылка типа Shape на объект Circle работает и вызывает метод потомка. Конструктор абстрактного класса вызывается через super(...).",
-     "tg": "abstract дар класс new-ро манъ мекунад; дар метод — фарзандонро ба татбиқ водор мекунад. Методи абстрактӣ — танҳо имзо ва нуқтаю вергул. Истиноди намуди Shape ба объекти Circle кор мекунад ва методи фарзандро даъват менамояд. Конструктори класси абстрактӣ тавассути super(...) даъват мешавад.",
-     "en": "abstract on a class forbids new; on a method it obliges children to implement. An abstract method is a signature plus a semicolon. A Shape-typed reference to a Circle object works and calls the child's method. The abstract class constructor is invoked via super(...)."
+     "en": "Keep the common label in Job. Each subclass supplies only its own minutes calculation.",
+     "ru": "Общую подпись оставьте в Job. Подклассы реализуют свой расчёт времени.",
+     "tg": "Лавҳачаи умумиро дар Job монед. Зерclass танҳо ҳисоби вақти худро медиҳад."
     },
-    "solution": "public class Main {\n  public static void main(String[] args) {\n    Shape s = new Circle(2);\n    System.out.println(s.area());\n  }\n}\n\nabstract class Shape {\n  abstract double area();\n}\n\nclass Circle extends Shape {\n  double radius;\n\n  Circle(double radius) {\n    this.radius = radius;\n  }\n\n  @Override\n  double area() {\n    return 3.14 * radius * radius;\n  }\n}\n",
+    "solution": "public class Main {\n    public static void main(String[] args) {\n        Job[] jobs = { new PrintJob(\"Print A\", 4), new ScanJob(\"Scan B\", 5), new ScanJob(\"Scan C\", 0) };\n        int total = 0;\n        for (Job job : jobs) {\n            System.out.println(job.label());\n            total += job.minutes();\n        }\n        System.out.println(\"Total: \" + total);\n    }\n}\n\nabstract class Job {\n    private final String name;\n    protected final int pages;\n\n    Job(String name, int pages) {\n        this.name = name;\n        this.pages = pages;\n    }\n\n    abstract int minutes();\n\n    String label() {\n        return name + \": \" + minutes();\n    }\n}\n\nclass PrintJob extends Job {\n    PrintJob(String name, int pages) { super(name, pages); }\n    @Override int minutes() { return pages * 2; }\n}\n\nclass ScanJob extends Job {\n    ScanJob(String name, int pages) { super(name, pages); }\n    @Override int minutes() { return pages + 3; }\n}\n",
     "criteria": [
      {
-      "ru": "Файл Main.java выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли Main.java бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run Main.java using the stated command; output matches the expected result."
-     },
-     {
-      "ru": "Добавьте класс Square extends Shape с area() = side * side: вывод не изменится, но компилятор потребует реализацию.",
-      "tg": "Класси Square extends Shape бо area() = side * side илова кунед: натиҷа тағйир намеёбад, вале компилятор татбиқро талаб мекунад.",
-      "en": "Add a Square extends Shape class with area() = side * side: the output stays the same but the compiler demands the implementation."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошاد.",
-      "en": "Explain the result in your own words; variable names may differ from the example."
+      "en": "One loop can handle both subclasses, and a zero-page scan still has setup time.",
+      "ru": "Один цикл работает с обоими подклассами, сканирование нуля страниц всё равно требует подготовки.",
+      "tg": "Як давр ҳар ду зерclass-ро мегирад ва scan-и 0 саҳифа ҳам вақти омодагӣ дорад."
      }
     ]
    }
@@ -6698,35 +6678,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "1. Сохраните классы в Main.java внутри папки day30 (Main первым) и запустите java Main.java.\n2. Сверьте вывод с ожидаемым:\ntrue\nfalse\ntrue\ntrue\nAvailable books: 3\n3. Верните уже выданную книгу дважды: второй вызов returnBook вернёт false.\n4. Добавьте ArrayList<String> lent и метод reportLent(), печатающий количество выданных книг.\nОжидаемый итог: пять строк совпадают посимвольно, повторный возврат отклоняется, отчёты по доступным и выданным книгам сходятся с общим числом.",
-     "tg": "1. Классҳоро ба Main.java дохили папкаи day30 сабт карда (Main аввал), java Main.java-ро иҷро кунед.\n2. Натиҷаро бо интизорӣ муқоиса кунед:\ntrue\nfalse\ntrue\ntrue\nAvailable books: 3\n3. Китоби аллакай додашударо ду бор баргардонед: даъвати дуюми returnBook false медиҳад.\n4. ArrayList<String> lent ва методи reportLent()-ро илова кунед, ки шумораи китобҳои додашударо чоп мекунад.\nНатиҷаи интизорӣ: панҷ сатр аломат ба аломат мувофиқанд, баргашти такрорӣ рад мешавад ва ҳисоботҳои китобҳои дастрас ва додашуда бо шумораи умумӣ мувофиқ меоянд.",
-     "en": "1. Save the classes into Main.java inside a day30 folder (Main first) and run java Main.java.\n2. Compare the output with the expected text:\ntrue\nfalse\ntrue\ntrue\nAvailable books: 3\n3. Return an already lent book twice: the second returnBook call returns false.\n4. Add an ArrayList<String> lent and a reportLent() method printing the count of lent books.\nExpected result: five lines match character for character, a repeated return is rejected, and the available and lent reports add up to the total."
+     "ru": "Откройте «Итоговый проект» (/courses/java/project), скачайте стартовый комплект и реализуйте решение в Main.java.\n\nБиблиотеке нужен отчёт на конец дня. Читайте из stdin по книге в строке в формате shelf|state. shelf состоит из строчных латинских букв, state — available или lent. Пропускайте пустые и неверные строки. Для каждой полки с корректной книгой выведите shelf|availableCount|lentCount по алфавиту полок. Когда корректных записей нет, выведите EMPTY.\n\n1. Опишите книгу отдельным классом или record и задайте два допустимых состояния.\n\n2. Накопите два счётчика на полку и отсортируйте названия полок перед выводом.\n\n3. Проверьте полку, где все книги выданы, и пустой отчёт.\n\nПример ввода и ожидаемого результата:\nhistory|lent\ncode|available\ncode|lent\nhistory|lent\nОжидаемый вывод:\ncode|1|1\nhistory|0|2\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/java/project), starter-ро гиред ва ҳалли худро дар Main.java нависед.\n\nКитобхона барои охири рӯз гузориш мехоҳад. Аз stdin ҳар китобро дар сатри shelf|state хонед. shelf ҳарфҳои хурди лотинӣ дорад, state яке аз available ё lent аст. Сатрҳои холӣ ва нодурустро гузаронед. Барои ҳар рафи дорои китоби дуруст shelf|availableCount|lentCount-ро бо тартиби алифбои рафҳо диҳед. Агар сабти дуруст нест, EMPTY чоп кунед.\n\n1. Китобро бо class ё record ва ду ҳолати иҷозашуда намоиш диҳед.\n\n2. Дар ҳар раф ду ҳисоб ҷамъ кунед ва пеш аз чоп номи рафҳоро ҷобаҷо кунед.\n\n3. Рафи пурра ба хонандагон додашуда ва гузориши холиро санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\nhistory|lent\ncode|available\ncode|lent\nhistory|lent\nНатиҷаи интизорӣ:\ncode|1|1\nhistory|0|2\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.",
+     "en": "Open the Final project (/courses/java/project), download the starter and implement your solution in Main.java.\n\nA library needs a closing report. Read one line per book from stdin as shelf|state, with a lowercase ASCII shelf and state available or lent. Ignore blanks and invalid lines. For every shelf with a valid book, print shelf|availableCount|lentCount in shelf order. When there are no valid records, print EMPTY.\n\n1. Model a parsed book with a class or record and represent the two valid states.\n\n2. Accumulate two counts per shelf, then sort the shelf names before printing.\n\n3. Check a shelf whose entire stock is lent and a report with no valid books.\n\nSample input and expected output:\nhistory|lent\ncode|available\ncode|lent\nhistory|lent\nExpected output:\ncode|1|1\nhistory|0|2\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome."
     },
     "hint": {
-     "ru": "remove(Object) возвращает boolean — успех удаления. contains защищает от дубликатов при возврате. Отчёт — конкатенация строки с size(). Ведите отдельный список выданных книг, чтобы отчёты сходились: доступные + выданные = добавленные.",
-     "tg": "remove(Object) boolean бармегардонад — муваффақияти нестӣ. contains ҳангоми баргашт аз нусхаҳои такрорӣ ҳимоя мекунад. Ҳисобот — пайвасткунии сатр бо size(). Рӯйхати алоҳидаи китобҳои додашударо нигоҳ доред, то ҳисоботҳо мувофиқ оянд: дастрас + додашуда = иловаашуда.",
-     "en": "remove(Object) returns a boolean — the removal success. contains guards against duplicates on return. The report is a string concatenated with size(). Keep a separate list of lent books so the reports balance: available + lent = added."
+     "ru": "Опишите книгу отдельным классом или record и задайте два допустимых состояния. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Китобро бо class ё record ва ду ҳолати иҷозашуда намоиш диҳед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Model a parsed book with a class or record and represent the two valid states. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "import java.util.ArrayList;\n\npublic class Main {\n  public static void main(String[] args) {\n    Library library = new Library();\n    library.addBook(\"Java 101\");\n    library.addBook(\"Clean Code\");\n\n    System.out.println(library.checkout(\"Java 101\"));\n    System.out.println(library.checkout(\"Java 101\"));\n    System.out.println(library.returnBook(\"Java 101\"));\n    System.out.println(library.checkout(\"Java 101\"));\n\n    library.addBook(\"Algorithms\");\n    library.addBook(\"Java Now\");\n    System.out.println(library.report());\n  }\n}\n\nclass Library {\n  ArrayList<String> available = new ArrayList<>();\n\n  void addBook(String title) {\n    available.add(title);\n  }\n\n  boolean checkout(String title) {\n    return available.remove(title);\n  }\n\n  boolean returnBook(String title) {\n    if (available.contains(title)) {\n      return false;\n    }\n    available.add(title);\n    return true;\n  }\n\n  String report() {\n    return \"Available books: \" + available.size();\n  }\n}\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\ncode|1|1\nhistory|0|2",
     "criteria": [
      {
-      "ru": "Файл Main.java выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли Main.java бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "Run Main.java using the stated command; output matches the expected result."
+      "en": "Accumulate two counts per shelf, then sort the shelf names before printing.",
+      "ru": "Накопите два счётчика на полку и отсортируйте названия полок перед выводом.",
+      "tg": "Дар ҳар раф ду ҳисоб ҷамъ кунед ва пеш аз чоп номи рафҳоро ҷобаҷо кунед."
      },
      {
-      "ru": "Верните уже выданную книгу дважды: второй вызов вернёт false благодаря проверке contains.",
-      "tg": "Китоби аллакай додашударо ду бор баргардонед: даъвати дуюм ба шарофати санҷиши contains false медиҳад.",
-      "en": "Return an already lent book twice: the second call returns false thanks to the contains check."
+      "en": "Check a shelf whose entire stock is lent and a report with no valid books.",
+      "ru": "Проверьте полку, где все книги выданы, и пустой отчёт.",
+      "tg": "Рафи пурра ба хонандагон додашуда ва гузориши холиро санҷед."
      },
      {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошاد.",
-      "en": "Explain the result in your own words; variable names may differ from the example."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\ncode|1|1\nhistory|0|2",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\ncode|1|1\nhistory|0|2",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\ncode|1|1\nhistory|0|2"
+    }
    }
   }
  ]

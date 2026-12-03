@@ -19,8 +19,6 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 import { SiteAgent } from '@/components/agent/site-agent';
-// Load the lazy module before measuring the dialog's behavior in jsdom.
-import '@/components/agent/voice-assistant-panel';
 import { removeOldAgentChat, agentMaterialLink } from '@/lib/agent/agent-reply';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAppStore } from '@/stores/app-store';

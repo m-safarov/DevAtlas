@@ -1,0 +1,100 @@
+"""Run the downloaded project's test cases with Python 3.8+. No third-party packages."""
+import html
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+project = json.loads((ROOT / "project.json").read_text(encoding="utf-8"))
+labels = project["labels"]
+
+
+def argv(command, directory):
+    args = [part.replace("{source}", project["filename"]).replace("{dir}", str(directory))
+            .replace("{python}", sys.executable) for part in command]
+    if args[0].startswith("./"):
+        args[0] = str(directory / args[0][2:])
+    else:
+        # Resolve compiler launchers such as tsc.cmd and kotlinc.bat on Windows.
+        args[0] = shutil.which(args[0]) or args[0]
+    return args
+
+
+def execute(command, directory, data, seconds):
+    return subprocess.run(argv(command, directory), input=data.encode("utf-8"), cwd=directory,
+                          capture_output=True, timeout=seconds, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+
+
+def output(data):
+    text = data.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    return text[:-1] if text.endswith("\n") else text
+
+
+def test_case(case, directory):
+    try:
+        run = execute(project["commands"][-1], directory, case["input"], 20)
+        actual = output(run.stdout)
+        error = output(run.stderr) if run.returncode else ""
+        expected = output(case["output"].encode("utf-8"))
+        return (run.returncode == 0 and actual == expected, actual, error)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return (False, "", str(exc))
+
+
+def report(results):
+    esc = html.escape
+    parts = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+             '<style>body{font:1rem/1.5 system-ui;max-width:52rem;margin:2rem auto;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f7;padding:.7rem}section{border-top:1px solid #aaa}</style>',
+             "<h1>" + esc(project["title"]) + "</h1>"]
+    for i, (passed, actual, error) in enumerate(results):
+        case = project["cases"][i]
+        status = labels["passed"] if passed else labels["failed"]
+        print(f'{i+1}. {status}')
+        if not passed:
+            print(labels["expected"], case["output"], labels["actual"], actual, error, sep="\n")
+        parts.append(f"<section><h2>{i+1}. {esc(status)}</h2>")
+        for name, value in [(labels["input"], case["input"]), (labels["expected"], case["output"]), (labels["actual"], actual)]:
+            parts.append("<h3>" + esc(name) + "</h3><pre>" + esc(value[:16000]) + "</pre>")
+        if error:
+            parts.append("<pre>" + esc(error[:4000]) + "</pre>")
+        parts.append("</section>")
+    (ROOT / "result.html").write_text("\n".join(parts), encoding="utf-8")
+    (ROOT / "result.json").write_text(json.dumps({
+        "id": project["id"],
+        "runs": [{"ok": passed, "actual": actual[:16000], "error": error[:4000]}
+                 for passed, actual, error in results],
+    }, ensure_ascii=False), encoding="utf-8")
+    print(ROOT / "result.html")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp) / "build"
+        base.mkdir()
+        try:
+            for filename in project["files"]:
+                destination = base / filename
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / filename, destination)
+            for command in project["commands"][:-1]:
+                run = execute(command, base, "", 90)
+                if run.returncode:
+                    raise RuntimeError(output(run.stdout) + "\n" + output(run.stderr))
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+            results = [(False, "", str(exc)) for _ in project["cases"]]
+        else:
+            results = []
+            for i, case in enumerate(project["cases"]):
+                work = Path(tmp) / str(i)
+                shutil.copytree(base, work)
+                results.append(test_case(case, work))
+    report(results)
+    return 0 if all(row[0] for row in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

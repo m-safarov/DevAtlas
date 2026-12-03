@@ -20,6 +20,7 @@ const SIDEBAR_LABELS: Record<
     programs: string;
     arena: string;
     sandbox: string;
+    visualizers: string;
   }
 > = {
   ru: {
@@ -30,6 +31,7 @@ const SIDEBAR_LABELS: Record<
     programs: 'Буткемпы и стажировки',
     arena: 'Арена 1v1',
     sandbox: 'Песочница кода',
+    visualizers: 'Визуализаторы',
   },
   en: {
     progress: 'Progress',
@@ -39,6 +41,7 @@ const SIDEBAR_LABELS: Record<
     programs: 'Bootcamps and Internships',
     arena: 'Code Duel Arena',
     sandbox: 'Code Sandbox',
+    visualizers: 'Visualizers',
   },
   tg: {
     progress: 'Пешрафт',
@@ -48,6 +51,7 @@ const SIDEBAR_LABELS: Record<
     programs: 'Марафонҳо ва таҷрибаомӯзӣ',
     arena: 'Аренаи код 1v1',
     sandbox: 'Муҳити иҷрои код',
+    visualizers: 'Визуализаторҳо',
   },
 };
 
@@ -72,6 +76,7 @@ export type PageTitleKey =
   | 'programs'
   | 'arena'
   | 'sandbox'
+  | 'visualizers'
   | 'bookmarks';
 
 /** Browser-tab title of a page, taken from the interface copy the page already shows. */

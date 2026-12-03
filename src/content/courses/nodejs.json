@@ -1433,31 +1433,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1) Сохраните код примера как main.mjs в отдельной учебной папке.\n2) Выполните в терминале папки: node main.mjs\nОжидаемый вывод:\nHello, world!\nExtra arguments: 0\n3) Выполните node main.mjs Firdaus и убедитесь, что вывод стал Hello, Firdaus! и Extra arguments: 1.\n4) Самостоятельно: напишите программу, которая для node main.mjs sum 2 3 печатает 5, а без команды печатает Usage: pass a command и ставит process.exitCode = 1.",
-     "tg": "1) Коди мисолро ҳамчун main.mjs дар папкаи алоҳидаи омӯзишӣ сабт кунед.\n2) Дар терминали папка иҷро кунед: node main.mjs\nНатиҷаи интизорӣ:\nHello, world!\nExtra arguments: 0\n3) node main.mjs Firdaus-ро иҷро кунед ва боварӣ ҳосил кунед, ки натиҷа Hello, Firdaus! ва Extra arguments: 1 шуд.\n4) Мустақилона: барномае нависед, ки барои node main.mjs sum 2 3 адади 5-ро чоп кунад, вале бе фармон Usage: pass a command-ро чоп кунад ва process.exitCode = 1 гузорад.",
-     "en": "1) Save the example code as main.mjs in a separate learning folder.\n2) Run in the folder's terminal: node main.mjs\nExpected output:\nHello, world!\nExtra arguments: 0\n3) Run node main.mjs Firdaus and check the output became Hello, Firdaus! and Extra arguments: 1.\n4) On your own: write a program that prints 5 for node main.mjs sum 2 3, and prints Usage: pass a command with process.exitCode = 1 when the command is missing."
+     "en": "Build a terminal command in main.mjs using process.argv. node main.mjs seats 7 prints \"Seats: 7\" with exit status 0. A positive safe integer is required. Missing command, wrong command, zero and nonnumeric input all print \"Usage: seats <positive integer>\" to stderr and exit with status 2. Check seats 7, seats 0 and the no-argument invocation. The expected lines below combine the outputs from these three separate runs.\n\nExpected output:\nSeats: 7\nUsage: seats <positive integer>\nUsage: seats <positive integer>",
+     "ru": "В main.mjs соберите терминальную команду через process.argv. node main.mjs seats 7 печатает \"Seats: 7\" с кодом 0. Требуется положительное безопасное целое. Нет команды, неверная команда, ноль и нечисловой аргумент печатают \"Usage: seats <positive integer>\" в stderr и завершаются с кодом 2. Проверьте seats 7, seats 0 и вызов без аргументов. Ниже собраны строки трёх отдельных запусков.\n\nОжидаемый вывод:\nSeats: 7\nUsage: seats <positive integer>\nUsage: seats <positive integer>",
+     "tg": "Дар main.mjs фармони терминалро бо process.argv созед. node main.mjs seats 7 \"Seats: 7\" медиҳад ва exit code 0 дорад. Адади бутуни мусбати safe лозим аст. Бе фармон, фармони нодуруст, сифр ё матн \"Usage: seats <positive integer>\"-ро ба stderr медиҳад ва бо code 2 мебарояд. seats 7, seats 0 ва бе аргументро санҷед. Поён натиҷаи се иҷрои ҷудо аст.\n\nНатиҷаи интизорӣ:\nSeats: 7\nUsage: seats <positive integer>\nUsage: seats <positive integer>"
     },
     "hint": {
-     "ru": "Первые два элемента argv — пути к node и к вашему файлу, данные пользователя начинаются с индекса 2. Для суммы переведите аргументы числами через Number и сложите. Код выхода ставьте присваиванием process.exitCode, не прерывая программу.",
-     "tg": "Ду унсури аввали argv роҳ ба node ва ба файли шумоянд, маълумоти корбар аз индекси 2 оғоз мешавад. Барои ҷамъ аргументҳоро бо Number адад кунед ва ҷамъ кунед. Рамзи баромадро бо додани қимат ба process.exitCode гузоред, барномаро қатъ накунед.",
-     "en": "The first two argv elements are the paths to node and to your file; user data starts at index 2. For the sum, convert arguments with Number and add them. Set the exit code by assigning process.exitCode without stopping the program."
+     "en": "Read only the arguments after the script name. Choose stderr and set process.exitCode for the error path.",
+     "ru": "Берите аргументы после имени скрипта. Для ошибки пишите в stderr и ставьте process.exitCode.",
+     "tg": "Аргументҳои баъди номи файлро гиред. Барои хато stderr ва process.exitCode гузоред."
     },
-    "solution": "// main.mjs — run: node main.mjs (without extra arguments)\nconst name = process.argv[2] ?? 'world';\nconsole.log(`Hello, ${name}!`);\nconsole.log('Extra arguments:', process.argv.length - 2);\n",
+    "solution": "const [command, raw, ...extra] = process.argv.slice(2);\nconst seats = Number(raw);\nif (command !== 'seats' || !/^\\d+$/.test(raw ?? '') || !Number.isSafeInteger(seats) || seats <= 0 || extra.length) {\n  console.error('Usage: seats <positive integer>');\n  process.exitCode = 2;\n} else {\n  console.log('Seats:', seats);\n}\n",
     "criteria": [
      {
-      "ru": "Файл main.mjs выполнен с указанными командами; вывод в обоих вариантах совпадает с ожидаемым.",
-      "tg": "Файли main.mjs бо фармонҳои зикршуда иҷро шуд; натиҷа дар ҳарду вариант ба интизорӣ мувофиқ аст.",
-      "en": "main.mjs was run with the stated commands; the output matches expectations in both variants."
-     },
-     {
-      "ru": "Программа из шага 4 печатает 5 для sum 2 3 и Usage: pass a command с кодом выхода 1 без команды.",
-      "tg": "Барномаи қадами 4 барои sum 2 3 адади 5-ро чоп мекунад ва бе фармон Usage: pass a command-ро бо рамзи баромади 1.",
-      "en": "The program from step 4 prints 5 for sum 2 3 and Usage: pass a command with exit code 1 without a command."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "I can explain the result in my own words; variable names may differ from the example."
+      "en": "The valid run writes stdout only with code 0. Each invalid run writes stderr only with code 2.",
+      "ru": "Корректный запуск пишет только в stdout с кодом 0, неверный — только в stderr с кодом 2.",
+      "tg": "Иҷрои дуруст фақат ба stdout бо code 0, нодуруст фақат ба stderr бо code 2 менависад."
      }
     ]
    }
@@ -3432,31 +3422,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1) Сохраните код примера как main.mjs в отдельной учебной папке.\n2) Выполните в терминале папки: node main.mjs\nОжидаемый вывод:\nRequest: GET /about\nStatus: 200\nBody: About page\nRequest: GET /nope\nStatus: 404\nBody: Not found\n3) Самостоятельно: добавьте маршруты GET /health (200, ok) и POST /notes (201, note saved); допишите запрос к /health и проверьте новые строки вывода.\n4) Объясните, что сломается, если убрать end() из ветки /about.",
-     "tg": "1) Коди мисолро ҳамчун main.mjs дар папкаи алоҳидаи омӯзишӣ сабт кунед.\n2) Дар терминали папка иҷро кунед: node main.mjs\nНатиҷаи интизорӣ:\nRequest: GET /about\nStatus: 200\nBody: About page\nRequest: GET /nope\nStatus: 404\nBody: Not found\n3) Мустақилона: роҳҳои GET /health (200, ok) ва POST /notes (201, note saved)-ро илова кунед; дархост ба /health-ро нависед ва сатрҳои нави бароришро санҷед.\n4) Шарҳ диҳед, ки аз end()-и шохаи /about чӣ вайрон мешавад.",
-     "en": "1) Save the example code as main.mjs in a separate learning folder.\n2) Run in the folder's terminal: node main.mjs\nExpected output:\nRequest: GET /about\nStatus: 200\nBody: About page\nRequest: GET /nope\nStatus: 404\nBody: Not found\n3) On your own: add routes GET /health (200, ok) and POST /notes (201, note saved); append a request to /health and check the new output lines.\n4) Explain what breaks if you remove end() from the /about branch."
+     "en": "Write main.mjs with a local HTTP check for a workshop. GET /rooms gives 200 and \"Room list\". POST /rooms gives 405, body \"Method not allowed\" and Allow: GET. GET /missing gives 404 and \"Not found\". Bind to 127.0.0.1 on port 0 and have the same script issue the three requests, print each status and body, then close the server. Print the Allow header on the 405 line. Run node main.mjs.\n\nExpected output:\n200 Room list\n405 Method not allowed Allow: GET\n404 Not found",
+     "ru": "В main.mjs напишите локальный HTTP-тест для мастерской. GET /rooms даёт 200 и \"Room list\". POST /rooms даёт 405, \"Method not allowed\" и Allow: GET. GET /missing даёт 404 и \"Not found\". Сервер слушает 127.0.0.1 на порту 0. Тем же скриптом отправьте три запроса, выведите статусы и тела и закройте сервер. Для строки 405 добавьте Allow. Запустите node main.mjs.\n\nОжидаемый вывод:\n200 Room list\n405 Method not allowed Allow: GET\n404 Not found",
+     "tg": "Дар main.mjs барои устохона санҷиши маҳаллии HTTP нависед. GET /rooms 200 ва \"Room list\" медиҳад. POST /rooms 405, \"Method not allowed\" ва Allow: GET медиҳад. GET /missing 404 ва \"Not found\" медиҳад. Серверро дар 127.0.0.1 бо port 0 кушоед. Бо ҳамон script се дархост фиристед, status ва body-ро чоп кунед ва серверро пӯшед. Дар сатри 405 Allow-ро нишон диҳед. node main.mjs иҷро кунед.\n\nНатиҷаи интизорӣ:\n200 Room list\n405 Method not allowed Allow: GET\n404 Not found"
     },
     "hint": {
-     "ru": "Ветку маршрута всегда завершайте парой writeHead + end и return. Для POST-маршрута пока можно не читать тело запроса — просто ответить. Порт 0 означает: Node.js, найди свободный порт сам.",
-     "tg": "Шохаи роҳро ҳамеша бо ҷуфти writeHead + end ва return тамом кунед. Барои роҳи POST ҳоло метавонед танро нахонед — танҳо ҷавоб диҳед. Порти 0 маъно дорад: Node.js, порти озодро худаш ёб.",
-     "en": "Always finish a route branch with the writeHead + end pair and a return. For a POST route you may skip reading the body for now — just answer. Port 0 means: Node.js, find a free port yourself."
+     "en": "Check the resource path before the method. The server selects its port when listen succeeds.",
+     "ru": "Сначала проверьте путь ресурса, затем метод. Порт станет известен после успешного listen.",
+     "tg": "Пеш аз method роҳро санҷед. Port баъди listen маълум мешавад."
     },
-    "solution": "// main.mjs\nimport http from 'node:http';\n\nconst server = http.createServer((request, response) => {\n  console.log('Request:', request.method, request.url);\n\n  if (request.method === 'GET' && request.url === '/about') {\n    response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });\n    response.end('About page');\n    return;\n  }\n\n  response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });\n  response.end('Not found');\n});\n\nawait new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));\nconst base = `http://127.0.0.1:${server.address().port}`;\n\nfunction get(url) {\n  return new Promise((resolve, reject) => {\n    http.get(url, { agent: false }, (res) => {\n      let body = '';\n      res.on('data', (chunk) => { body += chunk; });\n      res.on('end', () => resolve({ status: res.statusCode, body }));\n    }).on('error', reject);\n  });\n}\n\nconst about = await get(`${base}/about`);\nconsole.log('Status:', about.status);\nconsole.log('Body:', about.body);\n\nconst missing = await get(`${base}/nope`);\nconsole.log('Status:', missing.status);\nconsole.log('Body:', missing.body);\n\nserver.close();\n",
+    "solution": "import { createServer } from 'node:http';\nimport { once } from 'node:events';\n\nconst server = createServer((request, response) => {\n  const text = { 'content-type': 'text/plain; charset=utf-8' };\n  if (request.url !== '/rooms') {\n    response.writeHead(404, text);\n    response.end('Not found');\n  } else if (request.method !== 'GET') {\n    response.writeHead(405, { ...text, allow: 'GET' });\n    response.end('Method not allowed');\n  } else {\n    response.writeHead(200, text);\n    response.end('Room list');\n  }\n});\n\nserver.listen(0, '127.0.0.1');\nawait once(server, 'listening');\ntry {\n  const base = 'http://127.0.0.1:' + server.address().port;\n  for (const [method, path] of [['GET', '/rooms'], ['POST', '/rooms'], ['GET', '/missing']]) {\n    const response = await fetch(base + path, { method });\n    const body = await response.text();\n    const allow = response.headers.get('allow');\n    console.log(response.status + ' ' + body + (allow ? ' Allow: ' + allow : ''));\n  }\n} finally {\n  server.close();\n}\n",
     "criteria": [
      {
-      "ru": "Файл main.mjs выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.mjs бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "main.mjs was run with the stated command; the output matches the expected result."
-     },
-     {
-      "ru": "Новые маршруты отвечают нужными кодами и текстами; вывод дополнен запросом к /health.",
-      "tg": "Роҳҳои нав рамз ва матни лозимиро медиҳанд; барориш бо дархост ба /health пур мешавад.",
-      "en": "New routes answer with the right codes and texts; the output gains the /health request."
-     },
-     {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "I can explain the result in my own words; variable names may differ from the example."
+      "en": "The known route distinguishes unsupported methods from missing resources and all responses end.",
+      "ru": "Известный маршрут различает неподдерживаемый метод и отсутствующий ресурс. Каждый ответ завершается.",
+      "tg": "Роҳи шинос method-и номумкинро аз роҳи набуда ҷудо мекунад. Ҳар ҷавоб анҷом меёбад."
      }
     ]
    }
@@ -6769,35 +6749,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "1) Сохраните код примера как main.mjs в отдельной учебной папке.\n2) Выполните в терминале папки: node main.mjs\nОжидаемый вывод:\nInvalid: 400 {\"error\":\"title is required\"}\nCreated: 201 {\"id\":1,\"title\":\"Read a book\",\"done\":false}\nToggled: 200 {\"id\":1,\"title\":\"Read a book\",\"done\":true}\nDeleted: 200 {\"ok\":true}\nList after delete: 200 []\n3) Самостоятельно: после удаления вызовите PATCH /todos/1 и убедитесь, что ответ 404 с ошибкой not found.\n4) Объясните тремя вопросами свою версию API: откуда данные, что может пойти не так, как проверить.",
-     "tg": "1) Коди мисолро ҳамчун main.mjs дар папкаи алоҳидаи омӯзишӣ сабт кунед.\n2) Дар терминали папка иҷро кунед: node main.mjs\nНатиҷаи интизорӣ:\nInvalid: 400 {\"error\":\"title is required\"}\nCreated: 201 {\"id\":1,\"title\":\"Read a book\",\"done\":false}\nToggled: 200 {\"id\":1,\"title\":\"Read a book\",\"done\":true}\nDeleted: 200 {\"ok\":true}\nList after delete: 200 []\n3) Мустақилона: баъди несткунӣ PATCH /todos/1-ро даъват кунед ва боварӣ ҳосил кунед, ки ҷавоб 404 бо хатои not found аст.\n4) Версияи худи API-ро бо се савол шарҳ диҳед: маълумот аз куҷо, чӣ хато шавад метавонад, чӣ тавр санҷидан.",
-     "en": "1) Save the example code as main.mjs in a separate learning folder.\n2) Run in the folder's terminal: node main.mjs\nExpected output:\nInvalid: 400 {\"error\":\"title is required\"}\nCreated: 201 {\"id\":1,\"title\":\"Read a book\",\"done\":false}\nToggled: 200 {\"id\":1,\"title\":\"Read a book\",\"done\":true}\nDeleted: 200 {\"ok\":true}\nList after delete: 200 []\n3) On your own: after the deletion call PATCH /todos/1 and make sure the answer is 404 with the not found error.\n4) Explain your API version with three questions: where data comes from, what can go wrong, how to check."
+     "ru": "Откройте «Итоговый проект» (/courses/nodejs/project), скачайте стартовый комплект и реализуйте решение в monitor.mjs.\n\nЧитайте по одному JSON-объекту в строке из stdin. Корректная запись содержит queue из строчных латинских букв и status строго open или closed. Пропускайте пустые строки, невалидный JSON и неверные типы или значения. Выведите queue|openCount|closedCount по алфавиту очередей, либо EMPTY, если их нет.\n\n1. Читайте поток через readline и обрабатывайте ошибку разбора только для повреждённой строки.\n\n2. Проверяйте поля до обновления счётчиков очередей в Map.\n\n3. Убедитесь, что неверная строка в середине не останавливает весь отчёт.\n\nПример ввода и ожидаемого результата:\n{\"queue\":\"tech\",\"status\":\"open\"}\n{\"queue\":\"billing\",\"status\":\"closed\"}\nbad json\n{\"queue\":\"tech\",\"status\":\"closed\"}\nОжидаемый вывод:\nbilling|0|1\ntech|1|1\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/nodejs/project), starter-ро гиред ва ҳалли худро дар monitor.mjs нависед.\n\nАз stdin дар ҳар сатр як объекти JSON хонед. Сабти дуруст queue-и матнӣ бо ҳарфҳои хурди лотинӣ ва status-и фақат open ё closed дорад. Сатрҳои холӣ, JSON-и вайрон ва навъу қиматҳои нодурустро гузаронед. queue|openCount|closedCount-ро бо тартиби алифбо чоп кунед ё барои натиҷаи холӣ EMPTY диҳед.\n\n1. Ҷараёнро бо readline хонед ва хатои parse-ро танҳо барои ҳамон сатр ҳал кунед.\n\n2. Пеш аз навсозии ҳисобҳои навбат дар Map навъи майдонҳоро санҷед.\n\n3. Санҷед, ки сатри нодуруст дар миёна гузориши боқимондаро намебандад.\n\nМисоли вуруд ва натиҷаи интизорӣ:\n{\"queue\":\"tech\",\"status\":\"open\"}\n{\"queue\":\"billing\",\"status\":\"closed\"}\nbad json\n{\"queue\":\"tech\",\"status\":\"closed\"}\nНатиҷаи интизорӣ:\nbilling|0|1\ntech|1|1\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.",
+     "en": "Open the Final project (/courses/nodejs/project), download the starter and implement your solution in monitor.mjs.\n\nRead one JSON object per stdin line. A valid record has a lowercase ASCII queue string and status exactly open or closed. Ignore empty lines, invalid JSON and wrong field types or values. Print queue|openCount|closedCount for each valid queue in alphabetic order, or EMPTY if there are none.\n\n1. Read the stream with readline and handle a parse error on just that line.\n\n2. Validate field types before updating a Map of queue counters.\n\n3. Confirm an invalid line in the middle does not stop the rest of the report.\n\nSample input and expected output:\n{\"queue\":\"tech\",\"status\":\"open\"}\n{\"queue\":\"billing\",\"status\":\"closed\"}\nbad json\n{\"queue\":\"tech\",\"status\":\"closed\"}\nExpected output:\nbilling|0|1\ntech|1|1\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome."
     },
     "hint": {
-     "ru": "Тело для PATCH и DELETE не нужно: request() без третьего аргумента отправит запрос без тела. После splice массив пуст, и PATCH по id=1 не найдёт запись — ждите 404.",
-     "tg": "Барои PATCH ва DELETE тан лозим нест: request() бе аргументи сеюм дархостро бе тан мефиристад. Баъди splice массив холист ва PATCH бо id=1 сабтро наёбад — 404 интизорӣ аст.",
-     "en": "PATCH and DELETE need no body: request() without the third argument sends the request without a body. After splice the array is empty, and PATCH with id=1 finds nothing — expect 404."
+     "ru": "Читайте поток через readline и обрабатывайте ошибку разбора только для повреждённой строки. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "Ҷараёнро бо readline хонед ва хатои parse-ро танҳо барои ҳамон сатр ҳал кунед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Read the stream with readline and handle a parse error on just that line. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "// main.mjs\nimport http from 'node:http';\n\nlet nextId = 1;\nconst todos = [];\n\nfunction sendJson(response, status, data) {\n  response.writeHead(status, { 'content-type': 'application/json' });\n  response.end(JSON.stringify(data));\n}\n\nfunction readBody(request) {\n  return new Promise((resolve, reject) => {\n    let body = '';\n    request.on('data', (chunk) => { body += chunk; });\n    request.on('end', () => resolve(body));\n    request.on('error', reject);\n  });\n}\n\nconst server = http.createServer(async (request, response) => {\n  const url = new URL(request.url, 'http://localhost');\n\n  if (request.method === 'POST' && url.pathname === '/todos') {\n    const body = await readBody(request);\n    let data;\n    try {\n      data = JSON.parse(body);\n    } catch {\n      sendJson(response, 400, { error: 'invalid JSON' });\n      return;\n    }\n    if (typeof data.title !== 'string' || data.title.trim() === '') {\n      sendJson(response, 400, { error: 'title is required' });\n      return;\n    }\n    const todo = { id: nextId, title: data.title.trim(), done: false };\n    nextId += 1;\n    todos.push(todo);\n    sendJson(response, 201, todo);\n    return;\n  }\n\n  if (request.method === 'GET' && url.pathname === '/todos') {\n    sendJson(response, 200, todos);\n    return;\n  }\n\n  if (request.method === 'PATCH' && url.pathname.startsWith('/todos/')) {\n    const id = Number(url.pathname.slice('/todos/'.length));\n    const todo = todos.find((item) => item.id === id);\n    if (!todo) {\n      sendJson(response, 404, { error: 'not found' });\n      return;\n    }\n    todo.done = !todo.done;\n    sendJson(response, 200, todo);\n    return;\n  }\n\n  if (request.method === 'DELETE' && url.pathname.startsWith('/todos/')) {\n    const id = Number(url.pathname.slice('/todos/'.length));\n    const index = todos.findIndex((item) => item.id === id);\n    if (index === -1) {\n      sendJson(response, 404, { error: 'not found' });\n      return;\n    }\n    todos.splice(index, 1);\n    sendJson(response, 200, { ok: true });\n    return;\n  }\n\n  sendJson(response, 404, { error: 'route not found' });\n});\n\nawait new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));\nconst base = `http://127.0.0.1:${server.address().port}`;\n\nfunction request(method, url, payload) {\n  return new Promise((resolve, reject) => {\n    const data = payload === undefined ? null : JSON.stringify(payload);\n    const req = http.request(url, {\n      method,\n      agent: false,\n      headers: data === null ? {} : {\n        'content-type': 'application/json',\n        'content-length': Buffer.byteLength(data),\n      },\n    }, (res) => {\n      let body = '';\n      res.on('data', (chunk) => { body += chunk; });\n      res.on('end', () => resolve({ status: res.statusCode, body }));\n    });\n    req.on('error', reject);\n    if (data === null) req.end(); else req.end(data);\n  });\n}\n\nconst invalid = await request('POST', `${base}/todos`, { title: '   ' });\nconsole.log('Invalid:', invalid.status, invalid.body);\n\nconst created = await request('POST', `${base}/todos`, { title: '  Read a book  ' });\nconsole.log('Created:', created.status, created.body);\n\nconst toggled = await request('PATCH', `${base}/todos/1`);\nconsole.log('Toggled:', toggled.status, toggled.body);\n\nconst removed = await request('DELETE', `${base}/todos/1`);\nconsole.log('Deleted:', removed.status, removed.body);\n\nconst empty = await request('GET', `${base}/todos`);\nconsole.log('List after delete:', empty.status, empty.body);\n\nserver.close();\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nbilling|0|1\ntech|1|1",
     "criteria": [
      {
-      "ru": "Файл main.mjs выполнен указанной командой; вывод совпадает с ожидаемым.",
-      "tg": "Файли main.mjs бо фармони зикршуда иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "main.mjs was run with the stated command; the output matches the expected result."
+      "en": "Validate field types before updating a Map of queue counters.",
+      "ru": "Проверяйте поля до обновления счётчиков очередей в Map.",
+      "tg": "Пеш аз навсозии ҳисобҳои навбат дар Map навъи майдонҳоро санҷед."
      },
      {
-      "ru": "Повторный PATCH после удаления возвращает 404 с ошибкой not found; валидация отсекает пустые названия и испорченный JSON.",
-      "tg": "PATCH-и такрорӣ баъди несткунӣ 404 бо хатои not found бармегардонад; валидатсия номҳои холӣ ва JSON-и вайроншударо мебарад.",
-      "en": "A repeated PATCH after deletion returns 404 with not found; validation rejects empty titles and broken JSON."
+      "en": "Confirm an invalid line in the middle does not stop the rest of the report.",
+      "ru": "Убедитесь, что неверная строка в середине не останавливает весь отчёт.",
+      "tg": "Санҷед, ки сатри нодуруст дар миёна гузориши боқимондаро намебандад."
      },
      {
-      "ru": "Могу объяснить результат своими словами; имена переменных могут отличаться от примера.",
-      "tg": "Натиҷаро бо суханони худ шарҳ дода метавонам; номи тағйирёбандаҳо метавонад аз мисол дигар бошад.",
-      "en": "I can explain the result in my own words; variable names may differ from the example."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\nbilling|0|1\ntech|1|1",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\nbilling|0|1\ntech|1|1",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nbilling|0|1\ntech|1|1"
+    }
    }
   }
  ]

@@ -6,6 +6,8 @@ import { useLearningStore } from '@/stores/learning-store';
 import { REACT_TOPICS } from '@/lib/react-day-index';
 import { useAccount } from '@/components/account/account-provider';
 import { PracticeLock } from '@/components/courses/practice-lock';
+import { FinalLink } from '@/components/projects/final-link';
+import { REACT_TITLE } from '@/lib/projects/react-title';
 
 const labels = {
   ru: {
@@ -297,6 +299,7 @@ export function ReactCourseEntry() {
           );
         })}
       </div>
+      <FinalLink courseId="react" title={REACT_TITLE} />
       <p className="react-next-note">
         <Layers size={17} />
         {ui.note}

@@ -1370,31 +1370,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Запустите код примера и сверьте вывод:\nGrade: B\nWeekend\n2. Поставьте score = 90, предскажите результат и запустите: ожидается Grade: A.\n3. Верните 82 и поставьте day = \"wed\": ожидается Workday.\n4. Поставьте day = \"monsoon\": ожидается Unknown day.\n5. Объясните вслух, почему при score = 82 ветка else не может выполниться.",
-     "tg": "1. Коди мисолро иҷро кунед ва натиҷаро санҷед:\nGrade: B\nWeekend\n2. score = 90 гузоред, натиҷаро пешгӯӣ кунед ва иҷро намоед: Grade: A интизор аст.\n3. 82-ро баргардонед ва day = \"wed\" гузоред: Workday интизор аст.\n4. day = \"monsoon\" гузоред: Unknown day интизор аст.\n5. Баланд овоз шарҳ диҳед, ки чаро бо score = 82 шохаи else иҷро шуда наметавонад.",
-     "en": "1. Run the example code and compare the output:\nGrade: B\nWeekend\n2. Set score = 90, predict the result, and run: expected Grade: A.\n3. Restore 82 and set day = \"wed\": expected Workday.\n4. Set day = \"monsoon\": expected Unknown day.\n5. Explain out loud why the else branch cannot run when score = 82."
+     "en": "Build a dispatch label in Swift. Switch on zone: A and B are \"local\", C is \"regional\", other zones are \"unknown\". Use if/else for parcel weight in grams: 0 or less is \"invalid\", 1–500 is \"letter\", more than 500 is \"parcel\". Print both labels for (B, 500), (C, 501), (X, 0), and (A, -1). Run swift main.swift.\n\nExpected output:\nlocal letter\nregional parcel\nunknown invalid\nlocal invalid",
+     "ru": "Создайте транспортную метку на Swift. Через switch по zone: A и B → \"local\", C → \"regional\", всё остальное → \"unknown\". Через if/else по граммам: 0 и меньше → \"invalid\", 1–500 → \"letter\", больше 500 → \"parcel\". Выведите обе метки для (B, 500), (C, 501), (X, 0), (A, -1). Запустите swift main.swift.\n\nОжидаемый вывод:\nlocal letter\nregional parcel\nunknown invalid\nlocal invalid",
+     "tg": "Дар Swift лавҳачаи бор созед. Бо switch барои zone: A ва B → \"local\", C → \"regional\", дигар → \"unknown\". Бо if/else барои грамм: 0 ё камтар → \"invalid\", 1–500 → \"letter\", бештар → \"parcel\". Ҳар ду лавҳачаи (B, 500), (C, 501), (X, 0) ва (A, -1)-ро чоп кунед. swift main.swift иҷро кунед.\n\nНатиҷаи интизорӣ:\nlocal letter\nregional parcel\nunknown invalid\nlocal invalid"
     },
     "hint": {
-     "ru": "Программы принимают решения, и в Swift для этого есть два главных инструмента. Цепочка if / else if / else проверяет условия сверху вниз и выполняет первую ветку, чьё условие истинно; остальные пропускаются, даже если они тоже были бы истинными. Каждое условие должно быть типа Bool — число само по себе условием не является, как в некоторых старых языках. Оператор switch сравнивает одно значение с несколькими случаями и должен быть полным: когда значение — строка, перечислить все возможные слова нельзя, поэтому ветка default закрывает дыру. Случаи могут объединять несколько значений через запятую, как в \"sat\", \"sun\". Перехода между случаями (fallthrough) по умолчанию нет, поэтому выполнится ровно один случай. Выбирайте if для вопросов «да или нет» и switch, когда одно значение имеет много конкретных альтернатив; оба встречаются в реальных приложениях постоянно.",
-     "tg": "Барномаҳо қабул мекунанд ва дар Swift барои ин ду асбоби асосӣ ҳаст. Занҷираи if / else if / else шартҳоро аз боло ба поён месанҷад ва шохаи аввалине, ки шарташ рост аст, иҷро мекунад; боқӣ мемонанд, ҳатто агар онҳо низ рост мебуданд. Ҳар шарт бояд намуди Bool бошад — адади танҳо шарт нест, чуноне ки дар баъзе забонҳои кӯҳна аст. Оператори switch як қиматро бо чанд ҳолат муқоиса мекунад ва бояд пурра бошад: вақте қимат сатр аст, ҳамаи калимаҳои имконпазирро номбар кардан ғайриимкон аст, бинобар ин шохаи default сӯрохро мепӯшонад. Ҳолатҳо метавонанд чанд қиматро бо вергул якҷоя кунанд, монанди \"sat\", \"sun\". Гузариш байни ҳолатҳо (fallthrough) бо пешфарз нест, пас айнан як ҳолат иҷро мешавад. Барои саволҳои «ҳа ё не» if-ро ва вақте як қимат чанд алтернативаи воқеӣ дорад — switch-ро интихоб кунед; ҳар ду дар барномаҳои воқеӣ доим истифода мешаванд.",
-     "en": "Programs make decisions, and Swift has two main tools for that. The if / else if / else chain checks conditions from top to bottom and runs the first branch whose condition is true; the rest are skipped, even if they would also be true. Every condition must be a Bool — a bare number is not a condition, as it is in some older languages. The switch statement compares one value against several cases and must be exhaustive: when the value is a String you cannot list every possible word, so a default case closes the hole. Cases may combine several values with commas, as in \"sat\", \"sun\". There is no fallthrough between cases by default, so exactly one case runs. Choose if for yes-or-no questions and switch when one value has many concrete alternatives; both appear constantly in real applications."
+     "en": "Group A and B in one switch case. Test invalid weight before the 500-gram limit.",
+     "ru": "Объедините A и B в одной ветке switch. Неверный вес проверьте до границы 500 граммов.",
+     "tg": "A ва B-ро дар як case гиред. Вазни нодурустро пеш аз ҳадди 500 санҷед."
     },
-    "solution": "let score = 82\nif score >= 90 {\n    print(\"Grade: A\")\n} else if score >= 80 {\n    print(\"Grade: B\")\n} else {\n    print(\"Grade: C\")\n}\nlet day = \"sat\"\nswitch day {\ncase \"sat\", \"sun\":\n    print(\"Weekend\")\ncase \"mon\", \"tue\", \"wed\", \"thu\", \"fri\":\n    print(\"Workday\")\ndefault:\n    print(\"Unknown day\")\n}\n",
+    "solution": "func label(zone: String, grams: Int) -> String {\n    let region: String\n    switch zone {\n    case \"A\", \"B\": region = \"local\"\n    case \"C\": region = \"regional\"\n    default: region = \"unknown\"\n    }\n\n    let size: String\n    if grams <= 0 {\n        size = \"invalid\"\n    } else if grams <= 500 {\n        size = \"letter\"\n    } else {\n        size = \"parcel\"\n    }\n    return region + \" \" + size\n}\n\nfor (zone, grams) in [(\"B\", 500), (\"C\", 501), (\"X\", 0), (\"A\", -1)] {\n    print(label(zone: zone, grams: grams))\n}\n",
     "criteria": [
      {
-      "ru": "Основной запуск совпал с ожидаемыми двумя строками.",
-      "tg": "Иҷрои асосӣ бо ду сатри интизорӣ мувофиқ аст.",
-      "en": "The main run matched the two expected lines."
-     },
-     {
-      "ru": "Все три варианта (score = 90, day = \"wed\", day = \"monsoon\") предсказаны до запуска и подтверждены.",
-      "tg": "Ҳар се вариант (score = 90, day = \"wed\", day = \"monsoon\") пеш аз иҷро пешгӯӣ ва тасдиқ шуданд.",
-      "en": "All three variants (score = 90, day = \"wed\", day = \"monsoon\") were predicted before running and confirmed."
-     },
-     {
-      "ru": "Могу объяснить, почему выполняется ровно одна ветка.",
-      "tg": "Метавонам шарҳ диҳам, ки чаро айнан як шоха иҷро мешавад.",
-      "en": "I can explain why exactly one branch runs."
+      "en": "500 stays a letter, 501 becomes a parcel, and both nonpositive weights are invalid.",
+      "ru": "500 остаётся письмом, 501 уже посылка, оба неположительных веса недопустимы.",
+      "tg": "500 letter, 501 parcel ва ҳар ду вазни ғайримусбат invalid аст."
      }
     ]
    }
@@ -3371,31 +3361,21 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Запустите код примера и сверьте вывод:\n[\"Bo\", \"Ali\", \"Sara\", \"Dilnoza\"]\n[\"Ali\", \"Bo\", \"Dilnoza\", \"Sara\"]\n[6, 2, 4]\n2. Добавьте print(names.sorted()) и предскажите результат до запуска: тот же порядок, что во второй строке.\n3. Напишите сортировку по длине в обратную сторону: names.sorted { $0.count > $1.count }; предскажите вывод.\n4. Запустите: ожидается [\"Dilnoza\", \"Sara\", \"Ali\", \"Bo\"].\n5. Перепишите map из примера в краткой форме с $0 и убедитесь, что вывод тот же.",
-     "tg": "1. Коди мисолро иҷро кунед ва натиҷаро санҷед:\n[\"Bo\", \"Ali\", \"Sara\", \"Dilnoza\"]\n[\"Ali\", \"Bo\", \"Dilnoza\", \"Sara\"]\n[6, 2, 4]\n2. print(names.sorted()) илова кунед ва натиҷаро пеш аз иҷро пешгӯӣ кунед: ҳамон тартиб, ки дар сатри дуюм.\n3. Сортировкаи аз рӯи дарозиро баргардон нависед: names.sorted { $0.count > $1.count }; натиҷаро пешгӯӣ кунед.\n4. Иҷро намоед: [\"Dilnoza\", \"Sara\", \"Ali\", \"Bo\"] интизор аст.\n5. map-и мисолро ба шакли кӯтоҳи $0 аз нав нависед ва бинед, ки натиҷа ҳамон аст.",
-     "en": "1. Run the example code and compare the output:\n[\"Bo\", \"Ali\", \"Sara\", \"Dilnoza\"]\n[\"Ali\", \"Bo\", \"Dilnoza\", \"Sara\"]\n[6, 2, 4]\n2. Add print(names.sorted()) and predict the result before running: the same order as the second line.\n3. Write the reverse length sort: names.sorted { $0.count > $1.count }; predict the output.\n4. Run: expected [\"Dilnoza\", \"Sara\", \"Ali\", \"Bo\"].\n5. Rewrite the example's map in the short $0 form and confirm the output is the same."
+     "en": "Plan a workshop schedule from [(\"Music\", 45), (\"Art\", 45), (\"Code\", 30)]. Use sorted(by:) with a closure: duration descending and title ascending when durations tie. Use map to display each entry as \"Title: N min\". Repeat using an empty schedule: print \"EMPTY\". Run swift main.swift.\n\nExpected output:\nArt: 45 min\nMusic: 45 min\nCode: 30 min\nEMPTY",
+     "ru": "Составьте расписание из [(\"Music\", 45), (\"Art\", 45), (\"Code\", 30)]. В sorted(by:) напишите замыкание: время по убыванию, при равенстве название по возрастанию. Через map получите строки \"Title: N min\". Для пустого расписания выведите \"EMPTY\". Запустите swift main.swift.\n\nОжидаемый вывод:\nArt: 45 min\nMusic: 45 min\nCode: 30 min\nEMPTY",
+     "tg": "Аз [(\"Music\", 45), (\"Art\", 45), (\"Code\", 30)] нақшаи дарс созед. Дар sorted(by:) closure нависед: вақт камшаванда ва ҳангоми баробарӣ ном болораванда. Бо map шакли \"Title: N min\" гиред. Барои рӯйхати холӣ \"EMPTY\" чоп кунед. swift main.swift иҷро кунед.\n\nНатиҷаи интизорӣ:\nArt: 45 min\nMusic: 45 min\nCode: 30 min\nEMPTY"
     },
     "hint": {
-     "ru": "Замыкание — самодостаточный блок кода: параметры, тело и, возможно, возвращаемое значение, всё в фигурных скобках. Его можно сохранить в имя, передать в функцию и вернуть из функции. Вы уже использовали замыкания без самого слова: каждый вызов map и filter нёс одно. Полный синтаксис: { (n: Int) -> Int in return n * 2 }; ключевое слово in отделяет заголовок от тела. Дальше Swift срезает всё выводимое: при одном очевидном аргументе пишут $0, когда замыкание — последний аргумент функции, скобки переезжают за блок (trailing closure), а тело из одного выражения теряет return. sorted(by:) показывает, зачем это всё: вы вручаете ему правило сравнения — { $0 < $1 } для возрастающего порядка — и одна функция служит любому порядку, который вы способны выразить.",
-     "tg": "Closure — блоки худбарои код: параметрҳо, бадан ва эҳтимол қимати баргардонидан, ҳама дар қавсҳои фигурӣ. Онро метавон ба ном нигоҳ дошт, ба функсия дод ва аз функсия баргардонид. Шумо аллакай closure-ҳоро бе худи калима истифода бурдед: ҳар даъвати map ва filter якеро мебурд. Синтаксиси пурра: { (n: Int) -> Int in return n * 2 }; калимаи in сарлавҳаро аз бадан ҷудо мекунад. Баъд Swift ҳамаи чизҳои муайяншавандаро мебурад: бо як аргументи возеҳ $0 менависанд, вақте closure аргументи охирини функсия аст, қавсҳо баъди блок мегузаранд (trailing closure) ва бадани як ифодагӣ return-ро гум мекунад. sorted(by:) нишон медиҳад, ки ин барои чӣ аст: шумо ба он қоидаи муқоисаро месупоред — { $0 < $1 } барои тартиби афзоянда — ва як функсия ба ҳар тартибе, ки ифода карда метавонед, хизмат мекунад.",
-     "en": "A closure is a self-contained block of code: parameters, a body, maybe a return value, all wrapped in braces. You can store it under a name, pass it to a function, and return it from one. You have already used closures without the word: every map and filter call carried one. The full syntax is { (n: Int) -> Int in return n * 2 }; the keyword in separates the header from the body. Swift then trims everything it can infer: with one obvious argument you write $0, when the closure is a function's last argument the parentheses move after the block (a trailing closure), and a single-expression body drops return. sorted(by:) shows why this matters: you hand it the comparison rule — { $0 < $1 } for ascending order — and the same function serves any ordering you can express."
+     "en": "Change the comparator only when the durations tie. The formatting map runs after sorting.",
+     "ru": "Сравнивайте названия только при равных длительностях. Форматируйте через map после сортировки.",
+     "tg": "Номро фақат ҳангоми баробарии вақт муқоиса кунед. Баъди ҷобаҷогузорӣ бо map шакл диҳед."
     },
-    "solution": "let names = [\"Sara\", \"Bo\", \"Dilnoza\", \"Ali\"]\nlet byLength = names.sorted { $0.count < $1.count }\nprint(byLength)\nlet byAlphabet = names.sorted { $0 < $1 }\nprint(byAlphabet)\nlet numbers = [3, 1, 2]\nlet doubled = numbers.map { (n: Int) -> Int in n * 2 }\nprint(doubled)\n",
+    "solution": "func schedule(_ entries: [(name: String, minutes: Int)]) -> [String] {\n    if entries.isEmpty { return [\"EMPTY\"] }\n    return entries.sorted { first, second in\n        if first.minutes == second.minutes { return first.name < second.name }\n        return first.minutes > second.minutes\n    }.map { entry in\n        entry.name + \": \" + String(entry.minutes) + \" min\"\n    }\n}\n\nfor row in schedule([(name: \"Music\", minutes: 45), (name: \"Art\", minutes: 45), (name: \"Code\", minutes: 30)]) {\n    print(row)\n}\nfor row in schedule([]) {\n    print(row)\n}\n",
     "criteria": [
      {
-      "ru": "Вывод основного запуска совпал с ожидаемыми тремя строками.",
-      "tg": "Натиҷаи иҷрои асосӣ бо се сатри интизорӣ мувофиқ аст.",
-      "en": "The main run's output matched the three expected lines."
-     },
-     {
-      "ru": "Обратная сортировка по длине предсказана до запуска и подтверждена.",
-      "tg": "Сортировкаи баргардони дарозӣ пеш аз иҷро пешгӯӣ ва тасдиқ шуд.",
-      "en": "The reverse length sort was predicted before running and confirmed."
-     },
-     {
-      "ru": "Могу переписать замыкание из краткой формы в полную и обратно.",
-      "tg": "Метавонам closure-ро аз шакли кӯтоҳ ба пурра ва баргардон нависам.",
-      "en": "I can rewrite a closure between the short and the full form."
+      "en": "The 45-minute pair is alphabetical, both precede 30, and an empty input is handled.",
+      "ru": "Два занятия по 45 минут стоят по алфавиту до занятия на 30. Пустой ввод обработан.",
+      "tg": "Ҳар ду дарси 45-дақиқаӣ бо алифбо пеш аз 30 меоянд. Вуруди холӣ кор мекунад."
      }
     ]
    }
@@ -6699,35 +6679,40 @@
     }
    ],
    "practice": {
-    "kind": "code",
+    "kind": "written",
     "task": {
-     "ru": "1. Запустите код примера и сверьте вывод:\nDay 1: variables and constants\nDay 10: arrays\nDay 17: structs and classes\nDay 25: the todo list project\nNext: SwiftUI basics, small apps, official documentation\n2. Добавьте milestone(day: 30, topic: \"where next\") в массив plan и предскажите новую строку.\n3. Добавьте свой следующий шаг в nextSteps и предскажите итоговую строку.\n4. Запустите и сверьте оба предсказания.\n5. Одним предложением напишите проект, который сделаете в следующем месяце, и начните его на этой неделе.",
-     "tg": "1. Коди мисолро иҷро кунед ва натиҷаро санҷед:\nDay 1: variables and constants\nDay 10: arrays\nDay 17: structs and classes\nDay 25: the todo list project\nNext: SwiftUI basics, small apps, official documentation\n2. milestone(day: 30, topic: \"where next\")-ро ба массиви plan илова кунед ва сатри навро пешгӯӣ намоед.\n3. Қадами оянди худро ба nextSteps илова кунед ва сатри ниҳоиро пешгӯӣ кунед.\n4. Иҷро кунед ва ҳарду пешгӯиро санҷед.\n5. Як ҷумла лоиҳаеро нависед, ки моҳи оянда месозед ва ин ҳафта онро оғоз кунед.",
-     "en": "1. Run the example code and compare the output:\nDay 1: variables and constants\nDay 10: arrays\nDay 17: structs and classes\nDay 25: the todo list project\nNext: SwiftUI basics, small apps, official documentation\n2. Add milestone(day: 30, topic: \"where next\") to the plan array and predict the new line.\n3. Add your own next step to nextSteps and predict the final line.\n4. Run and check both predictions.\n5. Write in one sentence the project you will build next month, and start it this week."
+     "ru": "Откройте «Итоговый проект» (/courses/swift/project), скачайте стартовый комплект и реализуйте решение в report.swift.\n\nЧитайте расходы из stdin в формате category|cents. category — строчные латинские буквы, cents — целое число от 0 до 100000. Пропускайте пустые и неверные строки. Выведите category|count|totalCents по убыванию суммы, при равенстве — по алфавиту. Включите категории с корректным расходом на ноль. Если расходов нет, выведите EMPTY.\n\n1. Используйте readLine(), сохраняйте пустые поля при split и безопасно обрабатывайте ошибку Int.\n\n2. Подсчитайте количество и сумму по каждой категории, затем отсортируйте по двум ключам.\n\n3. Проверьте равные суммы, допустимый ноль и повреждённую строку.\n\nПример ввода и ожидаемого результата:\nfood|250\ntravel|900\nfood|650\nbooks|0\nОжидаемый вывод:\nfood|2|900\ntravel|1|900\nbooks|1|0\n\nВ локальной папке запустите проверку всех трёх случаев по инструкции комплекта. В ответе сохраните команду, фактический результат проверки и одно предложение о том, что проверяет самый сложный случай. Если среду запустить не удалось, укажите это.\n\nПо желанию укажите, что вы хотите перенести из проекта в будущий экран SwiftUI и как это проверите.",
+     "tg": "«Лоиҳаи ҷамъбастӣ»-ро кушоед (/courses/swift/project), starter-ро гиред ва ҳалли худро дар report.swift нависед.\n\nХароҷотро аз stdin бо шакли category|cents хонед. category танҳо ҳарфҳои хурди лотинӣ ва cents адади бутуни 0 то 100000 аст. Сатрҳои холӣ ё нодурустро гузаронед. category|count|totalCents-ро аз рӯи маблағ камшаванда ва барои баробарҳо аз рӯи алифбо чоп кунед. Гурӯҳи хароҷоти дурусти сифриро ҳам гиред. Агар сабти дуруст нест, EMPTY диҳед.\n\n1. readLine()-ро истифода баред, дар split майдонҳои холиро нигоҳ доред ва хатои Int-ро бехатар ҳал кунед.\n\n2. Шумора ва маблағи ҳар гурӯҳро ҳисоб кунед ва натиҷаро бо ду калид ҷобаҷо кунед.\n\n3. Маблағҳои баробар, сифри дуруст ва сатри вайронро санҷед.\n\nМисоли вуруд ва натиҷаи интизорӣ:\nfood|250\ntravel|900\nfood|650\nbooks|0\nНатиҷаи интизорӣ:\nfood|2|900\ntravel|1|900\nbooks|1|0\n\nДар папкаи маҳаллӣ бо дастури маҷмӯа ҳар се ҳолатро санҷед. Дар ҷавоб фармон, натиҷаи воқеии санҷиш ва як ҷумла дар бораи ҳолати душвортаринро нависед. Агар муҳит кор накард, инро қайд кунед.\n\nАгар хоҳед, бигӯед, ки аз лоиҳа чиро ба экрани ояндаи SwiftUI мебаред ва чӣ гуна месанҷед.",
+     "en": "Open the Final project (/courses/swift/project), download the starter and implement your solution in report.swift.\n\nRead expenses from stdin as category|cents. The category is lowercase ASCII and cents is a whole number from 0 to 100000. Skip blank or invalid lines. Print category|count|totalCents by total descending and then category ascending. Include categories that have a valid zero-cent expense. Print EMPTY if no expense is valid.\n\n1. Use readLine(), split with empty fields preserved, and handle failed Int conversion safely.\n\n2. Accumulate a count and total per category, then implement the two-key sort.\n\n3. Check a sorting tie, a valid zero amount and a damaged row.\n\nSample input and expected output:\nfood|250\ntravel|900\nfood|650\nbooks|0\nExpected output:\nfood|2|900\ntravel|1|900\nbooks|1|0\n\nRun all three cases in the local project folder using the kit instructions. In your response, record the command, your observed result and one sentence about what the hardest case checks. If your runtime was unavailable, record that outcome.\n\nOptional retrospective: identify one part to carry into a future SwiftUI screen and how you would check it."
     },
     "hint": {
-     "ru": "Тридцать дней назад let и var были словами на экране; сегодня они — инструменты в ваших руках. Дальнейший путь имеет три полосы. Первая — практика: пересоберите список задач не подглядывая, затем расширьте его — правка заголовков, удаление задач, сохранение в текстовый файл. Вторая — интерфейсы: SwiftUI — декларативный фреймворк Apple, где тот же Swift описывает экраны из представлений и состояния; ваши структуры, опционалы и замыкания ложатся на него почти один к одному. Третья — источники: официальная книга Swift, по которой вы сверялись весь курс, справочник стандартной библиотеки и документация SwiftUI от Apple. Дальше всего ведут две привычки: внимательно читать ошибки компилятора — вы видели, что они называют строку и часто сам фикс — и предсказывать вывод перед каждым запуском, ровно как тренировали практики.",
-     "tg": "Си рӯз пеш let ва var калимаҳои дар экран буданд; имрӯз онҳо асбобҳои дар дасти шумоянд. Роҳи оянда се кӯча дорад. Якум — машқ: рӯйхати вазифаҳоро бе нигоҳ кардан аз нав созед, баъд васеъ кунед — ислоҳи сарлавҳаҳо, хориҷкунии вазифаҳо, нигоҳдорӣ дар файли матнӣ. Дуюм — интерфейсҳо: SwiftUI фреймворки декларативии Apple аст, ки ҳамон Swift бо он экранҳоро аз намоишҳо ва ҳолат тавсиф мекунад; структураҳо, опционалҳо ва closure-ҳои шумо ба он тақрибан як ба як мегузаранд. Сеюм — манбаъҳо: китоби расмии Swift, ки тамоми курс бо он худро санҷидед, маълумотномаи китобхонаи стандартӣ ва ҳуҷҷатгузории SwiftUI аз Apple. Ду одат дуртарин мебарад: бо эҳтиром хондани хатоҳои компилятор — дидед, ки онҳо сатрро ва аксаран ислоҳро худаш номбар мекунанд — ва пешгӯии натиҷа пеш аз ҳар иҷро, айнан чуноне ки машқҳо омӯхтанд.",
-     "en": "Thirty days ago let and var were words on a screen; today they are tools in your hands. The path from here has three lanes. First, practice: rebuild the todo list without looking, then extend it — editing titles, deleting tasks, saving to a text file. Second, interfaces: SwiftUI is Apple's declarative framework where the same Swift describes screens from views and state; your structs, optionals, and closures map onto it almost one to one. Third, sources: the official Swift book you have been checking against all course, the standard library reference, and Apple's SwiftUI documentation. Two habits carry you furthest: reading compiler errors carefully — you have seen them name the exact line and often the fix — and predicting output before every run, exactly as the practices trained."
+     "ru": "Используйте readLine(), сохраняйте пустые поля при split и безопасно обрабатывайте ошибку Int. Сначала пройдите шаги сборки, затем сверяйте только свой фактический вывод. Для проверки сравните итоговые строки в нужном порядке.",
+     "tg": "readLine()-ро истифода баред, дар split майдонҳои холиро нигоҳ доред ва хатои Int-ро бехатар ҳал кунед. Аввал марҳилаҳои сохтро гузаред, баъд натиҷаи воқеии худро муқоиса кунед. Ҳангоми санҷиш тартиби сатрҳои натиҷаро бинед.",
+     "en": "Use readLine(), split with empty fields preserved, and handle failed Int conversion safely. Work through the build stages before comparing your actual output. Check the order of the report rows as part of your verification."
     },
-    "solution": "func milestone(day: Int, topic: String) -> String {\n    return \"Day \\(day): \\(topic)\"\n}\nlet plan = [\n    milestone(day: 1, topic: \"variables and constants\"),\n    milestone(day: 10, topic: \"arrays\"),\n    milestone(day: 17, topic: \"structs and classes\"),\n    milestone(day: 25, topic: \"the todo list project\")\n]\nfor step in plan {\n    print(step)\n}\nlet nextSteps = [\"SwiftUI basics\", \"small apps\", \"official documentation\"]\nprint(\"Next: \\(nextSteps.joined(separator: \", \"))\")\n",
+    "solution": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nfood|2|900\ntravel|1|900\nbooks|1|0",
     "criteria": [
      {
-      "ru": "Вывод основного запуска совпал с ожидаемыми пятью строками.",
-      "tg": "Натиҷаи иҷрои асосӣ бо панҷ сатри интизорӣ мувофиқ аст.",
-      "en": "The main run's output matched the five expected lines."
+      "en": "Accumulate a count and total per category, then implement the two-key sort.",
+      "ru": "Подсчитайте количество и сумму по каждой категории, затем отсортируйте по двум ключам.",
+      "tg": "Шумора ва маблағи ҳар гурӯҳро ҳисоб кунед ва натиҷаро бо ду калид ҷобаҷо кунед."
      },
      {
-      "ru": "Собственные milestone и следующий шаг добавлены; обе строки предсказаны до запуска.",
-      "tg": "Milestone ва қадами оянди худ илова шуданд; ҳарду сатр пеш аз иҷро пешгӯӣ шуданд.",
-      "en": "My own milestone and next step were added; both lines predicted before running."
+      "en": "Check a sorting tie, a valid zero amount and a damaged row.",
+      "ru": "Проверьте равные суммы, допустимый ноль и повреждённую строку.",
+      "tg": "Маблағҳои баробар, сифри дуруст ва сатри вайронро санҷед."
      },
      {
-      "ru": "Проект следующего месяца записан одним предложением.",
-      "tg": "Лоиҳаи моҳи оянда бо як ҷумла навишта шуд.",
-      "en": "Next month's project is written down in one sentence."
+      "ru": "В отчёте есть команда запуска и фактический результат проверки трёх примеров либо точное описание проблемы среды.",
+      "tg": "Дар гузориш фармони иҷро ва натиҷаи воқеии се мисол ё шарҳи дақиқи мушкили муҳит ҳаст.",
+      "en": "The report includes the command and the observed results of all three cases or a specific runtime blocker."
      }
-    ]
+    ],
+    "referenceAnswer": {
+     "ru": "Проверяющий скрипт сравнивает вывод для трёх отдельных входов. Ниже ожидаемый вывод первого. К отчёту приложите собственный результат запуска и объяснение граничного случая.\n\nfood|2|900\ntravel|1|900\nbooks|1|0",
+     "tg": "Барномаи санҷиш натиҷаи се вуруди ҷудоро муқоиса мекунад. Поён натиҷаи интизории якум аст. Ба гузориш натиҷаи иҷрои худ ва шарҳи ҳолати канориро илова кунед.\n\nfood|2|900\ntravel|1|900\nbooks|1|0",
+     "en": "The checker compares your output for three separate inputs. Here is the expected output for the first. Include your own run result and your explanation of an edge case in the report.\n\nfood|2|900\ntravel|1|900\nbooks|1|0"
+    }
    }
   }
  ]

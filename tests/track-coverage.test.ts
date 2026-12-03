@@ -54,7 +54,12 @@ describe('learning track coverage matrix', () => {
       backend: { beginner: true, advanced: true },
       ux: { beginner: true, advanced: true },
       business: { beginner: true, advanced: true },
-      architecture: { beginner: false, advanced: true },
+      architecture: { beginner: true, advanced: true },
+      react: { beginner: true, advanced: true },
+      nextjs: { beginner: true, advanced: true },
+      python: { beginner: true, advanced: true },
+      nodejs: { beginner: true, advanced: true },
+      sql: { beginner: true, advanced: true },
     };
     for (const [trackId, stages] of Object.entries(expected)) {
       const track = LEARNING_TRACKS.find(item => item.id === trackId)!;

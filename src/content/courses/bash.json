@@ -1391,31 +1391,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте main.sh с примером из урока.\n2. Запустите: bash main.sh.\n3. Сверьте вывод:\nAdult\nWarm\nempty string detected\n4. Самостоятельно: измените age на 15 и temperature на 5, запустите снова и объясните, почему напечатались Minor и Cool.",
-     "tg": "1. main.sh бо мисоли дарсро созед.\n2. Иҷро кунед: bash main.sh.\n3. Натиҷаро санҷед:\nAdult\nWarm\nempty string detected\n4. Мустақилона: age-ро ба 15 ва temperature-ро ба 5 иваз карда, боз иҷро кунед ва шарҳ диҳед, ки чаро Minor ва Cool чоп шуданд.",
-     "en": "1. Create main.sh with the lesson example.\n2. Run: bash main.sh.\n3. Verify the output:\nAdult\nWarm\nempty string detected\n4. On your own: change age to 15 and temperature to 5, run again and explain why Minor and Cool printed."
+     "en": "Classify remaining tickets. Accept one nonnegative integer per argument. Print invalid for other tokens, sold for zero, last for 1–3, available for 4 or more. Handle leading zeros in decimal.\n\nbash tickets.sh 0 03 4 x -1\n\nExpected output\nsold\nlast\navailable\ninvalid\ninvalid",
+     "ru": "Для каждого аргумента определите остаток билетов. Допустимо целое от нуля. Пишите invalid для других токенов, sold для нуля, last для 1–3, available для 4 и больше. Ведущие нули считайте десятичными.\n\nbash tickets.sh 0 03 4 x -1\n\nОжидаемый вывод\nsold\nlast\navailable\ninvalid\ninvalid",
+     "tg": "Барои ҳар аргумент шумораи чиптаҳоро гурӯҳбандӣ кунед. Адади бутуни ғайриманфӣ дуруст аст. Барои дигар вуруд invalid, барои сифр sold, барои 1–3 last, барои 4 ва бештар available диҳед. Нулҳои аввали ададро дар асоси даҳӣ хонед.\n\nbash tickets.sh 0 03 4 x -1\n\nНатиҷаи интизорӣ\nsold\nlast\navailable\ninvalid\ninvalid"
     },
     "hint": {
-     "ru": "if проверяет код возврата команды; [ ] — это вызов test. Для чисел используйте -ge, -gt, -lt, для строк — = и -z. Каждое значение пишите в кавычках, конструкцию закрывайте словом fi.",
-     "tg": "if коди баргардонидани фармонро месанҷад; [ ] хониши test аст. Барои ададҳо -ge, -gt, -lt, барои сатрҳо — = ва -z истифода баред. Ҳар қиматро дар нохунак нависед ва сохторро бо калимаи fi пӯшед.",
-     "en": "if checks a command's exit code; [ ] is a call to test. Use -ge, -gt, -lt for numbers and = plus -z for strings. Quote every value and close the construct with fi."
+     "en": "Validate the token before an arithmetic comparison.",
+     "ru": "Сначала проверьте формат, затем сравнивайте числа.",
+     "tg": "Пеш аз муқоисаи ададӣ шакли вурудро санҷед."
     },
-    "solution": "#!/usr/bin/env bash\nage=20\nif [ \"$age\" -ge 18 ]; then\n  printf '%s\\n' 'Adult'\nelse\n  printf '%s\\n' 'Minor'\nfi\ntemperature=30\nif [ \"$temperature\" -gt 35 ]; then\n  printf '%s\\n' 'Hot'\nelif [ \"$temperature\" -gt 25 ]; then\n  printf '%s\\n' 'Warm'\nelse\n  printf '%s\\n' 'Cool'\nfi\nif [ -z \"\" ]; then\n  printf '%s\\n' 'empty string detected'\nfi\n",
+    "solution": "#!/usr/bin/env bash\nfor token in \"$@\"; do\n  if [[ ! $token =~ ^[0-9]+$ ]]; then\n    echo invalid\n  elif [[ $token =~ ^0+$ ]]; then\n    echo sold\n  elif [[ $token =~ ^0*[1-3]$ ]]; then\n    echo last\n  else\n    echo available\n  fi\ndone",
     "criteria": [
      {
-      "ru": "Файл main.sh выполнен командой bash main.sh; вывод совпал с ожидаемым.",
-      "tg": "Файли main.sh бо фармони bash main.sh иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "main.sh was run with bash main.sh; the output matched the expected result."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "После изменения age=15 и temperature=5 напечатались Minor и Cool.",
-      "tg": "Баъди иваз кардани age=15 ва temperature=5 калимаҳои Minor ва Cool чоп шуданд.",
-      "en": "After changing age=15 and temperature=5, Minor and Cool printed."
-     },
-     {
-      "ru": "Могу объяснить, какая ветка выполнилась и почему.",
-      "tg": "Метавонам шарҳ диҳам, ки кадом шоха иҷро шуд ва чаро.",
-      "en": "I can explain which branch ran and why."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -3398,31 +3393,26 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте main.sh с примером из урока.\n2. Запустите: bash main.sh — скрипт не ждёт ввода, всё зашито внутри.\n3. Сверьте вывод:\nfirst=hello\nsecond=world\nuser=admin\nhost=server1\nword=alpha\nword=beta\nword=gamma\n4. Самостоятельно: разбейте строку 2026-10-25 на год, месяц и день с IFS='-'.",
-     "tg": "1. main.sh бо мисоли дарсро созед.\n2. Иҷро кунед: bash main.sh — скрипт вурудро интизор намешавад, ҳама дар дохил гузошта шудааст.\n3. Натиҷаро санҷед:\nfirst=hello\nsecond=world\nuser=admin\nhost=server1\nword=alpha\nword=beta\nword=gamma\n4. Мустақилона: сатри 2026-10-25-ро бо IFS='-' ба сол, моҳ ва рӯз тақсим кунед.",
-     "en": "1. Create main.sh with the lesson example.\n2. Run: bash main.sh — the script does not wait for input, everything is embedded.\n3. Verify the output:\nfirst=hello\nsecond=world\nuser=admin\nhost=server1\nword=alpha\nword=beta\nword=gamma\n4. On your own: split the line 2026-10-25 into year, month and day with IFS='-'."
+     "en": "Read name|route records from stdin. Print route: name when both fields are nonempty and there are exactly two fields. Keep spaces and backslashes; skip malformed records. Include the final line even without a newline.\n\nZar Khan|4\n|2\nMehr|7\nBad|9|extra\n\nExpected output\n4: Zar Khan\n7: Mehr",
+     "ru": "Читайте из stdin строки имя|маршрут. Выведите маршрут: имя, когда оба поля непустые и их ровно два. Сохраните пробелы и обратные косые черты. Пропустите неверные строки. Обработайте последнюю строку и без перевода строки.\n\nZar Khan|4\n|2\nMehr|7\nBad|9|extra\n\nОжидаемый вывод\n4: Zar Khan\n7: Mehr",
+     "tg": "Аз stdin сатрҳои ном|хатсайрро хонед. Вақте ду майдони ғайрихолӣ ҳаст, «хатсайр: ном» чоп кунед. Фосила ва хатти чаппаро ҳифз кунед. Сатри нодурустро гузаред. Сатри охирро ҳатто бе аломати сатри нав хонед.\n\nZar Khan|4\n|2\nMehr|7\nBad|9|extra\n\nНатиҷаи интизорӣ\n4: Zar Khan\n7: Mehr"
     },
     "hint": {
-     "ru": "read -r a b делит строку по пробелам; остаток попадает в последнюю переменную. IFS=':' перед read задаёт другой разделитель. Ввод для демо подают через <<< 'строка' или из файла циклом while IFS= read -r line; do ...; done < файл.",
-     "tg": "read -r a b сатрро аз рӯи фосилаҳо тақсим мекунад; боқимонда ба тағйирёбандаи охирин меафтад. IFS=':' пеш аз read ҷудокунандаи дигарро муайян мекунад. Вуруди намоишро бо <<< 'сатр' ё аз файл бо чархи while IFS= read -r line; do ...; done < файл медиҳанд.",
-     "en": "read -r a b splits the line by spaces; the remainder lands in the last variable. IFS=':' before read sets a different delimiter. Demo input is fed with <<< 'line' or from a file via while IFS= read -r line; do ...; done < file."
+     "en": "Read the entire line with IFS= and read -r. Validate the separator count.",
+     "ru": "Прочтите строку с IFS= и read -r. Проверьте количество разделителей.",
+     "tg": "Тамоми сатрро бо IFS= ва read -r хонед. Шумораи ҷудокунакҳоро санҷед."
     },
-    "solution": "#!/usr/bin/env bash\nread -r first second <<< 'hello world'\nprintf 'first=%s\\n' \"$first\"\nprintf 'second=%s\\n' \"$second\"\nIFS=':' read -r user host <<< 'admin:server1'\nprintf 'user=%s\\n' \"$user\"\nprintf 'host=%s\\n' \"$host\"\nprintf 'alpha\\nbeta\\ngamma\\n' > words.txt\nwhile IFS= read -r word; do\n  printf 'word=%s\\n' \"$word\"\ndone < words.txt\nrm -f words.txt\n",
+    "solution": "#!/usr/bin/env bash\nwhile IFS= read -r line || [[ -n $line ]]; do\n  if [[ $line =~ ^([^|]+)\\|([^|]+)$ ]]; then\n    printf '%s: %s\\n' \"${BASH_REMATCH[2]}\" \"${BASH_REMATCH[1]}\"\n  fi\ndone",
     "criteria": [
      {
-      "ru": "Файл main.sh выполнен командой bash main.sh; вывод совпал с ожидаемым.",
-      "tg": "Файли main.sh бо фармони bash main.sh иҷро шуд; натиҷа ба интизорӣ мувофиқ аст.",
-      "en": "main.sh was run with bash main.sh; the output matched the expected result."
+      "en": "The given input produces the exact ordered output.",
+      "ru": "Заданный ввод даёт указанный результат в указанном порядке.",
+      "tg": "Барои вуруди намунавӣ натиҷа бо ҳамон тартиб мебарояд."
      },
      {
-      "ru": "Скрипт не останавливается в ожидании ввода с клавиатуры.",
-      "tg": "Скрипт барои интизории вуруди клавиатура намеистад.",
-      "en": "The script does not pause waiting for keyboard input."
-     },
-     {
-      "ru": "Дата 2026-10-25 разделена на три части с IFS='-'.",
-      "tg": "Санаи 2026-10-25 бо IFS='-' ба се қисм тақсим шуд.",
-      "en": "The date 2026-10-25 was split into three parts with IFS='-'."
+      "en": "Predict and test one extra boundary input.",
+      "ru": "Предскажите и проверьте ещё один пограничный случай.",
+      "tg": "Як вуруди иловагии сарҳадиро пешгӯӣ кунед ва санҷед."
      }
     ]
    }
@@ -6771,9 +6761,9 @@
    "practice": {
     "kind": "code",
     "task": {
-     "ru": "1. Создайте requests.txt с пятью строками: /store 200, /store 503, /help 302, /cart 404 и invalid line. Каждую запись поместите на отдельную строку.\n2. Напишите report.sh, который берёт имя файла первым аргументом и сообщает об ошибке, если файл недоступен.\n3. Выполните bash report.sh requests.txt. Ожидаются valid=4, ok=1, redirects=1, errors=2, skipped=1.\n4. Добавьте /cart 201 и пересчитайте результат. Проверьте, что входной файл не изменился от запуска.",
-     "tg": "1. requests.txt бо панҷ сатр созед: /store 200, /store 503, /help 302, /cart 404 ва invalid line. Ҳар сабт дар сатри алоҳида бошад.\n2. report.sh нависед, ки номи файлро ҳамчун аргументи якум гирад. Агар файл дастрас набошад, хато диҳад.\n3. bash report.sh requests.txt-ро иҷро кунед. Натиҷа valid=4, ok=1, redirects=1, errors=2, skipped=1 аст.\n4. /cart 201-ро илова кунед ва ҳисобро аз нав санҷед. Бинед, ки худи скрипт файли воридшударо иваз накард.",
-     "en": "1. Create requests.txt with five separate lines: /store 200, /store 503, /help 302, /cart 404 and invalid line.\n2. Write report.sh to take a file path as its first argument and report an error if it cannot read the file.\n3. Run bash report.sh requests.txt. Expect valid=4, ok=1, redirects=1, errors=2 and skipped=1.\n4. Add /cart 201 and recompute the result. Check that running the script did not alter the input file."
+     "ru": "1. Создайте requests.txt с пятью строками: /store 200, /store 503, /help 302, /cart 404 и invalid line. Каждую запись поместите на отдельную строку.\n2. Напишите report.sh, который берёт имя файла первым аргументом и сообщает об ошибке, если файл недоступен.\n3. Выполните bash report.sh requests.txt. Ожидаются valid=4, ok=1, redirects=1, errors=2, skipped=1.\n4. Добавьте /cart 201 и пересчитайте результат. Проверьте, что входной файл не изменился от запуска.\n\nДополнительный итоговый проект (/courses/bash/project): обработайте журнал из stdin и проверьте раздельные счётчики GET/POST с тремя входными наборами из стартового комплекта.",
+     "tg": "1. requests.txt бо панҷ сатр созед: /store 200, /store 503, /help 302, /cart 404 ва invalid line. Ҳар сабт дар сатри алоҳида бошад.\n2. report.sh нависед, ки номи файлро ҳамчун аргументи якум гирад. Агар файл дастрас набошад, хато диҳад.\n3. bash report.sh requests.txt-ро иҷро кунед. Натиҷа valid=4, ok=1, redirects=1, errors=2, skipped=1 аст.\n4. /cart 201-ро илова кунед ва ҳисобро аз нав санҷед. Бинед, ки худи скрипт файли воридшударо иваз накард.\n\nЛоиҳаи иловагии ҷамъбастӣ (/courses/bash/project): сабтҳоро аз stdin хонед ва ҳисобҳои ҷудои GET/POST-ро бо се вуруди starter санҷед.",
+     "en": "1. Create requests.txt with five separate lines: /store 200, /store 503, /help 302, /cart 404 and invalid line.\n2. Write report.sh to take a file path as its first argument and report an error if it cannot read the file.\n3. Run bash report.sh requests.txt. Expect valid=4, ok=1, redirects=1, errors=2 and skipped=1.\n4. Add /cart 201 and recompute the result. Check that running the script did not alter the input file.\n\nOptional final project (/courses/bash/project): read the log from stdin and test separate GET/POST counters against three kit cases."
     },
     "hint": {
      "ru": "В awk используйте $1 для пути, $2 для статуса, NF для числа полей.",

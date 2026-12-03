@@ -70,6 +70,36 @@ function makeButtons(rows) {
 function replyFor(text, firstName, remindersEnabled) {
   const cmd = (text.trim().split(/\s+/)[0]?.split('@')[0] || '/start').toLowerCase();
   const hi = firstName ? `${firstName}, ` : '';
+  if (cmd === '/daily') {
+    return {
+      text: `${hi}вақти такрори 5-дақиқаӣ! Карточкаҳои тезро дар телефон кушода Streak-атонро нигоҳ доред.`,
+      reply_markup: makeButtons([[['⚡ Оғози такрори 5-дақиқаӣ', '/revision']]]),
+    };
+  }
+  if (cmd === '/visualizers') {
+    return {
+      text: `${hi}визуализаторҳои интерактивии Flexbox/Grid, Git branches, SQL JOIN, JS Event Loop ва Алгоритмҳоро санҷед!`,
+      reply_markup: makeButtons([[['🎨 Кушодани визуализаторҳо', '/visualizers']]]),
+    };
+  }
+  if (cmd === '/sandbox') {
+    return {
+      text: `${hi}Code Sandbox бо HTML/CSS Live Preview, SQLite WASM ва JavaScript дар браузер омода аст!`,
+      reply_markup: makeButtons([[['💻 Кушодани Sandbox', '/sandbox']]]),
+    };
+  }
+  if (cmd === '/programs') {
+    return {
+      text: `${hi}профессияҳои тайёр (Career Bundles) ва марафонҳои 30-рӯзаро интихоб кунед!`,
+      reply_markup: makeButtons([[['🎓 Кушодани профессияҳо', '/programs']]]),
+    };
+  }
+  if (cmd === '/certificates') {
+    return {
+      text: `${hi}сертификати QR-дор ва портфолиои оммавии худро дар DevAtlas омода кунед!`,
+      reply_markup: makeButtons([[['🏆 Сертификатҳо', '/certificates']], [['📄 Портфолио / CV', '/portfolio']]]),
+    };
+  }
   if (cmd === '/courses') {
     return {
       text: `${hi}дар DevAtlas 43 курс (HTML, CSS, JS, React, Next.js, Python, Backend, SQL, AI, UX, Маркетинг) ва Code Sandbox дастрасанд!`,

@@ -1,0 +1,24 @@
+import { fixtureTickets, type TicketStatus } from "../lib/tickets";
+
+const statusLabels: Record<TicketStatus, string> = {
+  open: "Open",
+  in_progress: "In progress",
+  closed: "Closed",
+};
+
+export default function HomePage() {
+  return (
+    <main style={{ maxWidth: "42rem", margin: "0 auto" }}>
+      <h1>Helpdesk</h1>
+      <p>Sample support tickets</p>
+      <ul>
+        {fixtureTickets.map((ticket) => (
+          <li key={ticket.id}>
+            {ticket.title} · {statusLabels[ticket.status]}
+          </li>
+        ))}
+      </ul>
+      <p><a href="/api/tickets">Open ticket API</a></p>
+    </main>
+  );
+}

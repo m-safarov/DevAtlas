@@ -16,6 +16,7 @@ import { useLearningStore } from '@/stores/learning-store';
 import { LearnStep } from './lesson-flow-steps';
 import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { LessonAudioPlayer } from './lesson-audio-player';
 import { usePracticeAccess } from './use-practice-access';
 import type { PracticeAccess } from '@/lib/billing/practice-access';
 import { LoadingState } from '@/components/learning/loading-state';
@@ -254,7 +255,20 @@ export function CourseDay({
             <h2 className="text-2xl leading-8 font-semibold tracking-tight">
               {text(lesson.title)}
             </h2>
-            {!testsPage && <BookmarkButton target={{ courseId, day }} title={text(lesson.title)} />}
+            {!testsPage && (
+              <div className="flex flex-wrap items-center gap-2">
+                <LessonAudioPlayer
+                  title={text(lesson.title)}
+                  text={[
+                    text(lesson.summary),
+                    ...lesson.sections.map((section) => `${text(section.title)}. ${text(section.body)}`),
+                  ].join(' ')}
+                  locale={language}
+                  contentLocale={contentLanguage}
+                />
+                <BookmarkButton target={{ courseId, day }} title={text(lesson.title)} />
+              </div>
+            )}
             {testsPage && (
               <p className="max-w-[80ch] text-[15px] leading-6 text-muted-foreground">
                 {text(lesson.summary)}

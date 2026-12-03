@@ -1,0 +1,104 @@
+{
+  "en": {
+    "title": "React project: Support ticket board",
+    "description": "Build a searchable queue with React state. Resolve a ticket, reopen it and verify the behavior in the browser.",
+    "requirements": [
+      "Complete both TODOs in TicketBoard. Keep the component name, initialTickets prop and starter markup used by the checks.",
+      "Filter titles using a case-insensitive search. Ignore spaces at the ends of the query and show “No tickets match.” when nothing matches.",
+      "Change the status of only the clicked ticket. It must retain that status when you search and clear the search."
+    ],
+    "hint": "Derive the visible list from tickets and query. In setTickets, map the previous array and return a new object only for the matching ID.",
+    "source": "TicketBoard.jsx",
+    "open": "Open JSX file",
+    "download": "Download JSX",
+    "offline": "Download offline ZIP",
+    "preview": "Preview",
+    "check": "Run browser checks",
+    "output": "Ticket board preview",
+    "starterUnavailable": "The starter file could not be loaded. Retry or open the downloaded ZIP.",
+    "empty": "Your ticket board appears here when you preview or run checks.",
+    "waiting": "Running in the browser…",
+    "previewReady": "Preview ready.",
+    "failed": "The preview could not run.",
+    "timeout": "The run did not finish. Review your JSX and try again.",
+    "pass": "Passed",
+    "needsWork": "Needs work",
+    "codeTooLarge": "Use a JSX file no larger than 12,000 characters.",
+    "checks": [
+      "Displays all fixture tickets with their initial statuses",
+      "Search ignores case and surrounding spaces",
+      "Shows an empty state when no ticket matches",
+      "Resolves only the selected ticket and retains its state after search",
+      "Reopens a ticket that is already resolved",
+      "Works with a different set of tickets"
+    ]
+  },
+  "ru": {
+    "title": "Проект React: доска заявок",
+    "description": "Создайте очередь заявок с поиском и состоянием в React. Закройте заявку, откройте её снова и проверьте работу в браузере.",
+    "requirements": [
+      "Выполните оба TODO в TicketBoard. Сохраните имя компонента, пропс initialTickets и стартовую разметку, которую используют проверки.",
+      "Фильтруйте заголовки без учёта регистра и пробелов по краям запроса. Если совпадений нет, покажите «No tickets match.».",
+      "Меняйте состояние только выбранной заявки. Статус должен сохраняться, когда вы вводите и очищаете запрос."
+    ],
+    "hint": "Получите видимый список из tickets и query. В setTickets обработайте предыдущий массив через map и создайте новый объект только для нужного ID.",
+    "source": "TicketBoard.jsx",
+    "open": "Открыть JSX-файл",
+    "download": "Скачать JSX",
+    "offline": "Скачать офлайн ZIP",
+    "preview": "Предпросмотр",
+    "check": "Проверить в браузере",
+    "output": "Предпросмотр доски заявок",
+    "starterUnavailable": "Стартовый файл не загрузился. Повторите попытку или откройте скачанный ZIP.",
+    "empty": "Доска заявок появится здесь после предпросмотра или проверки.",
+    "waiting": "Запускаем в браузере…",
+    "previewReady": "Предпросмотр готов.",
+    "failed": "Предпросмотр не запустился.",
+    "timeout": "Запуск не завершился. Проверьте JSX и повторите попытку.",
+    "pass": "Пройдено",
+    "needsWork": "Нужно доработать",
+    "codeTooLarge": "Используйте JSX-файл до 12 000 символов.",
+    "checks": [
+      "Показывает все тестовые заявки с исходными статусами",
+      "Поиск игнорирует регистр и пробелы по краям",
+      "Показывает сообщение, когда совпадений нет",
+      "Закрывает выбранную заявку и сохраняет статус после поиска",
+      "Повторно открывает закрытую заявку",
+      "Работает с другим набором заявок"
+    ]
+  },
+  "tg": {
+    "title": "Лоиҳаи React: тахтаи дархостҳо",
+    "description": "Бо ҳолати React навбати дархостҳо ва ҷустуҷӯ созед. Дархостро бандед, аз нав кушоед ва рафторро дар браузер санҷед.",
+    "requirements": [
+      "Ду TODO-и TicketBoard-ро иҷро кунед. Номи компонент, props-и initialTickets ва сохтори оғозиро, ки барои санҷиш лозим аст, нигоҳ доред.",
+      "Дар сарлавҳа бе фарқи ҳарфҳои калону хурд ҷустуҷӯ кунед. Фосилаҳои канорро ба ҳисоб нагиред. Агар натиҷа набошад, «No tickets match.» нишон диҳед.",
+      "Ҳолати танҳо дархости интихобшударо тағйир диҳед. Ҳолат ҳангоми ҷустуҷӯ ва тоза кардани он боқӣ монад."
+    ],
+    "hint": "Рӯйхати намоёнро аз tickets ва query гиред. Дар setTickets массиви пешинаро бо map гузаред ва танҳо барои ID-и мувофиқ объекти нав созед.",
+    "source": "TicketBoard.jsx",
+    "open": "Кушодани файли JSX",
+    "download": "Боргирии JSX",
+    "offline": "Боргирии ZIP-и офлайн",
+    "preview": "Пешнамоиш",
+    "check": "Санҷиш дар браузер",
+    "output": "Пешнамоиши тахтаи дархостҳо",
+    "starterUnavailable": "Файли оғозӣ бор нашуд. Аз нав санҷед ё ZIP-и боргиришударо кушоед.",
+    "empty": "Тахтаи дархостҳо пас аз пешнамоиш ё санҷиш дар ин ҷо пайдо мешавад.",
+    "waiting": "Дар браузер иҷро мешавад…",
+    "previewReady": "Пешнамоиш омода аст.",
+    "failed": "Пешнамоиш иҷро нашуд.",
+    "timeout": "Иҷро ба охир нарасид. JSX-ро санҷед ва аз нав кӯшиш кунед.",
+    "pass": "Гузашт",
+    "needsWork": "Ислоҳ лозим",
+    "codeTooLarge": "Файли JSX аз 12 000 аломат зиёд набошад.",
+    "checks": [
+      "Ҳамаи дархостҳои намунавӣ бо ҳолати оғозӣ намоёнанд",
+      "Ҷустуҷӯ аз андозаи ҳарфҳо ва фосилаҳои канор вобаста нест",
+      "Ҳангоми набудани натиҷа паём нишон медиҳад",
+      "Танҳо дархости интихобшударо мебандад ва ҳолат пас аз ҷустуҷӯ боқӣ мемонад",
+      "Дархости басташударо аз нав мекушояд",
+      "Бо маҷмӯи дигари дархостҳо кор мекунад"
+    ]
+  }
+}

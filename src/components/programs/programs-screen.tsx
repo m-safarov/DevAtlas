@@ -12,7 +12,11 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
+import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { courseDisplayName } from '@/lib/catalog-copy';
+import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
+import { CAREER_BUNDLES } from '@/lib/programs/career-bundles';
 import {
   BOOTCAMPS,
   STARTER_BRIEFS,
@@ -20,7 +24,7 @@ import {
 } from '@/lib/programs/programs-data';
 import { useLearningStore } from '@/stores/learning-store';
 
-type ProgramTab = 'bootcamps' | 'classroom' | 'internships';
+type ProgramTab = 'bundles' | 'bootcamps' | 'classroom' | 'internships';
 
 const PROGRAMS_COPY: Record<
   InterfaceLocale,
@@ -65,7 +69,7 @@ const PROGRAMS_COPY: Record<
     days: 'рӯз',
     classroomTitle: 'DevAtlas Classroom — барои марказҳои омӯзишӣ, мактабҳо ва донишгоҳҳо',
     classroomSubtitle:
-      'Ба донишҷӯёнатон дастрасии гурӯҳӣ ба 43 курс, Code Sandbox, QR-сертификат ва назорати пешрафт диҳед.',
+      'Ба донишҷӯёнатон дастрасии гурӯҳӣ ба ҳамаи курсҳои DevAtlas, Code Sandbox, QR-сертификат ва назорати пешрафт диҳед.',
     seatsLabel: 'Шумораи донишҷӯён',
     perSeat: 'барои 1 хонанда / моҳ',
     monthlyEst: 'Ҳисоби тахминии моҳона',
@@ -208,7 +212,17 @@ export function ProgramsScreen() {
   const locale = useLearningStore((s) => s.language);
   const copy = PROGRAMS_COPY[locale];
 
-  const [tab, setTab] = useState<ProgramTab>('bootcamps');
+  const [tab, setTab] = useState<ProgramTab>('bundles');
+  const coursesProgress = useLearningStore((s) => s.courses);
+  const completedReactDays = useLearningStore((s) => s.completedTopics.length);
+  const totalCoursesCount = COURSE_CATALOG.length;
+  const bundleLabels: Record<InterfaceLocale, { tab: string; daily: (m: number) => string; start: string }> = {
+    tg: { tab: 'Профессияҳо (Роҳнамо)', daily: (m) => `Ҳар рӯз ${m} дақ`, start: 'Оғози касб' },
+    ru: { tab: 'Профессии (Треки)', daily: (m) => `${m} мин/день`, start: 'Начать профессию' },
+    en: { tab: 'Career Bundles', daily: (m) => `${m} min/day`, start: 'Start Track' },
+    es: { tab: 'Rutas de Carrera', daily: (m) => `${m} min/día`, start: 'Iniciar Ruta' },
+  };
+  const bundleHref = (courseId: CourseId) => (courseId === 'react' ? '/plan/1' : `/courses/${courseId}/home`);
   const [seats, setSeats] = useState(30);
   const [selectedKind, setSelectedKind] = useState<'bootcamp' | 'classroom_b2b' | 'employer_internship'>('bootcamp');
   const [selectedProgramId, setSelectedProgramId] = useState(BOOTCAMPS[0].id);
@@ -264,6 +278,7 @@ export function ProgramsScreen() {
       <div className="flex flex-wrap gap-2" role="tablist">
         {(
           [
+            { id: 'bundles', label: bundleLabels[locale].tab, icon: GraduationCap },
             { id: 'bootcamps', label: copy.tabBootcamps, icon: Flame },
             { id: 'classroom', label: copy.tabClassroom, icon: Building2 },
             { id: 'internships', label: copy.tabInternships, icon: Briefcase },
@@ -277,7 +292,7 @@ export function ProgramsScreen() {
             onClick={() => {
               setTab(id);
               setStatusMsg(null);
-              if (id === 'bootcamps') {
+              if (id === 'bootcamps' || id === 'bundles') {
                 setSelectedKind('bootcamp');
                 setSelectedProgramId(BOOTCAMPS[0].id);
               } else if (id === 'classroom') {
@@ -300,6 +315,63 @@ export function ProgramsScreen() {
           </button>
         ))}
       </div>
+
+      {/* TAB 0: CAREER BUNDLES */}
+      {tab === 'bundles' && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {CAREER_BUNDLES.map((bundle) => {
+            const started = bundle.courses.filter((cid) =>
+              cid === 'react'
+                ? completedReactDays > 0
+                : (coursesProgress[cid]?.completedTopics.length ?? 0) > 0,
+            ).length;
+            return (
+              <div
+                key={bundle.id}
+                className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-brand">
+                    {bundle.durationDays} {copy.days}
+                  </span>
+                  <span className="font-medium text-muted-foreground">
+                    {bundleLabels[locale].daily(bundle.dailyMinutes)}
+                  </span>
+                </div>
+                <h2 className="mt-3 mb-0 text-base font-bold text-foreground">{bundle.title[locale]}</h2>
+                <p className="mt-2 mb-3 text-xs leading-5 text-muted-foreground">
+                  {bundle.subtitle[locale]}
+                </p>
+                <p className="mb-3 rounded-xl bg-muted/40 px-3 py-2 text-xs font-medium text-foreground">
+                  {bundle.outcome[locale]}
+                </p>
+                <div className="mb-4 flex flex-wrap gap-1.5">
+                  {bundle.courses.map((cid) => (
+                    <Link
+                      key={cid}
+                      href={bundleHref(cid)}
+                      className="rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground no-underline hover:border-primary/50"
+                    >
+                      {courseDisplayName(cid, locale)}
+                    </Link>
+                  ))}
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {started}/{bundle.courses.length}
+                  </span>
+                  <Link
+                    href={bundleHref(bundle.courses[0])}
+                    className="button primary text-xs no-underline"
+                  >
+                    {bundleLabels[locale].start}
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* TAB 1: BOOTCAMPS */}
       {tab === 'bootcamps' && (
@@ -349,7 +421,9 @@ export function ProgramsScreen() {
               <GraduationCap size={14} aria-hidden="true" />
               DevAtlas Classroom B2B
             </span>
-            <h2 className="m-0 text-xl font-bold text-foreground">{copy.classroomTitle}</h2>
+            <h2 className="m-0 text-xl font-bold text-foreground">
+              {copy.classroomTitle} ({totalCoursesCount})
+            </h2>
             <p className="m-0 text-sm leading-6 text-muted-foreground">{copy.classroomSubtitle}</p>
             <ul className="list-none space-y-2.5 p-0 text-sm text-foreground">
               {copy.classroomFeatures.map((feat) => (

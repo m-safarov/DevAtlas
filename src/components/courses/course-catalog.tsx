@@ -1,4 +1,8 @@
 'use client';
+import Link from 'next/link';
+import { LabCards } from '@/components/labs/lab-cards';
+import { LAB_COPY, labPlanName, type LabListing } from '@/lib/labs/market-copy';
+import { planForTier, type PlanId } from '@/lib/billing/plans';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
@@ -15,6 +19,7 @@ import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
 import { INTERFACE_LOCALES, type InterfaceLocale } from '@/lib/locale';
+import { HELPDESK_COPY, HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CatalogCategoryGrid } from './catalog-filters';
@@ -164,16 +169,30 @@ export function CourseGroupList({
 }
 
 /** The course catalog: direction cards and a search across every course. */
-export function CourseCatalog({ statuses }: { statuses: readonly CourseStatus[] }) {
+export function CourseCatalog({ statuses, labs = [] }: { statuses: readonly CourseStatus[]; labs?: readonly LabListing[] }) {
   const language = useLearningStore((state) => state.language);
   const labels = CATALOG_UI[language];
   const browse = BROWSE_COPY[language];
+  const helpdesk = HELPDESK_COPY[language];
   const [query, setQuery] = useState('');
+  const [plan, setPlan] = useState<PlanId | 'all'>('all');
+  const [labsOnly, setLabsOnly] = useState(false);
 
-  const searching = query.trim() !== '';
-  const found = searching
-    ? CATALOG_COURSES.filter((course) => matchesSearch(course, query, language))
-    : CATALOG_COURSES;
+  const searchTerm = query.trim().toLowerCase();
+  const searching = searchTerm !== '';
+  const matchesHelpdesk = searchTerm.length >= 3 && ['helpdesk', 'full-stack', 'full stack'].some(
+    (term) => term.includes(searchTerm) || searchTerm.includes(term),
+  );
+  const acceptsPlan = (tier: PlanId) => plan === 'all' || plan === tier;
+  const found = labsOnly ? [] : CATALOG_COURSES.filter((course) => acceptsPlan(planForTier(course.accessTier ?? 'starter')) && (!searching || matchesSearch(course, query, language)));
+  const words = normalizeSearch(searchTerm).split(/\s+/);
+  const labMatches = labs.filter((lab) => {
+    const text = normalizeSearch([lab.slug, lab.kind, ...Object.values(lab.title), ...Object.values(lab.summary)].join(' '));
+    return acceptsPlan(lab.plan) && words.every((word) => text.includes(word));
+  });
+  const showHelpdesk = !labsOnly && acceptsPlan('start') && (!searching || matchesHelpdesk);
+  const unfiltered = !searching && plan === 'all' && !labsOnly;
+  const visibleCount = found.length + labMatches.length + Number(showHelpdesk);
 
   return (
     <section className="course-catalog flex flex-col gap-6 sm:gap-7" aria-labelledby="all-courses">
@@ -194,23 +213,38 @@ export function CourseCatalog({ statuses }: { statuses: readonly CourseStatus[] 
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <span className="text-sm text-muted-foreground" aria-live="polite">
-          {courseCountLabel(found.length, language)}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted-foreground" aria-live="polite">
+              {courseCountLabel(visibleCount, language)}
+            </span>
+          {showHelpdesk && (
+            <Link href={HELPDESK_PATH} className="button subtle text-sm no-underline">
+              {helpdesk.open}
+            </Link>
+          )}
+        </div>
       </div>
 
-      {!searching && <CatalogCategoryGrid courses={CATALOG_COURSES} />}
+      {labs.length > 0 && <div aria-label={LAB_COPY[language].filter} role="group" className="flex flex-wrap items-center gap-2">
+        {(['all','start','pro','ultra'] as const).filter((p) => p === 'all' || labs.some((lab) => lab.plan === p) || CATALOG_COURSES.some((course) => planForTier(course.accessTier ?? 'starter') === p)).map((p) => (
+          <button type="button" key={p} aria-pressed={plan === p} className={plan === p ? 'button primary text-xs' : 'button subtle text-xs'} onClick={() => setPlan(p)}>{p === 'all' ? LAB_COPY[language].all : labPlanName(p,language)}</button>
+        ))}
+        <button type="button" aria-pressed={labsOnly} className={labsOnly ? 'button primary text-xs' : 'button subtle text-xs'} onClick={() => setLabsOnly(!labsOnly)}>{LAB_COPY[language].labs}</button>
+      </div>}
+      {unfiltered && <CatalogCategoryGrid courses={CATALOG_COURSES} />}
+      {!unfiltered && <LabCards labs={labMatches} />}
       <CourseGroupList courses={found} statuses={statuses} />
-      {found.length === 0 && (
+      {unfiltered && <LabCards labs={labMatches} />}
+      {visibleCount === 0 && (
         <div role="status" className="catalog-empty">
           <Search size={25} aria-hidden="true" />
           <p>{browse.noResults}</p>
-          <button type="button" className="button subtle" onClick={() => setQuery('')}>
+          <button type="button" className="button subtle" onClick={() => {setQuery('');setPlan('all');setLabsOnly(false);}}>
             {browse.reset}
           </button>
         </div>
       )}
-      {!searching && (
+      {unfiltered && (
         <>
           <MyCourses />
           <CatalogOverview />

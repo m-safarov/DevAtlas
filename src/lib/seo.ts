@@ -3,6 +3,7 @@ import { COURSE_CATEGORY_IDS } from '@/content/course-categories';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { coursePath } from '@/lib/courses/links';
 import type { ActiveInterfaceLocale } from '@/lib/locale';
+import { HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 
 export const SITE_NAME = 'DevAtlas';
 
@@ -43,6 +44,7 @@ export function sitemapEntries(base: URL): MetadataRoute.Sitemap {
     { url: url('/'), changeFrequency: 'weekly', priority: 1 },
     { url: url('/courses'), changeFrequency: 'weekly', priority: 0.9 },
     { url: url('/start'), changeFrequency: 'monthly', priority: 0.7 },
+    { url: url('/visualizers'), changeFrequency: 'monthly', priority: 0.7 },
     ...categories.map((id) => ({
       url: url(`/courses/category/${id}`),
       changeFrequency: 'weekly' as const,
@@ -53,6 +55,7 @@ export function sitemapEntries(base: URL): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
+    { url: url(HELPDESK_PATH), changeFrequency: 'monthly', priority: 0.7 },
     { url: url('/plans'), changeFrequency: 'monthly', priority: 0.5 },
     { url: url('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
     { url: url('/terms'), changeFrequency: 'yearly', priority: 0.3 },
