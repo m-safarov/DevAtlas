@@ -277,7 +277,7 @@ function CommunitySession() {
               aria-selected={activeView === 'chat'}
               onClick={() => setActiveView('chat')}
               className={cn(
-                'rounded-lg px-3 py-1 text-xs font-semibold transition',
+                'min-h-11 min-w-11 rounded-lg px-3 py-1 text-xs font-semibold transition',
                 activeView === 'chat' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
               )}
             >
@@ -289,7 +289,7 @@ function CommunitySession() {
               aria-selected={activeView === 'showcase'}
               onClick={() => setActiveView('showcase')}
               className={cn(
-                'rounded-lg px-3 py-1 text-xs font-semibold transition',
+                'min-h-11 min-w-11 rounded-lg px-3 py-1 text-xs font-semibold transition',
                 activeView === 'showcase' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
               )}
             >

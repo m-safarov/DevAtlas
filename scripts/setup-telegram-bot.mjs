@@ -158,7 +158,7 @@ async function main() {
       menu_button: {
         type: 'web_app',
         text: 'DevAtlas',
-        web_app: { url: `${siteUrl}/courses` },
+        web_app: { url: `${siteUrl}/telegram/continue?screen=%2Fcourses` },
       },
     });
     console.log(`✓ Mini App Menu Button configured -> ${siteUrl}/courses`);

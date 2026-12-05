@@ -5,6 +5,11 @@ import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
+  TELEGRAM_CONTINUE_COPY,
+  TELEGRAM_CONTINUE_PATH,
+  type TelegramLanguage,
+} from '@/lib/integrations/telegram-continue';
+import {
   answerTelegramCallback,
   editTelegramCard,
   escapeTelegramHtml,
@@ -15,7 +20,7 @@ import {
   type TelegramInlineButton,
 } from '@/lib/integrations/telegram-notify';
 
-export type BotLang = 'ru' | 'tg' | 'en';
+export type BotLang = TelegramLanguage;
 export type BotView =
   | 'lang'
   | 'home'
@@ -36,7 +41,7 @@ const TelegramUser = z.object({
   username: z.string().optional(),
   language_code: z.string().optional(),
 });
-const TelegramChat = z.object({ id: z.number().int() });
+const TelegramChat = z.object({ id: z.number().int(), type: z.string().optional() });
 const TelegramUpdate = z.object({
   message: z.object({
     chat: TelegramChat,
@@ -58,6 +63,13 @@ const TelegramUpdate = z.object({
 function webhookSecret() {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? '';
   return /^[A-Za-z0-9_-]{1,256}$/.test(secret) ? secret : null;
+}
+
+function buttonsForChat(buttons: TelegramInlineButton[][], chatType?: string) {
+  if (!chatType || chatType === 'private') return buttons;
+  return buttons.map((row) => row.map((button) =>
+    'web_app' in button ? { text: button.text, url: button.web_app.url } : button,
+  ));
 }
 
 function isHttpsOrigin(origin: string): boolean {
@@ -116,10 +128,14 @@ export function buildTelegramView(params: {
 
   const safeName = params.firstName ? escapeTelegramHtml(params.firstName.trim()) : '';
   const hasHttps = isHttpsOrigin(origin);
-  const appBtn = (path: string, label: string): TelegramInlineButton =>
-    hasHttps
-      ? { text: label, web_app: { url: `${origin}${path}` } }
-      : { text: label, url: `${origin}${path}` };
+  const appBtn = (path: string, label: string): TelegramInlineButton => {
+    if (!hasHttps) return { text: label, url: origin + path };
+    const [screen, search] = path.split('?');
+    const launch = new URLSearchParams(search);
+    launch.set('lang', lang);
+    if (screen !== TELEGRAM_CONTINUE_PATH) launch.set('screen', screen);
+    return { text: label, web_app: { url: origin + TELEGRAM_CONTINUE_PATH + '?' + launch.toString() } };
+  };
   const navBtn = (target: BotView, targetLang: BotLang, label: string): TelegramInlineButton => ({
     text: label,
     callback_data: `view:${target}:${targetLang}`,
@@ -140,8 +156,8 @@ export function buildTelegramView(params: {
     navBtn('lang', lang, langLabel[lang]),
   ];
 
+  const courseCount = COURSE_CATALOG.length;
   if (view === 'courses') {
-    const courseCount = COURSE_CATALOG.length;
     const textByLang: Record<BotLang, string> = {
       ru:
         `<b>DevAtlas · ${courseCount} структурированных курсов</b>\n\n` +
@@ -433,7 +449,7 @@ export function buildTelegramView(params: {
       ru:
         `<b>Команды DevAtlas Bot</b>\n\n` +
         `<code>/start</code> — Выбор языка и запуск Mini App\n` +
-        `<code>/courses</code> — 43 курса и Code Sandbox\n` +
+        `<code>/courses</code> — каталог курсов и Code Sandbox\n` +
         `<code>/workshops</code> — 6 практических воркшопов\n` +
         `<code>/career</code> — Тест выбора IT-профессии\n` +
         `<code>/arena</code> — Дуэль 1v1 и рейтинг\n` +
@@ -443,7 +459,7 @@ export function buildTelegramView(params: {
       tg:
         `<b>Командаҳои DevAtlas Bot</b>\n\n` +
         `<code>/start</code> — Интихоби забон ва кушодани App\n` +
-        `<code>/courses</code> — 43 курс ва Code Sandbox\n` +
+        `<code>/courses</code> — феҳристи курсҳо ва Code Sandbox\n` +
         `<code>/workshops</code> — 6 воркшопи амалӣ\n` +
         `<code>/career</code> — Тести интихоби касб\n` +
         `<code>/arena</code> — Дуэл 1v1 ва рейтинг\n` +
@@ -453,7 +469,7 @@ export function buildTelegramView(params: {
       en:
         `<b>DevAtlas Bot Commands</b>\n\n` +
         `<code>/start</code> — Language picker &amp; Mini App\n` +
-        `<code>/courses</code> — 43 structured courses &amp; Sandbox\n` +
+        `<code>/courses</code> — course catalog &amp; Sandbox\n` +
         `<code>/workshops</code> — 6 practical market workshops\n` +
         `<code>/career</code> — 2-minute IT Career Finder\n` +
         `<code>/arena</code> — 1v1 Code Duel &amp; leaderboard\n` +
@@ -489,21 +505,21 @@ export function buildTelegramView(params: {
     ru:
       `${greeting.ru}${refBadge.ru}\n\n` +
       `<b>DevAtlas</b> — интерактивная платформа для карьеры в IT и AI.\n\n` +
-      `<blockquote>• <b>43 курса</b> — Frontend, Backend, Python, AI, UX, Бизнес\n` +
+      `<blockquote>• <b>${courseCount} курсов</b> — Frontend, Backend, Python, AI, UX, Бизнес\n` +
       `• <b>6 воркшопов</b> — Telegram-боты, Фриланс, AI-автоматизация\n` +
       `• <b>Карьера</b> — QR-сертификаты, CV-портфолио, Арена 1v1</blockquote>\n\n` +
       `Откройте платформу прямо внутри Telegram:`,
     tg:
       `${greeting.tg}${refBadge.tg}\n\n` +
       `<b>DevAtlas</b> — платформаи интерактивии карьера дар IT ва AI.\n\n` +
-      `<blockquote>• <b>43 курс</b> — Frontend, Backend, Python, AI, UX, Бизнес\n` +
+      `<blockquote>• <b>${courseCount} курс</b> — Frontend, Backend, Python, AI, UX, Бизнес\n` +
       `• <b>6 воркшоп</b> — Telegram-ботҳо, Фриланс, AI-автоматизатсия\n` +
       `• <b>Карьера</b> — QR-сертификат, CV-портфолио, Арена 1v1</blockquote>\n\n` +
       `Барномаро рост дар дохили Telegram кушоед:`,
     en:
       `${greeting.en}${refBadge.en}\n\n` +
       `<b>DevAtlas</b> — interactive platform for Coding, AI &amp; Career.\n\n` +
-      `<blockquote>• <b>43 Courses</b> — Frontend, Backend, Python, AI, UX, Business\n` +
+      `<blockquote>• <b>${courseCount} Courses</b> — Frontend, Backend, Python, AI, UX, Business\n` +
       `• <b>6 Workshops</b> — Telegram Bots, Freelance, AI Ops, Kids\n` +
       `• <b>Career Tools</b> — QR Certificates, CV Portfolio, 1v1 Arena</blockquote>\n\n` +
       `Launch the platform directly inside Telegram:`,
@@ -512,7 +528,7 @@ export function buildTelegramView(params: {
   const labels = {
     ru: {
       launch: '🚀 Открыть DevAtlas App',
-      courses: '📚 43 курса',
+      courses: `📚 Курсы (${courseCount})`,
       workshops: '🔥 6 воркшопов',
       career: '🧭 Тест профессии',
       arena: '⚡ Арена 1v1',
@@ -522,7 +538,7 @@ export function buildTelegramView(params: {
     },
     tg: {
       launch: '🚀 Кушодани DevAtlas App',
-      courses: '📚 43 курс',
+      courses: `📚 ${courseCount} курс`,
       workshops: '🔥 6 воркшоп',
       career: '🧭 Тести касб',
       arena: '⚡ Арена 1v1',
@@ -532,7 +548,7 @@ export function buildTelegramView(params: {
     },
     en: {
       launch: '🚀 Launch DevAtlas App',
-      courses: '📚 43 Courses',
+      courses: `📚 ${courseCount} Courses`,
       workshops: '🔥 6 Workshops',
       career: '🧭 Career Test',
       arena: '⚡ Arena 1v1',
@@ -547,6 +563,7 @@ export function buildTelegramView(params: {
     text: homeBody[lang],
     buttons: [
       [appBtn(startPath, labels.launch)],
+      [appBtn(`${TELEGRAM_CONTINUE_PATH}?lang=${lang}`, TELEGRAM_CONTINUE_COPY[lang].label)],
       [navBtn('courses', lang, labels.courses), navBtn('workshops', lang, labels.workshops)],
       [appBtn('/career-test', labels.career), appBtn('/arena', labels.arena)],
       [navBtn('plans', lang, labels.plans), appBtn('/portfolio', labels.cv)],
@@ -717,7 +734,7 @@ export async function POST(request: Request) {
             isPhotoMessage,
             text: card.text,
             parseMode: 'HTML',
-            buttons: card.buttons,
+            buttons: buttonsForChat(card.buttons, cb.message?.chat.type),
           }),
         ]);
       }
@@ -785,6 +802,7 @@ export async function POST(request: Request) {
   }
 
   const reply = buildTelegramReply(text, origin, firstName, remindersEnabled, lang);
+  const buttons = buttonsForChat(reply.buttons, body.message?.chat.type);
 
   let sent = false;
   if (isTelegramBotConfigured()) {
@@ -794,14 +812,14 @@ export async function POST(request: Request) {
         photoUrl: `${origin}/telegram/welcome-banner.jpg`,
         caption: reply.text,
         parseMode: 'HTML',
-        buttons: reply.buttons,
+        buttons,
       });
     } else {
       sent = await sendTelegramMessage({
         chatId,
         text: reply.text,
         parseMode: 'HTML',
-        buttons: reply.buttons,
+        buttons,
       });
     }
   }

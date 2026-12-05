@@ -3010,58 +3010,7 @@
       "daysWithFewerThan4Sections": [],
       "daysWithFewerThan3Questions": [],
       "daysWithMissingLinkedHints": null,
-      "daysWithEmptyExplanationFields": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        19,
-        20,
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60
-      ],
+      "daysWithEmptyExplanationFields": [],
       "daysWithoutPractice": [],
       "missingTranslations": null,
       "translationFallbackCandidates": [],
@@ -3709,7 +3658,7 @@
           "day": 1,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-1-exercise-1",
@@ -3726,7 +3675,7 @@
           "day": 2,
           "sections": 4,
           "questions": 8,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-2-exercise-1",
@@ -3743,7 +3692,7 @@
           "day": 3,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-3-exercise-1",
@@ -3760,7 +3709,7 @@
           "day": 4,
           "sections": 8,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-4-exercise-1",
@@ -3782,7 +3731,7 @@
           "day": 5,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-6-exercise-1",
@@ -3799,7 +3748,7 @@
           "day": 6,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-7-exercise-1",
@@ -3816,7 +3765,7 @@
           "day": 7,
           "sections": 8,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-8-exercise-1",
@@ -3838,7 +3787,7 @@
           "day": 8,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-10-exercise-1",
@@ -3855,7 +3804,7 @@
           "day": 9,
           "sections": 4,
           "questions": 4,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-11-exercise-1",
@@ -3872,7 +3821,7 @@
           "day": 10,
           "sections": 8,
           "questions": 9,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-12-exercise-1",
@@ -3894,7 +3843,7 @@
           "day": 11,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-14-exercise-1",
@@ -3911,7 +3860,7 @@
           "day": 12,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-15-exercise-1",
@@ -3928,7 +3877,7 @@
           "day": 13,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-16-exercise-1",
@@ -3945,7 +3894,7 @@
           "day": 14,
           "sections": 8,
           "questions": 11,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-17-exercise-1",
@@ -3967,7 +3916,7 @@
           "day": 15,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-19-exercise-1",
@@ -3984,7 +3933,7 @@
           "day": 16,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-20-exercise-1",
@@ -4001,7 +3950,7 @@
           "day": 17,
           "sections": 8,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-21-exercise-1",
@@ -4040,7 +3989,7 @@
           "day": 19,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-24-exercise-1",
@@ -4057,7 +4006,7 @@
           "day": 20,
           "sections": 8,
           "questions": 8,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-25-exercise-1",
@@ -4079,7 +4028,7 @@
           "day": 21,
           "sections": 4,
           "questions": 4,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-27-exercise-1",
@@ -4096,7 +4045,7 @@
           "day": 22,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-28-exercise-1",
@@ -4113,7 +4062,7 @@
           "day": 23,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-29-exercise-1",
@@ -4130,7 +4079,7 @@
           "day": 24,
           "sections": 8,
           "questions": 9,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-30-exercise-1",
@@ -4152,7 +4101,7 @@
           "day": 25,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-32-exercise-1",
@@ -4169,7 +4118,7 @@
           "day": 26,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-33-exercise-1",
@@ -4186,7 +4135,7 @@
           "day": 27,
           "sections": 8,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-34-exercise-1",
@@ -4258,7 +4207,7 @@
           "day": 31,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-36-exercise-1",
@@ -4275,7 +4224,7 @@
           "day": 32,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-37-exercise-1",
@@ -4292,7 +4241,7 @@
           "day": 33,
           "sections": 4,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-38-exercise-1",
@@ -4309,7 +4258,7 @@
           "day": 34,
           "sections": 4,
           "questions": 4,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-39-exercise-1",
@@ -4326,7 +4275,7 @@
           "day": 35,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-40-exercise-1",
@@ -4343,7 +4292,7 @@
           "day": 36,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-41-exercise-1",
@@ -4360,7 +4309,7 @@
           "day": 37,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-42-exercise-1",
@@ -4377,7 +4326,7 @@
           "day": 38,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-43-exercise-1",
@@ -4394,7 +4343,7 @@
           "day": 39,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-44-exercise-1",
@@ -4411,7 +4360,7 @@
           "day": 40,
           "sections": 4,
           "questions": 21,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-45-exercise-1",
@@ -4428,7 +4377,7 @@
           "day": 41,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-46-exercise-1",
@@ -4445,7 +4394,7 @@
           "day": 42,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-47-exercise-1",
@@ -4462,7 +4411,7 @@
           "day": 43,
           "sections": 4,
           "questions": 9,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-48-exercise-1",
@@ -4479,7 +4428,7 @@
           "day": 44,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-49-exercise-1",
@@ -4496,7 +4445,7 @@
           "day": 45,
           "sections": 4,
           "questions": 14,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-50-exercise-1",
@@ -4615,7 +4564,7 @@
           "day": 52,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-36-exercise-1",
@@ -4632,7 +4581,7 @@
           "day": 53,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-37-exercise-1",
@@ -4649,7 +4598,7 @@
           "day": 54,
           "sections": 4,
           "questions": 10,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-38-exercise-1",
@@ -4666,7 +4615,7 @@
           "day": 55,
           "sections": 4,
           "questions": 4,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-39-exercise-1",
@@ -4683,7 +4632,7 @@
           "day": 56,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-40-exercise-1",
@@ -4700,7 +4649,7 @@
           "day": 57,
           "sections": 4,
           "questions": 6,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-41-exercise-1",
@@ -4717,7 +4666,7 @@
           "day": 58,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-42-exercise-1",
@@ -4734,7 +4683,7 @@
           "day": 59,
           "sections": 4,
           "questions": 5,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-43-exercise-1",
@@ -4751,7 +4700,7 @@
           "day": 60,
           "sections": 4,
           "questions": 7,
-          "feedbackMissing": true,
+          "feedbackMissing": false,
           "practiceMissing": false,
           "practiceCopyCandidates": [
             "topic-44-exercise-1",
@@ -6158,7 +6107,7 @@
           "javascriptExecution": false,
           "practiceSolutionInTheoryCandidate": false,
           "matchingSolutionLines": 0,
-          "substantiveSolutionLines": 21,
+          "substantiveSolutionLines": 23,
           "copyingTaskCandidate": false,
           "sourceMissing": false
         },
@@ -6212,7 +6161,7 @@
           "javascriptExecution": false,
           "practiceSolutionInTheoryCandidate": false,
           "matchingSolutionLines": 0,
-          "substantiveSolutionLines": 12,
+          "substantiveSolutionLines": 14,
           "copyingTaskCandidate": false,
           "sourceMissing": false
         },
@@ -6248,7 +6197,7 @@
           "javascriptExecution": false,
           "practiceSolutionInTheoryCandidate": false,
           "matchingSolutionLines": 4,
-          "substantiveSolutionLines": 26,
+          "substantiveSolutionLines": 28,
           "copyingTaskCandidate": false,
           "sourceMissing": false
         },

@@ -1,4 +1,4 @@
-import { COURSE_CATALOG, coursePublishedDays } from '@/content/courses/catalog';
+import { COURSE_CATALOG, coursePublishedDays, courseTrack } from '@/content/courses/catalog';
 import type { CourseId } from '@/lib/courses/ids';
 import type { PlacementLevel, PlacementResult } from '@/lib/placement';
 
@@ -44,7 +44,7 @@ export interface OnboardingPlan {
   tight: boolean;
   phoneOnly: boolean;
   interviewWeekly: boolean;
-  /** Never coded or new to computers: send to Day 0 before the course. */
+  /** Offer the web setup guide when the learner needs it for a coding track. */
   beginner: boolean;
   /** Knowledge level: measured by the placement test when taken, otherwise estimated from answers. */
   level: PlacementLevel;
@@ -262,9 +262,11 @@ function buildLearnerProfile(a: OnboardingAnswers, lessonsPerSession: 1 | 2 | 3)
   };
 }
 
-function buildRoadmap(direction: string | undefined, startCourseId: CourseId): RoadmapStep[] {
+function buildRoadmap(direction: string | undefined, startCourseId: CourseId, courseSelected: boolean): RoadmapStep[] {
   const key = direction && direction in TRACK_ROADMAPS ? direction : 'frontend';
-  const base = TRACK_ROADMAPS[key].filter((id) => CATALOG_SET.has(id));
+  const base = courseSelected
+    ? courseTrack(startCourseId)?.courses.map(({ course }) => course) ?? []
+    : TRACK_ROADMAPS[key].filter((id) => CATALOG_SET.has(id));
   const ids = base.includes(startCourseId) ? base : [startCourseId, ...base];
   return ids.map((courseId, index) => {
     const days = coursePublishedDays(courseId);
@@ -425,6 +427,8 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
 
 /** Level estimated only from self-assessment, used when the placement test is skipped. */
 export function selfLevel(a: OnboardingAnswers): PlacementLevel {
+  if (a.claimedLevel === 'beginner' || a.claimedLevel === 'middle' || a.claimedLevel === 'advanced')
+    return a.claimedLevel;
   if (a.coded === 'never' || a.computer === 'new') return 'beginner';
   const good = [a.html, a.javascript, a.react].filter((value) => value === 'good').length;
   if (a.coded === 'yes' && good >= 2) return 'advanced';
@@ -442,30 +446,44 @@ function compareLevels(
 
 const PLACED_REASON: Record<PlacementLevel, Text> = {
   beginner: {
-    tg: 'Тест нишон дод, ки аз асос сар кардан беҳтар аст — ин курс аз сифр аст.',
-    ru: 'Тест показал, что лучше начать с основ — этот курс с нуля.',
-    en: 'The test shows it is best to start from the basics — this course starts from zero.',
-    es: 'La prueba indica que lo mejor es empezar por lo básico: este curso parte de cero.',
+    tg: 'Аз рӯи ин саволҳо, барои оғоз такрори асосҳоро пешниҳод мекунем.',
+    ru: 'По ответам на эти вопросы рекомендуем начать с повторения основ.',
+    en: 'Your answers suggest starting with a review of the fundamentals.',
+    es: 'Tus respuestas sugieren empezar con un repaso de los fundamentos.',
   },
   middle: {
-    tg: 'Асосҳоро медонед — ин курс аз ҳамон ҷое ки донишатон тамом мешавад, давом медиҳад.',
-    ru: 'Основы вы знаете — этот курс продолжает с того места, где заканчиваются ваши знания.',
-    en: 'You know the basics — this course picks up where your knowledge stops.',
-    es: 'Ya conoces lo básico: este curso continúa donde terminan tus conocimientos.',
+    tg: 'Ҷавобҳои шумо нишон медиҳанд, ки метавонед аз мавзӯъҳои баъди асосҳо оғоз кунед.',
+    ru: 'По ответам на эти вопросы можно начать с тем, которые опираются на базовые знания.',
+    en: 'Your answers suggest starting with topics that build on the fundamentals.',
+    es: 'Tus respuestas sugieren empezar con temas que se apoyan en los fundamentos.',
   },
   advanced: {
-    tg: 'Сатҳи баланд — ба шумо курси пешрафта мувофиқ аст.',
-    ru: 'Высокий уровень — вам подходит продвинутый курс.',
-    en: 'Advanced level — an advanced course fits you.',
-    es: 'Nivel avanzado: te conviene un curso avanzado.',
+    tg: 'Аз рӯи ҷавобҳои шумо, мавзӯъҳои пешрафта барои оғоз мувофиқанд.',
+    ru: 'По ответам на эти вопросы можно попробовать продвинутые темы.',
+    en: 'Your answers suggest trying the advanced topics.',
+    es: 'Tus respuestas sugieren probar los temas avanzados.',
   },
 };
 
-export function buildPlan(a: OnboardingAnswers, placement?: PlacementResult): OnboardingPlan {
+export function buildPlan(
+  a: OnboardingAnswers,
+  placement?: Pick<PlacementResult, 'correct' | 'courseId' | 'level'> & { total?: number },
+  preferredCourse?: CourseId,
+): OnboardingPlan {
   const self = recommendCourse(a);
-  const id = placement ? placement.courseId : self.id;
-  const courseId: CourseId = COURSE_CATALOG.some((course) => course.id === id) ? id : 'html';
-  const reason = placement ? PLACED_REASON[placement.level] : self.reason;
+  const id = placement?.courseId ?? preferredCourse ?? self.id;
+  const entry = COURSE_CATALOG.find((course) => course.id === id);
+  const courseId = entry?.id ?? 'html';
+  const reason = placement
+    ? PLACED_REASON[placement.level]
+    : preferredCourse && preferredCourse !== self.id
+      ? {
+          tg: 'Нақша барои курси интихобкардаи шумо омода шуд.',
+          ru: 'План составлен для выбранного вами курса.',
+          en: 'Your study plan is ready for the course you chose.',
+          es: 'Tu plan de estudio está listo para el curso que elegiste.',
+        }
+      : self.reason;
   const estimated = selfLevel(a);
   const level = placement ? placement.level : estimated;
   const minutesPerDay = Number(a.minutes) || 45;
@@ -480,6 +498,10 @@ export function buildPlan(a: OnboardingAnswers, placement?: PlacementResult): On
     Math.ceil((coursePublishedDays(courseId) * MINUTES_PER_COURSE_DAY) / weeklyMinutes),
   );
   const deadlineMonths = Number(a.deadline) || 0;
+  const dayZeroApplies = preferredCourse
+    ? entry?.category === 'programming'
+    : a.direction !== 'data' && a.direction !== 'design' && a.direction !== 'business';
+  const needsBasics = placement ? placement.level === 'beginner' : a.coded === 'never';
   return {
     courseId,
     reason,
@@ -491,15 +513,14 @@ export function buildPlan(a: OnboardingAnswers, placement?: PlacementResult): On
     tight: deadlineMonths > 0 && weeks > deadlineMonths * 4.35,
     phoneOnly: a.device === 'phone',
     interviewWeekly: a.interview === 'yes',
-    beginner:
-      a.coded === 'never' || a.computer === 'new' || (placement ? placement.correct === 0 : false),
+    beginner: dayZeroApplies && (a.computer === 'new' || needsBasics),
     level,
     levelSource: placement ? 'test' : 'self',
-    ...(placement ? { score: { correct: placement.correct, total: 6 } } : {}),
+    ...(placement ? { score: { correct: placement.correct, total: placement.total ?? 6 } } : {}),
     selfMismatch: placement ? compareLevels(placement.level, estimated) : null,
     learnerProfile: buildLearnerProfile(a, lessonsPerSession),
-    hardware: buildHardwareSpec(a.direction),
-    roadmap: buildRoadmap(a.direction, courseId),
+    hardware: !preferredCourse || entry?.category === 'programming' ? buildHardwareSpec(a.direction) : undefined,
+    roadmap: buildRoadmap(a.direction, courseId, Boolean(preferredCourse)),
   };
 }
 

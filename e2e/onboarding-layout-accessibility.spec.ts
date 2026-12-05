@@ -82,6 +82,7 @@ test('onboarding, the placement check and the level badge fit 320px and stay rea
       await noOverflow(page, `${theme} question ${index + 1}`);
       await page.locator('.answer-option').nth(index === 3 ? 1 : 0).click();
     }
+    await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('');
     await page.getByRole('button', { name: /Сар кардан/ }).click();
     await page.getByRole('button', { name: '<a>', exact: true }).click();
     await page.locator('.answer-option').first().click();
@@ -112,7 +113,7 @@ test('the code ordering game is readable and touch friendly', async ({ page }) =
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/courses/html/home?day=1');
       // The game sits in a closed block of the lesson step.
-      await page.locator('details:has(.code-game) > summary').click();
+      await page.locator('summary').getByText('Мини-игра', { exact: true }).click();
       const game = page.locator('.code-game');
       await expect(game).toBeVisible({ timeout: 30000 });
       await noOverflow(page, `${theme} ${width} lesson`);

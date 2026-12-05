@@ -1,0 +1,138 @@
+.toggle {
+  min-height: 44px;
+  margin-block-end: 1rem;
+}
+
+.deck {
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+}
+
+.deck[hidden] {
+  display: none;
+}
+
+.reading:not([hidden]) {
+  display: contents;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  border-block-end: 1px solid var(--border-subtle);
+  background: var(--indigo-well);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.progress,
+.slidePicker {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.progress {
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--primary);
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.navigation button,
+.slidePicker select {
+  min-height: 44px;
+}
+
+.navigation button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.slidePicker select {
+  width: 100%;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+}
+
+.slide {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 19rem;
+  min-width: 0;
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(1.65rem, 4vw, 2.6rem);
+  line-height: 1.16;
+}
+
+.slide p,
+.slide ol {
+  margin: 0;
+  max-width: 68ch;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.mistake {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.slide ol {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}
+
+.slide pre {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--indigo-well);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.toggle:focus-visible,
+.deck :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

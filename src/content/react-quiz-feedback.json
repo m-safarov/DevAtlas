@@ -1,0 +1,791 @@
+[
+  {
+    "ids": [
+      "q002",
+      "q004"
+    ],
+    "tg": "Ҳолати ҷорӣ натиҷаи UI-ро муайян мекунад. Аз ҳамон props ва state ҳамон натиҷа ҳисоб мешавад, баъд React дар DOM танҳо тағйироти заруриро мегузорад.",
+    "ru": "Описание экрана вычисляется из текущих props и state. React применяет к DOM только изменения между результатами, поэтому обновления нескольких частей экрана остаются согласованными.",
+    "en": "The screen is computed from current props and state. React applies the necessary DOM changes between results, keeping different parts of the screen consistent."
+  },
+  {
+    "ids": [
+      "q007",
+      "q011"
+    ],
+    "tg": "Компонент интерфейси props дорад. Масалан, List корти Item-ро бо props-и гуногун чанд бор месозад ва намуди тамоми рӯйхатро дар як ҷой тартиб медиҳад.",
+    "ru": "Компонент имеет интерфейс props. Например, List создаёт несколько карточек Item с разными props и задаёт компоновку списка в одном месте.",
+    "en": "Props define a component's interface. A List can compose several Item cards with different props while keeping the list layout in one place."
+  },
+  {
+    "ids": [
+      "q015",
+      "q017",
+      "q018"
+    ],
+    "tg": "Муҳаррири сохт JSX-ро ба даъвати runtime-и JavaScript табдил медиҳад. Масалан, ифодаи JSX-и Button объекти тавсифи элементи React-ро месозад, ки React онро истифода мебарад.",
+    "ru": "Сборщик переводит JSX в вызов JavaScript runtime. Например, запись с Button создаёт описание элемента React, которое затем обрабатывает React.",
+    "en": "The build tool compiles JSX to a JavaScript runtime call. A Button expression creates an element description that React can process."
+  },
+  {
+    "ids": [
+      "q020"
+    ],
+    "tg": "Fragment як натиҷаи JSX-ро бо чанд фарзанд месозад. Дар дохили қавсҳои ҷингила expression-и JavaScript, масалан name.toUpperCase(), ҳисоб мешавад.",
+    "ru": "Fragment позволяет вернуть одно JSX-значение с несколькими дочерними узлами. Фигурные скобки вычисляют JavaScript-выражение, например name.toUpperCase().",
+    "en": "A Fragment returns one JSX value containing multiple children. Curly braces evaluate a JavaScript expression, such as name.toUpperCase()."
+  },
+  {
+    "ids": [
+      "q021",
+      "q022"
+    ],
+    "tg": "Як Card бо props-и title метавонад чанд корти гуногун нишон диҳад. Молики қимат parent аст ва child онро барои сохтани UI мехонад.",
+    "ru": "Один Card показывает разные карточки за счёт prop title. Родитель владеет значением, а дочерний компонент читает его при построении UI.",
+    "en": "A single Card can display different cards through its title prop. The parent owns the value and the child reads it to build its UI."
+  },
+  {
+    "ids": [
+      "q025"
+    ],
+    "tg": "Агар child тағйирот талаб кунад, callback-и гирифтаашро даъват мекунад. Parent state-ро нав мекунад ва қимати нав дар render-и нав аз боло меояд.",
+    "ru": "Дочерний компонент сообщает о событии через переданный callback. Родитель обновляет state и передаёт новое значение вниз при следующем рендере.",
+    "en": "A child reports an event through a callback prop. The parent updates its state and sends the new value down on the next render."
+  },
+  {
+    "ids": [
+      "q027",
+      "q029"
+    ],
+    "tg": "Wrapper метавонад children-ро дар ҷойи интихобшуда нишон диҳад. Card ҳамин тавр сарҳад ва фосилаҳои якхела дорад, дар ҳоле ки ҳар истифодабаранда муҳтавои худро медиҳад.",
+    "ru": "Оболочка размещает children в нужной части разметки. Карточка задаёт общие границы и отступы, а вызывающий компонент выбирает содержимое.",
+    "en": "A wrapper places children where its layout needs them. A card can set shared borders and spacing while each caller supplies its own content."
+  },
+  {
+    "ids": [
+      "q031",
+      "q035",
+      "q044"
+    ],
+    "tg": "React state-и item-ро бо key-и устувор дар байни item-ҳои ҳамсатҳ мешиносад. Пас аз кӯчонидани сатр, draft бо ID-и сатр мемонад. Агар key индекс бошад, state метавонад дар мавқеи пешина монад.",
+    "ru": "Стабильный key связывает состояние строки с её идентификатором среди соседей. При перестановке черновик следует за строкой. Ключ по индексу может привязать его к старому месту.",
+    "en": "A stable sibling key ties row state to its identity. When rows move, the draft follows its row. An index key can leave the draft attached to the old position."
+  },
+  {
+    "ids": [
+      "q036",
+      "q038",
+      "q103"
+    ],
+    "tg": "Функсияи компонент аз snapshot-и props ва state тавсифи нав месозад. Ин ҳисоб бояд пок бошад, зеро React метавонад онро аз нав оғоз кунад.",
+    "ru": "Функция компонента вычисляет описание из снимка props и state. Рендер должен быть чистым, поскольку React может начать вычисление заново.",
+    "en": "A component computes a description from a snapshot of props and state. Rendering must stay pure because React can restart the computation."
+  },
+  {
+    "ids": [
+      "q037",
+      "q054"
+    ],
+    "tg": "Setter update-ро дар навбат мегузорад. Дар handler-и ҷорӣ snapshot пешина аст, қимати нав дар render-и дигар дастрас мешавад.",
+    "ru": "Setter ставит обновление в очередь. Текущий обработчик по-прежнему видит свой снимок, а новое значение станет доступно при следующем рендере.",
+    "en": "A setter queues an update. The current handler still sees its own snapshot, and the new value is available in the next render."
+  },
+  {
+    "ids": [
+      "q039",
+      "q104"
+    ],
+    "tg": "Дар commit React аз натиҷаи ҳисобшуда амал месозад. Агар танҳо матни як тугма дигар шавад, браузер танҳо навсозии зарурии он тугмаро мегирад.",
+    "ru": "На commit React применяет рассчитанное изменение. Если изменился только текст кнопки, браузеру достаточно обновить этот текстовый узел.",
+    "en": "In the commit phase, React applies the calculated changes. If only a button label changed, the browser only needs that text update."
+  },
+  {
+    "ids": [
+      "q041"
+    ],
+    "tg": "Reconciliation мувофиқати гиреҳҳоро аз рӯи type ва key муайян мекунад. Ҳамин мувофиқат кӯмак мекунад фаҳмем, ки state ва қисми DOM нигоҳ дошта мешаванд ё гиреҳи дигар сохта мешавад.",
+    "ru": "Reconciliation сопоставляет элементы по типу и ключу. От этого сопоставления зависит, сохранит ли React состояние и DOM узла при обновлении.",
+    "en": "Reconciliation matches elements by type and key. That match helps React decide whether a node's state and DOM can be preserved during an update."
+  },
+  {
+    "ids": [
+      "q048",
+      "q049",
+      "q050"
+    ],
+    "tg": "Ҳисоб ва навсозии DOM ду марҳилаанд. Parent метавонад child-ро аз нав ҳисоб кунад ва натиҷаи ҳамон матнро гирад. Дар ин ҳолат вақти ҳисоб сарф шуд, вале навсозии DOM лозим нашуд.",
+    "ru": "Вычисление и запись в DOM идут отдельными этапами. Рендер дочернего компонента может снова вернуть тот же текст. Вычисление произошло, а запись в DOM не понадобилась.",
+    "en": "Computation and DOM updates are separate. A child can render again and return the same text. The calculation ran, and the DOM needed no write."
+  },
+  {
+    "ids": [
+      "q051"
+    ],
+    "tg": "React қимати state-ро байни render-ҳо барои мавқеи компонент нигоҳ медорад. Setter snapshot-и ояндаро месозад. Тағйири тағйирёбандаи маҳаллии одӣ чунин корро намекунад.",
+    "ru": "React хранит state между рендерами за позицией компонента. Setter планирует новый снимок. Изменение обычной локальной переменной такого обновления не планирует.",
+    "en": "React preserves state between renders at a component's position. A setter schedules a new snapshot. Changing a plain local variable does not schedule one."
+  },
+  {
+    "ids": [
+      "q056",
+      "q058"
+    ],
+    "tg": "React updater-ҳоро бо навбат иҷро мекунад. Дар се даъвати prev + 1 ҳар updater натиҷаи пешинаро мегирад, барои ҳамин ҳар се афзоиш ҳисоб мешавад.",
+    "ru": "React применяет updater-функции по очереди. При трёх вызовах prev + 1 каждый получает результат предыдущего и все три прибавления учитываются.",
+    "en": "React applies updater functions in sequence. With three prev + 1 updates each gets the prior result, so all three increments count."
+  },
+  {
+    "ids": [
+      "q060",
+      "q061",
+      "q062",
+      "q063"
+    ],
+    "tg": "React update-ҳои як ҳодисаро гурӯҳ карда, кори render-ро кам мекунад. Қимат дар handler аз snapshot-и render-и ҷорӣ меояд. Барои update-ҳои вобаста аз updater истифода бар.",
+    "ru": "React группирует обновления одного события, чтобы уменьшить работу рендера. Обработчик видит снимок своего рендера. Зависимые обновления записывают через updater.",
+    "en": "React groups updates from one event to reduce rendering work. The handler sees its render snapshot. Use updater functions when an update depends on queued state."
+  },
+  {
+    "ids": [
+      "q065",
+      "q068"
+    ],
+    "tg": "Муқоиса reference-ро мебинад. Бо нусхаи нав танҳо шохаи тағйирёфта identity-и нав мегирад, шохаҳои дигар метавонанд ҳамон reference-ро нигоҳ доранд.",
+    "ru": "Сравнение учитывает ссылки. При иммутабельном обновлении изменённая ветка получает новую ссылку, а неизменённые ветки можно переиспользовать.",
+    "en": "Reference comparison can observe an immutable update. The changed branch gets a new identity, and unchanged branches can keep their references."
+  },
+  {
+    "ids": [
+      "q070",
+      "q071"
+    ],
+    "tg": "Дар function component Hook мантиқи state ва ҳамоҳангиро ба ҷои истифодааш меорад. Масалан useState қиматро нигоҳ медорад ва useEffect пайвасти берунаро идора мекунад.",
+    "ru": "Хуки размещают работу со state и синхронизацию рядом с кодом, который их использует. Например, useState хранит значение, а useEffect управляет внешней подпиской.",
+    "en": "Hooks place state and synchronization logic next to the code that uses them. For example, useState stores a value and useEffect manages an external subscription."
+  },
+  {
+    "ids": [
+      "q074"
+    ],
+    "tg": "React даъватҳои Hook-ро аз рӯи тартиб пайгирӣ мекунад. Агар даъват дар if гузарад ё гузаронда нашавад, даъвати баъдӣ метавонад ба ҷойи дигар мувофиқ ояд.",
+    "ru": "React связывает хуки с их порядком вызова. Если условие пропускает один вызов, следующий займёт другую позицию.",
+    "en": "React associates hooks with their call order. If a condition skips one call, the next hook moves to a different position."
+  },
+  {
+    "ids": [
+      "q075",
+      "q078"
+    ],
+    "tg": "Custom Hook метавонад корҳои якхеларо, масалан subscription ва cleanup, барои чанд компонент бастабандӣ кунад. Ҳар даъват state-и худро мегирад ва интерфейси лозимро бармегардонад.",
+    "ru": "Пользовательский хук собирает повторяемую логику, например подписку и её очистку. Каждый вызов получает собственное состояние, а возвращаемые данные подбираются для вызывающего кода.",
+    "en": "A custom hook packages repeated logic, such as subscribing and cleaning up. Each call has its own state and returns the values callers need."
+  },
+  {
+    "ids": [
+      "q081",
+      "q082",
+      "q105"
+    ],
+    "tg": "Ҷараёни ҳисобкунии JSX пок аст. Пайваст ба API, timer ё DOM кори берунаро оғоз мекунад. Синхроншавиро баъди commit дар effect ва амали мустақими корбарро дар handler иҷро кун.",
+    "ru": "Рендер вычисляет JSX. API, таймер и DOM запускают внешнюю работу. Синхронизацию после commit размещают в effect, а прямое действие пользователя в обработчике.",
+    "en": "Rendering computes JSX. APIs, timers and DOM writes initiate external work. Synchronize after a commit in an effect, and handle a direct user action in its event handler."
+  },
+  {
+    "ids": [
+      "q090",
+      "q091",
+      "q099"
+    ],
+    "tg": "Effect қиматҳои render-и худ, масалан roomId-ро мегирад. Dependency-и пурра React-ро водор мекунад, ки баъди иваз шудани roomId пайвасти пешинаро иваз кунад.",
+    "ru": "Эффект захватывает значения своего рендера, например roomId. Полный список зависимостей позволяет заменить старое подключение после смены комнаты.",
+    "en": "An effect closes over its render's values, such as roomId. With complete dependencies React can replace the old connection when the room changes."
+  },
+  {
+    "ids": [
+      "q092",
+      "q095",
+      "q096",
+      "q107"
+    ],
+    "tg": "Cleanup захираи ҳамон setup-ро мебандад. Ҳангоми иваз шудани ID React аввал subscription-и кӯҳнаро мебандад, баъд барои ID-и нав пайваст мешавад.",
+    "ru": "Очистка закрывает ресурс конкретного запуска эффекта. При смене ID React отписывается от старого ресурса перед новой подпиской.",
+    "en": "Cleanup disposes the resource created by that setup. When the ID changes, React unsubscribes from the old resource before subscribing to the new one."
+  },
+  {
+    "ids": [
+      "q097"
+    ],
+    "tg": "Ду шарт давр месозанд. Effect update мекунад ва натиҷаи update яке аз dependency-ҳоро дигар мекунад. Derived state-ро дар render ҳисоб кардан метавонад ҳамин пайвандро хориҷ кунад.",
+    "ru": "Для цикла эффект ставит обновление, а оно меняет зависимость эффекта. Вычисление производного значения в рендере часто устраняет эту связь.",
+    "en": "A loop needs an effect to update state and that update to change an effect dependency. Calculating a derived value during render can remove that link."
+  },
+  {
+    "ids": [
+      "q102",
+      "q108"
+    ],
+    "tg": "Бо mount React ҷойи компонент ва state-и онро месозад. Бо unmount React ин ҷойро хориҷ мекунад ва cleanup-и effect-ҳоро иҷро мекунад.",
+    "ru": "При mount React добавляет позицию компонента и создаёт его состояние. При unmount позиция удаляется и эффекты очищаются.",
+    "en": "On mount React adds the component's position and creates its state. On unmount React removes that position and runs effect cleanup."
+  },
+  {
+    "ids": [
+      "q106"
+    ],
+    "tg": "Update метавонад функсияи компонентро дубора иҷро кунад. Масалан, parent props-и дигар мефиристад. Ҳангоми нигоҳ доштани type ва key, state-и компонент метавонад боқӣ монад.",
+    "ru": "Обновление может снова выполнить функцию компонента. Например, родитель передаёт новые props. При сохранении типа и ключа состояние компонента может остаться прежним.",
+    "en": "An update can call the component again, such as when its parent passes new props. Keeping the same type and key can preserve component state."
+  },
+  {
+    "ids": [
+      "q109",
+      "q111"
+    ],
+    "tg": "Вақти render, setup ва cleanup-ро бо ҳамон ID-и request қайд кун. Ин нишон медиҳад, ки оё Strict Mode санҷиши setup кардааст, key иваз шудааст ё dependency-и нав request овардааст.",
+    "ru": "Запишите рендер, setup и cleanup рядом с ID запроса. Так можно различить проверочный цикл Strict Mode, смену ключа и реально изменившуюся зависимость.",
+    "en": "Log render, setup and cleanup alongside the request ID. This distinguishes a Strict Mode check, a changed key and a genuinely changed dependency."
+  },
+  {
+    "ids": [
+      "q113"
+    ],
+    "tg": "Объекти ref байни render-ҳо якхела мемонад. Навиштан ба current render дархост намекунад. Барои value-и намоишшаванда state ва барои идора кардани focus ref истифода мешавад.",
+    "ru": "Объект ref сохраняет ссылку между рендерами. Запись в current не планирует рендер. Видимые данные хранят в state, а доступ к focus удобно делать через ref.",
+    "en": "The ref object keeps its identity across renders. Writing current does not schedule a render. Use state for visible values and a ref to focus a node."
+  },
+  {
+    "ids": [
+      "q122",
+      "q132"
+    ],
+    "tg": "Амалҳои номдор, масалан itemRemoved, қоидаҳои чанд update-ро дар reducer ҷамъ мекунанд. Вақте қоидаҳоро алоҳида санҷидан лозим аст, ҳамин сохтор фоида медиҳад.",
+    "ru": "Именованные действия вроде itemRemoved собирают правила нескольких обновлений в reducer. Такой интерфейс упрощает отдельную проверку переходов состояния.",
+    "en": "Named actions such as itemRemoved put related update rules in a reducer. That interface makes state transitions easy to test independently."
+  },
+  {
+    "ids": [
+      "q123",
+      "q124",
+      "q125",
+      "q126"
+    ],
+    "tg": "Action ҳодисаро тавсиф мекунад. Dispatch онро ба навбат медиҳад. Reducer бо snapshot ва action натиҷаи навро ҳисоб мекунад, масалан рӯйхатро бе item-и ҳазфшуда бармегардонад.",
+    "ru": "Action описывает событие, dispatch передаёт его React, а reducer вычисляет новый снимок. Например, он возвращает список без удалённого элемента.",
+    "en": "An action describes an event, dispatch submits it, and the reducer computes the next snapshot. For example, it returns a list without the removed item."
+  },
+  {
+    "ids": [
+      "q133",
+      "q134",
+      "q135",
+      "q140"
+    ],
+    "tg": "Memoization аз баробарии dependency ё prop истифода мебарад. Array ё function-и нав reference-и нав дорад. Пеш аз нигоҳ доштани reference бо Profiler арзиши ҳисобро бисанҷ.",
+    "ru": "Мемоизация опирается на равенство зависимостей или props. Новый массив или функция имеют новую ссылку. Сначала проверьте стоимость вычисления в Profiler.",
+    "en": "Memoization relies on equality of dependencies or props. A newly created array or function has a new reference. Measure the work in Profiler before retaining references."
+  },
+  {
+    "ids": [
+      "q142",
+      "q145"
+    ],
+    "tg": "useMemo натиҷаи ҳисобро то тағйири dependency кэш мекунад. Кэш хотира ва муқоиса талаб мекунад, барои ҳамин фоида дар ҳисоби воқеан гарон бештар аст.",
+    "ru": "useMemo кеширует результат расчёта до изменения зависимостей. Кеш требует памяти и сравнений, поэтому чаще окупается на дорогих вычислениях.",
+    "en": "useMemo caches a calculation until its dependencies change. The cache requires memory and comparisons, so it is most useful for expensive calculations."
+  },
+  {
+    "ids": [
+      "q148"
+    ],
+    "tg": "useCallback reference-и callback-ро нигоҳ медорад, то prop барои child-и memoized ҳамон бошад. Child танҳо ҳангоми мувофиқ будани props-и дигар метавонад аз ҳисоби нав гузарад.",
+    "ru": "useCallback сохраняет ссылку на обработчик, которую видит компонент с memo. Другие props тоже должны остаться равными для пропуска обновления.",
+    "en": "useCallback preserves the function prop seen by a memoized child. The other props must also remain equal for the child to skip work."
+  },
+  {
+    "ids": [
+      "q152"
+    ],
+    "tg": "Аввал кори сустро дар Profiler чен кун. Агар қисми асосии вақт дар request бошад, memoization-и JSX мушкили корбарро ҳал намекунад.",
+    "ru": "Начните с замера в Profiler. Если основное время уходит на сетевой запрос, кеширование JSX не решит проблему пользователя.",
+    "en": "Measure the slow operation first. If the request dominates the delay, memoizing JSX will not solve the user's problem."
+  },
+  {
+    "ids": [
+      "q153"
+    ],
+    "tg": "Дар Profiler interaction, шумора ва давомнокии commit-ҳоро сабт кун. Сипас ҳисобро аз таъхири request ё layout ҷудо карда, сабаби таъсирбахшро ёб.",
+    "ru": "Запишите действие пользователя, число commit и их длительность в Profiler. Отдельно проверьте задержку сети и layout, чтобы найти основной источник.",
+    "en": "Record the interaction, commit count and duration in Profiler. Check network and layout delays separately to identify what dominates."
+  },
+  {
+    "ids": [
+      "q155",
+      "q156",
+      "q158"
+    ],
+    "tg": "Дар гузариши client router shell одатан боқӣ мемонад. Ҳангоми гирифтани ҳуҷҷати нав браузер ҳолати DOM ва JavaScript-ро аз нав месозад. Барои ҳар ду намуди гузариш loading ва хатоҳоро дар назар гир.",
+    "ru": "При клиентской навигации оболочка обычно остаётся на месте. Новый документ заново создаёт DOM и состояние JavaScript. Для переходов проектируют состояния загрузки и ошибок.",
+    "en": "Client navigation usually keeps the shell mounted. Loading a new document recreates the DOM and JavaScript state. Design loading and error states around the transitions."
+  },
+  {
+    "ids": [
+      "q160",
+      "q161",
+      "q163"
+    ],
+    "tg": "Масири router pattern-и URL-ро бо элемент мепайвандад. Масалан, /products рӯйхат ва /products/:id саҳифаи тафсилотро интихоб мекунад. URL баъди refresh ҳам ҳамин саҳнаро муайян мекунад.",
+    "ru": "Конфигурация маршрута сопоставляет шаблон URL с элементом. /products выбирает список, а /products/:id карточку. После обновления та же страница открывается по адресу.",
+    "en": "A route maps a URL pattern to an element. /products selects the list and /products/:id selects a detail page. Refreshing selects the same screen from the URL."
+  },
+  {
+    "ids": [
+      "q164"
+    ],
+    "tg": "Дар менюи router NavLink барои route-и фаъол aria-current медиҳад ва ба style ё className ҳолати фаъолро медиҳад. Барои гузариши одӣ Link кофист.",
+    "ru": "NavLink получает состояние активности и помечает текущую ссылку через aria-current. Link подходит для обычного перехода без индикации текущего раздела.",
+    "en": "NavLink exposes active state and marks the current link with aria-current. Use Link for navigation that needs no active marker."
+  },
+  {
+    "ids": [
+      "q166",
+      "q167"
+    ],
+    "tg": "Pattern-и :id як қисми path-ро бо ном мегирад. useParams онро ҳамчун string ё undefined медиҳад, барои ҳамин пеш аз истифода формат ва мавҷудияти ID-ро санҷ.",
+    "ru": "Шаблон :id захватывает именованный сегмент пути. useParams возвращает строку или undefined. Проверьте наличие и формат ID до обращения за данными.",
+    "en": "The :id pattern captures a named path segment. useParams exposes a string or undefined, so check existence and format before requesting data."
+  },
+  {
+    "ids": [
+      "q169"
+    ],
+    "tg": "Дар route-и nested parent layout ҷойи Outlet дорад. Барои settings ҳамон layout мемонад ва router child-и мувофиқро дар Outlet мегузорад.",
+    "ru": "Вложенный маршрут использует Outlet в родительской компоновке. При открытии настроек сохраняется оболочка, а Outlet показывает нужный дочерний экран.",
+    "en": "A nested route renders through an Outlet in the parent layout. Opening settings keeps the shell and places the selected child in that Outlet."
+  },
+  {
+    "ids": [
+      "q171",
+      "q173"
+    ],
+    "tg": "UI метавонад ҳангоми набудани session ба login гузарад. Ҳар API-е, ки додаи ҳифзшуда медиҳад, session ва иҷозати амалро аз дархости сервер месанҷад.",
+    "ru": "UI может отправить на вход при отсутствии сессии. Каждый API с защищёнными данными независимо проверяет серверную сессию и право на действие.",
+    "en": "The UI can direct a visitor without a session to sign in. Every API that serves protected data independently checks the server session and action permission."
+  },
+  {
+    "ids": [
+      "q176",
+      "q178",
+      "q180"
+    ],
+    "tg": "Dynamic import кодро ба chunk ҷудо мекунад ва зеркашии онро то истифода ба таъхир мегузорад. Build-и аввал сабуктар мешавад, саҳифаи lazy fallback барои шабака ва хато мехоҳад.",
+    "ru": "Dynamic import выделяет отдельный chunk и откладывает загрузку до использования. Стартовый код становится меньше, а ленивому экрану нужны состояния ожидания и ошибки.",
+    "en": "A dynamic import creates a separate chunk and defers its download until use. The startup bundle shrinks, while the lazy screen needs loading and error states."
+  },
+  {
+    "ids": [
+      "q181",
+      "q182",
+      "q185"
+    ],
+    "tg": "Consumer наздиктарин Provider-и Context-ро мехонад. Қимат метавонад аз theme Provider ба тугма гузарад, ҳатто агар layout-и байни онҳо онро истифода накунад.",
+    "ru": "Потребитель читает ближайший Provider этого контекста. Тема может дойти до кнопки, хотя промежуточной компоновке это значение не нужно.",
+    "en": "A consumer reads the nearest provider for that context. A theme can reach a button even when the layout between them has no use for it."
+  },
+  {
+    "ids": [
+      "q189",
+      "q191"
+    ],
+    "tg": "Provider метавонад state ва callback-и онро паҳн кунад. Иваз шудани value consumer-ҳои ин Context-ро нав мекунад, барои ҳамин ҷудо кардани theme ва profile ҳангоми суръати гуногуни update фоида дорад.",
+    "ru": "Provider может передавать состояние с callback. Изменение value обновляет потребителей этого контекста. Тему и профиль удобно разделить, если они меняются с разной частотой.",
+    "en": "A provider can pass state with a callback. A changed value updates its consumers. Separate theme and profile when they change at different rates."
+  },
+  {
+    "ids": [
+      "q193",
+      "q195"
+    ],
+    "tg": "Store-и Zustand state ва амалҳои domain-ро якҷо медорад. Масалан, сабад addItem медиҳад. Ҳисобкунаки сабад танҳо қисми лозими snapshot-ро мегирад.",
+    "ru": "Store Zustand объединяет состояние и операции области приложения. Например, корзина предоставляет addItem, а счётчик подписывается на нужную часть снимка.",
+    "en": "A Zustand store holds domain state and operations together. The cart can expose addItem while its badge subscribes to the portion it needs."
+  },
+  {
+    "ids": [
+      "q196",
+      "q197",
+      "q200"
+    ],
+    "tg": "Selector қисми муайян, масалан items.length-ро мехонад. Ҳангоми баробар будани натиҷа, истеъмолкунанда аз ивази дигар майдонҳо render-и нав намегирад. subscribeWithSelector пайгирии ҳамин қисмро берун аз компонент ҳам медиҳад.",
+    "ru": "Селектор выбирает результат, например items.length. Пока результат равен предыдущему, остальные поля не обновляют потребителя. subscribeWithSelector позволяет наблюдать выбранное значение и вне React-компонента.",
+    "en": "A selector computes a value such as items.length. When that result remains equal, other fields do not update the subscriber. subscribeWithSelector supports selected subscriptions outside a component as well."
+  },
+  {
+    "ids": [
+      "q202"
+    ],
+    "tg": "Middleware persist метавонад қисми интихобшудаи store-ро ба browser storage нависад. Дар оғози саҳифа он қиматҳоро барқарор мекунад. Барои data-и сервер санҷиши навсозӣ ҳанӯз лозим аст.",
+    "ru": "Middleware persist может сохранить выбранные поля store в хранилище браузера. При загрузке значения восстанавливаются. Серверным данным по-прежнему нужна сверка актуальности.",
+    "en": "The persist middleware can save selected store fields to browser storage. It restores them at startup. Server data still needs freshness checks."
+  },
+  {
+    "ids": [
+      "q205",
+      "q206",
+      "q237",
+      "q238",
+      "q239",
+      "q240",
+      "q258"
+    ],
+    "tg": "State-ро ба наздиктарин соҳиби истифода маҳдуд кун. Агар танҳо як modal ба open ниёз дошта бошад, он метавонад state-ро нигоҳ дорад. Барои ду sibling state ба parent-и муштаракашон мегузарад ва callback медиҳад.",
+    "ru": "Держите состояние у ближайшего владельца. Флаг open одного диалога хранится рядом с ним. Для двух соседних компонентов общий родитель хранит значение и передаёт обработчики.",
+    "en": "Keep state at the closest owner. A single dialog's open flag can stay local. When two siblings need it, their shared parent owns it and passes handlers down."
+  },
+  {
+    "ids": [
+      "q207",
+      "q208"
+    ],
+    "tg": "Tree-и марказии Redux ва actions ҳаракати маълумотро пайгиришаванда мекунанд. DevTools нишон медиҳад, ки кадом action ба кадом transition овард.",
+    "ru": "Общее дерево Redux и события actions дают прослеживаемый поток обновлений. В DevTools видно, какое действие привело к конкретному переходу.",
+    "en": "Redux's common state tree and actions make updates traceable. DevTools can show which action led to a transition."
+  },
+  {
+    "ids": [
+      "q209",
+      "q210"
+    ],
+    "tg": "Action type-и ҳодиса ва payload-и заруриро медиҳад. Reducer бо state ва action гузаришро ҳисоб мекунад. Масалан, itemRemoved рӯйхатро бе ID-и payload бармегардонад.",
+    "ru": "Action передаёт тип события и нужный payload. Reducer рассчитывает переход из state и action. Например, itemRemoved возвращает список без ID из payload.",
+    "en": "An action carries the event type and any needed payload. A reducer computes the transition from state and action. For example, itemRemoved returns a list without the payload ID."
+  },
+  {
+    "ids": [
+      "q212"
+    ],
+    "tg": "Selector дар Redux метавонад items.length ё рӯйхати filtered-ро ҳисоб кунад. Истеъмолкунанда аз сохтори тамоми store ҷудо мемонад ва танҳо натиҷаи лозимро мегирад.",
+    "ru": "Селектор Redux может вычислить items.length или отфильтрованный список. Потребитель получает результат и остаётся независимым от формы всего store.",
+    "en": "A Redux selector can compute items.length or a filtered list. Consumers receive the result without depending on the full store shape."
+  },
+  {
+    "ids": [
+      "q215",
+      "q216"
+    ],
+    "tg": "createSlice reducer-ҳои як domain ва action creator-ҳои мувофиқро месозад. Бо configureStore метавон slice-ҳои алоҳидаро ҷамъ ва middleware-и маъмулро танзим кард.",
+    "ru": "createSlice собирает reducer-функции одной области и создаёт соответствующие action creator. configureStore объединяет slices и подключает типовые middleware.",
+    "en": "createSlice groups a domain's reducer functions and generates matching action creators. configureStore combines slices and configures common middleware."
+  },
+  {
+    "ids": [
+      "q220",
+      "q222",
+      "q223",
+      "q224"
+    ],
+    "tg": "Immer навиштҳоро дар draft мебинад ва нусхаи навро барои роҳҳои тағйирёфта месозад. Масалан, ивази title-и як item боиси identity-и нави ҳамон item мешавад. Item-ҳои дигар reuse мешаванд.",
+    "ru": "Immer отслеживает записи в draft и создаёт копии изменённых веток. При смене title одного элемента новая ссылка появляется у этого элемента. Другие элементы переиспользуются.",
+    "en": "Immer tracks writes to a draft and copies modified branches. Updating one item's title gives that item a new reference. Other items can be reused."
+  },
+  {
+    "ids": [
+      "q225",
+      "q227",
+      "q229"
+    ],
+    "tg": "Дар кори async loading пеш аз ҷавоб бояд муайян шавад. Lifecycle-и thunk барои оғоз, натиҷа ва хато actions медиҳад. Вақте масъала cache, deduplication ва refetch аст, истифодаи query cache такрорро кам мекунад.",
+    "ru": "Асинхронная операция требует состояния ожидания до ответа. Thunk создаёт действия начала, успеха и ошибки. Query cache уменьшает дублирование логики кеша, дедупликации и повторной загрузки.",
+    "en": "Asynchronous work needs a loading state before the reply. A thunk emits start, success and failure actions. A query cache reduces repeated caching, deduplication and refetch logic."
+  },
+  {
+    "ids": [
+      "q230",
+      "q231",
+      "q233"
+    ],
+    "tg": "Atom қимати хурдро медиҳад ва atom-и derived метавонад аз он ҳисоб кунад. Масалан, total аз items хонда мешавад ва баъди ивази items худ аз нав ҳисоб мешавад.",
+    "ru": "Атом хранит небольшую часть состояния. Производный атом total читает items, и Jotai пересчитывает total при изменении items.",
+    "en": "An atom holds a small piece of state. A derived total can read items, and Jotai recalculates total when items changes."
+  },
+  {
+    "ids": [
+      "q242",
+      "q243",
+      "q244",
+      "q245",
+      "q263"
+    ],
+    "tg": "Қимати client-ӣ, ки ҳама саҳифаҳо мехонанд, метавонад дар Provider ё store бо амали номдор зиндагӣ кунад. Масалан, setTheme як қиматро барои ҳамаи саҳифаҳо якҷо нав мекунад.",
+    "ru": "Общее клиентское значение можно хранить в Provider или store с явным действием. Например, setTheme меняет единое значение темы для всех экранов.",
+    "en": "A client preference shared by many pages can live in a provider or store with a named action. For example, setTheme updates one theme value for every screen."
+  },
+  {
+    "ids": [
+      "q247",
+      "q248",
+      "q249",
+      "q250",
+      "q259",
+      "q260"
+    ],
+    "tg": "Backend қимати бонуфузро нигоҳ медорад. Client snapshot-ро бо query key мехонад. Баъди mutation натиҷаи cache-ро аз ҷавоб нав кун ё барои гирифтани версияи нав invalidate кун.",
+    "ru": "Актуальное значение хранит сервер. Клиент читает его снимок по query key. После mutation обновляют кеш ответом сервера или помечают его для повторного запроса.",
+    "en": "The server owns the authoritative value. The client reads a snapshot by query key. After a mutation, update the cache from the response or invalidate it for a refetch."
+  },
+  {
+    "ids": [
+      "q252",
+      "q253",
+      "q254",
+      "q255",
+      "q261",
+      "q262"
+    ],
+    "tg": "Path ва query бо link нусха мешаванд ва History онҳоро ҳангоми Back барқарор мекунад. Аз URL page ё filter-ро хондан имкон медиҳад ҳамон намоиш пас аз refresh баргардад.",
+    "ru": "Путь и query передаются со ссылкой, а история восстанавливает их по Back. Если страница списка или фильтр читается из URL, то после reload сохраняется тот же вид.",
+    "en": "The path and query travel with a link, and browser history restores them on Back. Reading page and filter from the URL preserves the view across reloads."
+  },
+  {
+    "ids": [
+      "q257",
+      "q264"
+    ],
+    "tg": "Ҷойи state аз он меояд, ки чӣ кас соҳиби қимат аст ва онро кӣ мехонад. Draft-и form маҳаллӣ мемонад, theme shared мешавад, cart-и серверӣ аз API меояд ва филтри ирсолшаванда дар URL меистад.",
+    "ru": "Место хранения зависит от владельца и потребителей значения. Черновик формы локален, тема общая для клиента, серверная корзина приходит через API, а фильтр для ссылки хранится в URL.",
+    "en": "Choose the storage based on who owns and reads the value. Form drafts stay local, theme is shared client state, a server cart comes from an API, and a shareable filter belongs in the URL."
+  },
+  {
+    "ids": [
+      "q267",
+      "q268",
+      "q269"
+    ],
+    "tg": "Кэш snapshot-ро бо key нигоҳ медорад. stale маънои зарурати санҷиши навро дорад. UI метавонад snapshot-и кӯҳнаро нишон диҳад, то ҳангоми refetch экран холӣ нашавад.",
+    "ru": "Кеш хранит снимок под ключом. Метка stale сигнализирует, что актуальность надо перепроверить. Во время refetch можно показать старый снимок, чтобы экран не пустел.",
+    "en": "A cache stores a snapshot by key. Stale means freshness should be checked again. The UI can show that snapshot while refetching, avoiding an empty screen."
+  },
+  {
+    "ids": [
+      "q270",
+      "q272",
+      "q292",
+      "q343"
+    ],
+    "tg": "TanStack Query нусхаи ҷавоби API-ро дар cache бо query key нигоҳ медорад. Refetch ба ҳамон дархост маълумоти тоза меорад. Масалан, рӯйхати фармоишҳо пас аз тағйир ё баргаштан ба саҳифа аз нав санҷида мешавад.",
+    "ru": "TanStack Query хранит копию ответа API под ключом запроса. Refetch обновляет эту копию. Например, список заказов можно перечитать после изменения или при возврате на страницу.",
+    "en": "TanStack Query keeps a copy of the API response under its query key. A refetch updates that copy. For example, an order list can be fetched again after a change or when the user returns."
+  },
+  {
+    "ids": [
+      "q274"
+    ],
+    "tg": "Ба key ҳамаи параметрҳои натиҷаро дохил кун. Бо `['product', 42]` ва `['product', 53]` ду маҳсулот сабти алоҳида доранд. Бо key-и яксон cache онҳоро фарқ намекунад.",
+    "ru": "Включи в ключ все параметры, от которых зависит ответ. `['product', 42]` и `['product', 53]` хранятся отдельно. С одним ключом кэш не различит два товара.",
+    "en": "Include every parameter that changes the result. `['product', 42]` and `['product', 53]` get separate cache entries. A shared key cannot distinguish the two products."
+  },
+  {
+    "ids": [
+      "q279"
+    ],
+    "tg": "Пеш аз mutation рӯйхати кӯҳнаро нигоҳ дор ва item-и навро дар cache нишон деҳ. Агар захира ноком шавад, нусхаи кӯҳнаро баргардон. Баъд cache-ро бо ҷавоби сервер ҳамоҳанг кун.",
+    "ru": "Перед мутацией сохрани прежний список и покажи новый элемент в кэше. При ошибке восстанови список. Затем синхронизируй кэш с данными сервера.",
+    "en": "Snapshot the old list before the mutation and show the new item in the cache. Restore the old list if the save fails. Then reconcile the cache with the server."
+  },
+  {
+    "ids": [
+      "q282",
+      "q288",
+      "q330"
+    ],
+    "tg": "Манбаи ҳақиқат маълумоти сервер аст. Масалан, рақами фармоиш баъди refresh метавонад иваз шавад, бинобар ин ҷавоби API-ро дар query cache нигоҳ дор ва ҳангоми зарурат нав кун.",
+    "ru": "Источник данных здесь сервер. Например, статус заказа мог измениться после обновления страницы. Кэшируй ответ API и обновляй его, когда приложению нужны свежие данные.",
+    "en": "The server owns these records. For example, an order's status can change between page loads. Cache the API response and refresh it when the application needs current data."
+  },
+  {
+    "ids": [
+      "q283",
+      "q287",
+      "q329"
+    ],
+    "tg": "Store-и муштарак вақте муфид аст, ки чанд саҳифа нусхаи як ҳолати мизоҷро мехоҳанд. Масалан, ҳамаи саҳифаҳо панели паҳлуии кушода ё пӯшидаро аз як ҷой мехонанд.",
+    "ru": "Общий store полезен, когда нескольким страницам нужно одно клиентское состояние. Например, они читают из одного места, раскрыта ли боковая панель.",
+    "en": "A shared store helps when several pages need the same client-owned state. For example, every page can read whether the sidebar is open from the same store."
+  },
+  {
+    "ids": [
+      "q284",
+      "q364"
+    ],
+    "tg": "URL муайян мекунад, ки кадом саҳифа ва филтр фаъол аст. Query рӯйхати аз сервер омадаро нигоҳ медорад. Store метавонад танҳо танзимоти муштараки интерфейсро нигоҳ дорад ва `useState` input-и ҳамон компонентро.",
+    "ru": "URL задаёт страницу и фильтр. Query хранит ответ сервера. Store может держать общие настройки интерфейса, а `useState` — содержимое поля внутри своего компонента.",
+    "en": "The URL identifies the page and filters. Query caches the server response. A store can hold shared interface preferences, while `useState` keeps a component's input."
+  },
+  {
+    "ids": [
+      "q286",
+      "q328",
+      "q332"
+    ],
+    "tg": "Ҳолатро наздик ба ҷойи истифода нигоҳ дор. `useState` барои матни муваққатии ҷустуҷӯ то пахши Submit басанда аст. Агар саҳифа бояд бо ҷустуҷӯ мубодила шавад, параметри URL мувофиқ мешавад.",
+    "ru": "Храни состояние рядом с местом использования. До отправки формы `useState` достаточно для черновика строки поиска. Чтобы делиться результатами поиска ссылкой, запиши фильтр в URL.",
+    "en": "Keep state close to where it is used. `useState` is enough for a draft search field before submission. Put the applied filter in the URL when the search results should be shareable."
+  },
+  {
+    "ids": [
+      "q289",
+      "q331"
+    ],
+    "tg": "Агар `?sort=price&page=2` дар URL бошад, навсозии саҳифа ҳамон рӯйхатро мекушояд. Back ва Forward ҳам ҷустуҷӯҳои пешинаро бармегардонанд.",
+    "ru": "С `?sort=price&page=2` обновление открывает тот же список. Кнопки «Назад» и «Вперёд» восстанавливают предыдущие настройки поиска.",
+    "en": "With `?sort=price&page=2`, reloading opens the same view. Back and Forward can restore earlier search settings."
+  },
+  {
+    "ids": [
+      "q290",
+      "q337"
+    ],
+    "tg": "Provider-ро дар болои subtree гузор, то фарзандон theme-ро аз як ҷой хонанд. Иваз шудани value истеъмолкунандагонро render мекунад, барои ҳамин value-и зудтағйирёбандаро аз theme ҷудо нигоҳ дор.",
+    "ru": "Provider доставляет тему всем потребителям в поддереве. Изменение его value запускает их рендер, поэтому часто обновляемые данные лучше держать отдельно от темы.",
+    "en": "A provider shares the theme with consumers in its subtree. When its value changes, consumers render again, so keep frequently changing data separate from the theme."
+  },
+  {
+    "ids": [
+      "q291",
+      "q313",
+      "q338",
+      "q339",
+      "q340"
+    ],
+    "tg": "Аз local state сар кун. Барои интихоби favorite-и муштарак store бо selector муфид аст. Redux Toolkit тартиби action-ҳо ва tooling медиҳад, Jotai барои ҳолати ба atom-ҳои мустақил тақсимшаванда мувофиқ аст. Интихобро бо сохтори воқеии ҳолат асоснок кун.",
+    "ru": "Начни с локального состояния. Общим избранным может управлять store с селекторами. Redux Toolkit задаёт порядок работы с действиями и инструменты, Jotai подходит для независимых атомов. Выбирай по структуре состояния.",
+    "en": "Start with local state. Shared favorites can use a store with selectors. Redux Toolkit provides action conventions and tooling, while Jotai fits independent atoms. Choose based on how the state is structured."
+  },
+  {
+    "ids": [
+      "q293",
+      "q335"
+    ],
+    "tg": "Ҳангоми пайваст шудан ба browser event ё timer, effect setup дорад ва дар cleanup онро қатъ мекунад. Агар маълумотро query hook мегирад, fetch ва cache дар ҳамон hook идора мешаванд.",
+    "ru": "Для подписки на событие браузера или таймер эффект делает setup и снимает подписку в cleanup. Query hook сам управляет загрузкой и кэшем своего запроса.",
+    "en": "An effect sets up an external browser subscription or timer and removes it in cleanup. A query hook manages the fetch and cache for its own request."
+  },
+  {
+    "ids": [
+      "q294",
+      "q334"
+    ],
+    "tg": "`ref.current` байни render-ҳо мемонад ва React тағйирашро барои UI намебинад. Масалан, дар event handler `inputRef.current?.focus()`-ро иҷро кун. Барои қимате, ки бояд дар экран нав шавад, state истифода бар.",
+    "ru": "`ref.current` сохраняется между рендерами. Его изменение не обновляет UI. Например, вызови `inputRef.current?.focus()` из обработчика события. Для значения на экране используй state.",
+    "en": "`ref.current` persists across renders and changing it does not update the UI. For example, call `inputRef.current?.focus()` inside an event handler. Use state for a displayed value that must update."
+  },
+  {
+    "ids": [
+      "q295",
+      "q353",
+      "q355"
+    ],
+    "tg": "Profiler аввал нишон медиҳад, ки вақт дар куҷо меравад. Агар sort гарон бошад ва list бисёр вақт ҳамон reference-ро дошта бошад, `useMemo` метавонад ҳисоби такрориро кам кунад. Баъд ҳамон interaction-ро дубора чен кун.",
+    "ru": "Сначала Profiler показывает дорогой участок. Если сортировка дорогая и ссылка на список часто остаётся прежней, `useMemo` может сократить вычисления. Снова измерь то же действие.",
+    "en": "First use the Profiler to find the slow operation. If a sort is expensive and the list reference often stays the same, `useMemo` may save work. Measure the same interaction again."
+  },
+  {
+    "ids": [
+      "q300",
+      "q352"
+    ],
+    "tg": "Як interaction-ро дар Profiler сабт кун ва сабаби render-ро санҷ. Масалан, Context бо value-и нав ҳамаи consumer-ҳоро нав мекунад. Render-и изофӣ танҳо баъд аз пайдо шудани таъсири ченшаванда масъалаи performance мешавад.",
+    "ru": "Запиши одно действие в Profiler и найди причину рендера. Например, новый value контекста обновляет его потребителей. Лишние вызовы становятся проблемой производительности при измеримом эффекте.",
+    "en": "Record one interaction in the Profiler and inspect what triggered rendering. For example, a new context value updates its consumers. Extra render calls matter for performance when they have a measurable impact."
+  },
+  {
+    "ids": [
+      "q302"
+    ],
+    "tg": "Аввал муайян кун, ки handler кадом snapshot-и state-ро гирифтааст. Барои чанд update аз қимати пешина `setCount(count => count + 1)` истифода мешавад. Барои object reference-и нав соз ва calculated value-ро аз source ҳангоми render гир.",
+    "ru": "Проверь, какой снимок state попал в обработчик. Для последовательных обновлений от предыдущего значения подойдёт `setCount(count => count + 1)`. Копируй объект при изменении и вычисляй производные значения из источника при рендере.",
+    "en": "Check which state snapshot the handler captured. Use `setCount(count => count + 1)` for queued updates based on the previous value. Create new objects for updates and derive display values during render."
+  },
+  {
+    "ids": [
+      "q303"
+    ],
+    "tg": "Trace-ро ба навъҳои кор ҷудо кун: request, ҳисоб, render ва layout. Агар browser ҳазорҳо node созад, pagination ё virtualization кори DOM-ро кам мекунад. `useMemo` танҳо ҳисоби такрориро кам карда метавонад.",
+    "ru": "Разбери trace по видам работы: сеть, вычисления, рендер и layout. При тысячах DOM-узлов помогут пагинация или виртуализация. `useMemo` может убрать только повторные вычисления.",
+    "en": "Separate network, calculation, rendering, and layout in the trace. For thousands of DOM nodes, pagination or virtualization reduces DOM work. `useMemo` can only save repeated computation."
+  },
+  {
+    "ids": [
+      "q305",
+      "q306"
+    ],
+    "tg": "Компонент аз props ва state тасвири UI медиҳад. React онро дар render ҳисоб мекунад ва дар commit танҳо тағйироти лозимро ба DOM татбиқ мекунад. Масалан, тағйири count танҳо нишондиҳандаи counter-ро дигар мекунад.",
+    "ru": "Компонент описывает UI через props и state. React вычисляет его при рендере и применяет нужные изменения в commit. Например, новое значение счётчика меняет его текст.",
+    "en": "A component describes UI from props and state. React calculates it during render and applies the necessary DOM changes during commit. For example, a counter update changes its displayed text."
+  },
+  {
+    "ids": [
+      "q316"
+    ],
+    "tg": "Агар `filteredProducts` аз list ва filter пурра ҳисоб шавад, онро вақти render ҳисоб кун. State-и дуюм бо effect метавонад як render қимати кӯҳнаро нишон диҳад. Агар манбаи мустақил бошад, қоидаи ҳамоҳангиро аввал равшан кун.",
+    "ru": "Если `filteredProducts` полностью выводится из списка и фильтра, вычисли его при рендере. Отдельный state с эффектом может показать устаревшее значение на один рендер. Для независимого источника сначала уточни правила синхронизации.",
+    "en": "If `filteredProducts` comes entirely from the list and filter, calculate it during render. Separate state with an effect can show an outdated value for a render. Clarify the synchronization rules first if there is another source."
+  },
+  {
+    "ids": [
+      "q327",
+      "q366"
+    ],
+    "tg": "Бартарии dependency-ро бо харҷи он муқоиса кун. Store барои ду input-и мустақил қоида ва нигоҳдории зиёдатӣ меорад. Query вақте арзиш дорад, ки cache ва навсозии маълумоти сервер дар чанд ҷой лозим аст.",
+    "ru": "Сравни пользу зависимости с её стоимостью. Store для двух независимых полей добавит лишние правила и поддержку. Query окупается там, где нескольким экранам нужны кэш и обновление данных сервера.",
+    "en": "Compare the dependency's benefits to its cost. A store for two independent fields adds conventions and maintenance. Query earns its place when several screens need a shared cache and refreshed server data."
+  },
+  {
+    "ids": [
+      "q333"
+    ],
+    "tg": "Reducer гузариши ҳолатро дар як функсия нигоҳ медорад. Масалан, `submit` ва `fail` қадам ва error-ро якҷо тағйир медиҳанд. Барои як checkbox як boolean кофист.",
+    "ru": "Reducer держит переходы состояния в одной функции. Например, `submit` и `fail` согласованно обновляют шаг и ошибку. Для одного checkbox достаточно boolean.",
+    "en": "A reducer keeps related state transitions in one function. For example, `submit` and `fail` can update the step and error together. A boolean is enough for one checkbox."
+  },
+  {
+    "ids": [
+      "q336",
+      "q357"
+    ],
+    "tg": "Custom hook мантиқи вобаста ба React-ро, мисли хондани query ва action-ҳои сабад, ҷамъ мекунад. Қоидаи поки ҳисоб ё функсияи API-ро берун аз компонент ҷудо кун, то бе render санҷидан шавад.",
+    "ru": "Custom hook собирает логику, которая зависит от React, например чтение query и действия корзины. Чистые расчёты и функции API выноси из компонента, чтобы проверять их без рендера.",
+    "en": "A custom hook groups React-dependent logic, such as reading a query and acting on the cart. Keep pure calculations and API functions outside the component so they can be tested without rendering."
+  },
+  {
+    "ids": [
+      "q350"
+    ],
+    "tg": "Route-и волидайн навигатсияи profile-ро нишон медиҳад. Дар `Outlet` route-и `orders` ё `settings` кушода мешавад. Ҳангоми иваз шудани route навигатсия дар ҳамон layout мемонад.",
+    "ru": "Родительский route показывает навигацию профиля. В его `Outlet` открывается `orders` или `settings`. Навигация остаётся в общем layout при переходах.",
+    "en": "The parent route renders the profile navigation. Its `Outlet` shows `orders` or `settings`. Navigation stays in the shared layout when the child route changes."
+  },
+  {
+    "ids": [
+      "q351"
+    ],
+    "tg": "Модули калони Admin-ро ҳангоми кушодани route зеркашӣ кун. Барои интизорӣ як fallback нишон деҳ. Network trace-и боркунии аввал нишон медиҳад, ки chunk танҳо ҳангоми гузариш омадааст ё не.",
+    "ru": "Загружай большой модуль Admin при открытии маршрута. Покажи состояние загрузки. В сетевом trace проверь, что chunk действительно загружается только при переходе.",
+    "en": "Load the large Admin module when its route opens and show a loading state. Check the network trace to confirm the chunk downloads when navigating to it."
+  },
+  {
+    "ids": [
+      "q362"
+    ],
+    "tg": "Нақшҳоро ба feature пайваст кун. Router саҳифаи `/products/42`-ро мекушояд. Query маълумоти маҳсулотро аз API мегирад. React онро render мекунад ва танҳо ҳолати воқеан муштарак ба store меравад.",
+    "ru": "Привяжи инструменты к задаче. Router открывает `/products/42`. Query загружает товар из API. React отображает его, а общий store нужен только для разделяемого клиентского состояния.",
+    "en": "Tie the tools to the feature. The router opens `/products/42`. Query fetches the product from the API. React renders it, and a shared store holds client state that really needs to be shared."
+  },
+  {
+    "ids": [
+      "q367"
+    ],
+    "tg": "Аввал як feature, масалан orders, бо route, query key ва UI-и худ ҷудо нигоҳ дошта шавад. Ҳангоми афзоиш танҳо dependency-ҳои зарурии он муштарак мемонанд. Trace ва ҳолатҳои воқеии истифода қарор медиҳанд, ки chunk ва store-ро кай тақсим кунем.",
+    "ru": "Начни с границ одной области, например заказов, у которой свои маршруты, query keys и UI. При росте общими остаются только необходимые зависимости. Trace и реальные сценарии подскажут, когда делить chunks и store.",
+    "en": "Start with one feature boundary, such as orders, with its own routes, query keys, and UI. Keep just the necessary dependencies shared as it grows. Use traces and real usage to decide when to split chunks and stores."
+  }
+]

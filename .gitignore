@@ -36,7 +36,7 @@ Thumbs.db
 *.log
 *.log.*
 
-# env files (can opt-in for committing if needed)
+# Environment credentials and the public example
 .env*
 !.env.example
 
@@ -101,3 +101,28 @@ GEMINI.md
 # Never commit recovery codes, backup codes or secrets
 *recovery-codes*
 *backup-codes*
+
+# Local browser and test state
+/.vitest/
+/.envrc.local
+/.npmrc
+/.npmrc.local
+/.browser-state/
+storage-state.json
+
+# Private keys, credential files and local database copies
+*.p12
+*.pfx
+*.ppk
+*.key
+id_rsa
+id_ed25519
+credentials.json
+service-account.json
+*.sqlite
+*.sqlite3
+*.db-journal
+*.dump
+*.sql.gz
+/db-dumps/
+/exports/

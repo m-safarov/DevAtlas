@@ -16,8 +16,10 @@ import { useLearningStore } from '@/stores/learning-store';
 import { LearnStep } from './lesson-flow-steps';
 import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { PaidLessonFormat } from '@/components/learning/paid-lesson-presentation';
 import { LessonAudioPlayer } from './lesson-audio-player';
 import { usePracticeAccess } from './use-practice-access';
+import { useMembershipStatus } from './use-membership-status';
 import type { PracticeAccess } from '@/lib/billing/practice-access';
 import { LoadingState } from '@/components/learning/loading-state';
 import { DAY_COPY } from './course-day-copy';
@@ -169,6 +171,7 @@ export function CourseDay({
 
   // A practice load failure must not block working on the lesson and quiz.
   const accountPracticeAccess = usePracticeAccess();
+  const { active: presentationAllowed } = useMembershipStatus();
   const practiceAccess = accessOverride ?? accountPracticeAccess;
   const studied = !!lesson && progress.completedTopics.includes(lesson.id);
   const practiced =
@@ -326,13 +329,21 @@ export function CourseDay({
                     : labels.practice}
               </p>
               {tab === 'learn' ? (
-                <LearnStep
-                  courseId={courseId}
-                  lesson={lesson}
-                  plan={plan}
-                  studied={studied}
-                  hash={manualTab ? '' : hash}
-                />
+                <PaidLessonFormat
+                  allowed={presentationAllowed}
+                  source={{ course: courseId, lesson: lesson.id, lang: contentLanguage }}
+                  language={language}
+                  readingFragment={hash}
+                  headingLevel={3}
+                >
+                  <LearnStep
+                    courseId={courseId}
+                    lesson={lesson}
+                    plan={plan}
+                    studied={studied}
+                    hash={manualTab ? '' : hash}
+                  />
+                </PaidLessonFormat>
               ) : (
                 <PracticeStep
                   courseId={courseId}

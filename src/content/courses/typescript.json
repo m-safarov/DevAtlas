@@ -3455,43 +3455,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Размеченные объединения и исчерпывающие проверки never» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Иттиҳодҳои нишонадор ва санҷиши пурраи never»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Discriminated Unions and Exhaustive never Checks\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Реализуйте getJobSummary для фоновой задачи в состояниях queued, running, completed и failed. У каждого состояния свои поля. Верните понятное описание и ограничьте отображаемый прогресс диапазоном 0–100%.",
+          "tg": "Барои кори пасзамина ва ҳолатҳои queued, running, completed ва failed функсияи getJobSummary нависед. Ҳар ҳолат майдонҳои хоси худро дорад. Шарҳи фаҳмо диҳед ва пешрафтро дар ҳудуди 0–100% нишон диҳед.",
+          "en": "Implement getJobSummary for a background job with queued, running, completed and failed states. Each state carries only the fields it needs. Return a readable summary and clamp displayed progress to 0–100%."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Размеченные объединения и исчерпывающие проверки never», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Иттиҳодҳои нишонадор ва санҷиши пурраи never» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Discriminated Unions and Exhaustive never Checks\" using your own fresh inputs."
+          "ru": "Проверьте status в switch. Значение из ветки default передайте функции с параметром never.",
+          "tg": "status-ро дар switch санҷед ва қимати шохаи default-ро ба функсияе диҳед, ки never мегирад.",
+          "en": "Switch on status, then pass the remaining value to a helper accepting never."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Размеченные объединения и исчерпывающие проверки never», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Иттиҳодҳои нишонадор ва санҷиши пурраи never» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Discriminated Unions and Exhaustive never Checks\" using your own fresh inputs."
+            "ru": "Проверьте status в switch. Значение из ветки default передайте функции с параметром never.",
+            "tg": "status-ро дар switch санҷед ва қимати шохаи default-ро ба функсияе диҳед, ки never мегирад.",
+            "en": "Switch on status, then pass the remaining value to a helper accepting never."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для очереди с позицией 2 получите «Queued at position #2». В состоянии running с 120% отображается 100%.",
+            "tg": "Кори навбати 2 «Queued at position #2» медиҳад. Барои кори иҷрошаванда бо 120% натиҷа 100% аст.",
+            "en": "A queued job at position 2 gives “Queued at position #2”. A running job at 120% displays 100%."
           }
         ],
         "solution": "type JobState<T> =\n  | { status: \"queued\"; position: number }\n  | { status: \"running\"; startedAt: number; progressPct: number }\n  | { status: \"completed\"; result: T; durationMs: number }\n  | { status: \"failed\"; errorCode: string; attempts: number };\n\nfunction exhaustiveCheck(value: never): never {\n  throw new Error(`Unexpected job state: ${JSON.stringify(value)}`);\n}\n\nexport function getJobSummary<T>(state: JobState<T>): string {\n  switch (state.status) {\n    case \"queued\":\n      return `Queued at position #${state.position}`;\n    case \"running\":\n      return `Running (${Math.min(100, Math.max(0, state.progressPct))}%)`;\n    case \"completed\":\n      return `Completed in ${state.durationMs}ms`;\n    case \"failed\":\n      return `Failed (${state.errorCode}) after ${state.attempts} attempt(s)`;\n    default:\n      return exhaustiveCheck(state);\n  }\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Размеченные объединения и исчерпывающие проверки never», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Иттиҳодҳои нишонадор ва санҷиши пурраи never» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Discriminated Unions and Exhaustive never Checks\" rather than copying the theory sample."
+            "ru": "Для очереди с позицией 2 получите «Queued at position #2». В состоянии running с 120% отображается 100%.",
+            "tg": "Кори навбати 2 «Queued at position #2» медиҳад. Барои кори иҷрошаванда бо 120% натиҷа 100% аст.",
+            "en": "A queued job at position 2 gives “Queued at position #2”. A running job at 120% displays 100%."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Временно добавьте состояние paused в объединение. tsc должен показать ошибку, пока в switch нет этой ветки.",
+            "tg": "Муваққатан ҳолати paused-ро ба иттиҳод илова кунед. То илова шудани шоха ба switch, tsc бояд хато диҳад.",
+            "en": "Temporarily add a paused case to the union. Confirm tsc rejects the switch until you handle that case."
           }
         ]
       }
@@ -3685,43 +3680,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Предикаты типов (is) и функции-утверждения (asserts)» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Предикатҳои тип (is) ва функсияҳои тасдиқкунанда (asserts)»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Type Predicates (is) and Assertion Functions\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Отфильтруйте массив неизвестных значений и оставьте события с непустым именем метрики и конечным числом. Перед возвратом проверьте функцией-утверждением, что имя источника — непустая строка.",
+          "tg": "Аз массиви unknown рӯйдодҳои дорои номи метрикаи ғайрихолӣ ва қимати ададии ниҳоиро интихоб кунед. Пеш аз баргардондан бо функсияи тасдиқ санҷед, ки номи манбаъ сатри ғайрихолӣ аст.",
+          "en": "Filter an array of unknown entries into metric events. Require a nonempty metric name and finite numeric value. Before returning the result, assert that the source name is a nonempty string."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Предикаты типов (is) и функции-утверждения (asserts)», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Предикатҳои тип (is) ва функсияҳои тасдиқкунанда (asserts)» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Type Predicates (is) and Assertion Functions\" using your own fresh inputs."
+          "ru": "Перед true в предикате типа проверьте объект и его поля.",
+          "tg": "Пеш аз true баргардондани предикати тип объект ва майдонҳояшро санҷед.",
+          "en": "Check the object and its fields before returning true from a type predicate."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Предикаты типов (is) и функции-утверждения (asserts)», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Предикатҳои тип (is) ва функсияҳои тасдиқкунанда (asserts)» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Type Predicates (is) and Assertion Functions\" using your own fresh inputs."
+            "ru": "Перед true в предикате типа проверьте объект и его поля.",
+            "tg": "Пеш аз true баргардондани предикати тип объект ва майдонҳояшро санҷед.",
+            "en": "Check the object and its fields before returning true from a type predicate."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для источника «edge» и записей { metric: \"hits\", value: 3 }, null и { metric: \"hits\", value: NaN } оставьте первую запись.",
+            "tg": "Барои манбаи «edge» ва сабтҳои { metric: \"hits\", value: 3 }, null ва { metric: \"hits\", value: NaN } танҳо сабти аввалро гиред.",
+            "en": "With source “edge” and inputs { metric: \"hits\", value: 3 }, null, and { metric: \"hits\", value: NaN }, keep only the first event."
           }
         ],
         "solution": "interface MetricEvent {\n  metric: string;\n  value: number;\n}\n\nexport function isMetricEvent(input: unknown): input is MetricEvent {\n  if (typeof input !== \"object\" || input === null) {\n    return false;\n  }\n  if (!(\"metric\" in input) || !(\"value\" in input)) {\n    return false;\n  }\n  return (\n    typeof input.metric === \"string\" &&\n    input.metric.trim().length > 0 &&\n    typeof input.value === \"number\" &&\n    Number.isFinite(input.value)\n  );\n}\n\nexport function assertNonEmptyString(\n  value: unknown,\n  fieldName: string,\n): asserts value is string {\n  if (typeof value !== \"string\" || value.trim().length === 0) {\n    throw new Error(`Expected non-empty string for ${fieldName}`);\n  }\n}\n\nexport function extractValidMetrics(\n  batch: readonly unknown[],\n  sourceName: unknown,\n): { source: string; events: MetricEvent[] } {\n  assertNonEmptyString(sourceName, \"sourceName\");\n  const events = batch.filter(isMetricEvent);\n  return { source: sourceName, events };\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Предикаты типов (is) и функции-утверждения (asserts)», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Предикатҳои тип (is) ва функсияҳои тасдиқкунанда (asserts)» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Type Predicates (is) and Assertion Functions\" rather than copying the theory sample."
+            "ru": "Для источника «edge» и записей { metric: \"hits\", value: 3 }, null и { metric: \"hits\", value: NaN } оставьте первую запись.",
+            "tg": "Барои манбаи «edge» ва сабтҳои { metric: \"hits\", value: 3 }, null ва { metric: \"hits\", value: NaN } танҳо сабти аввалро гиред.",
+            "en": "With source “edge” and inputs { metric: \"hits\", value: 3 }, null, and { metric: \"hits\", value: NaN }, keep only the first event."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Имя источника из пробелов вызывает исключение до возврата результата.",
+            "tg": "Номи манбаъ, ки аз фосилаҳо иборат аст, пеш аз баргардондани натиҷа хато медиҳад.",
+            "en": "A whitespace-only source throws before any result is returned."
           }
         ]
       }
@@ -3915,43 +3905,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Ограничения дженериков (extends) и типы по умолчанию» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Маҳдудиятҳои дженерикҳо (extends) ва типҳои пешфарз»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Generic Constraints (extends) and Default Type Parameters\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Напишите функцию выбора элемента очереди с наибольшим приоритетом. Сохраните исходный тип элемента. Для QueueBatch задайте типы по умолчанию: элемент с priority и контекст с именем queue.",
+          "tg": "Функсияе нависед, ки аз навбат сабти дорои авлавияти баландтаринро бо типи аслиаш мегирад. Барои QueueBatch типҳои пешфарзро таъин кунед: сабти дорои priority ва контексти дорои номи queue.",
+          "en": "Write a priority queue reader that returns the highest-priority item while keeping its original data type. Let QueueBatch default to items with priority and context with a queue name."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Ограничения дженериков (extends) и типы по умолчанию», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Маҳдудиятҳои дженерикҳо (extends) ва типҳои пешфарз» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Generic Constraints (extends) and Default Type Parameters\" using your own fresh inputs."
+          "ru": "Задайте ограничение extends для элемента и возвращайте T | undefined.",
+          "tg": "Типи сабтро бо extends маҳдуд кунед ва T | undefined баргардонед.",
+          "en": "Constrain the generic item with extends and return T | undefined."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Ограничения дженериков (extends) и типы по умолчанию», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Маҳдудиятҳои дженерикҳо (extends) ва типҳои пешфарз» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Generic Constraints (extends) and Default Type Parameters\" using your own fresh inputs."
+            "ru": "Задайте ограничение extends для элемента и возвращайте T | undefined.",
+            "tg": "Типи сабтро бо extends маҳдуд кунед ва T | undefined баргардонед.",
+            "en": "Constrain the generic item with extends and return T | undefined."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Из элементов с приоритетами 2 и 5 верните второй. Поле id должно остаться доступным.",
+            "tg": "Аз сабтҳои авлавияташон 2 ва 5 сабти дуюмро гиред. Майдони id бояд дастрас монад.",
+            "en": "From items with priorities 2 and 5, return the second item with its extra id field intact."
           }
         ],
         "solution": "export interface Prioritized {\n  readonly priority: number;\n}\n\nexport interface QueueBatch<\n  TItem extends Prioritized = Prioritized,\n  TContext extends object = { queue: string },\n> {\n  items: readonly TItem[];\n  context: TContext;\n}\n\nexport function pickHighestPriority<T extends Prioritized>(\n  items: readonly T[],\n): T | undefined {\n  let best: T | undefined;\n  for (const item of items) {\n    if (!Number.isFinite(item.priority)) {\n      continue;\n    }\n    if (best === undefined || item.priority > best.priority) {\n      best = item;\n    }\n  }\n  return best;\n}\n\nexport function summarizeBatch<TItem extends Prioritized>(\n  batch: QueueBatch<TItem>,\n): { queue: string; top: TItem | undefined } {\n  return {\n    queue: batch.context.queue,\n    top: pickHighestPriority(batch.items),\n  };\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Ограничения дженериков (extends) и типы по умолчанию», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Маҳдудиятҳои дженерикҳо (extends) ва типҳои пешфарз» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Generic Constraints (extends) and Default Type Parameters\" rather than copying the theory sample."
+            "ru": "Из элементов с приоритетами 2 и 5 верните второй. Поле id должно остаться доступным.",
+            "tg": "Аз сабтҳои авлавияташон 2 ва 5 сабти дуюмро гиред. Майдони id бояд дастрас монад.",
+            "en": "From items with priorities 2 and 5, return the second item with its extra id field intact."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Пустая очередь или очередь только с неконечными приоритетами возвращает undefined. Элемент без priority не проходит проверку типов.",
+            "tg": "Навбати холӣ ё навбат бо авлавиятҳои ғайриниҳоӣ undefined медиҳад. Сабти бе priority аз санҷиши тип намегузарад.",
+            "en": "An empty queue or a queue containing only nonfinite priorities returns undefined. A value without priority fails typecheck."
           }
         ]
       }
@@ -4145,43 +4130,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Оператор keyof, индексные типы доступа и безопасное чтение полей» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Оператори keyof, типҳои дастрасии индексӣ ва хондани бехатари майдонҳо»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"keyof, Indexed Access Types, and Safe Property Readers\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Напишите pluckColumn и groupByKey для таблицы объектов. Сохраните тип выбранного столбца через keyof и индексированный доступ. Обработайте исключением строку без собственного поля.",
+          "tg": "Барои ҷадвали объектҳо pluckColumn ва groupByKey нависед. Типи сутуни интихобшударо бо keyof ва дастрасии индексӣ нигоҳ доред. Агар майдон дар худи сатр набошад, хато диҳед.",
+          "en": "Write pluckColumn and groupByKey for a table of objects. Use keyof and indexed access to preserve the chosen column’s value type. Throw if a row lacks that own property."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Оператор keyof, индексные типы доступа и безопасное чтение полей», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Оператори keyof, типҳои дастрасии индексӣ ва хондани бехатари майдонҳо» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"keyof, Indexed Access Types, and Safe Property Readers\" using your own fresh inputs."
+          "ru": "Используйте K extends keyof T, T[K] и Map для группировки исходных строк.",
+          "tg": "Барои гурӯҳбандии сатрҳои аслӣ аз K extends keyof T, T[K] ва Map истифода баред.",
+          "en": "Use K extends keyof T, T[K], and a Map to group the original rows."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Оператор keyof, индексные типы доступа и безопасное чтение полей», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Оператори keyof, типҳои дастрасии индексӣ ва хондани бехатари майдонҳо» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"keyof, Indexed Access Types, and Safe Property Readers\" using your own fresh inputs."
+            "ru": "Используйте K extends keyof T, T[K] и Map для группировки исходных строк.",
+            "tg": "Барои гурӯҳбандии сатрҳои аслӣ аз K extends keyof T, T[K] ва Map истифода баред.",
+            "en": "Use K extends keyof T, T[K], and a Map to group the original rows."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }] выбор units даёт [2, 3]. Группировка по color даёт одну группу из двух строк.",
+            "tg": "Барои [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }], сутуни units [2, 3] медиҳад. Гурӯҳбандӣ аз рӯи color як гурӯҳи дусатра медиҳад.",
+            "en": "Plucking units from [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }] yields [2, 3]. Grouping by color yields one bucket with both rows."
           }
         ],
         "solution": "export function pluckColumn<T extends object, K extends keyof T>(\n  rows: readonly T[],\n  column: K,\n): Array<T[K]> {\n  return rows.map((row) => {\n    if (!Object.prototype.hasOwnProperty.call(row, column)) {\n      throw new Error(`Row is missing required column: ${String(column)}`);\n    }\n    return row[column];\n  });\n}\n\nexport function groupByKey<T extends object, K extends keyof T>(\n  rows: readonly T[],\n  key: K,\n): Map<T[K], T[]> {\n  const groups = new Map<T[K], T[]>();\n  for (const row of rows) {\n    if (!Object.prototype.hasOwnProperty.call(row, key)) {\n      throw new Error(`Row is missing key: ${String(key)}`);\n    }\n    const groupKey = row[key];\n    const bucket = groups.get(groupKey);\n    if (bucket !== undefined) {\n      bucket.push(row);\n    } else {\n      groups.set(groupKey, [row]);\n    }\n  }\n  return groups;\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Оператор keyof, индексные типы доступа и безопасное чтение полей», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Оператори keyof, типҳои дастрасии индексӣ ва хондани бехатари майдонҳо» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"keyof, Indexed Access Types, and Safe Property Readers\" rather than copying the theory sample."
+            "ru": "Для [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }] выбор units даёт [2, 3]. Группировка по color даёт одну группу из двух строк.",
+            "tg": "Барои [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }], сутуни units [2, 3] медиҳад. Гурӯҳбандӣ аз рӯи color як гурӯҳи дусатра медиҳад.",
+            "en": "Plucking units from [{ color: \"red\", units: 2 }, { color: \"red\", units: 3 }] yields [2, 3]. Grouping by color yields one bucket with both rows."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Ключ вне keyof T не проходит проверку типов. Если необязательное поле отсутствует в строке, срабатывает проверка во время выполнения.",
+            "tg": "Калиди берун аз keyof T аз санҷиши тип намегузарад. Агар майдони ихтиёрӣ дар сатр набошад, санҷиши вақти иҷро хато медиҳад.",
+            "en": "Calling pluckColumn with a key outside keyof T fails typecheck. A declared optional field missing from one row triggers the runtime check."
           }
         ]
       }
@@ -4375,43 +4355,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Утилитные типы на практике: Partial, Required, Pick, Omit и Record» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Навъҳои ёрирасон дар амал: Partial, Required, Pick, Omit ва Record»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Utility Types in Practice: Partial, Required, Pick, Omit & Record\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Смоделируйте настройки с необязательными переопределениями и приватным apiSecret. Используйте Partial, Required, Pick, Omit и Record. Создайте отдельный публичный объект с URL, таймаутом и числом повторов.",
+          "tg": "Танзимотро бо қиматҳои ихтиёрӣ ва apiSecret-и махфӣ модел кунед. Partial, Required, Pick, Omit ва Record-ро истифода баред. Объекти ҷудогонаи оммавӣ бо URL, вақти интизорӣ ва шумораи кӯшишҳо созед.",
+          "en": "Model feature configuration with optional overrides and a private apiSecret. Use Partial, Required, Pick, Omit and Record. Produce a separate public object that contains the URL, timeout and retry count."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Утилитные типы на практике: Partial, Required, Pick, Omit и Record», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Навъҳои ёрирасон дар амал: Partial, Required, Pick, Omit ва Record» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Utility Types in Practice: Partial, Required, Pick, Omit & Record\" using your own fresh inputs."
+          "ru": "Соберите публичный объект по полям. Узкая аннотация типа сама по себе не удаляет поля во время выполнения.",
+          "tg": "Объекти оммавиро майдон ба майдон созед. Нишонаи типи маҳдуд худ аз худ майдонҳоро ҳангоми иҷро намепартояд.",
+          "en": "Construct the public object field by field. A narrower type annotation alone does not remove fields at runtime."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Утилитные типы на практике: Partial, Required, Pick, Omit и Record», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Навъҳои ёрирасон дар амал: Partial, Required, Pick, Omit ва Record» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Utility Types in Practice: Partial, Required, Pick, Omit & Record\" using your own fresh inputs."
+            "ru": "Соберите публичный объект по полям. Узкая аннотация типа сама по себе не удаляет поля во время выполнения.",
+            "tg": "Объекти оммавиро майдон ба майдон созед. Нишонаи типи маҳдуд худ аз худ майдонҳоро ҳангоми иҷро намепартояд.",
+            "en": "Construct the public object field by field. A narrower type annotation alone does not remove fields at runtime."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "С timeoutMs 20 и maxRetries -1 получите timeoutMs 100 и maxRetries 0.",
+            "tg": "Бо timeoutMs 20 ва maxRetries -1 қиматҳои timeoutMs 100 ва maxRetries 0 гиред.",
+            "en": "With timeoutMs 20 and maxRetries -1, resolve to timeoutMs 100 and maxRetries 0."
           }
         ],
         "solution": "export interface FeatureConfig {\n  apiBaseUrl?: string;\n  timeoutMs?: number;\n  maxRetries?: number;\n  apiSecret: string;\n}\n\nexport type ResolvedConfig = Required<FeatureConfig>;\nexport type PublicConfig = Pick<ResolvedConfig, \"apiBaseUrl\" | \"timeoutMs\" | \"maxRetries\">;\nexport type ConfigOverride = Partial<Omit<FeatureConfig, \"apiSecret\">>;\nexport type Role = \"admin\" | \"support\" | \"guest\";\n\nconst DEFAULT_CONFIG: Omit<ResolvedConfig, \"apiSecret\"> = {\n  apiBaseUrl: \"https://api.example.com\",\n  timeoutMs: 5000,\n  maxRetries: 2,\n};\n\nexport const ROLE_RATE_LIMITS: Record<Role, number> = {\n  admin: 1000,\n  support: 300,\n  guest: 60,\n};\n\nexport function resolveConfig(\n  secret: string,\n  override: ConfigOverride = {},\n): ResolvedConfig {\n  return {\n    apiBaseUrl: override.apiBaseUrl ?? DEFAULT_CONFIG.apiBaseUrl,\n    timeoutMs: Math.max(100, override.timeoutMs ?? DEFAULT_CONFIG.timeoutMs),\n    maxRetries: Math.max(0, override.maxRetries ?? DEFAULT_CONFIG.maxRetries),\n    apiSecret: secret,\n  };\n}\n\nexport function toPublicConfig(config: ResolvedConfig): PublicConfig {\n  return {\n    apiBaseUrl: config.apiBaseUrl,\n    timeoutMs: config.timeoutMs,\n    maxRetries: config.maxRetries,\n  };\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Утилитные типы на практике: Partial, Required, Pick, Omit и Record», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Навъҳои ёрирасон дар амал: Partial, Required, Pick, Omit ва Record» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Utility Types in Practice: Partial, Required, Pick, Omit & Record\" rather than copying the theory sample."
+            "ru": "С timeoutMs 20 и maxRetries -1 получите timeoutMs 100 и maxRetries 0.",
+            "tg": "Бо timeoutMs 20 ва maxRetries -1 қиматҳои timeoutMs 100 ва maxRetries 0 гиред.",
+            "en": "With timeoutMs 20 and maxRetries -1, resolve to timeoutMs 100 and maxRetries 0."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "В сериализованном публичном ответе нет apiSecret. Удаление guest из таблицы лимитов вызывает ошибку типа.",
+            "tg": "Дар ҷавоби оммавии сериалшуда apiSecret нест. Ҳазфи guest аз ҷадвали ҳадҳо хатои тип медиҳад.",
+            "en": "The serialized public response contains no apiSecret. Removing guest from the role-rate map fails typecheck."
           }
         ]
       }
@@ -4605,43 +4580,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Отображаемые типы (Mapped Types) и шаблонные литеральные типы» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Навъҳои тасвиршуда (Mapped Types) ва навъҳои қолабии сатрӣ»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Mapped Types & Template Literal Types in TypeScript\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Выведите поля проверки из строковых полей CheckoutForm. Создайте карту необязательных ошибок и типы событий field:<name>:blur и field:<name>:change.",
+          "tg": "Майдонҳои санҷишро аз майдонҳои сатрии CheckoutForm бароред. Харитаи хатоҳои ихтиёрӣ ва типҳои рӯйдодҳои field:<name>:blur ва field:<name>:change созед.",
+          "en": "Derive checkout validation fields from the strings in CheckoutForm. Create an optional error map for those fields and support events named field:<name>:blur or field:<name>:change."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Отображаемые типы (Mapped Types) и шаблонные литеральные типы», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Навъҳои тасвиршуда (Mapped Types) ва навъҳои қолабии сатрӣ» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Mapped Types & Template Literal Types in TypeScript\" using your own fresh inputs."
+          "ru": "Замените исключённые ключи на never. Имена событий соберите шаблонным литеральным типом.",
+          "tg": "Калидҳои хориҷшавандаро ба never гузаронед. Номҳои рӯйдодҳоро бо типи литералии қолабӣ созед.",
+          "en": "Remap excluded keys to never, and build event names with a template literal type."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Отображаемые типы (Mapped Types) и шаблонные литеральные типы», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Навъҳои тасвиршуда (Mapped Types) ва навъҳои қолабии сатрӣ» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Mapped Types & Template Literal Types in TypeScript\" using your own fresh inputs."
+            "ru": "Замените исключённые ключи на never. Имена событий соберите шаблонным литеральным типом.",
+            "tg": "Калидҳои хориҷшавандаро ба never гузаронед. Номҳои рӯйдодҳоро бо типи литералии қолабӣ созед.",
+            "en": "Remap excluded keys to never, and build event names with a template literal type."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для тестовой формы { email: \"demo\", cardLast4: \"12\" } получите ошибку для каждого поля. { email: \"a@example.test\", cardLast4: \"0123\" } ошибок не даёт.",
+            "tg": "Барои шакли санҷишии { email: \"demo\", cardLast4: \"12\" } ҳар ду майдон хато медиҳанд. { email: \"a@example.test\", cardLast4: \"0123\" } хато намедиҳад.",
+            "en": "For the synthetic form { email: \"demo\", cardLast4: \"12\" }, return an error for both fields. { email: \"a@example.test\", cardLast4: \"0123\" } gives no errors."
           }
         ],
         "solution": "export interface CheckoutForm {\n  email: string;\n  cardLast4: string;\n  couponCode?: string;\n  internalTraceId: symbol;\n}\n\nexport type StringOnlyKeys<T> = {\n  [K in keyof T as T[K] extends string | undefined ? K : never]: T[K];\n};\n\nexport type ValidationErrors<T> = {\n  [K in keyof T]?: string;\n};\n\nexport type FieldEventName<T> =\n  | `field:${keyof T & string}:blur`\n  | `field:${keyof T & string}:change`;\n\nexport type CheckoutFields = StringOnlyKeys<CheckoutForm>;\nexport type CheckoutErrors = ValidationErrors<CheckoutFields>;\nexport type CheckoutEvent = FieldEventName<CheckoutFields>;\n\nexport function validateCheckout(form: CheckoutFields): CheckoutErrors {\n  const errors: CheckoutErrors = {};\n  if (!form.email.includes(\"@\")) {\n    errors.email = \"Invalid email address\";\n  }\n  if (!/^\\d{4}$/.test(form.cardLast4)) {\n    errors.cardLast4 = \"Enter the last 4 digits\";\n  }\n  return errors;\n}\n\nexport function formatFieldEvent(\n  field: keyof CheckoutFields,\n  kind: \"blur\" | \"change\",\n): CheckoutEvent {\n  return `field:${field}:${kind}`;\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Отображаемые типы (Mapped Types) и шаблонные литеральные типы», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Навъҳои тасвиршуда (Mapped Types) ва навъҳои қолабии сатрӣ» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Mapped Types & Template Literal Types in TypeScript\" rather than copying the theory sample."
+            "ru": "Для тестовой формы { email: \"demo\", cardLast4: \"12\" } получите ошибку для каждого поля. { email: \"a@example.test\", cardLast4: \"0123\" } ошибок не даёт.",
+            "tg": "Барои шакли санҷишии { email: \"demo\", cardLast4: \"12\" } ҳар ду майдон хато медиҳанд. { email: \"a@example.test\", cardLast4: \"0123\" } хато намедиҳад.",
+            "en": "For the synthetic form { email: \"demo\", cardLast4: \"12\" }, return an error for both fields. { email: \"a@example.test\", cardLast4: \"0123\" } gives no errors."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Событие field:email:blur допустимо. Для поля internalTraceId типа symbol события нет.",
+            "tg": "Рӯйдоди field:email:blur дуруст аст. Барои майдони internalTraceId бо типи symbol рӯйдод вуҷуд надорад.",
+            "en": "The event field:email:blur is valid. The internalTraceId symbol field has no matching event."
           }
         ]
       }
@@ -4835,43 +4805,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Условные типы (Conditional Types) и основы ключевого слова infer» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Навъҳои шартӣ (Conditional Types) ва асосҳои калимаи калидии infer»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Conditional Types & infer Fundamentals in TypeScript\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Используйте infer для вывода первого аргумента handleWebhook и параметров /orgs/:orgId/orders/:orderId. Соберите URL из обоих параметров и проверьте тип смешанного объединения.",
+          "tg": "Бо infer аргументи якуми handleWebhook ва параметрҳои /orgs/:orgId/orders/:orderId-ро бароред. URL-ро аз ҳар ду параметр созед ва типи иттиҳоди омехтаро санҷед.",
+          "en": "Use infer to extract the first argument of handleWebhook and the parameters of /orgs/:orgId/orders/:orderId. Build a URL from both parameters and write a type check for a mixed union."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Условные типы (Conditional Types) и основы ключевого слова infer», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Навъҳои шартӣ (Conditional Types) ва асосҳои калимаи калидии infer» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Conditional Types & infer Fundamentals in TypeScript\" using your own fresh inputs."
+          "ru": "Оберните T в кортеж для проверки объединения целиком. Кодируйте каждый сегмент URL отдельно.",
+          "tg": "Барои санҷиши тамоми иттиҳод T-ро дар кортеж гузоред. Ҳар қисми URL-ро ҷудогона рамзгузорӣ кунед.",
+          "en": "Wrap T in a tuple for the non-distributive check. Encode each URL segment separately."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Условные типы (Conditional Types) и основы ключевого слова infer», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Навъҳои шартӣ (Conditional Types) ва асосҳои калимаи калидии infer» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Conditional Types & infer Fundamentals in TypeScript\" using your own fresh inputs."
+            "ru": "Оберните T в кортеж для проверки объединения целиком. Кодируйте каждый сегмент URL отдельно.",
+            "tg": "Барои санҷиши тамоми иттиҳод T-ро дар кортеж гузоред. Ҳар қисми URL-ро ҷудогона рамзгузорӣ кунед.",
+            "en": "Wrap T in a tuple for the non-distributive check. Encode each URL segment separately."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для orgId \"a b\" и orderId \"x/y\" получите /orgs/a%20b/orders/x%2Fy. Пропуск orderId даёт ошибку типа.",
+            "tg": "Бо orgId \"a b\" ва orderId \"x/y\" натиҷа /orgs/a%20b/orders/x%2Fy аст. Набудани orderId хатои тип медиҳад.",
+            "en": "With orgId \"a b\" and orderId \"x/y\", get /orgs/a%20b/orders/x%2Fy. Omitting orderId fails typecheck."
           }
         ],
         "solution": "export type Head<T extends readonly unknown[]> = T extends readonly [infer First, ...unknown[]]\n  ? First\n  : never;\n\nexport type UnwrapBox<T> = T extends { readonly value: infer V } ? V : T;\n\nexport type ExactStringCheck<T> = [T] extends [string] ? \"all-strings\" : \"mixed\";\n\nexport type ParseRouteParam<Path extends string> =\n  Path extends `${string}:${infer Param}/${infer Rest}`\n    ? Param | ParseRouteParam<Rest>\n    : Path extends `${string}:${infer Param}`\n      ? Param\n      : never;\n\nexport function handleWebhook(\n  event: { id: string; kind: \"paid\" | \"refund\" },\n  retries: number,\n): boolean {\n  return event.id.length > 0 && retries >= 0;\n}\n\nexport type WebhookPayload = Head<Parameters<typeof handleWebhook>>;\nexport type OrderRouteParam = ParseRouteParam<\"/orgs/:orgId/orders/:orderId\">;\nexport type BoxedNumber = UnwrapBox<{ readonly value: number }>;\nexport type MixedUnionResult = ExactStringCheck<string | number>;\n\nexport function buildRouteValues(params: Record<OrderRouteParam, string>): string {\n  return `/orgs/${encodeURIComponent(params.orgId)}/orders/${encodeURIComponent(params.orderId)}`;\n}\n\nexport function summarizeWebhook(payload: WebhookPayload): string {\n  return `${payload.kind}:${payload.id}`;\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Условные типы (Conditional Types) и основы ключевого слова infer», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Навъҳои шартӣ (Conditional Types) ва асосҳои калимаи калидии infer» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Conditional Types & infer Fundamentals in TypeScript\" rather than copying the theory sample."
+            "ru": "Для orgId \"a b\" и orderId \"x/y\" получите /orgs/a%20b/orders/x%2Fy. Пропуск orderId даёт ошибку типа.",
+            "tg": "Бо orgId \"a b\" ва orderId \"x/y\" натиҷа /orgs/a%20b/orders/x%2Fy аст. Набудани orderId хатои тип медиҳад.",
+            "en": "With orgId \"a b\" and orderId \"x/y\", get /orgs/a%20b/orders/x%2Fy. Omitting orderId fails typecheck."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "ExactStringCheck<string | number> даёт \"mixed\". tsc отклоняет payload с kind \"trade\".",
+            "tg": "ExactStringCheck<string | number> \"mixed\" мешавад. tsc додаҳои дорои kind \"trade\"-ро рад мекунад.",
+            "en": "ExactStringCheck<string | number> resolves to \"mixed\". A webhook payload with kind \"trade\" is rejected by tsc."
           }
         ]
       }
@@ -5065,43 +5030,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Типизация Promise, AbortSignal и типобезопасных обёрток над fetch» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Навъбандии Promise, AbortSignal ва обёрткаҳои амни fetch»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Typing Async Promises, AbortSignal & Typed Fetch Wrappers\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Напишите клиент погоды для одного города, затем примените его к списку городов. Принимайте AbortSignal, держите JSON в unknown до проверки и различайте HTTP-ошибку, неверный ответ, отмену и сбой сети.",
+          "tg": "Муштарии API-и обу ҳаворо барои як шаҳр нависед ва барои рӯйхати шаҳрҳо истифода баред. AbortSignal қабул кунед, JSON-ро то санҷиш unknown доред ва хатоҳои HTTP, ҷавоби нодуруст, қатъ ва шабакаро ҷудо кунед.",
+          "en": "Implement a weather API client for one city and then a read of several cities. Accept AbortSignal, keep JSON as unknown until validated, and classify HTTP, invalid response, cancellation and network failures."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Типизация Promise, AbortSignal и типобезопасных обёрток над fetch», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Навъбандии Promise, AbortSignal ва обёрткаҳои амни fetch» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Typing Async Promises, AbortSignal & Typed Fetch Wrappers\" using your own fresh inputs."
+          "ru": "Передайте signal в fetch и проверьте response.ok перед чтением тела.",
+          "tg": "signal-ро ба fetch диҳед ва пеш аз хондани бадан response.ok-ро санҷед.",
+          "en": "Pass the signal into fetch and check response.ok before decoding the body."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Типизация Promise, AbortSignal и типобезопасных обёрток над fetch», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Навъбандии Promise, AbortSignal ва обёрткаҳои амни fetch» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Typing Async Promises, AbortSignal & Typed Fetch Wrappers\" using your own fresh inputs."
+            "ru": "Передайте signal в fetch и проверьте response.ok перед чтением тела.",
+            "tg": "signal-ро ба fetch диҳед ва пеш аз хондани бадан response.ok-ро санҷед.",
+            "en": "Pass the signal into fetch and check response.ok before decoding the body."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Подмените fetch локальной заглушкой. Ответ 200 с { city: \"Dushanbe\", tempC: 18 } даёт успех, 404 — http.",
+            "tg": "fetch-ро бо ивази маҳаллӣ санҷед. Ҷавоби 200 бо { city: \"Dushanbe\", tempC: 18 } муваффақ аст ва 404 ба http меафтад.",
+            "en": "Replace fetch with a local stub. A 200 response with { city: \"Dushanbe\", tempC: 18 } succeeds and a 404 becomes http."
           }
         ],
-        "solution": "export interface WeatherReading {\n  city: string;\n  tempC: number;\n}\n\nexport type ApiResult<T> =\n  | { ok: true; data: T }\n  | { ok: false; kind: \"aborted\" | \"http\" | \"invalid\" | \"network\"; message: string };\n\nexport function isWeatherReading(value: unknown): value is WeatherReading {\n  return (\n    typeof value === \"object\" &&\n    value !== null &&\n    \"city\" in value &&\n    \"tempC\" in value &&\n    typeof value.city === \"string\" &&\n    typeof value.tempC === \"number\" &&\n    Number.isFinite(value.tempC)\n  );\n}\n\nexport async function loadCityWeather(\n  city: string,\n  signal?: AbortSignal,\n): Promise<ApiResult<WeatherReading>> {\n  try {\n    const init: RequestInit = signal ? { signal } : {};\n    const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`, init);\n    if (!response.ok) {\n      return { ok: false, kind: \"http\", message: `Status ${response.status}` };\n    }\n    const payload: unknown = await response.json();\n    if (!isWeatherReading(payload)) {\n      return { ok: false, kind: \"invalid\", message: \"Unexpected weather schema\" };\n    }\n    return { ok: true, data: payload };\n  } catch (error: unknown) {\n    if (signal?.aborted || (error instanceof DOMException && error.name === \"AbortError\")) {\n      return { ok: false, kind: \"aborted\", message: \"Request cancelled\" };\n    }\n    const message = error instanceof Error ? error.message : \"Network error\";\n    return { ok: false, kind: \"network\", message };\n  }\n}\n\nexport async function loadWeatherBatch(\n  cities: readonly string[],\n  signal?: AbortSignal,\n): Promise<readonly ApiResult<WeatherReading>[]> {\n  return Promise.all(cities.map((city) => loadCityWeather(city, signal)));\n}",
+        "solution": "export interface WeatherReading {\n  city: string;\n  tempC: number;\n}\n\nexport type ApiResult<T> =\n  | { ok: true; data: T }\n  | { ok: false; kind: \"aborted\" | \"http\" | \"invalid\" | \"network\"; message: string };\n\nexport function isWeatherReading(value: unknown): value is WeatherReading {\n  return (\n    typeof value === \"object\" &&\n    value !== null &&\n    \"city\" in value &&\n    \"tempC\" in value &&\n    typeof value.city === \"string\" &&\n    typeof value.tempC === \"number\" &&\n    Number.isFinite(value.tempC)\n  );\n}\n\nexport async function loadCityWeather(\n  city: string,\n  signal?: AbortSignal,\n): Promise<ApiResult<WeatherReading>> {\n  try {\n    const init: RequestInit = signal ? { signal } : {};\n    const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`, init);\n    if (!response.ok) {\n      return { ok: false, kind: \"http\", message: `Status ${response.status}` };\n    }\n    let payload: unknown;\n    try {\n      payload = await response.json();\n    } catch (error: unknown) {\n      if (error instanceof SyntaxError) {\n        return { ok: false, kind: \"invalid\", message: \"Malformed JSON\" };\n      }\n      throw error;\n    }\n    if (!isWeatherReading(payload)) {\n      return { ok: false, kind: \"invalid\", message: \"Unexpected weather schema\" };\n    }\n    return { ok: true, data: payload };\n  } catch (error: unknown) {\n    if (signal?.aborted || (error instanceof DOMException && error.name === \"AbortError\")) {\n      return { ok: false, kind: \"aborted\", message: \"Request cancelled\" };\n    }\n    const message = error instanceof Error ? error.message : \"Network error\";\n    return { ok: false, kind: \"network\", message };\n  }\n}\n\nexport async function loadWeatherBatch(\n  cities: readonly string[],\n  signal?: AbortSignal,\n): Promise<readonly ApiResult<WeatherReading>[]> {\n  return Promise.all(cities.map((city) => loadCityWeather(city, signal)));\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Типизация Promise, AbortSignal и типобезопасных обёрток над fetch», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Навъбандии Promise, AbortSignal ва обёрткаҳои амни fetch» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Typing Async Promises, AbortSignal & Typed Fetch Wrappers\" rather than copying the theory sample."
+            "ru": "Подмените fetch локальной заглушкой. Ответ 200 с { city: \"Dushanbe\", tempC: 18 } даёт успех, 404 — http.",
+            "tg": "fetch-ро бо ивази маҳаллӣ санҷед. Ҷавоби 200 бо { city: \"Dushanbe\", tempC: 18 } муваффақ аст ва 404 ба http меафтад.",
+            "en": "Replace fetch with a local stub. A 200 response with { city: \"Dushanbe\", tempC: 18 } succeeds and a 404 becomes http."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Ответ с tempC-строкой или повреждённым JSON даёт invalid. Прерванный запрос даёт aborted, другие ошибки fetch — network.",
+            "tg": "Ҷавоб бо tempC ҳамчун сатр ё JSON-и носаҳеҳ invalid медиҳад. Дархости қатъшуда aborted ва хатоҳои дигари fetch network медиҳанд.",
+            "en": "A successful HTTP response with tempC as a string or a malformed JSON body yields invalid. An interrupted request yields aborted, and other fetch errors yield network."
           }
         ]
       }
@@ -5295,43 +5255,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Валидация в рантайме с Zod и z.infer как единый источник» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Санҷиши runtime бо Zod ва z.infer ҳамчун манбаи ягона»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Runtime Validation with Zod and z.infer Single Source\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Проверьте конфигурацию окружения схемой Zod. Задайте значения по умолчанию для окружения и порта, преобразуйте переданный порт в целое и выведите тип результата через z.infer.",
+          "tg": "Танзимоти муҳитро бо схемаи Zod санҷед. Барои муҳит ва порт қиматҳои пешфарз диҳед, порти додашударо ба адади бутун табдил диҳед ва типи натиҷаро бо z.infer бароред.",
+          "en": "Validate environment configuration with a Zod schema. Apply a default environment and port, convert a provided port to an integer, and derive the validated output type with z.infer."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Валидация в рантайме с Zod и z.infer как единый источник», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Санҷиши runtime бо Zod ва z.infer ҳамчун манбаи ягона» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Runtime Validation with Zod and z.infer Single Source\" using your own fresh inputs."
+          "ru": "Вызовите safeParse и выведите пути ошибок. В проверках используйте тестовые настройки.",
+          "tg": "safeParse-ро даъват кунед ва роҳҳои хаторо нишон диҳед. Дар санҷиш танзимоти сохта истифода баред.",
+          "en": "Call safeParse and report issue paths. Use synthetic settings in your checks."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Валидация в рантайме с Zod и z.infer как единый источник», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Санҷиши runtime бо Zod ва z.infer ҳамчун манбаи ягона» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Runtime Validation with Zod and z.infer Single Source\" using your own fresh inputs."
+            "ru": "Вызовите safeParse и выведите пути ошибок. В проверках используйте тестовые настройки.",
+            "tg": "safeParse-ро даъват кунед ва роҳҳои хаторо нишон диҳед. Дар санҷиш танзимоти сохта истифода баред.",
+            "en": "Call safeParse and report issue paths. Use synthetic settings in your checks."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "При DATABASE_URL \"postgresql://localhost:5432/dev\" порт по умолчанию 3000. PORT \"8080\" даёт число 8080.",
+            "tg": "Бо DATABASE_URL \"postgresql://localhost:5432/dev\" порти пешфарз 3000 аст. PORT \"8080\" ба адади 8080 табдил меёбад.",
+            "en": "With DATABASE_URL \"postgresql://localhost:5432/dev\", the default port is 3000. Providing PORT \"8080\" returns the number 8080."
           }
         ],
         "solution": "import { z } from \"zod\";\n\nconst RuntimeEnvSchema = z.object({\n  NODE_ENV: z.enum([\"development\", \"test\", \"production\"]).default(\"development\"),\n  PORT: z.coerce.number().int().min(1024).max(65535).default(3000),\n  DATABASE_URL: z.string().url(),\n  CACHE_TTL_MS: z.coerce.number().int().nonnegative().default(60_000),\n});\n\nexport type RuntimeEnvInput = z.input<typeof RuntimeEnvSchema>;\nexport type RuntimeEnv = z.infer<typeof RuntimeEnvSchema>;\n\nexport function loadRuntimeEnv(rawEnv: Record<string, string | undefined>): RuntimeEnv {\n  const result = RuntimeEnvSchema.safeParse(rawEnv);\n  if (!result.success) {\n    const details = result.error.issues\n      .map((item) => `${item.path.join(\".\")}: ${item.message}`)\n      .join(\"; \");\n    throw new Error(`Invalid environment configuration: ${details}`);\n  }\n  return result.data;\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Валидация в рантайме с Zod и z.infer как единый источник», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Санҷиши runtime бо Zod ва z.infer ҳамчун манбаи ягона» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Runtime Validation with Zod and z.infer Single Source\" rather than copying the theory sample."
+            "ru": "При DATABASE_URL \"postgresql://localhost:5432/dev\" порт по умолчанию 3000. PORT \"8080\" даёт число 8080.",
+            "tg": "Бо DATABASE_URL \"postgresql://localhost:5432/dev\" порти пешфарз 3000 аст. PORT \"8080\" ба адади 8080 табдил меёбад.",
+            "en": "With DATABASE_URL \"postgresql://localhost:5432/dev\", the default port is 3000. Providing PORT \"8080\" returns the number 8080."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Отклоните PORT \"99999\" и отсутствующий DATABASE_URL. Укажите поле в сообщении об ошибке.",
+            "tg": "PORT \"99999\" ва DATABASE_URL-и набударо рад кунед. Номи майдонро дар хато нишон диҳед.",
+            "en": "Reject PORT \"99999\" and a missing DATABASE_URL. Include the wrong field in the failure message."
           }
         ]
       }
@@ -5525,43 +5480,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Типизация React-компонентов, пропсов, событий и children» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Намудгузории компонентҳо, props, рӯйдодҳо ва children дар React»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Typing React Components, Props, Events, and Children\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "В файле .tsx соберите управляемый TextField и SelectableList<T>. Сохраните атрибуты input, типизируйте цели событий и передавайте выбранный элемент родителю по клику или с клавиатуры.",
+          "tg": "Дар файли .tsx TextField-и идорашаванда ва SelectableList<T> созед. Атрибутҳои input-ро нигоҳ доред, ҳадафи рӯйдодҳоро типдор кунед ва сабти интихобшударо бо клик ё клавиатура ба волидайн диҳед.",
+          "en": "Build a controlled TextField and a SelectableList<T> in a .tsx file. Keep native input properties, type event targets, and pass the selected item to the parent when a row is clicked or activated by keyboard."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Типизация React-компонентов, пропсов, событий и children», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Намудгузории компонентҳо, props, рӯйдодҳо ва children дар React» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Typing React Components, Props, Events, and Children\" using your own fresh inputs."
+          "ru": "Используйте ChangeEvent<HTMLInputElement> и читайте currentTarget.value. В onSelect сохраняйте полный тип T.",
+          "tg": "ChangeEvent<HTMLInputElement>-ро истифода баред ва currentTarget.value-ро хонед. Дар onSelect типи пурраи T-ро нигоҳ доред.",
+          "en": "Use ChangeEvent<HTMLInputElement> and read currentTarget.value. Keep the full T in onSelect."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Типизация React-компонентов, пропсов, событий и children», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Намудгузории компонентҳо, props, рӯйдодҳо ва children дар React» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Typing React Components, Props, Events, and Children\" using your own fresh inputs."
+            "ru": "Используйте ChangeEvent<HTMLInputElement> и читайте currentTarget.value. В onSelect сохраняйте полный тип T.",
+            "tg": "ChangeEvent<HTMLInputElement>-ро истифода баред ва currentTarget.value-ро хонед. Дар onSelect типи пурраи T-ро нигоҳ доред.",
+            "en": "Use ChangeEvent<HTMLInputElement> and read currentTarget.value. Keep the full T in onSelect."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Ввод в поле вызывает onValueChange со строкой. В onSelect доступны id и label тестового элемента.",
+            "tg": "Навиштан дар майдон onValueChange-ро бо сатр даъват мекунад. Дар onSelect ҳам id ва ҳам label-и сабти санҷишӣ дастрасанд.",
+            "en": "Typing in the field calls onValueChange with a string. A test list item with an id and label exposes both fields in onSelect."
           }
         ],
         "solution": "import type {\n  ChangeEvent,\n  ComponentPropsWithoutRef,\n  KeyboardEvent,\n  ReactNode,\n} from \"react\";\n\nexport interface TextFieldProps\n  extends Omit<ComponentPropsWithoutRef<\"input\">, \"value\" | \"onChange\"> {\n  label: string;\n  value: string;\n  onValueChange: (value: string) => void;\n  hint?: ReactNode;\n}\n\nexport function TextField({\n  id,\n  label,\n  value,\n  onValueChange,\n  hint,\n  ...inputProps\n}: TextFieldProps) {\n  function handleInput(event: ChangeEvent<HTMLInputElement>) {\n    onValueChange(event.currentTarget.value);\n  }\n\n  return (\n    <label htmlFor={id}>\n      <span>{label}</span>\n      <input {...inputProps} id={id} value={value} onChange={handleInput} />\n      {hint ? <small>{hint}</small> : null}\n    </label>\n  );\n}\n\nexport interface SelectableListProps<T extends { id: string }> {\n  items: readonly T[];\n  selectedId: string | null;\n  onSelect: (item: T) => void;\n  renderItem: (item: T, isSelected: boolean) => ReactNode;\n}\n\nexport function SelectableList<T extends { id: string }>({\n  items,\n  selectedId,\n  onSelect,\n  renderItem,\n}: SelectableListProps<T>) {\n  function handleKeyDown(item: T, event: KeyboardEvent<HTMLButtonElement>) {\n    if (event.key === \"Enter\" || event.key === \" \") {\n      event.preventDefault();\n      onSelect(item);\n    }\n  }\n\n  return (\n    <ul>\n      {items.map((item) => {\n        const isSelected = item.id === selectedId;\n        return (\n          <li key={item.id}>\n            <button\n              type=\"button\"\n              aria-pressed={isSelected}\n              onClick={() => onSelect(item)}\n              onKeyDown={(event) => handleKeyDown(item, event)}\n            >\n              {renderItem(item, isSelected)}\n            </button>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Типизация React-компонентов, пропсов, событий и children», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Намудгузории компонентҳо, props, рӯйдодҳо ва children дар React» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Typing React Components, Props, Events, and Children\" rather than copying the theory sample."
+            "ru": "Ввод в поле вызывает onValueChange со строкой. В onSelect доступны id и label тестового элемента.",
+            "tg": "Навиштан дар майдон onValueChange-ро бо сатр даъват мекунад. Дар onSelect ҳам id ва ҳам label-и сабти санҷишӣ дастрасанд.",
+            "en": "Typing in the field calls onValueChange with a string. A test list item with an id and label exposes both fields in onSelect."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Клик или нажатие с клавиатуры выбирает строку один раз. Элемент без id не проходит проверку типов.",
+            "tg": "Клик ё тугмаи клавиатура сатрро як бор интихоб мекунад. Сабти бе id аз санҷиши тип намегузарад.",
+            "en": "Click and keyboard activation select a row once. A list item without id fails typecheck."
           }
         ]
       }
@@ -5755,43 +5705,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Строгий tsconfig.json: strictNullChecks и noUncheckedIndexedAccess» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Танзимоти сахти tsconfig.json: strictNullChecks ва noUncheckedIndexedAccess»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Strict tsconfig.json: strictNullChecks and noUncheckedIndexedAccess\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Включите strict, noUncheckedIndexedAccess и exactOptionalPropertyTypes. Разберите строки CSV вида host,duration и сгруппируйте корректные значения по хосту. Пропускайте строки с неверным числом столбцов или недопустимым числом.",
+          "tg": "strict, noUncheckedIndexedAccess ва exactOptionalPropertyTypes-ро фаъол кунед. Сатрҳои CSV-и host,duration-ро хонед ва қиматҳои дурустро аз рӯи хост гурӯҳбандӣ кунед. Сатрҳои дорои сутунҳои нодуруст ё адади носаҳеҳро гузаронед.",
+          "en": "Enable strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes. Parse host,duration CSV rows into samples and group valid durations by host. Skip missing columns, extra columns and invalid numbers."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Строгий tsconfig.json: strictNullChecks и noUncheckedIndexedAccess», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Танзимоти сахти tsconfig.json: strictNullChecks ва noUncheckedIndexedAccess» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Strict tsconfig.json: strictNullChecks and noUncheckedIndexedAccess\" using your own fresh inputs."
+          "ru": "Элементы по индексу могут быть undefined. Сузьте их тип до использования. Map хранит отдельную группу для каждой строки с именем хоста.",
+          "tg": "Элементҳои индексӣ метавонанд undefined бошанд. Пеш аз истифода типро маҳдуд кунед. Map барои ҳар номи хост гурӯҳи ҷудогона медиҳад.",
+          "en": "The indexed parts can be undefined. Narrow them before using them. A Map gives an independent bucket for every host string."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Строгий tsconfig.json: strictNullChecks и noUncheckedIndexedAccess», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Танзимоти сахти tsconfig.json: strictNullChecks ва noUncheckedIndexedAccess» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Strict tsconfig.json: strictNullChecks and noUncheckedIndexedAccess\" using your own fresh inputs."
+            "ru": "Элементы по индексу могут быть undefined. Сузьте их тип до использования. Map хранит отдельную группу для каждой строки с именем хоста.",
+            "tg": "Элементҳои индексӣ метавонанд undefined бошанд. Пеш аз истифода типро маҳдуд кунед. Map барои ҳар номи хост гурӯҳи ҷудогона медиҳад.",
+            "en": "The indexed parts can be undefined. Narrow them before using them. A Map gives an independent bucket for every host string."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Для [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"] получите только alpha со значениями [0, 12].",
+            "tg": "Барои [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"] танҳо alpha бо [0, 12] мемонад.",
+            "en": "With [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"], get only alpha with [0, 12]."
           }
         ],
-        "solution": "export interface LatencySample {\n  readonly host: string;\n  readonly durationMs: number;\n}\n\nexport function parseLatencyLine(line: string): LatencySample | null {\n  const parts = line.trim().split(\",\");\n  const host = parts[0]?.trim();\n  const rawMs = parts[1]?.trim();\n\n  if (!host || !rawMs) {\n    return null;\n  }\n\n  const durationMs = Number(rawMs);\n  if (!Number.isFinite(durationMs) || durationMs < 0) {\n    return null;\n  }\n\n  return { host, durationMs };\n}\n\nexport function groupLatenciesByHost(\n  lines: readonly string[]\n): Record<string, number[]> {\n  const grouped: Record<string, number[]> = {};\n  for (const line of lines) {\n    const sample = parseLatencyLine(line);\n    if (!sample) continue;\n\n    const existing = grouped[sample.host];\n    if (existing) {\n      existing.push(sample.durationMs);\n    } else {\n      grouped[sample.host] = [sample.durationMs];\n    }\n  }\n  return grouped;\n}",
+        "solution": "export interface LatencySample {\n  readonly host: string;\n  readonly durationMs: number;\n}\n\nexport function parseLatencyLine(line: string): LatencySample | null {\n  const parts = line.trim().split(\",\");\n  if (parts.length !== 2) return null;\n  const host = parts[0]?.trim();\n  const rawMs = parts[1]?.trim();\n\n  if (!host || !rawMs) {\n    return null;\n  }\n\n  const durationMs = Number(rawMs);\n  if (!Number.isFinite(durationMs) || durationMs < 0) {\n    return null;\n  }\n\n  return { host, durationMs };\n}\n\nexport function groupLatenciesByHost(\n  lines: readonly string[]\n): Record<string, number[]> {\n  const grouped = new Map<string, number[]>();\n  for (const line of lines) {\n    const sample = parseLatencyLine(line);\n    if (!sample) continue;\n\n    const existing = grouped.get(sample.host);\n    if (existing) existing.push(sample.durationMs);\n    else grouped.set(sample.host, [sample.durationMs]);\n  }\n  return Object.fromEntries(grouped);\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Строгий tsconfig.json: strictNullChecks и noUncheckedIndexedAccess», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Танзимоти сахти tsconfig.json: strictNullChecks ва noUncheckedIndexedAccess» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Strict tsconfig.json: strictNullChecks and noUncheckedIndexedAccess\" rather than copying the theory sample."
+            "ru": "Для [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"] получите только alpha со значениями [0, 12].",
+            "tg": "Барои [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"] танҳо alpha бо [0, 12] мемонад.",
+            "en": "With [\"alpha,0\", \"alpha,12\", \"bad\", \"beta,-1\", \"gamma,3,4\"], get only alpha with [0, 12]."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Строгая проверка проходит без утверждения типа на parts[1]. Чтение отсутствующей группы обрабатывается как undefined.",
+            "tg": "Санҷиши сахт бе тасдиқи типи parts[1] мегузарад. Гурӯҳи набударо ҳамчун undefined коркард кунед.",
+            "en": "The strict typecheck passes without an assertion on parts[1]. Reading a missing group is handled as undefined."
           }
         ]
       }
@@ -5985,43 +5930,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Файлы деклараций (.d.ts) и расширение модулей (Module Augmentation)» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Файлҳои эъломия (.d.ts) ва васеъкунии модулҳо (Module Augmentation)»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Declaration Files (.d.ts) and Module Augmentation\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Опишите нетипизированный модуль legacy-checksum и импорт исходного SVG в src/types/ambient-modules.d.ts. Укажите вход, алгоритмы crc32 и adler32, опции и строковый результат. Проверьте декларации отдельным файлом и командой tsc --noEmit.",
+          "tg": "Модули бе типи legacy-checksum ва импорти SVG-и хомро дар src/types/ambient-modules.d.ts тавсиф кунед. Вуруд, алгоритмҳои crc32 ва adler32, параметрҳо ва натиҷаи сатриро муайян кунед. Декларатсияро бо файли ҷудогона ва tsc --noEmit санҷед.",
+          "en": "Describe an untyped module legacy-checksum and raw SVG imports in src/types/ambient-modules.d.ts. Declare the checksum input, algorithms crc32 and adler32, options and string return type. Verify the declarations with a separate consumer and tsc --noEmit."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Файлы деклараций (.d.ts) и расширение модулей (Module Augmentation)», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Файлҳои эъломия (.d.ts) ва васеъкунии модулҳо (Module Augmentation)» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Declaration Files (.d.ts) and Module Augmentation\" using your own fresh inputs."
+          "ru": "Оставьте файл деклараций в режиме script. Имена в нём задают контракты типов для упражнения.",
+          "tg": "Файли декларатсияро дар ҳолати script нигоҳ доред. Номҳо шартномаҳои типии машқро муайян мекунанд.",
+          "en": "Keep this declaration file in script mode. These names define type contracts for the exercise."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Файлы деклараций (.d.ts) и расширение модулей (Module Augmentation)», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Файлҳои эъломия (.d.ts) ва васеъкунии модулҳо (Module Augmentation)» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Declaration Files (.d.ts) and Module Augmentation\" using your own fresh inputs."
+            "ru": "Оставьте файл деклараций в режиме script. Имена в нём задают контракты типов для упражнения.",
+            "tg": "Файли декларатсияро дар ҳолати script нигоҳ доред. Номҳо шартномаҳои типии машқро муайян мекунанд.",
+            "en": "Keep this declaration file in script mode. These names define type contracts for the exercise."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "В тестовом файле computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) и импорт \"*.svg?raw\" имеют тип string.",
+            "tg": "Дар файли санҷиш computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) ва импорти \"*.svg?raw\" типи string доранд.",
+            "en": "A consumer accepts computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) as a string. An \"*.svg?raw\" import also has type string."
           }
         ],
         "solution": "// src/types/ambient-modules.d.ts\n// Script-mode .d.ts (no top-level import/export) for untyped packages & assets.\n\ndeclare module \"legacy-checksum\" {\n  export type HashAlgorithm = \"crc32\" | \"adler32\";\n\n  export interface ChecksumOptions {\n    readonly seed?: number;\n    readonly encoding?: \"hex\" | \"base64\";\n  }\n\n  export function computeChecksum(\n    input: string | Uint8Array,\n    algorithm?: HashAlgorithm,\n    options?: ChecksumOptions\n  ): string;\n}\n\ndeclare module \"*.svg?raw\" {\n  const svgMarkup: string;\n  export default svgMarkup;\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Файлы деклараций (.d.ts) и расширение модулей (Module Augmentation)», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Файлҳои эъломия (.d.ts) ва васеъкунии модулҳо (Module Augmentation)» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Declaration Files (.d.ts) and Module Augmentation\" rather than copying the theory sample."
+            "ru": "В тестовом файле computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) и импорт \"*.svg?raw\" имеют тип string.",
+            "tg": "Дар файли санҷиш computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) ва импорти \"*.svg?raw\" типи string доранд.",
+            "en": "A consumer accepts computeChecksum(\"demo\", \"crc32\", { encoding: \"hex\" }) as a string. An \"*.svg?raw\" import also has type string."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Алгоритм \"md5\" или число на входе дают ошибку типа. Запустите компилятор для тестового файла вместе с декларацией.",
+            "tg": "Алгоритми \"md5\" ё адад дар вуруд хатои тип медиҳад. Компиляторро барои файли санҷиш якҷо бо декларатсия иҷро кунед.",
+            "en": "Using \"md5\" or passing a numeric input fails typecheck. Run the compiler on the consumer together with the declaration file."
           }
         ]
       }
@@ -6215,43 +6155,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Типизированная обработка ошибок через паттерн Result<T, E>» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Коркарди хатогиҳои типизатсияшуда бо паттерни Result<T, E>»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Typed Error Handling with the Result<T, E> Pattern\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Возвращайте типизированный Result из loadServerConfig. Принимайте целый порт от 1 до 65535 и origin для HTTP(S). Представьте отсутствующие ключи и неверные значения разными кодами ошибок.",
+          "tg": "Аз loadServerConfig Result-и типдор баргардонед. Порти бутун аз 1 то 65535 ва origin-и HTTP(S) талаб кунед. Барои калидҳои набуда ва қиматҳои нодуруст рамзҳои гуногуни хато диҳед.",
+          "en": "Return a typed Result from loadServerConfig. Require an integer port from 1 to 65535 and an HTTP(S) API origin. Represent missing keys and invalid values with distinct error codes."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Типизированная обработка ошибок через паттерн Result<T, E>», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Коркарди хатогиҳои типизатсияшуда бо паттерни Result<T, E>» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Typed Error Handling with the Result<T, E> Pattern\" using your own fresh inputs."
+          "ru": "Оберните разбор URL в tryCatch. При успехе проверьте протокол и сохраните только origin.",
+          "tg": "Хондани URL-ро бо tryCatch иҳота кунед. Агар муваффақ шуд, протоколро санҷед ва танҳо origin-ро гиред.",
+          "en": "Wrap URL parsing in tryCatch. On success, inspect the protocol and keep only the origin."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Типизированная обработка ошибок через паттерн Result<T, E>», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Коркарди хатогиҳои типизатсияшуда бо паттерни Result<T, E>» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Typed Error Handling with the Result<T, E> Pattern\" using your own fresh inputs."
+            "ru": "Оберните разбор URL в tryCatch. При успехе проверьте протокол и сохраните только origin.",
+            "tg": "Хондани URL-ро бо tryCatch иҳота кунед. Агар муваффақ шуд, протоколро санҷед ва танҳо origin-ро гиред.",
+            "en": "Wrap URL parsing in tryCatch. On success, inspect the protocol and keep only the origin."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "PORT \"8080\" и API_ORIGIN \"https://example.test/path\" дают порт 8080 и origin \"https://example.test\".",
+            "tg": "PORT \"8080\" ва API_ORIGIN \"https://example.test/path\" порти 8080 ва origin-и \"https://example.test\" медиҳанд.",
+            "en": "PORT \"8080\" and API_ORIGIN \"https://example.test/path\" return port 8080 and origin \"https://example.test\"."
           }
         ],
-        "solution": "type Result<T, E> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly error: E };\n\nconst ok = <T>(value: T): Result<T, never> => ({ ok: true, value });\nconst err = <E>(error: E): Result<never, E> => ({ ok: false, error });\n\ntype ConfigError =\n  | { readonly code: \"MISSING_KEY\"; readonly key: string }\n  | { readonly code: \"INVALID_PORT\"; readonly value: string }\n  | { readonly code: \"INVALID_URL\"; readonly value: string };\n\ninterface ServerConfig {\n  readonly port: number;\n  readonly apiOrigin: string;\n}\n\nfunction tryCatch<T, E>(fn: () => T, onError: (cause: unknown) => E): Result<T, E> {\n  try {\n    return ok(fn());\n  } catch (cause: unknown) {\n    return err(onError(cause));\n  }\n}\n\nfunction parsePort(raw: string | undefined): Result<number, ConfigError> {\n  if (!raw) return err({ code: \"MISSING_KEY\", key: \"PORT\" });\n  const port = Number(raw);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    return err({ code: \"INVALID_PORT\", value: raw });\n  }\n  return ok(port);\n}\n\nfunction parseOrigin(raw: string | undefined): Result<string, ConfigError> {\n  if (!raw) return err({ code: \"MISSING_KEY\", key: \"API_ORIGIN\" });\n  return tryCatch(\n    () => new URL(raw).origin,\n    (): ConfigError => ({ code: \"INVALID_URL\", value: raw })\n  );\n}\n\nexport function loadServerConfig(\n  env: Readonly<Record<string, string | undefined>>\n): Result<ServerConfig, ConfigError> {\n  const portRes = parsePort(env.PORT);\n  if (!portRes.ok) return portRes;\n\n  const originRes = parseOrigin(env.API_ORIGIN);\n  if (!originRes.ok) return originRes;\n\n  return ok({ port: portRes.value, apiOrigin: originRes.value });\n}\n\nexport function match<T, E, R>(\n  res: Result<T, E>,\n  handlers: { readonly ok: (v: T) => R; readonly err: (e: E) => R }\n): R {\n  return res.ok ? handlers.ok(res.value) : handlers.err(res.error);\n}",
+        "solution": "type Result<T, E> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly error: E };\n\nconst ok = <T>(value: T): Result<T, never> => ({ ok: true, value });\nconst err = <E>(error: E): Result<never, E> => ({ ok: false, error });\n\ntype ConfigError =\n  | { readonly code: \"MISSING_KEY\"; readonly key: string }\n  | { readonly code: \"INVALID_PORT\"; readonly value: string }\n  | { readonly code: \"INVALID_URL\"; readonly value: string };\n\ninterface ServerConfig {\n  readonly port: number;\n  readonly apiOrigin: string;\n}\n\nfunction tryCatch<T, E>(fn: () => T, onError: (cause: unknown) => E): Result<T, E> {\n  try {\n    return ok(fn());\n  } catch (cause: unknown) {\n    return err(onError(cause));\n  }\n}\n\nfunction parsePort(raw: string | undefined): Result<number, ConfigError> {\n  if (!raw) return err({ code: \"MISSING_KEY\", key: \"PORT\" });\n  const port = Number(raw);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    return err({ code: \"INVALID_PORT\", value: raw });\n  }\n  return ok(port);\n}\n\nfunction parseOrigin(raw: string | undefined): Result<string, ConfigError> {\n  if (!raw) return err({ code: \"MISSING_KEY\", key: \"API_ORIGIN\" });\n  return tryCatch(\n    () => {\n      const url = new URL(raw);\n      if (url.protocol !== \"http:\" && url.protocol !== \"https:\") {\n        throw new Error(\"Expected HTTP(S) URL\");\n      }\n      return url.origin;\n    },\n    (): ConfigError => ({ code: \"INVALID_URL\", value: raw })\n  );\n}\n\nexport function loadServerConfig(\n  env: Readonly<Record<string, string | undefined>>\n): Result<ServerConfig, ConfigError> {\n  const portRes = parsePort(env.PORT);\n  if (!portRes.ok) return portRes;\n\n  const originRes = parseOrigin(env.API_ORIGIN);\n  if (!originRes.ok) return originRes;\n\n  return ok({ port: portRes.value, apiOrigin: originRes.value });\n}\n\nexport function match<T, E, R>(\n  res: Result<T, E>,\n  handlers: { readonly ok: (v: T) => R; readonly err: (e: E) => R }\n): R {\n  return res.ok ? handlers.ok(res.value) : handlers.err(res.error);\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Типизированная обработка ошибок через паттерн Result<T, E>», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Коркарди хатогиҳои типизатсияшуда бо паттерни Result<T, E>» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Typed Error Handling with the Result<T, E> Pattern\" rather than copying the theory sample."
+            "ru": "PORT \"8080\" и API_ORIGIN \"https://example.test/path\" дают порт 8080 и origin \"https://example.test\".",
+            "tg": "PORT \"8080\" ва API_ORIGIN \"https://example.test/path\" порти 8080 ва origin-и \"https://example.test\" медиҳанд.",
+            "en": "PORT \"8080\" and API_ORIGIN \"https://example.test/path\" return port 8080 and origin \"https://example.test\"."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Отсутствующий PORT даёт MISSING_KEY, PORT \"0\" — INVALID_PORT, API_ORIGIN \"mailto:a@example.test\" — INVALID_URL.",
+            "tg": "PORT-и набуда MISSING_KEY, PORT \"0\" INVALID_PORT ва API_ORIGIN \"mailto:a@example.test\" INVALID_URL медиҳанд.",
+            "en": "Missing PORT gives MISSING_KEY, PORT \"0\" gives INVALID_PORT, and API_ORIGIN \"mailto:a@example.test\" gives INVALID_URL."
           }
         ]
       }
@@ -6445,43 +6380,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Капстоун, часть 1: типизированные доменные модели и контракты Zod» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Капстоун, қисми 1: моделҳои доменӣ ва контрактҳои Zod»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Capstone Part 1: Typed Domain Models & Zod Contracts\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Проверьте неизвестное тело приглашения в рабочее пространство через Zod. Нормализуйте почту, проверьте роль и целый срок действия. Присваивайте тип WorkspaceId после проверки. Ограничьте срок приглашения администратора семью днями.",
+          "tg": "Бадани unknown-и даъватнома ба фазои кориро бо Zod санҷед. Почтаро яксон кунед, нақш ва муҳлати бутунро санҷед. Пас аз санҷиш WorkspaceId-ро таъин кунед. Муҳлати даъвати мудирро то ҳафт рӯз маҳдуд кунед.",
+          "en": "Validate an unknown workspace invitation body with Zod. Define a normalized email, role and integer lifetime. Brand the workspace ID only after validation. Limit admin invitations to seven days."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 1: типизированные доменные модели и контракты Zod», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Капстоун, қисми 1: моделҳои доменӣ ва контрактҳои Zod» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Capstone Part 1: Typed Domain Models & Zod Contracts\" using your own fresh inputs."
+          "ru": "Для unknown используйте safeParse. Ошибку бизнес-правила привяжите к expiresInDays.",
+          "tg": "Барои unknown аз safeParse истифода баред. Хатои қоидаи муҳлатро ба expiresInDays вобаста кунед.",
+          "en": "Use safeParse for unknown data and attach the lifetime refinement to expiresInDays."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 1: типизированные доменные модели и контракты Zod», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Капстоун, қисми 1: моделҳои доменӣ ва контрактҳои Zod» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Capstone Part 1: Typed Domain Models & Zod Contracts\" using your own fresh inputs."
+            "ru": "Для unknown используйте safeParse. Ошибку бизнес-правила привяжите к expiresInDays.",
+            "tg": "Барои unknown аз safeParse истифода баред. Хатои қоидаи муҳлатро ба expiresInDays вобаста кунед.",
+            "en": "Use safeParse for unknown data and attach the lifetime refinement to expiresInDays."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Пространство \" team \", email \" Demo@Example.test \", роль admin и семь дней проходят с нормализованными значениями.",
+            "tg": "Фазои \" team \", почтаи \" Demo@Example.test \", нақши admin ва ҳафт рӯз бо қиматҳои яксоншуда мегузаранд.",
+            "en": "Workspace \" team \", email \" Demo@Example.test \", role admin and seven days succeed with normalized values."
           }
         ],
         "solution": "import { z } from \"zod\";\n\ndeclare const brandTag: unique symbol;\ntype Brand<T, Name extends string> = T & { readonly [brandTag]: Name };\n\nexport type WorkspaceId = Brand<string, \"WorkspaceId\">;\nexport type InviteId = Brand<string, \"InviteId\">;\n\nexport const MemberRoleSchema = z.enum([\"viewer\", \"editor\", \"admin\"]);\nexport type MemberRole = z.infer<typeof MemberRoleSchema>;\n\nexport const CreateInviteSchema = z\n  .object({\n    workspaceId: z.string().trim().min(1),\n    email: z.string().trim().toLowerCase().email(),\n    role: MemberRoleSchema,\n    expiresInDays: z.number().int().min(1).max(30),\n    note: z.string().trim().max(200).optional(),\n  })\n  .refine(\n    (data) => !(data.role === \"admin\" && data.expiresInDays > 7),\n    { path: [\"expiresInDays\"], message: \"Admin invites must expire within 7 days\" }\n  );\n\nexport type CreateInviteCommand = Omit<z.infer<typeof CreateInviteSchema>, \"workspaceId\"> & {\n  readonly workspaceId: WorkspaceId;\n};\n\ntype InviteValidationError = {\n  readonly code: \"INVALID_INVITE\";\n  readonly details: readonly { readonly path: string; readonly message: string }[];\n};\n\ntype Result<T, E> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly error: E };\n\nexport function parseInvitePayload(raw: unknown): Result<CreateInviteCommand, InviteValidationError> {\n  const parsed = CreateInviteSchema.safeParse(raw);\n  if (!parsed.success) {\n    return {\n      ok: false,\n      error: {\n        code: \"INVALID_INVITE\",\n        details: parsed.error.issues.map((i) => ({\n          path: i.path.map(String).join(\".\") || \"root\",\n          message: i.message,\n        })),\n      },\n    };\n  }\n  const { workspaceId, ...rest } = parsed.data;\n  return {\n    ok: true,\n    value: { ...rest, workspaceId: workspaceId as WorkspaceId },\n  };\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Капстоун, часть 1: типизированные доменные модели и контракты Zod», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Капстоун, қисми 1: моделҳои доменӣ ва контрактҳои Zod» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Capstone Part 1: Typed Domain Models & Zod Contracts\" rather than copying the theory sample."
+            "ru": "Пространство \" team \", email \" Demo@Example.test \", роль admin и семь дней проходят с нормализованными значениями.",
+            "tg": "Фазои \" team \", почтаи \" Demo@Example.test \", нақши admin ва ҳафт рӯз бо қиматҳои яксоншуда мегузаранд.",
+            "en": "Workspace \" team \", email \" Demo@Example.test \", role admin and seven days succeed with normalized values."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Приглашение admin на восемь дней даёт INVALID_INVITE с ошибкой expiresInDays. Значение null отклоняется на границе.",
+            "tg": "Даъвати admin барои ҳашт рӯз INVALID_INVITE бо хатои expiresInDays медиҳад. Қимати null дар марзи вуруд рад мешавад.",
+            "en": "An admin invitation for eight days yields INVALID_INVITE with an expiresInDays issue. Null is rejected at the boundary."
           }
         ]
       }
@@ -6675,43 +6605,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Капстоун, часть 2: дженерик-репозиторий и сервисный слой на Result» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Капстоун, қисми 2: репозитории дженерик ва қабати сервис бо Result»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Capstone Part 2: Generic Repository & Result Service Layer\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "Сделайте обобщённый репозиторий в памяти и сервис склада для последовательных операций. reserve принимает ProductId и положительное целое. Меняйте остаток и резерв после проверки входа и запаса.",
+          "tg": "Репозитории умумӣ дар хотира ва хидмати захира барои амалҳои пайдарпай созед. reserve ProductId ва адади бутуни мусбат мегирад. Бақия ва захираро пас аз санҷиши вуруд ва миқдори мавҷуд иваз кунед.",
+          "en": "Implement a generic in-memory repository and a single-user inventory service. A reserve operation accepts a ProductId and a positive integer. It updates available and reserved counts only after validating the request and checking stock."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 2: дженерик-репозиторий и сервисный слой на Result», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Капстоун, қисми 2: репозитории дженерик ва қабати сервис бо Result» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Capstone Part 2: Generic Repository & Result Service Layer\" using your own fresh inputs."
+          "ru": "Откройте get и put через интерфейс репозитория. Опишите каждую ошибку отдельным вариантом Result.",
+          "tg": "get ва put-ро тавассути интерфейси репозиторӣ дастрас кунед. Ҳар хатогиро ҳамчун навъи ҷудогонаи Result тавсиф кунед.",
+          "en": "Expose get and put through the repository interface. Describe each failure as a separate Result variant."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 2: дженерик-репозиторий и сервисный слой на Result», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Капстоун, қисми 2: репозитории дженерик ва қабати сервис бо Result» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Capstone Part 2: Generic Repository & Result Service Layer\" using your own fresh inputs."
+            "ru": "Откройте get и put через интерфейс репозитория. Опишите каждую ошибку отдельным вариантом Result.",
+            "tg": "get ва put-ро тавассути интерфейси репозиторӣ дастрас кунед. Ҳар хатогиро ҳамчун навъи ҷудогонаи Result тавсиф кунед.",
+            "en": "Expose get and put through the repository interface. Describe each failure as a separate Result variant."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "При остатке 5 и резерве 0 зарезервируйте 2. В репозитории остаётся 3, в резерве 2.",
+            "tg": "Бо бақияи 5 ва захираи 0 миқдори 2-ро захира кунед. Дар репозиторӣ бақия 3 ва захира 2 мемонад.",
+            "en": "Given available 5 and reserved 0, reserve 2. Persist available 3 and reserved 2."
           }
         ],
         "solution": "type Result<T, E> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly error: E };\n\nconst ok = <T>(value: T): Result<T, never> => ({ ok: true, value });\nconst err = <E>(error: E): Result<never, E> => ({ ok: false, error });\n\nexport type ProductId = string & { readonly __brand: \"ProductId\" };\n\nexport interface StockItem {\n  readonly id: ProductId;\n  readonly sku: string;\n  readonly available: number;\n  readonly reserved: number;\n}\n\nexport interface ReadWriteRepo<T extends { readonly id: TId }, TId extends string> {\n  get(id: TId): Promise<T | null>;\n  put(entity: T): Promise<void>;\n}\n\nexport class MemoryRepo<T extends { readonly id: TId }, TId extends string>\n  implements ReadWriteRepo<T, TId>\n{\n  private readonly items = new Map<TId, T>();\n\n  async get(id: TId): Promise<T | null> {\n    const item = this.items.get(id);\n    return item ? { ...item } : null;\n  }\n\n  async put(entity: T): Promise<void> {\n    this.items.set(entity.id, { ...entity });\n  }\n}\n\nexport type StockError =\n  | { readonly code: \"INVALID_QUANTITY\"; readonly quantity: number }\n  | { readonly code: \"PRODUCT_NOT_FOUND\"; readonly productId: ProductId }\n  | { readonly code: \"OUT_OF_STOCK\"; readonly available: number; readonly requested: number };\n\nexport class InventoryService {\n  constructor(private readonly repo: ReadWriteRepo<StockItem, ProductId>) {}\n\n  async reserve(productId: ProductId, quantity: number): Promise<Result<StockItem, StockError>> {\n    if (!Number.isInteger(quantity) || quantity <= 0) {\n      return err({ code: \"INVALID_QUANTITY\", quantity });\n    }\n    const item = await this.repo.get(productId);\n    if (!item) return err({ code: \"PRODUCT_NOT_FOUND\", productId });\n\n    if (item.available < quantity) {\n      return err({ code: \"OUT_OF_STOCK\", available: item.available, requested: quantity });\n    }\n\n    const updated: StockItem = {\n      ...item,\n      available: item.available - quantity,\n      reserved: item.reserved + quantity,\n    };\n    await this.repo.put(updated);\n    return ok(updated);\n  }\n}",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Капстоун, часть 2: дженерик-репозиторий и сервисный слой на Result», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Капстоун, қисми 2: репозитории дженерик ва қабати сервис бо Result» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Capstone Part 2: Generic Repository & Result Service Layer\" rather than copying the theory sample."
+            "ru": "При остатке 5 и резерве 0 зарезервируйте 2. В репозитории остаётся 3, в резерве 2.",
+            "tg": "Бо бақияи 5 ва захираи 0 миқдори 2-ро захира кунед. Дар репозиторӣ бақия 3 ва захира 2 мемонад.",
+            "en": "Given available 5 and reserved 0, reserve 2. Persist available 3 and reserved 2."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Следующий запрос на 4 даёт OUT_OF_STOCK и сохраняет числа. Проверьте INVALID_QUANTITY для 0 и PRODUCT_NOT_FOUND для отсутствующего ID.",
+            "tg": "Дархости баъдии 4 OUT_OF_STOCK медиҳад ва ададҳо боқӣ мемонанд. Барои 0 INVALID_QUANTITY ва барои ID-и набуда PRODUCT_NOT_FOUND-ро санҷед.",
+            "en": "A further request of 4 gives OUT_OF_STOCK and preserves counts. Verify INVALID_QUANTITY for 0 and PRODUCT_NOT_FOUND for a missing ID."
           }
         ]
       }
@@ -6905,43 +6830,38 @@
       "practice": {
         "kind": "code",
         "task": {
-          "ru": "1. Изучите сценарий по теме «Капстоун, часть 3: строгий typecheck, юнит-тесты и рефакторинг» и подготовьте новый набор входных данных.\n2. Примените ключевой приём из раздела 2 к собственному примеру.\n3. Проверьте минимум один граничный случай или типичную ошибку.\n4. Зафиксируйте итоговый результат и сверьте его с критериями ниже.",
-          "tg": "1. Сенарияи мавзӯи «Капстоун, қисми 3: санҷиши сахти типҳо, юнит-тестҳо ва рефакторинг»-ро омӯхта, маълумоти нави мустақил омода кунед.\n2. Усули асосии бахши 2-ро дар мисоли худатон татбиқ намоед.\n3. Ҳадди ақал як ҳолати истисноӣ ё хатои маъмулро санҷед.\n4. Натиҷаи ниҳоиро сабт карда, бо меъёрҳои поён муқоиса кунед.",
-          "en": "1. Review the \"Capstone Part 3: Strict Typecheck, Unit Tests & Refactor\" workflow and prepare a fresh, independent input scenario.\n2. Apply the core technique from Section 2 to your own case.\n3. Verify at least one boundary condition or common failure mode.\n4. Record the observed output and check it against the criteria below."
+          "ru": "После рефакторинга результатов типизированного сервиса купонов напишите тесты. Проверьте скидку, сумму ниже минимума и различие CouponCode и OrderId при компиляции. Используйте тот же подход в итоговом проекте API.",
+          "tg": "Пас аз беҳсозии натиҷаҳои хидмати купонҳои типдор санҷишҳо нависед. Тахфиф, маблағи зери ҳад ва фарқи CouponCode аз OrderId-ро дар вақти компилятсия санҷед. Ҳамин усулро дар лоиҳаи ниҳоии API истифода баред.",
+          "en": "Write tests for a typed coupon service after refactoring its success and error results. Verify a valid discount, an order below the minimum and the compile-time distinction between CouponCode and OrderId. Apply the same style to your final API project."
         },
         "hint": {
-          "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 3: строгий typecheck, юнит-тесты и рефакторинг», но подставьте свои данные.",
-          "tg": "Аз сохтори коди «Капстоун, қисми 3: санҷиши сахти типҳо, юнит-тестҳо ва рефакторинг» истифода баред, вале бо додаҳои нави худ.",
-          "en": "Follow the structure from \"Capstone Part 3: Strict Typecheck, Unit Tests & Refactor\" using your own fresh inputs."
+          "ru": "Используйте node:test для поведения и @ts-expect-error на одном намеренно неверном вызове.",
+          "tg": "Барои рафтор node:test ва барои як даъвати қасдан нодуруст @ts-expect-error-ро истифода баред.",
+          "en": "Use node:test for behavior and @ts-expect-error on a single intentionally wrong call."
         },
         "hints": [
           {
-            "ru": "Опирайтесь на структуру команды/кода из «Капстоун, часть 3: строгий typecheck, юнит-тесты и рефакторинг», но подставьте свои данные.",
-            "tg": "Аз сохтори коди «Капстоун, қисми 3: санҷиши сахти типҳо, юнит-тестҳо ва рефакторинг» истифода баред, вале бо додаҳои нави худ.",
-            "en": "Follow the structure from \"Capstone Part 3: Strict Typecheck, Unit Tests & Refactor\" using your own fresh inputs."
+            "ru": "Используйте node:test для поведения и @ts-expect-error на одном намеренно неверном вызове.",
+            "tg": "Барои рафтор node:test ва барои як даъвати қасдан нодуруст @ts-expect-error-ро истифода баред.",
+            "en": "Use node:test for behavior and @ts-expect-error on a single intentionally wrong call."
           },
           {
-            "ru": "Запустите код или команду и убедитесь, что вывод соответствует условию и краевому случаю.",
-            "tg": "Кодро иҷро кунед ва санҷед, ки натиҷа ба шарт ва ҳолати истисноӣ мувофиқ аст.",
-            "en": "Execute your code or command and verify both the normal and edge-case output."
+            "ru": "Купон 20% с минимумом 50 даёт 80 при сумме 100. Сумма 30 даёт MIN_SUBTOTAL_NOT_MET.",
+            "tg": "Купони 20% бо ҳадди 50 барои маблағи 100 натиҷаи 80 медиҳад. Маблағи 30 ба MIN_SUBTOTAL_NOT_MET мебарад.",
+            "en": "With a 20% coupon and minimum 50, a subtotal of 100 returns 80. A subtotal of 30 yields MIN_SUBTOTAL_NOT_MET."
           }
         ],
         "solution": "import assert from \"node:assert/strict\";\nimport { describe, it } from \"node:test\";\n\ntype CouponCode = string & { readonly __brand: \"CouponCode\" };\ntype OrderId = string & { readonly __brand: \"OrderId\" };\n\nconst toCouponCode = (raw: string): CouponCode => raw.trim().toUpperCase() as CouponCode;\nconst toOrderId = (raw: string): OrderId => raw as OrderId;\n\ntype Result<T, E> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly error: E };\n\ninterface Coupon {\n  readonly code: CouponCode;\n  readonly percentOff: number;\n  readonly minSubtotal: number;\n}\n\ntype CouponError =\n  | { readonly code: \"COUPON_NOT_FOUND\"; readonly input: CouponCode }\n  | { readonly code: \"MIN_SUBTOTAL_NOT_MET\"; readonly required: number; readonly actual: number };\n\nexport function applyCoupon(\n  coupons: ReadonlyMap<CouponCode, Coupon>,\n  code: CouponCode,\n  subtotal: number\n): Result<number, CouponError> {\n  const coupon = coupons.get(code);\n  if (!coupon) return { ok: false, error: { code: \"COUPON_NOT_FOUND\", input: code } };\n\n  if (subtotal < coupon.minSubtotal) {\n    return {\n      ok: false,\n      error: { code: \"MIN_SUBTOTAL_NOT_MET\", required: coupon.minSubtotal, actual: subtotal },\n    };\n  }\n\n  const discounted = Number((subtotal * (1 - coupon.percentOff / 100)).toFixed(2));\n  return { ok: true, value: discounted };\n}\n\ndescribe(\"applyCoupon strict refactor\", () => {\n  const save20 = toCouponCode(\"save20\");\n  const catalog = new Map<CouponCode, Coupon>([\n    [save20, { code: save20, percentOff: 20, minSubtotal: 50 }],\n  ]);\n\n  it(\"applies valid coupon discount\", () => {\n    const res = applyCoupon(catalog, save20, 100);\n    assert.equal(res.ok, true);\n    if (res.ok) assert.equal(res.value, 80);\n  });\n\n  it(\"returns MIN_SUBTOTAL_NOT_MET when subtotal is too low\", () => {\n    const res = applyCoupon(catalog, save20, 30);\n    assert.equal(res.ok, false);\n    if (!res.ok) {\n      assert.deepEqual(res.error, {\n        code: \"MIN_SUBTOTAL_NOT_MET\",\n        required: 50,\n        actual: 30,\n      });\n    }\n  });\n\n  it(\"blocks passing OrderId where CouponCode is required\", () => {\n    const orderId = toOrderId(\"ord-42\");\n    // @ts-expect-error OrderId is not assignable to CouponCode\n    const res = applyCoupon(catalog, orderId, 100);\n    assert.equal(res.ok, false);\n  });\n});",
         "criteria": [
           {
-            "ru": "Использован собственный сценарий по теме «Капстоун, часть 3: строгий typecheck, юнит-тесты и рефакторинг», отличный от примера в теории.",
-            "tg": "Сенарияи мустақил барои мавзӯи «Капстоун, қисми 3: санҷиши сахти типҳо, юнит-тестҳо ва рефакторинг» сохта шудааст, на нусхаи мисоли назария.",
-            "en": "Uses an independent scenario for \"Capstone Part 3: Strict Typecheck, Unit Tests & Refactor\" rather than copying the theory sample."
+            "ru": "Купон 20% с минимумом 50 даёт 80 при сумме 100. Сумма 30 даёт MIN_SUBTOTAL_NOT_MET.",
+            "tg": "Купони 20% бо ҳадди 50 барои маблағи 100 натиҷаи 80 медиҳад. Маблағи 30 ба MIN_SUBTOTAL_NOT_MET мебарад.",
+            "en": "With a 20% coupon and minimum 50, a subtotal of 100 returns 80. A subtotal of 30 yields MIN_SUBTOTAL_NOT_MET."
           },
           {
-            "ru": "Ключевые шаги метода применены последовательно и без пропуска обязательных проверок.",
-            "tg": "Қадамҳои асосии усул пайдарпай ва бо санҷиши пурра иҷро шудаанд.",
-            "en": "Applies the core workflow steps in order without skipping mandatory checks."
-          },
-          {
-            "ru": "Разобран и закрыт минимум один граничный случай или риск из раздела ошибок.",
-            "tg": "Ҳадди ақал як ҳолати истисноӣ ё хатар аз бахши хатоҳо пешгирӣ шудааст.",
-            "en": "Handles at least one edge case or pitfall highlighted in the verification section."
+            "ru": "Неверный тип аргумента с брендом даёт ошибку без @ts-expect-error. Все тесты выполнения проходят.",
+            "tg": "Аргументи тамғадори нодуруст бе @ts-expect-error аз санҷиши сахти тип намегузарад. Ҳамаи санҷишҳои вақти иҷро мегузаранд.",
+            "en": "The wrong branded argument fails strict typecheck when its @ts-expect-error is removed. All runtime tests pass."
           }
         ]
       }

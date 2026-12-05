@@ -16,6 +16,12 @@ import { DAY_COPY } from './course-day-copy';
 /** Days from 15 onwards are marked as the harder half of a course. */
 const HARDER_FROM_DAY = 15;
 
+const TYPESCRIPT_ADVANCED = {
+  ru: { lessons: 'Продвинутые темы с урока 15', project: 'Проект: типизированный API задач' },
+  tg: { lessons: 'Мавзӯъҳои пешрафта аз дарси 15', project: 'Лоиҳа: API-и типдори вазифаҳо' },
+  en: { lessons: 'Advanced topics from lesson 15', project: 'Project: Typed Task API' },
+};
+
 /** Course overview: overall progress and one card per day. */
 export function CoursePlan({
   courseId,
@@ -86,6 +92,20 @@ export function CoursePlan({
           )}
         </div>
       </div>
+      {courseId === 'typescript' && (
+        <nav className="button-row" aria-label="TypeScript Advanced">
+          <Link
+            className="button subtle"
+            href={courseSectionHref(courseId, 'plan', HARDER_FROM_DAY) + '#' + coursePlanDayAnchor(HARDER_FROM_DAY)}
+            prefetch={false}
+          >
+            {TYPESCRIPT_ADVANCED[language].lessons}
+          </Link>
+          <Link className="button subtle" href="/courses/typescript/project?stage=advanced">
+            {TYPESCRIPT_ADVANCED[language].project}
+          </Link>
+        </nav>
+      )}
       {blocked !== null && (
         <p role="status" className="panel mb-4 p-4">
           {labels.blocked(blocked)}

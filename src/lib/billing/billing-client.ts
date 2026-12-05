@@ -28,14 +28,20 @@ async function accessToken(): Promise<string | null> {
  * fails with `authentication_required` before anything is sent.
  */
 export async function billingFetch<T>(
-  path: '/api/billing/status' | '/api/billing/checkout' | '/api/billing/local-checkout' | '/api/billing/portal',
-  options: { method?: 'GET' | 'POST'; body?: unknown; login?: boolean } = {},
+  path:
+    | '/api/billing/status'
+    | '/api/billing/checkout'
+    | '/api/billing/local-checkout'
+    | '/api/billing/portal'
+    | `/api/learning/presentation?${string}`,
+  options: { method?: 'GET' | 'POST'; body?: unknown; login?: boolean; signal?: AbortSignal } = {},
 ): Promise<T> {
   const token = await accessToken();
   if (!token && options.login !== false)
     throw new BillingRequestError('authentication_required', 401);
   let response: Response;
   try {
+    const timeout = AbortSignal.timeout(20_000);
     response = await fetch(path, {
       method: options.method ?? 'GET',
       headers: {
@@ -44,7 +50,7 @@ export async function billingFetch<T>(
       },
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       cache: 'no-store',
-      signal: AbortSignal.timeout(20_000),
+      signal: options.signal ? AbortSignal.any([timeout, options.signal]) : timeout,
     });
   } catch {
     throw new BillingRequestError('generic', 0);

@@ -2,6 +2,7 @@ import deepSource from './imported/deep.json';
 import quizSource from './imported/quiz.json';
 import interviewSource from './imported/interview.json';
 import roadmapSource from './imported/roadmap.json';
+import { reactQuizFeedback, reactQuizRevisions } from './react-quiz-feedback';
 import { EXTRA_TOPICS, EXTRA_QUESTIONS } from './supplemental';
 import { reactTopicSections } from './supplemental-react';
 import { REACT_INTRO } from './react-intro';
@@ -149,17 +150,20 @@ export const QUIZ_QUESTIONS: LearningQuestion[] = [
       const topic = LEARNING_TOPICS[groupIndex];
       if (!topic || deepSource[groupIndex].title !== group.topic)
         throw new Error(`Unmapped source question: ${question.id}`);
+      const revision = reactQuizRevisions[question.id] ?? question;
       return {
         id: `quiz-${question.id}`,
         sourceId: question.id,
         topicId: topic.id,
         month: topic.month,
         group: question.page,
-        question: question.question,
-        answer: question.correctAnswer,
-        options: [question.correctAnswer, ...question.distractors],
+        question: revision.question,
+        answer: revision.correctAnswer,
+        options: [revision.correctAnswer, ...revision.distractors],
         explanation:
-          topic.questions.find((item) => item.question === question.question)?.deeper || '',
+          reactQuizFeedback.get(question.id)?.tg ??
+          topic.questions.find((item) => item.question === question.question)?.deeper ??
+          '',
         code: topic.code,
         source: 'react_quiz_367_offline.html',
       };

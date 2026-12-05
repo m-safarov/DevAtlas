@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 import { COURSE_IDS } from './src/lib/courses/ids';
+import { TELEGRAM_CONTINUE_PATH } from './src/lib/integrations/telegram-continue';
 const storedCourseRelease = Boolean(process.env.DEVATLAS_COURSE_RELEASE?.trim());
 const localCourses = './src/content/courses/*.json';
 const localDownloads = './content/course-files/**/*';
 const localPracticeLibrary = './content/practice-local-global.html';
+const contentPolicy = "object-src 'none'; base-uri 'self'; form-action 'self'";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -12,6 +14,7 @@ const nextConfig: NextConfig = {
     : {
         outputFileTracingIncludes: {
           '/api/courses/*': [localCourses],
+          '/api/learning/*': [localCourses],
           '/api/tutor': [localCourses],
           '/courses/*': [localCourses],
           '/tests': [localCourses],
@@ -41,9 +44,18 @@ const nextConfig: NextConfig = {
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }, {
+      source: '/:path((?!telegram/continue/?$).*)',
+      headers: [
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: `frame-ancestors 'self'; ${contentPolicy}` },
+      ],
+    }, {
+      source: TELEGRAM_CONTINUE_PATH,
+      headers: [
+        { key: 'Content-Security-Policy', value: `frame-ancestors 'self' https://web.telegram.org; ${contentPolicy}` },
       ],
     }, {
       source: '/api/:path*',

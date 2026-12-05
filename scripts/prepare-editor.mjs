@@ -13,7 +13,7 @@ const packageJson = async directory => JSON.parse(await readFile(path.join(direc
 const [monacoPackage, sanitizerPackage] = await Promise.all([packageJson(monacoRoot), packageJson(sanitizerRoot)]);
 // Monaco 0.57 vendors a vulnerable sanitizer. Refuse to rebuild with it, even if
 // an npm override appeared to make the dependency audit clean.
-assert.equal(sanitizerPackage.version, '3.4.17', 'Editor requires the reviewed DOMPurify 3.4.17 patch; update this gate deliberately when reviewing a newer release.');
+assert.equal(sanitizerPackage.version, '3.5.1', 'Editor requires the reviewed DOMPurify 3.5.1 patch; update this gate deliberately when reviewing a newer release.');
 const output = path.join(root, 'public/monaco');
 const stage = path.join(root, 'public/.monaco-build-' + process.pid);
 await rm(stage, { recursive: true, force: true });

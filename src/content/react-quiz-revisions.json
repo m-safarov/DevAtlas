@@ -1,0 +1,26 @@
+{
+  "q015": {
+    "question": "JSX бо коди JavaScript чӣ гуна кор мекунад?",
+    "correctAnswer": "JSX васеъшавии синтаксис аст. Build tool онро ба JavaScript-и оддӣ табдил медиҳад.",
+    "distractors": [
+      "JSX дар браузер ҳамчун HTML-и дохили файли JavaScript мустақим иҷро мешавад.",
+      "JSX пеш аз render арзиши string-и HTML медиҳад."
+    ]
+  },
+  "q060": {
+    "question": "Вақте ду setter дар як event handler даъват мешаванд, batching чӣ мекунад?",
+    "correctAnswer": "React update-ҳоро дар навбат гурӯҳ мекунад ва кори render-ро баъд аз анҷоми handler оғоз мекунад.",
+    "distractors": [
+      "React баъд аз даъвати ҳар setter кори render-ро оғоз мекунад.",
+      "React update-и дуюмро нигоҳ медорад ва update-и аввалро ҳазф мекунад."
+    ]
+  },
+  "q140": {
+    "question": "Ҳангоми render-и parent кадом prop бо React.memo render-и child-ро пешгирӣ карда наметавонад?",
+    "correctAnswer": "Array-е, ки parent аз нав месозад, ҳатто агар элементҳояш яксон бошанд.",
+    "distractors": [
+      "String-е, ки parent аз нав ҳисоб мекунад ва қиматаш ҳамон мемонад.",
+      "Array-и бе тағйир бо ҳамон reference."
+    ]
+  }
+}

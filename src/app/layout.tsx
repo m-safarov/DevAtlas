@@ -6,6 +6,7 @@ import { publicSiteUrl } from '@/lib/site-url';
 import localFont from 'next/font/local';
 import './globals.css';
 import { LearningProvider } from '@/components/providers/learning-provider';
+import { TelegramMiniApp } from '@/components/providers/telegram-mini-app';
 import { AccountProvider } from '@/components/account/account-provider';
 import { AccountShell } from '@/components/account/account-shell';
 
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body>
+        <TelegramMiniApp />
         <AccountProvider initialLocale={locale}>
           <LearningProvider initialLocale={locale}>
             <AccountShell initialLocale={locale}>{children}</AccountShell>

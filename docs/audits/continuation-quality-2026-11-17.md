@@ -12,7 +12,7 @@ Short-course authoring remaining: none. Missing stage programs: 47. The five cur
 | css | 30 | 0 | 0 | 0 | — | 0 | 0 | 33 / 37 |
 | javascript-1 | 30 | 0 | 0 | 0 | — | 0 | 4 | 69 / 74 |
 | javascript-2 | 30 | 0 | 0 | 0 | — | 0 | 0 | 57 / 80 |
-| react | 60 | 0 | 0 | separate model | 50 | dictionary candidates only | 59 | separate model |
+| react | 60 | 0 | 0 | separate model | 0 | dictionary candidates only | 59 | separate model |
 | nextjs | 20 | 0 | 0 | 0 | — | 0 | 1 | 48 / 69 |
 | git | 30 | 0 | 0 | 0 | — | 0 | 1 | 58 / 81 |
 | typescript | 30 | 0 | 0 | 0 | — | 0 | 0 | 36 / 29 |

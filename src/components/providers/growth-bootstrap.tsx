@@ -10,12 +10,6 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-type TelegramWebApp = {
-  ready?: () => void;
-  expand?: () => void;
-  initDataUnsafe?: { start_param?: string };
-};
-
 const INSTALL_COPY: Record<InterfaceLocale, { label: string; dismiss: string }> = {
   tg: { label: 'Насб ба телефон (App)', dismiss: 'Пӯшидан' },
   ru: { label: 'Установить приложение', dismiss: 'Закрыть' },
@@ -32,21 +26,10 @@ export function GrowthBootstrap() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    // 1. Telegram Mini App handshake
-    const tg = (window as unknown as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
-    if (tg) {
-      try {
-        tg.ready?.();
-        tg.expand?.();
-      } catch {
-        // Ignore Telegram bridge runtime errors outside Telegram.
-      }
-    }
-
-    // 2. Capture referral code from URL ?ref= or Telegram start_param
+    // Referral attribution uses the public referral link, independent of Telegram identity.
     try {
       const params = new URLSearchParams(window.location.search);
-      const ref = (params.get('ref') || tg?.initDataUnsafe?.start_param || '').trim();
+      const ref = (params.get('ref') || '').trim();
       if (/^[a-zA-Z0-9_-]{2,32}$/.test(ref)) {
         const previous = window.localStorage.getItem(REF_STORAGE_KEY);
         if (previous !== ref) {
@@ -67,12 +50,12 @@ export function GrowthBootstrap() {
       // Ignore storage/URL errors.
     }
 
-    // 3. Register PWA Service Worker
+    // Register PWA Service Worker
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
 
-    // 4. Listen for PWA Install prompt
+    // Listen for PWA Install prompt
     try {
       if (window.sessionStorage.getItem(DISMISS_KEY) === '1') {
         queueMicrotask(() => setDismissed(true));

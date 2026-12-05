@@ -14,10 +14,12 @@ import { lessonTranslationNotice } from '@/lib/learning-ui-copy';
 import { DAY_COPY } from '@/components/courses/course-day-copy';
 import { PracticeLock, PRACTICE_LOCK_COPY } from '@/components/courses/practice-lock';
 import { usePracticeAccess } from '@/components/courses/use-practice-access';
+import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { isInterviewDay } from '@/lib/courses/strict-attempt';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useAccount } from '@/components/account/account-provider';
 import { BookmarkButton } from './bookmark-button';
+import { PaidLessonFormat } from './paid-lesson-presentation';
 const DAY_UI = {
   ru: {
     title: 'Время разобраться в React.',
@@ -112,6 +114,7 @@ export function ReactDay({
     copy = COPY[state.language],
     labels = DAY_UI[state.language as keyof typeof DAY_UI] || DAY_UI.en;
   const account = useAccount();
+  const { active: presentationAllowed } = useMembershipStatus();
   const [tab, setTab] = useState<'learn' | 'practice'>(initialPractice ? 'practice' : 'learn');
   const practiceTab = useRef<HTMLButtonElement>(null);
   const practiceAccess = usePracticeAccess();
@@ -327,25 +330,32 @@ export function ReactDay({
               topics.map((topic) => (
                 <article className="panel course-lesson" key={topic.id}>
                   <h2>{topicTitle(topic)}</h2>
-                  {topic.explanation.map((part, index) => (
-                    <section className="day-explanation" key={index}>
-                      <h3>{translate(part.title)}</h3>
-                      <p className="preserve-lines">{translate(part.text)}</p>
-                    </section>
-                  ))}
-                  {topic.code[0] && (
-                    <pre tabIndex={0}>
-                      <code>{topic.code[0]}</code>
-                    </pre>
-                  )}
-                  <aside className="lesson-connections">
-                    <h3>{labels.steps}</h3>
-                    <ol>
-                      {topic.flow.map((step, index) => (
-                        <li key={index}>{translate(step)}</li>
-                      ))}
-                    </ol>
-                  </aside>
+                  <PaidLessonFormat
+                    allowed={presentationAllowed}
+                    source={{ course: 'react', lesson: topic.id, lang: state.contentLanguage }}
+                    language={state.language}
+                    headingLevel={3}
+                  >
+                    {topic.explanation.map((part, index) => (
+                      <section className="day-explanation" key={index}>
+                        <h3>{translate(part.title)}</h3>
+                        <p className="preserve-lines">{translate(part.text)}</p>
+                      </section>
+                    ))}
+                    {topic.code[0] && (
+                      <pre tabIndex={0}>
+                        <code>{topic.code[0]}</code>
+                      </pre>
+                    )}
+                    <aside className="lesson-connections">
+                      <h3>{labels.steps}</h3>
+                      <ol>
+                        {topic.flow.map((step, index) => (
+                          <li key={index}>{translate(step)}</li>
+                        ))}
+                      </ol>
+                    </aside>
+                  </PaidLessonFormat>
                   <p className="source-line">
                     <a href="https://react.dev/learn" target="_blank" rel="noreferrer">
                       {labels.guide}

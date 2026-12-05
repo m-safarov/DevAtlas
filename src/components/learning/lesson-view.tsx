@@ -7,7 +7,9 @@ import { localizedReactLessonTitle, translateReactLesson, type ReactLessonTransl
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
+import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { PageHeading } from './page-heading';
+import { PaidLessonFormat } from './paid-lesson-presentation';
 import { QuestionAnswer } from './question-answer';
 export function LessonView({
   topic,
@@ -21,6 +23,7 @@ export function LessonView({
   reviewDay?: number;
 }) {
   const state = useLearningStore();
+  const { active: presentationAllowed } = useMembershipStatus();
   const copy = COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
   const translate = (text: string) => translateReactLesson(translations, text, state.contentLanguage);
@@ -72,22 +75,28 @@ export function LessonView({
       {tab === 'lesson' && (
         <div className="lesson-grid">
           <article className="panel lesson-article min-w-0 [overflow-wrap:anywhere]">
-            {topic.explanation.map((section, index) => (
-              <section key={index} lang={state.contentLanguage}>
-                <h2>{translate(section.title)}</h2>
-                <p className="preserve-lines">{translate(section.text)}</p>
-              </section>
-            ))}
-            {topic.code.map((code, index) => (
-              <details className="code-disclosure" key={index} open={index === 0}>
-                <summary>
-                  {copy.code} {index + 1}
-                </summary>
-                <pre tabIndex={0}>
-                  <code>{code}</code>
-                </pre>
-              </details>
-            ))}
+            <PaidLessonFormat
+              allowed={presentationAllowed}
+              source={{ course: 'react', lesson: topic.id, lang: state.contentLanguage }}
+              language={state.language}
+            >
+              {topic.explanation.map((section, index) => (
+                <section key={index} lang={state.contentLanguage}>
+                  <h2>{translate(section.title)}</h2>
+                  <p className="preserve-lines">{translate(section.text)}</p>
+                </section>
+              ))}
+              {topic.code.map((code, index) => (
+                <details className="code-disclosure" key={index} open={index === 0}>
+                  <summary>
+                    {copy.code} {index + 1}
+                  </summary>
+                  <pre tabIndex={0}>
+                    <code>{code}</code>
+                  </pre>
+                </details>
+              ))}
+            </PaidLessonFormat>
             <p className="source-line">
               {copy.source}: {topic.source}
             </p>

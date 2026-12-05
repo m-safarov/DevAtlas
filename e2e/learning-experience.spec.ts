@@ -33,6 +33,7 @@ test('15-question onboarding builds a beginner plan and a daily schedule', async
   await page.screenshot({ path: testInfo.outputPath('onboarding-question.png') });
   // Always choose the first option, except: direction = frontend (1st), coded = never (1st), language = tg (1st).
   for (let index = 0; index < 15; index++) await page.locator('.answer-option').first().click();
+  await page.getByRole('button', { name: 'Гузаштан бе санҷиш' }).click();
   await expect(page.getByRole('heading', { name: /HTML \+ CSS/ })).toBeVisible();
   await expect(page.locator('.onboarding-week span.active')).toHaveCount(3);
   await expect(page.getByRole('link', { name: /Рӯзи 0/ })).toBeVisible();
@@ -57,6 +58,7 @@ test('placement check measures knowledge and sets level and course', async ({ pa
       .nth(index === 3 ? 1 : 0)
       .click();
   await expect(page.getByRole('heading', { name: 'Санҷиши кӯтоҳи дониш' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('');
   await page.getByRole('button', { name: /Сар кардан/ }).click();
   await expect(page.getByText('Савол 1 аз 6')).toBeVisible();
   // Tier 1 right (HTML <a>, flex row), everything after «I don't know».
@@ -79,17 +81,48 @@ test('placement check measures knowledge and sets level and course', async ({ pa
 
 test('placement check can be skipped and then uses the self-estimate', async ({ page }) => {
   await page.goto('/onboarding');
-  // computer = «normal» (option 2), coded = «regularly» (option 3), everything else the first option.
+  // Choose the middle self-assessment and the first option elsewhere.
   for (let index = 0; index < 15; index++)
     await page
       .locator('.answer-option')
-      .nth(index === 2 ? 1 : index === 3 ? 2 : 0)
+      .nth(index === 12 ? 1 : 0)
       .click();
   await page.getByRole('button', { name: 'Гузаштан бе санҷиш' }).click();
   await expect(
-    page.getByText('Сатҳ аз рӯи ҷавобҳои шумо муайян шуд', { exact: false }),
+    page.getByText('Сатҳи тахминӣ аз рӯи ҷавобҳои худи шумо.', { exact: true }),
   ).toBeVisible();
   await expect(page.locator('.level-badge')).toContainText('Миёна');
+});
+
+test('a course-specific check reviews all six answers and keeps the original course accessible', async ({
+  page,
+}) => {
+  await page.goto('/onboarding');
+  const selectedCourse = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.selectedCourse);
+  for (let index = 0; index < 15; index++) await page.locator('.answer-option').first().click();
+  const previousCourse = await selectedCourse();
+  await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('javascript-pro');
+  const request = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/api/onboarding/assessment' && response.ok(),
+  );
+  await page.getByRole('button', { name: /Сар кардан/ }).click();
+  const { questions } = await (await request).json();
+  expect(questions).toHaveLength(6);
+  for (const [index, question] of questions.entries()) {
+    await expect(page.getByText(`Савол ${index + 1} аз 6`, { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { name: question.question.tg })).toBeVisible();
+    await page.getByRole('button', { name: 'Намедонам', exact: true }).click();
+  }
+  await expect(page.locator('.onboarding-level')).toContainText('0 / 6');
+  await page.getByText('Баррасии ҷавобҳо', { exact: true }).click();
+  const review = page.locator('details[open] li');
+  await expect(review).toHaveCount(6);
+  await expect(review.first()).toContainText(questions[0].explanation.tg);
+  expect(await selectedCourse()).toBe(previousCourse);
+  await expect(page.locator('a.button[href="/courses/javascript-2/plan"]')).toBeVisible();
+  await page.getByRole('link', { name: /Кушодани.*JavaScript/ }).click();
+  await expect(page).toHaveURL('/courses/javascript-pro/plan');
 });
 
 test('Day 0 explains VS Code and the console and checks understanding', async ({

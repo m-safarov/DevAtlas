@@ -57,10 +57,10 @@ const words = {
 };
 type Row = { actual: string; error: string; ok: boolean };
 const normalize = (value: string) => value.replace(/\r\n/g, '\n').replace(/\n$/, '');
-export function NativeFinal({ courseId, project }: { courseId: string; project: NativeProject }) {
+export function NativeFinal({ projectId, project }: { projectId: string; project: NativeProject }) {
   const locale = useLearningStore((s) => s.language);
   const labels = words[locale];
-  const key = 'course-final/' + courseId + '/source';
+  const key = 'course-final/' + projectId + '/source';
   const code = useLearningStore((s) => s.drafts[key] ?? project.starter);
   const save = useLearningStore((s) => s.saveDraft);
   const [busy, setBusy] = useState(false);
@@ -84,7 +84,7 @@ export function NativeFinal({ courseId, project }: { courseId: string; project: 
         'project.json',
         JSON.stringify(
           {
-            id: courseId,
+            id: projectId,
             title: project.title[locale],
             filename: project.filename,
             files: [project.filename, ...Object.keys(project.files ?? {})],
@@ -110,7 +110,7 @@ export function NativeFinal({ courseId, project }: { courseId: string; project: 
       const url = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = courseId + '-final.zip';
+      anchor.download = projectId + '-final.zip';
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
@@ -127,7 +127,7 @@ export function NativeFinal({ courseId, project }: { courseId: string; project: 
       if (file.size > 300000) throw new Error('size');
       const data = JSON.parse(await file.text());
       if (
-        data.id !== courseId ||
+        data.id !== projectId ||
         !Array.isArray(data.runs) ||
         data.runs.length !== project.cases.length ||
         !data.runs.every(

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Download } from '@playwright/test';
+import { expect, test, type Download, type Locator } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import JSZip from 'jszip';
 
@@ -13,14 +13,14 @@ async function archive(download: Download) {
   return JSZip.loadAsync(await readFile(path!));
 }
 
-async function verifyStep(page: Page, solution: string) {
-  const editor = page.locator('article textarea');
-  const run = page.getByRole('button', { name: 'Run checks', exact: true });
+async function verifyStep(exercise: Locator, solution: string) {
+  const editor = exercise.getByRole('textbox');
+  const run = exercise.getByRole('button', { name: 'Run checks', exact: true });
   await run.click();
-  await expect(page.locator('article [role=status] > p').first()).toHaveText('Try again');
+  await expect(exercise.locator('[role=status] > p').first()).toHaveText('Try again');
   await editor.fill(solution);
   await run.click();
-  await expect(page.locator('article [role=status] > p').first()).toHaveText('All checks passed.');
+  await expect(exercise.locator('[role=status] > p').first()).toHaveText('All checks passed.');
 }
 
 test('SQL final opens from the plan, checks three views and exports the learner queries', async ({
@@ -36,7 +36,10 @@ test('SQL final opens from the plan, checks three views and exports the learner 
     "SELECT branch,COUNT(*),MIN(due) FROM loans WHERE returned IS NULL AND due<'2026-05-10' GROUP BY branch ORDER BY 2 DESC,3,1",
   ];
   for (const [i, query] of queries.entries()) {
-    await verifyStep(page, query);
+    const exercise = page.getByRole('article').filter({
+      has: page.getByRole('button', { name: 'Run checks', exact: true }),
+    });
+    await verifyStep(exercise, query);
     if (i < 2) await page.getByRole('button', { name: 'Next exercise' }).click();
   }
   const pending = page.waitForEvent('download');
@@ -61,12 +64,17 @@ test('JavaScript final reconstructs a queue and keeps the passing draft', async 
     "function solve(job){for(let i=0;i<Math.min(3,job.outcomes.length);i++){let s=job.outcomes[i];if(s!=='retry')return [job.id,s,i+1]}return [job.id,'exhausted',Math.min(3,job.outcomes.length)]}",
     "function solve(jobs){const seen=new Set();let queue=jobs.filter(j=>{if(seen.has(j.id))return false;seen.add(j.id);return true});let result=[];for(let i=0;queue.length;i++){const next=[], round=[];for(const job of queue){let s=job.outcomes[i];if(s==='retry'){if(i<2 && i+1<job.outcomes.length)next.push(job);else s='exhausted'}round.push([job.id,s])}result.push(round);queue=next}return result}",
   ];
+  const titles = ['Accept jobs once', 'Retry budget', 'Replay the queue'];
+  const milestone = (title: string) => page.getByRole('article').filter({
+    has: page.getByRole('heading', { name: title, exact: true }),
+  });
   for (const [i, solution] of steps.entries()) {
-    await verifyStep(page, solution);
-    if (i < 2) await page.getByRole('button', { name: 'Next exercise' }).click();
+    const exercise = milestone(titles[i]);
+    await verifyStep(exercise, solution);
+    if (i < 2) await exercise.getByRole('button', { name: 'Next exercise', exact: true }).click();
   }
   await page.reload();
-  await expect(page.locator('article textarea')).toHaveValue(steps[0]);
+  await expect(milestone(titles[0]).getByRole('textbox')).toHaveValue(steps[0]);
 });
 
 test('Native final exports current code and checks imported results against the authored cases', async ({
@@ -101,6 +109,30 @@ test('Native final exports current code and checks imported results against the 
   await expect(page.getByRole('status').getByText('2. Passed')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('textbox')).toHaveValue(code);
+});
+
+test('TypeScript Advanced opens from the plan and keeps its API draft separate', async ({ page }) => {
+  await page.goto('/courses/typescript/plan');
+  await expect(page.getByRole('link', { name: 'Advanced topics from lesson 15' }))
+    .toHaveAttribute('href', '/courses/typescript/plan?day=15#course-plan-day-15');
+  await page.getByRole('link', { name: 'Project: Typed Task API' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Typed Task API');
+  const editor = page.getByRole('textbox');
+  const draft = '// My implementation of createTaskApi';
+  await editor.fill(draft);
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download project and tests' }).click();
+  const zip = await archive(await pending);
+  expect(await zip.file('api.ts')?.async('string')).toBe(draft);
+  expect(zip.file('type-checks.ts')).toBeTruthy();
+  expect(zip.file('check.py')).toBeTruthy();
+  expect(JSON.parse(await zip.file('project.json')!.async('string')).id).toBe('typescript-advanced-api');
+
+  await page.goto('/courses/typescript/project');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Typed delivery report');
+  await expect(editor).toHaveValue(/export const summarize/);
+  await page.goto('/courses/typescript/project?stage=advanced');
+  await expect(editor).toHaveValue(draft);
 });
 
 test('Written project saves the learner artifact and exports an offline page', async ({ page }) => {

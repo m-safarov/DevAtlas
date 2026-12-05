@@ -27,7 +27,14 @@ describe('plan feature split', () => {
   });
 
   it('puts certificates, portfolio CV and AI Tutor chat in Pro', () => {
-    expect(planOwnFeatures('pro')).toEqual(['certificate', 'portfolioCv', 'aiTutor', 'helpdeskWorkspace', 'inventoryLab']);
+    expect(planOwnFeatures('pro')).toEqual([
+      'certificate',
+      'portfolioCv',
+      'aiTutor',
+      'lessonPresentations',
+      'helpdeskWorkspace',
+      'inventoryLab',
+    ]);
   });
 
   it('puts the mentor, project review, job preparation, Ultra career studio and voice assistant in Ultra', () => {
@@ -92,6 +99,7 @@ describe('plans page', () => {
     );
     expect(within(pro).getByText(copy.everythingStart)).toBeVisible();
     expect(within(pro).getByText(copy.features.aiTutor)).toBeVisible();
+    expect(within(pro).getByText(copy.features.lessonPresentations)).toBeVisible();
     expect(within(pro).queryByText(copy.features.voiceAssistant)).not.toBeInTheDocument();
     expect(within(ultra).getByText(copy.everythingPro)).toBeVisible();
     expect(within(ultra).getByText(copy.features.voiceAssistant)).toBeVisible();

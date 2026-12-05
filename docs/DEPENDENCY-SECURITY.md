@@ -3,7 +3,7 @@
 The production dependency audit identified published critical advisories affecting the previous pinned Next.js 16.3.8 and DOMPurify 3.4.15 dependency of Monaco 0.57.0.
 
 - Next.js and eslint-config-next are aligned at the patched 16.4.2 release.
-- npm overrides pin DOMPurify to the reviewed 3.4.17 release.
+- npm overrides pin DOMPurify to the reviewed 3.5.1 release. The cross-spawn override selects version 7.1.2 on the existing 7.x major.
 - Monaco also **vendors** DOMPurify in its shipped ESM and minified files. A dependency override alone would leave that copy in the browser. `scripts/prepare-editor.mjs` therefore bundles Monaco ESM and its workers locally with esbuild, resolves the exact vendored sanitizer import to the patched npm artifact, verifies bundle input metadata excludes the vendored module, preserves licenses and generates a SHA-256 manifest. The old prebuilt min/AMD directory is removed from generated public assets.
 - Installed package integrity and TLS verification remain enabled. No checksum or audit assertion is suppressed.
 

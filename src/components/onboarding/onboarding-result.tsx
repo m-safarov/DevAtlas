@@ -13,13 +13,15 @@ import {
 } from 'lucide-react';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
+import type { CourseId } from '@/lib/courses/ids';
 import {
   courseRoute,
   pickText,
   type OnboardingLocale,
   type OnboardingPlan,
 } from '@/lib/onboarding';
-import { LEVEL_LABEL } from '@/lib/placement';
+import { DONT_KNOW, LEVEL_LABEL } from '@/lib/placement';
+import type { AssessmentReview } from '@/lib/onboarding-assessment';
 import { STUDY_DAYS, TEST_UI, UI, WEEKDAYS } from './onboarding-copy';
 
 const EXTRA_RESULT_COPY: Record<
@@ -74,11 +76,17 @@ const EXTRA_RESULT_COPY: Record<
 /** The personal plan shown at the end of onboarding. */
 export function OnboardingResult({
   plan,
+  review,
+  assessedCourse,
   locale,
+  onChooseCourse,
   onRestart,
 }: {
   plan: OnboardingPlan;
+  review?: AssessmentReview[];
+  assessedCourse?: CourseId;
   locale: OnboardingLocale;
+  onChooseCourse: (id: CourseId) => void;
   onRestart: () => void;
 }) {
   const ui = UI[locale];
@@ -87,6 +95,13 @@ export function OnboardingResult({
   const studyDays = STUDY_DAYS[plan.daysPerWeek] ?? STUDY_DAYS[5];
   const entry = COURSE_CATALOG.find((course) => course.id === plan.courseId);
   const advancedPrerequisite = entry?.learningStage === 'advanced' ? entry.prerequisite : null;
+  let reason = pickText(plan.reason, locale);
+  if (assessedCourse && plan.score) {
+    if (assessedCourse !== plan.courseId) reason = testUi.reviewPrerequisite;
+    else if (plan.level === 'beginner' && plan.score.correct < plan.score.total - 1)
+      reason = testUi.reviewFundamentals;
+    else reason = testUi.sameCourse;
+  }
 
   return (
     <section className="panel onboarding-card" aria-labelledby="onboarding-result">
@@ -104,7 +119,8 @@ export function OnboardingResult({
           </span>
         )}
       </p>
-      <p>{pickText(plan.reason, locale)}</p>
+      <p>{reason}</p>
+      {plan.score && <p className="muted small">{testUi.estimate}</p>}
       {plan.learnerProfile && (
         <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-primary-soft/50 px-3.5 py-3 text-sm leading-6">
           <Sparkles size={17} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
@@ -117,7 +133,30 @@ export function OnboardingResult({
         </div>
       )}
       {plan.levelSource === 'self' && <p className="muted small">{testUi.self}</p>}
-      {plan.selfMismatch && <p className="warning-text">{testUi[plan.selfMismatch]}</p>}
+      {plan.selfMismatch && !assessedCourse && <p>{testUi[plan.selfMismatch]}</p>}
+      {review && review.length > 0 && (
+        <details className="min-w-0 rounded-xl border border-border p-3">
+          <summary className="cursor-pointer font-semibold">{testUi.review}</summary>
+          <ul className="mt-3 grid grid-cols-1 gap-4">
+            {review.map(({ item, selected }) => (
+              <li key={item.id} className="wrap-anywhere">
+                <strong>{pickText(item.question, locale)}</strong>
+                <p className="m-0 font-medium">
+                  {selected === item.correctIndex
+                    ? testUi.right
+                    : item.options[selected]
+                      ? testUi.wrong
+                      : pickText(DONT_KNOW, locale)}
+                </p>
+                {item.code && <pre className="placement-code" tabIndex={0}><code>{item.code}</code></pre>}
+                <div>{testUi.selected} · {pickText(item.options[selected] ?? DONT_KNOW, locale)}</div>
+                <div>{testUi.correctAnswer} · {pickText(item.options[item.correctIndex], locale)}</div>
+                {'explanation' in item && <p className="mt-2">{pickText(item.explanation, locale)}</p>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {advancedPrerequisite && (
         <p className="warning-text">
           {testUi.prerequisite}{' '}
@@ -126,6 +165,32 @@ export function OnboardingResult({
           </Link>
         </p>
       )}
+      <div className="button-row">
+        {plan.beginner && (
+          <Link className="button primary" href="/start">
+            {ui.day0} <ArrowRight size={16} />
+          </Link>
+        )}
+        <Link
+          className={'button ' + (plan.beginner ? 'subtle' : 'primary')}
+          href={courseRoute(plan.courseId)}
+          onClick={() => onChooseCourse(plan.courseId)}
+        >
+          {ui.start} <ArrowRight size={16} />
+        </Link>
+        {assessedCourse && assessedCourse !== plan.courseId && (
+          <Link
+            className="button subtle"
+            href={courseRoute(assessedCourse)}
+            onClick={() => onChooseCourse(assessedCourse)}
+          >
+            {testUi.openAssessedCourse} {courseDisplayName(assessedCourse, locale)}
+          </Link>
+        )}
+        <Link className="button subtle" href="/courses">
+          {testUi.catalog}
+        </Link>
+      </div>
 
       <p className="onboarding-pace">
         <CalendarDays size={18} /> {plan.minutesPerDay} {ui.perDay} · {plan.daysPerWeek}{' '}
@@ -248,17 +313,6 @@ export function OnboardingResult({
       )}
 
       <div className="button-row">
-        {plan.beginner ? (
-          <Link className="button primary" href="/start">
-            {ui.day0} <ArrowRight size={16} />
-          </Link>
-        ) : null}
-        <Link
-          className={'button ' + (plan.beginner ? 'subtle' : 'primary')}
-          href={courseRoute(plan.courseId)}
-        >
-          {ui.start} <ArrowRight size={16} />
-        </Link>
         <Link className="button subtle" href="/login">
           {ui.login}
         </Link>

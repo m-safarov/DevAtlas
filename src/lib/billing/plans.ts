@@ -33,6 +33,7 @@ export type PlanFeature =
   | 'certificate'
   | 'portfolioCv'
   | 'aiTutor'
+  | 'lessonPresentations'
   | 'mentor'
   | 'projectReview'
   | 'privateCommunity'
@@ -63,6 +64,7 @@ export const FEATURE_PLAN: Record<PlanFeature, PlanId> = {
   certificate: 'pro',
   portfolioCv: 'pro',
   aiTutor: 'pro',
+  lessonPresentations: 'pro',
   helpdeskWorkspace: 'pro',
   inventoryLab: 'pro',
   mentor: 'ultra',

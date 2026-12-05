@@ -1,4 +1,5 @@
 import { INTERVIEW_QUESTIONS, QUIZ_QUESTIONS, type LearningQuestion } from '@/content/course';
+import { reactQuizFeedback } from '@/content/react-quiz-feedback';
 import { reactMonthDays } from '@/lib/react-plan';
 import { tr } from '@/lib/translate';
 import { orderedOptions } from '@/lib/learning';
@@ -52,7 +53,7 @@ export function reactAssessmentPlan(month: number, selectedDay?: number): {
           return {
             id: question.id,
             question: text(question.question),
-            answer: text(question.explanation || question.answer),
+            answer: reactQuizFeedback.get(question.sourceId) ?? text(question.explanation || question.answer),
             options: options.map(text),
             correctIndex: options.indexOf(question.answer),
           };

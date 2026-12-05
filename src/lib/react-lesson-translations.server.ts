@@ -1,4 +1,5 @@
 import type { LearningQuestion, LearningTopic } from '@/content/course';
+import { reactQuizFeedback } from '@/content/react-quiz-feedback';
 import type { ReactLessonTranslations } from './react-lesson-translations';
 import { tr } from './translate';
 
@@ -33,6 +34,10 @@ export function buildReactLessonTranslations(
     for (const text of texts) {
       const translated = tr(text, language);
       if (typeof translated === 'string' && text !== translated) entries.push([text, translated]);
+    }
+    for (const { sourceId, explanation } of questions) {
+      const feedback = reactQuizFeedback.get(sourceId);
+      if (feedback?.tg === explanation) entries.push([explanation, feedback[language]]);
     }
     return Object.fromEntries(entries);
   };

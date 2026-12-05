@@ -1,6 +1,6 @@
 // The 15 onboarding questions and their shared types.
 
-/** Onboarding copy exists in TG/RU/EN/ES. Knowledge-check questions have no Spanish and show English. */
+/** Locales supported by onboarding copy. */
 export type OnboardingLocale = 'tg' | 'ru' | 'en' | 'es';
 export type Text = Record<'tg' | 'ru' | 'en', string> & { es?: string };
 export function onboardingLocale(locale: string): OnboardingLocale {
@@ -30,13 +30,16 @@ export type QuestionId =
   | 'days'
   | 'style'
   | 'english'
+  | 'claimedLevel'
   | 'deadline'
   | 'language'
   | 'interview';
 export type OnboardingAnswers = Partial<Record<QuestionId, string>>;
+type ActiveQuestionId = Exclude<QuestionId, 'english'>;
+type ActiveQuestion = OnboardingQuestion & { id: ActiveQuestionId };
 
 /** A question about how well the learner knows a technology. */
-const level = (id: QuestionId, tg: string, ru: string, en: string): OnboardingQuestion => ({
+const level = (id: ActiveQuestionId, tg: string, ru: string, en: string): ActiveQuestion => ({
   id,
   question: { tg, ru, en },
   options: [
@@ -53,7 +56,20 @@ const level = (id: QuestionId, tg: string, ru: string, en: string): OnboardingQu
   ],
 });
 
-const BASE_QUESTIONS: OnboardingQuestion[] = [
+const BASE_QUESTIONS: ActiveQuestion[] = [
+  {
+    id: 'language',
+    question: {
+      tg: 'Бо кадом забон идома медиҳед?',
+      ru: 'На каком языке продолжить?',
+      en: 'Which language would you like to continue in?',
+    },
+    options: [
+      { value: 'tg', label: { tg: 'Тоҷикӣ', ru: 'Таджикский', en: 'Tajik' } },
+      { value: 'ru', label: { tg: 'Русӣ', ru: 'Русский', en: 'Russian' } },
+      { value: 'en', label: { tg: 'Англисӣ', ru: 'Английский', en: 'English' } },
+    ],
+  },
   {
     id: 'goal',
     question: {
@@ -270,18 +286,28 @@ const BASE_QUESTIONS: OnboardingQuestion[] = [
     ],
   },
   {
-    id: 'english',
+    id: 'claimedLevel',
     question: {
-      tg: 'Забони англисиро чӣ қадар медонед?',
-      ru: 'Как вы знаете английский?',
-      en: 'How is your English?',
+      tg: 'Дар ин самт чӣ қадар таҷриба доред?',
+      ru: 'Какой у вас опыт в выбранном направлении?',
+      en: 'How much experience do you have in this area?',
     },
     options: [
-      { value: 'none', label: { tg: 'Намедонам', ru: 'Не знаю', en: 'None' } },
-      { value: 'basic', label: { tg: 'Калимаҳои оддӣ', ru: 'Простые слова', en: 'Simple words' } },
       {
-        value: 'good',
-        label: { tg: 'Ҳуҷҷатро мехонам', ru: 'Читаю документацию', en: 'I read documentation' },
+        value: 'beginner',
+        label: { tg: 'Нав оғоз мекунам', ru: 'Только начинаю', en: 'I’m just starting' },
+      },
+      {
+        value: 'middle',
+        label: { tg: 'Асосҳоро медонам', ru: 'Знаю основы', en: 'I know the basics' },
+      },
+      {
+        value: 'advanced',
+        label: {
+          tg: 'Мустақилона лоиҳаҳо анҷом додаам',
+          ru: 'Самостоятельно делал проекты',
+          en: 'I’ve completed projects independently',
+        },
       },
     ],
   },
@@ -297,19 +323,6 @@ const BASE_QUESTIONS: OnboardingQuestion[] = [
       { value: '3', label: { tg: '3 моҳ', ru: '3 месяца', en: '3 months' } },
       { value: '6', label: { tg: '6 моҳ', ru: '6 месяцев', en: '6 months' } },
       { value: '0', label: { tg: 'Шитоб надорам', ru: 'Не спешу', en: 'No rush' } },
-    ],
-  },
-  {
-    id: 'language',
-    question: {
-      tg: 'Дарсҳо бо кадом забон бошанд?',
-      ru: 'На каком языке уроки?',
-      en: 'Which language for lessons?',
-    },
-    options: [
-      { value: 'tg', label: { tg: 'Тоҷикӣ', ru: 'Таджикский', en: 'Tajik' } },
-      { value: 'ru', label: { tg: 'Русӣ', ru: 'Русский', en: 'Russian' } },
-      { value: 'en', label: { tg: 'Англисӣ', ru: 'Английский', en: 'English' } },
     ],
   },
   {
@@ -331,7 +344,7 @@ const BASE_QUESTIONS: OnboardingQuestion[] = [
 ];
 
 /** Spanish text of every question and answer, by question id and answer value. */
-const SPANISH: Record<QuestionId, { question: string; options: Record<string, string> }> = {
+const SPANISH: Record<ActiveQuestionId, { question: string; options: Record<string, string> }> = {
   goal: {
     question: '¿Cuál es tu objetivo principal?',
     options: {
@@ -419,17 +432,21 @@ const SPANISH: Record<QuestionId, { question: string; options: Record<string, st
       talk: 'Preguntando a un mentor',
     },
   },
-  english: {
-    question: '¿Qué tal tu inglés?',
-    options: { none: 'No sé nada', basic: 'Palabras sencillas', good: 'Leo documentación' },
+  claimedLevel: {
+    question: '¿Cuánta experiencia tienes en esta área?',
+    options: {
+      beginner: 'Estoy empezando',
+      middle: 'Conozco lo básico',
+      advanced: 'He completado proyectos por mi cuenta',
+    },
   },
   deadline: {
     question: '¿En cuánto tiempo quieres ver resultados?',
     options: { '1': '1 mes', '3': '3 meses', '6': '6 meses', '0': 'Sin prisa' },
   },
   language: {
-    question: '¿En qué idioma quieres las lecciones?',
-    options: { tg: 'Tayiko', ru: 'Ruso', en: 'Inglés' },
+    question: '¿En qué idioma quieres continuar?',
+    options: { tg: 'Tayiko', ru: 'Ruso', en: 'Inglés', es: 'Español' },
   },
   interview: {
     question: '¿Necesitas prepararte para entrevistas?',
@@ -437,7 +454,7 @@ const SPANISH: Record<QuestionId, { question: string; options: Record<string, st
   },
 };
 
-export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = BASE_QUESTIONS.map((item) => {
+export const ONBOARDING_QUESTIONS: ActiveQuestion[] = BASE_QUESTIONS.map((item) => {
   const spanish = SPANISH[item.id];
   return {
     ...item,

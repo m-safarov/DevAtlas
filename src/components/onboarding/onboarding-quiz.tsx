@@ -3,28 +3,33 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Code } from 'lucide-react';
+import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { courseDisplayName } from '@/lib/catalog-copy';
 import {
   ONBOARDING_QUESTIONS,
   buildPlan,
   onboardingLocale,
   pickText,
+  recommendCourse,
   saveOnboarding,
+  selfLevel,
   type OnboardingAnswers,
   type OnboardingPlan,
 } from '@/lib/onboarding';
+import { DONT_KNOW } from '@/lib/placement';
+import { contentLocaleFor, isInterfaceLocale } from '@/lib/locale';
 import {
-  DONT_KNOW,
-  PLACEMENT_BANK,
-  placementDirection,
-  scorePlacement,
-  type PlacementResult,
-} from '@/lib/placement';
+  onboardingAssessmentDirection,
+  onboardingAssessmentQuestions,
+  scoreCourseAssessment,
+  scoreOnboardingAssessment,
+  UNSURE_OPTION,
+  type OnboardingAssessment,
+} from '@/lib/onboarding-assessment';
+import type { OnboardingCourseQuestion } from '@/lib/onboarding-course-assessment-types';
 import { useLearningStore } from '@/stores/learning-store';
 import { TEST_UI, UI } from './onboarding-copy';
 import { OnboardingResult } from './onboarding-result';
-
-/** Placement questions have three answers; index 3 is the extra «I don't know» button. */
-const DONT_KNOW_INDEX = 3;
 
 /** Every onboarding screen has the same logo link above its card. */
 function OnboardingShell({ children }: { children: ReactNode }) {
@@ -42,43 +47,88 @@ function OnboardingShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Onboarding: 15 questions about goals and time, then an optional short
+ * Onboarding: preferences and experience, then an optional short
  * knowledge check, then a personal plan with a recommended course.
  */
 export function OnboardingQuiz() {
-  const store = useLearningStore();
-  const locale = onboardingLocale(store.language);
+  const language = useLearningStore((state) => state.language);
+  const setPreferences = useLearningStore((state) => state.setPreferences);
+  const chooseCourse = useLearningStore((state) => state.chooseCourse);
+  const locale = onboardingLocale(language);
   const ui = UI[locale];
   const testUi = TEST_UI[locale];
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<OnboardingAnswers>({});
-  const [plan, setPlan] = useState<OnboardingPlan | null>(null);
-  /** null = still on the 15 questions; -1 = test intro; 0..5 = test question. */
+  const [result, setResult] = useState<{
+    plan: OnboardingPlan;
+    assessment: OnboardingAssessment | null;
+  } | null>(null);
+  /** null = preferences; -1 = check intro; nonnegative = assessment question. */
   const [testIndex, setTestIndex] = useState<number | null>(null);
   const [testAnswers, setTestAnswers] = useState<Record<string, number>>({});
-  const question = ONBOARDING_QUESTIONS[index];
-  const bank = PLACEMENT_BANK[placementDirection(answers.direction)];
+  const [courseChoice, setCourseChoice] = useState<string>();
+  const [courseQuestions, setCourseQuestions] = useState<OnboardingCourseQuestion[] | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
+  const direction = onboardingAssessmentDirection(answers);
+  const preferences =
+    direction === 'frontend' || direction === 'mobile'
+      ? ONBOARDING_QUESTIONS
+      : ONBOARDING_QUESTIONS.filter(
+          ({ id }) => id !== 'html' && id !== 'javascript' && id !== 'react',
+        );
+  const question = preferences[index];
+  const suggestedCourse = recommendCourse({ ...answers, direction }).id;
+  const course = COURSE_CATALOG.find(({ id }) => id === (courseChoice ?? suggestedCourse));
+  const bank = courseQuestions ?? onboardingAssessmentQuestions(direction, answers.claimedLevel);
 
-  function finish(finalAnswers: OnboardingAnswers, placement?: PlacementResult) {
-    const result = buildPlan(finalAnswers, placement);
-    saveOnboarding(finalAnswers, result);
-    store.chooseCourse(result.courseId);
+  function finish(assessment: OnboardingAssessment | null = null) {
+    const currentAnswers = Object.fromEntries(
+      preferences.map(({ id }) => [id, answers[id]]),
+    ) as OnboardingAnswers;
+    const plan = buildPlan({ ...currentAnswers, direction }, assessment ?? undefined, courseChoice ? course?.id : undefined);
+    saveOnboarding(currentAnswers, plan);
     setTestIndex(null);
-    setPlan(result);
+    setResult({ plan, assessment });
+  }
+
+  async function startTest() {
+    if (!course) {
+      setTestIndex(0);
+      return;
+    }
+    if (courseQuestions) {
+      setTestIndex(0);
+      return;
+    }
+    setStarting(true);
+    setStartFailed(false);
+    try {
+      const query = new URLSearchParams({ course: course.id, level: selfLevel(answers) });
+      const response = await fetch('/api/onboarding/assessment?' + query, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error('Course questions unavailable');
+      const { questions } = (await response.json()) as { questions: OnboardingCourseQuestion[] };
+      if (!Array.isArray(questions) || questions.length < 5 || questions.length > 6) {
+        throw new Error('Incomplete course question set');
+      }
+      setCourseQuestions(questions);
+      setTestIndex(0);
+    } catch {
+      setStartFailed(true);
+    } finally {
+      setStarting(false);
+    }
   }
 
   function choose(value: string) {
     const next = { ...answers, [question.id]: value };
     setAnswers(next);
-    if (question.id === 'language' && (value === 'tg' || value === 'ru' || value === 'en'))
-      store.setPreferences({ language: value });
-    if (index < ONBOARDING_QUESTIONS.length - 1) {
+    if (question.id === 'language' && isInterfaceLocale(value))
+      setPreferences({ language: value, contentLanguage: contentLocaleFor(value) });
+    if (index < preferences.length - 1) {
       setIndex(index + 1);
-      return;
-    }
-    // Someone who has never written code gets nothing from a code test: their level is clear already.
-    if (next.coded === 'never') {
-      finish(next);
       return;
     }
     setTestIndex(-1);
@@ -92,37 +142,88 @@ export function OnboardingQuiz() {
       setTestIndex(testIndex + 1);
       return;
     }
-    finish(answers, scorePlacement(placementDirection(answers.direction), nextAnswers));
+    finish(
+      course && courseQuestions
+        ? scoreCourseAssessment(course.id, course.prerequisite, selfLevel(answers), courseQuestions, nextAnswers)
+        : scoreOnboardingAssessment(answers, nextAnswers),
+    );
   }
 
   function restart() {
-    setPlan(null);
+    setResult(null);
     setIndex(0);
     setAnswers({});
     setTestAnswers({});
     setTestIndex(null);
+    setCourseChoice(undefined);
+    setCourseQuestions(null);
+    setStartFailed(false);
   }
 
-  if (plan) {
+  if (result) {
     return (
       <OnboardingShell>
-        <OnboardingResult plan={plan} locale={locale} onRestart={restart} />
+        <OnboardingResult
+          plan={result.plan}
+          review={result.assessment?.review}
+          assessedCourse={result.assessment?.assessedCourseId}
+          locale={locale}
+          onChooseCourse={chooseCourse}
+          onRestart={restart}
+        />
       </OnboardingShell>
     );
   }
 
   if (testIndex === -1) {
+    const topic = ONBOARDING_QUESTIONS.find(({ id }) => id === 'direction')?.options.find(
+      ({ value }) => value === direction,
+    );
     return (
       <OnboardingShell>
         <section className="panel onboarding-card" aria-labelledby="placement-title">
           <h1 id="placement-title">{testUi.title}</h1>
+          {topic && <p className="eyebrow">{pickText(topic.label, locale)}</p>}
           <p>{testUi.intro}</p>
+          <label className="grid min-w-0 gap-2">
+            {testUi.chooseCourse}
+            <select
+              className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-foreground"
+              value={course?.id ?? ''}
+              disabled={starting}
+              onChange={(event) => {
+                setCourseChoice(event.target.value);
+                setCourseQuestions(null);
+                setTestAnswers({});
+                setStartFailed(false);
+              }}
+            >
+              <option value="">{testUi.directionOnly}</option>
+              {COURSE_CATALOG.map(({ id }) => (
+                <option key={id} value={id}>{courseDisplayName(id, locale)}</option>
+              ))}
+            </select>
+          </label>
+          {startFailed && <p role="alert">{testUi.loadError}</p>}
           <div className="button-row">
-            <button className="button primary" onClick={() => setTestIndex(0)}>
-              {testUi.start} <ArrowRight size={16} />
+            <button className="button primary" disabled={starting} onClick={startTest}>
+              {starting ? testUi.loading : testUi.start} <ArrowRight size={16} />
             </button>
-            <button className="button subtle" onClick={() => finish(answers)}>
+            <button className="button subtle" disabled={starting} onClick={() => finish()}>
               {testUi.skip}
+            </button>
+            <button
+              className="button subtle"
+              disabled={starting}
+              onClick={() => {
+                setTestAnswers({});
+                setTestIndex(null);
+                setCourseChoice(undefined);
+                setCourseQuestions(null);
+                setStartFailed(false);
+              }}
+            >
+              <ArrowLeft size={16} /> {ui.back}
             </button>
           </div>
         </section>
@@ -143,7 +244,7 @@ export function OnboardingQuiz() {
           </div>
           <h2 id="placement-question">{pickText(item.question, locale)}</h2>
           {item.code && (
-            <pre className="placement-code">
+            <pre className="placement-code" tabIndex={0}>
               <code>{item.code}</code>
             </pre>
           )}
@@ -151,24 +252,30 @@ export function OnboardingQuiz() {
             {item.options.map((option, optionIndex) => (
               <button
                 key={optionIndex}
-                className="answer-option"
+                className={
+                  'answer-option' + (testAnswers[item.id] === optionIndex ? ' selected' : '')
+                }
                 onClick={() => answerTest(optionIndex)}
               >
                 {pickText(option, locale)}
               </button>
             ))}
-            <button className="answer-option dont-know" onClick={() => answerTest(DONT_KNOW_INDEX)}>
+            <button
+              className={
+                'answer-option dont-know' +
+                (testAnswers[item.id] === UNSURE_OPTION ? ' selected' : '')
+              }
+              onClick={() => answerTest(UNSURE_OPTION)}
+            >
               {pickText(DONT_KNOW, locale)}
             </button>
           </div>
-          {testIndex > 0 && (
-            <button
-              className="button subtle onboarding-back"
-              onClick={() => setTestIndex(testIndex - 1)}
-            >
-              <ArrowLeft size={16} /> {ui.back}
-            </button>
-          )}
+          <button
+            className="button subtle onboarding-back"
+            onClick={() => setTestIndex(testIndex - 1)}
+          >
+            <ArrowLeft size={16} /> {ui.back}
+          </button>
         </section>
       </OnboardingShell>
     );
@@ -184,10 +291,10 @@ export function OnboardingQuiz() {
           </>
         )}
         <p className="eyebrow">
-          {ui.step} {index + 1} {ui.of} {ONBOARDING_QUESTIONS.length}
+          {ui.step} {index + 1} {ui.of} {preferences.length}
         </p>
         <div className="onboarding-progress" aria-hidden="true">
-          <span style={{ width: `${(index / ONBOARDING_QUESTIONS.length) * 100}%` }} />
+          <span style={{ width: `${(index / preferences.length) * 100}%` }} />
         </div>
         <h2 id="onboarding-question">{pickText(question.question, locale)}</h2>
         <div className="answer-options">

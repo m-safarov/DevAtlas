@@ -98,8 +98,10 @@ async function signOut(page:Page) {
 async function firstName(page:Page,name:string) {
   const entry = new URL(page.url()).pathname;
   await expect(page.getByRole('heading',{name:'Как вас называть?'})).toBeVisible();await page.getByLabel('Ваше имя',{exact:true}).fill(name);await page.getByRole('button',{name:'Начать обучение',exact:true}).click();await expect(page.locator('.header-tools .avatar')).toHaveAttribute('aria-label',name);
-  if (entry === '/home') await expect(page.getByRole('heading',{name:'Все курсы'})).toBeVisible();
-  if (entry === '/settings') await expect(page.getByRole('heading',{name:'Настройки',exact:true})).toBeVisible();
+  if (entry === '/home' || entry === '/settings') {
+    await expect(page).toHaveURL('/home');
+    await expect(page.getByRole('heading',{name:'Все курсы',exact:true})).toBeVisible();
+  }
   await page.goto('/courses/category/programming');await page.getByRole('button',{name:'Выбрать React',exact:true}).click();
 }
 
@@ -113,19 +115,19 @@ test('Google sign-in is offered first and starts a PKCE OAuth redirect (mock bac
 test('email signup sends the name and callback, then asks for email confirmation (mock backend)',async ({page})=>{
   const backend=await mockBackend(page);await page.goto('/login');
   await page.getByRole('button',{name:'Создать аккаунт',exact:true}).click();
-  await page.getByLabel('Ваше имя',{exact:true}).fill('Одина');
+  await page.getByLabel('Ваше имя',{exact:true}).fill('Учебный профиль B');
   await page.getByLabel('Электронная почта',{exact:true}).fill('new@example.com');
   await page.getByLabel('Пароль',{exact:true}).fill('test-password-123');
   await page.locator('.account-form').getByRole('button',{name:'Создать аккаунт',exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Проверьте email и подтвердите адрес');
-  expect(backend.signups).toEqual([{email:'new@example.com',data:{full_name:'Одина'},redirect:'http://127.0.0.1:3101/auth/callback'}]);
+  expect(backend.signups).toEqual([{email:'new@example.com',data:{full_name:'Учебный профиль B'},redirect:'http://127.0.0.1:3101/auth/callback'}]);
 });
 
 test('signup explains a temporary email quota and allows retry (mock backend)',async ({page})=>{
   // Chromium also logs the expected HTTP 429; the UI must explain that failure.
   await mockBackend(page,true);await page.goto('/login');
   await page.getByRole('button',{name:'Создать аккаунт',exact:true}).click();
-  await page.getByLabel('Ваше имя',{exact:true}).fill('Одина');
+  await page.getByLabel('Ваше имя',{exact:true}).fill('Учебный профиль B');
   await page.getByLabel('Электронная почта',{exact:true}).fill('new@example.com');
   await page.getByLabel('Пароль',{exact:true}).fill('test-password-123');
   await page.locator('.account-form').getByRole('button',{name:'Создать аккаунт',exact:true}).click();
@@ -138,8 +140,8 @@ test('first name, private notes and profile survive login, account switching and
   test.setTimeout(90000);
   const backend=await mockBackend(page);
   const legacyNote={id:'note-a',title:'Личная заметка A',content:'Только аккаунт A'};
-  await page.goto('/home');await login(page);await firstName(page,'Мансур');
-  await page.goto('/home');await expect(page.locator('.dashboard-heading p')).toContainText('Мансур');
+  await page.goto('/home');await login(page);await firstName(page,'Учебный профиль A');
+  await page.goto('/home');await expect(page.locator('.dashboard-heading p')).toContainText('Учебный профиль A');
   await page.goto('/answers/deep-1');await page.getByRole('button',{name:'Прочитал и понял',exact:true}).first().click();
   await page.goto('/notes');await expect(page).toHaveURL('/progress');
   await page.goto('/settings');await page.getByRole('button',{name:'Синхронизировать',exact:true}).click();
@@ -149,9 +151,9 @@ test('first name, private notes and profile survive login, account switching and
   backend.progress.set(ids.a,{data:{...savedA.data,notes:[legacyNote],noteClock:{'note-a':1}},revision:savedA.revision+1});
   await login(page,'b@example.com');
   // First profile is mandatory and must not reuse account A's name.
-  await firstName(page,'Одина');await page.goto('/home');await expect(page.locator('.dashboard-heading p')).toContainText('Одина');await expect(page.locator('.dashboard-heading p')).not.toContainText('Мансур');
+  await firstName(page,'Учебный профиль B');await page.goto('/home');await expect(page.locator('.dashboard-heading p')).toContainText('Учебный профиль B');await expect(page.locator('.dashboard-heading p')).not.toContainText('Учебный профиль A');
   await page.goto('/profile');
-  await expect(page.getByRole('heading',{name:'Одина',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Учебный профиль B',exact:true})).toBeVisible();
   await expect(page.getByText('Только аккаунт A',{exact:true})).toHaveCount(0);
   await page.goto('/answers/deep-1');await expect(page.getByRole('button',{name:'Прочитал и понял',exact:true}).first()).toBeEnabled();
   expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('react-mentor-account-v1:'+id)!).state.notes,ids.b)).toEqual([]);
@@ -160,7 +162,7 @@ test('first name, private notes and profile survive login, account switching and
   await page.reload();await expect(page.getByRole('button',{name:'Изучено',exact:true}).first()).toBeDisabled();
   await expect.poll(()=>page.evaluate(id=>JSON.parse(localStorage.getItem('react-mentor-account-v1:'+id)!).state.notes,ids.a)).toEqual([legacyNote]);
   await page.goto('/profile');
-  await expect(page.getByRole('heading',{name:'Мансур',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Учебный профиль A',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Текущий курс',exact:true})).toBeVisible();
   await expect(page.getByText(legacyNote.content,{exact:true})).toBeVisible();
   const keys=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('react-mentor-account-v1:')));expect(keys).toContain('react-mentor-account-v1:'+ids.a);expect(keys).toContain('react-mentor-account-v1:'+ids.b);
@@ -169,7 +171,7 @@ test('first name, private notes and profile survive login, account switching and
 test('profile load and save failures allow retry without losing the entered name (mock backend)', async ({page},info) => {
   test.setTimeout(90000);
   const backend = await mockBackend(page);
-  backend.profiles.set(ids.a,{display_name:'Рустам',avatar_path:null});
+  backend.profiles.set(ids.a,{display_name:'Профиль для проверки',avatar_path:null});
   backend.profileFailures.load = 1;
   backend.profileFailures.save = 1;
 
@@ -178,7 +180,7 @@ test('profile load and save failures allow retry without losing the entered name
   await expect(page.locator('.account-screen').getByRole('alert')).toContainText('Не удалось загрузить профиль');
   await expect(page.getByRole('heading',{name:'Как вас называть?'})).toHaveCount(0);
   await page.getByRole('button',{name:'Повторить',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Рустам',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Профиль для проверки',exact:true})).toBeVisible();
   await expect(page.getByText('a@example.com',{exact:true})).toBeVisible();
 
   const menu = page.getByRole('button',{name:'Личный профиль',exact:true});
@@ -194,24 +196,24 @@ test('profile load and save failures allow retry without losing the entered name
   await expect(profileLink).toBeHidden();
 
   const edit = page.getByRole('link',{name:'Редактировать',exact:true});
-  await edit.focus();
-  await page.keyboard.press('Enter');
+  await edit.press('Enter');
   await expect(page).toHaveURL('/profile/edit');
   await expect(page.getByRole('heading',{name:'Редактировать профиль',exact:true})).toBeVisible();
   const name = page.getByLabel('Ваше имя',{exact:true});
-  await expect(name).toHaveValue('Рустам');
-  await name.fill('Рустам Ахмедов');
+  await expect(name).toHaveValue('Профиль для проверки');
+  await name.fill('Учебный профиль после правки');
   const save = page.getByRole('button',{name:'Сохранить имя',exact:true});
   await save.click();
   await expect(page.locator('main').getByRole('alert')).toContainText('Не удалось сохранить профиль');
-  await expect(name).toHaveValue('Рустам Ахмедов');
-  expect(backend.profiles.get(ids.a)?.display_name).toBe('Рустам');
+  await expect(name).toHaveValue('Учебный профиль после правки');
+  expect(backend.profiles.get(ids.a)?.display_name).toBe('Профиль для проверки');
   await save.click();
   await expect(page.getByText('Профиль сохранён.',{exact:true})).toBeVisible();
-  await page.locator('main').getByRole('link',{name:'Назад',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Рустам Ахмедов',exact:true})).toBeVisible();
+  const back = page.locator('main a.back-link[href="/profile"]:visible');
+  await back.or(page.locator('header a.workspace-back[href="/profile"]:visible')).first().click();
+  await expect(page.getByRole('heading',{name:'Учебный профиль после правки',exact:true})).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading',{name:'Рустам Ахмедов',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Учебный профиль после правки',exact:true})).toBeVisible();
   await page.screenshot({path:info.outputPath('profile.png')});
 });
 
@@ -225,7 +227,7 @@ test('remembered login survives closing the browser, refreshes expired access an
     const backend=await mockBackend(page,false,previous);return {page,backend};
   }
   try {
-    const first=await open();await first.page.goto('/home');await login(first.page,'b@example.com');await firstName(first.page,'Одина');
+    const first=await open();await first.page.goto('/home');await login(first.page,'b@example.com');await firstName(first.page,'Учебный профиль B');
     await first.page.evaluate(()=>{
       const key=Object.keys(localStorage).find(key=>key.endsWith('-auth-token'))!;
       const saved=JSON.parse(localStorage.getItem(key)!);saved.expires_at=Math.floor(Date.now()/1000)-60;
@@ -236,7 +238,7 @@ test('remembered login survives closing the browser, refreshes expired access an
     });
     await context!.close();context=undefined;
     const resumed=await open(first.backend);await resumed.page.goto('/login');
-    await expect(resumed.page.locator('.header-tools .avatar')).toHaveAttribute('aria-label','Одина');
+    await expect(resumed.page.locator('.header-tools .avatar')).toHaveAttribute('aria-label','Учебный профиль B');
     await expect(resumed.page).toHaveURL(/\/home$/);
     await expect(resumed.page.getByRole('heading',{name:'Как вас называть?'})).toHaveCount(0);
     expect(resumed.backend.tokenGrants).toEqual(['refresh_token']);expect(resumed.backend.oauth()).toBe('');
@@ -255,7 +257,7 @@ test('remembered login survives closing the browser, refreshes expired access an
 
 test('photo upload, phone QR and authenticator enrollment/challenge work (mock backend)',async ({page},info)=>{
   test.setTimeout(90000);
-  const backend=await mockBackend(page);await page.goto('/home');await login(page);await firstName(page,'Мансур');await page.goto('/profile/edit');
+  const backend=await mockBackend(page);await page.goto('/home');await login(page);await firstName(page,'Учебный профиль A');await page.goto('/profile/edit');
   const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=20;c.height=20;c.getContext('2d')!.fillRect(0,0,20,20);return c.toDataURL('image/png').split(',')[1];});
   await page.getByLabel('Добавить фото',{exact:true}).setInputFiles({name:'profile.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});await expect.poll(()=>backend.uploads.length).toBe(1);await expect.poll(()=>backend.profiles.get(ids.a)?.avatar_path).toContain(ids.a+'/');
   await expect(page.locator('main .avatar img')).toBeVisible();
