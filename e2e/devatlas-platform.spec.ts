@@ -113,7 +113,7 @@ test('unconfigured paid plans cannot activate subscriptions and guest chat has n
   await page.goto('/plans');
   await expect(page.getByRole('heading', { name: 'Выберите тариф', exact: true })).toBeVisible();
   for (const plan of ['Start', 'Pro', 'Ultra']) await expect(page.getByRole('heading', { name: plan, exact: true })).toBeVisible();
-  await expect(page.locator('[data-plan="start"]').getByText('Доступ ко всем курсам', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-plan="start"]').getByText('Доступ к основным курсам', { exact: true })).toBeVisible();
   const buttons = page.getByRole('button', { name: 'Оплата ещё не подключена', exact: true });
   await expect(buttons).toHaveCount(2);
   for (const button of await buttons.all()) await expect(button).toBeDisabled();

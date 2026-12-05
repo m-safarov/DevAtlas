@@ -205,11 +205,13 @@ test('React day opens optional practice and review aliases expose one working pa
   await page.goto('/weak-topics');
   await expect(page).toHaveURL('/revision');
   await expect(page.locator('.learning-review')).toContainText('Пока нет тем');
-  await expect(page.locator('.sidebar')).not.toContainText('Сложные темы');
-  await expect(page.locator('.sidebar')).not.toContainText('Практика');
-  await expect(page.locator('.sidebar').getByRole('link', { name: 'Прогресс', exact: true })).toHaveAttribute('href', '/progress');
-  const labels = await page.locator('.sidebar nav .nav-item span').allTextContents();
-  expect(labels.indexOf('Учебный план')).toBeLessThan(labels.indexOf('Мой день'));
+  const sidebar = page.locator('.sidebar');
+  await expect(sidebar.getByRole('link', { name: 'Сложные темы', exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Практика', exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: 'Прогресс', exact: true })).toHaveAttribute('href', '/progress');
+  const studyLinks = sidebar.getByRole('navigation').first().getByRole('link');
+  await expect(studyLinks.nth(0)).toHaveAccessibleName('Мой день');
+  await expect(studyLinks.nth(1)).toHaveAccessibleName('Учебный план');
 });
 
 test('React has two month plans, keeps prerequisites and opens the practice library', async ({ page }) => {

@@ -81,10 +81,19 @@ function PreviewPanels({
   const results = useRef(new Map<number, boolean[]>());
   const copy = words[locale];
   function loaded(iframe: HTMLIFrameElement, width: number) {
-    if (run.id === 0) return;
     try {
-      if (!iframe.contentDocument) throw new Error('preview');
-      const checks = gradeWebDocument(iframe.contentDocument, stage.id, width);
+      const { contentDocument, contentWindow } = iframe;
+      if (!contentDocument || !contentWindow) throw new Error('preview');
+      // Bare fragments in srcdoc resolve against the embedding page.
+      for (const link of contentDocument.querySelectorAll('a[href^="#"], area[href^="#"]')) {
+        const hash = link.getAttribute('href') ?? '#';
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          contentWindow.location.hash = hash;
+        });
+      }
+      if (run.id === 0) return;
+      const checks = gradeWebDocument(contentDocument, stage.id, width);
       results.current.set(width, checks);
       if (results.current.size === widths.length) {
         onGrade(
@@ -92,7 +101,7 @@ function PreviewPanels({
         );
       }
     } catch {
-      onGrade(null);
+      if (run.id > 0) onGrade(null);
     }
   }
   return (

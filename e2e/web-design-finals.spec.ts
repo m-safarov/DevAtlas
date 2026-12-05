@@ -53,6 +53,7 @@ test('HTML final grades a directory, exhibit and an original portfolio; saved so
   for (let i = 0; i < 3; i++) await run(page, i, htmlSamples[i], [3, 3, 6][i]);
   const preview = page.frameLocator('iframe[title="Page preview · 360 px"]');
   await preview.getByRole('link', { name: 'Get in touch' }).click();
+  await expect.poll(() => preview.locator('html').evaluate(() => location.hash)).toBe('#contact');
   await expect(preview.locator('address')).toHaveText('Mehr · mehr@example.test');
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my page' }).click();
