@@ -29,6 +29,17 @@ describe('server HTML semantic validation', () => {
     for (const id of ['heading', 'paragraph', 'link']) expect(checks.find(check => check.id === id)?.passed).toBe(false);
     expect(validateFirstHtmlLesson(solution.replace('https://developer.mozilla.org/', 'javascript:alert(1)')).find(check => check.id === 'link')?.passed).toBe(false);
   });
+  it('identifies the actual bad tag only when its source location is unambiguous', () => {
+    const code = '<!doctype html>\n<html>\n<head><meta name="viewport" content="width=400"></head>\n<body><main><p> </p></main><h1>Outside main</h1></body>';
+    const checks = validateFirstHtmlLesson(code);
+    expect(checks.find(check => check.id === 'language')).toEqual({ id: 'language', passed: false, line: 2 });
+    expect(checks.find(check => check.id === 'viewport')).toEqual({ id: 'viewport', passed: false, line: 3 });
+    expect(checks.find(check => check.id === 'heading')).toEqual({ id: 'heading', passed: false, line: 4 });
+    expect(checks.find(check => check.id === 'paragraph')).toEqual({ id: 'paragraph', passed: false, line: 4 });
+    expect(checks.find(check => check.id === 'title')).toEqual({ id: 'title', passed: false });
+    const multiple = validateFirstHtmlLesson('<body><h1>first</h1>\n<h1>second</h1></body>');
+    expect(multiple.find(check => check.id === 'heading')).toEqual({ id: 'heading', passed: false });
+  });
   it('does not execute scripts or fetch resources', () => {
     const code = solution.replace('</main>', '<script>throw new Error("must never execute")</script><img src="https://example.invalid/track"></main>');
     expect(validateFirstHtmlLesson(code).every(check => check.passed)).toBe(true);

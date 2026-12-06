@@ -10,7 +10,7 @@ import { EMMET_FROM_DAY } from '@/lib/editor-copy';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import type { ImportedCourseId } from '@/lib/courses/ids';
-import { gradeHtmlDocument, safeHtmlPreview, type HtmlCheck } from '@/lib/grading/html-grader';
+import { gradeHtmlDocument, HTML_CHECK_IDS, safeHtmlPreview, type HtmlCheck } from '@/lib/grading/html-grader';
 import { runJavaScriptLocally } from '@/lib/sandbox/browser-runner';
 import {
   buildCssPreviewHtml,
@@ -85,6 +85,8 @@ export function CoursePractice({
   const filename = practiceFileName(courseId, language);
   const rubric = RUBRIC[state.language];
   const labels = PRACTICE_COPY[state.language];
+  const lineLabel = { ru: 'Строка', tg: 'Сатр', en: 'Line', es: 'Línea' }[state.language];
+  const passed = results?.every((check) => check.passed);
 
   async function runInBrowserSandbox() {
     if (!code.trim()) return;
@@ -110,26 +112,44 @@ export function CoursePractice({
     setResults(null);
     setServerStatus(null);
   }
-  /** Runs the HTML check; when it passes, also asks the server to verify and record XP. */
+  /** Run semantic checks in the browser and ask the server to confirm valid submissions. */
   async function verify() {
-    // Ignore the server answer if the account or the code changed meanwhile.
+    if (submitting) return;
+    // An old response must not mark a new draft or account as complete.
     const storageName = useLearningStore.persist.getOptions().name;
     const current = () =>
       useLearningStore.persist.getOptions().name === storageName &&
-      useLearningStore.getState().courses[courseId]?.drafts[lesson.id] === code;
+      (useLearningStore.getState().courses[courseId]?.drafts[lesson.id] ??
+        practice.execution?.starter ??
+        '') === code;
     const next = gradeHtmlDocument(code);
-    setResults(next);
     setPreview(code);
     setServerStatus(null);
-    if (!next.every((check) => check.passed)) return;
-    state.completeCoursePractice(courseId, lesson.id, true);
+    if (!next.every((check) => check.passed)) {
+      setResults(next);
+      return;
+    }
+
+    function saveLocalResult() {
+      if (!current()) return;
+      setResults(next);
+      useLearningStore.getState().completeCoursePractice(courseId, lesson.id, true);
+    }
+
     const client = getSupabaseBrowserClient();
-    if (!client) return;
+    if (!client) {
+      saveLocalResult();
+      return;
+    }
+    setResults(null);
     setSubmitting(true);
     try {
       const { data, error } = await getSessionWithTimeout(client);
       if (error) throw error;
-      if (!data.session) return;
+      if (!data.session) {
+        saveLocalResult();
+        return;
+      }
       const response = await fetch('/api/practice/submit', {
         method: 'POST',
         headers: {
@@ -141,11 +161,25 @@ export function CoursePractice({
       });
       if (!response.ok) throw new Error('Server assessment unavailable');
       const result: PracticeSubmissionResult = await response.json();
-      if (result.verified !== true || !result.passed)
-        throw new Error('Server assessment did not pass');
-      if (current()) setServerStatus('verified');
+      if (!current()) return;
+      if (result.verified !== true) throw new Error('Invalid server assessment');
+      if (result.passed === false && Array.isArray(result.checks)) {
+        const failures = result.checks.filter(
+          (check) => check?.passed === false && HTML_CHECK_IDS.some((id) => id === check.id),
+        );
+        if (failures.length > 0) {
+          setResults(failures);
+          return;
+        }
+      }
+      if (result.passed !== true) throw new Error('Invalid server assessment');
+      saveLocalResult();
+      setServerStatus('verified');
     } catch {
-      if (current()) setServerStatus('unavailable');
+      if (current()) {
+        saveLocalResult();
+        setServerStatus('unavailable');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -225,6 +259,7 @@ export function CoursePractice({
               )}
               {automatic && (
                 <button
+                  type="button"
                   className="button primary"
                   disabled={!code.trim() || submitting}
                   onClick={verify}
@@ -268,29 +303,32 @@ export function CoursePractice({
       {practice.execution && <FunctionPractice code={code} execution={practice.execution} />}
       {courseId === 'sql' && lesson.id === 'sql-day-01' && <SqlitePractice code={code} />}
       {automatic ? (
-        <section className="practice-validation" aria-live="polite">
+        <section className="practice-validation" aria-busy={submitting}>
           {results && (
             <>
-              <p
-                role="status"
-                className={results.every((check) => check.passed) ? 'success-text' : 'warning-text'}
-              >
-                <span aria-hidden="true">
-                  {results.every((check) => check.passed) ? '✓ ' : '× '}
-                </span>
-                <strong>
-                  {results.every((check) => check.passed) ? labels.passed : labels.failed}
+              <p role="status">
+                <strong style={{ color: passed ? 'var(--success-text)' : 'var(--danger-text)' }}>
+                  <span aria-hidden="true">{passed ? '✓ ' : '× '}</span>
+                  {passed ? labels.passed : labels.failed}
                 </strong>
               </p>
-              <ul>
-                {results
-                  .filter((check) => !check.passed)
-                  .map((check) => (
-                    <li key={check.id} className="warning-text">
-                      {rubric[check.id as HtmlCheckId]}
-                    </li>
-                  ))}
-              </ul>
+              {!passed && (
+                <ul>
+                  {results
+                    .filter((check) => !check.passed)
+                    .map((check) => (
+                      <li key={check.id} className="failed">
+                        <span aria-hidden="true">×</span>
+                        <div>
+                          <div>{rubric[check.id as HtmlCheckId]}</div>
+                          {typeof check.line === 'number' && Number.isSafeInteger(check.line) && check.line > 0 && (
+                            <small>{lineLabel} {check.line}</small>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              )}
             </>
           )}
         </section>

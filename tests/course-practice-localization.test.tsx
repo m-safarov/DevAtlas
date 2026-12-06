@@ -73,6 +73,7 @@ it.each(labels)('$locale localizes successful server assessment status', async c
   fireEvent.click(screen.getByRole('button',{ name:copy.verify }));
   expect(await screen.findByText(copy.verified)).toBeVisible();
   expect(screen.getByText(copy.passed)).toBeVisible();
+  expect(screen.getByText(copy.passed).style.color).toBe('var(--success-text)');
 });
 
 it.each(labels)('$locale localizes unavailable server status without losing the local result', async copy => {
@@ -97,4 +98,38 @@ it('updates existing diagnostics on interface-language change and preserves the 
   expect(screen.getByRole('status')).toHaveTextContent(labels[1].failed);
   expect(useLearningStore.getState().courses.html?.drafts[lesson.id]).toBe('<h1>My draft</h1>');
   expect(useLearningStore.getState().contentLanguage).toBe('ru');
+});
+
+it('shows an exact red diagnostic for a malformed tag and no fabricated line for missing markup', async () => {
+  useLearningStore.setState({ language: 'en' });
+  useLearningStore.getState().saveCourseDraft('html', lesson.id, '<!doctype html>\n<html>\n<body><main><h1>Page</h1></main>');
+  render(<CoursePractice courseId="html" lesson={lesson} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Check solution' }));
+  expect(screen.getByText(labels[2].failed).style.color).toBe('var(--danger-text)');
+  const language = screen.getByText(labels[2].rubric).closest('li');
+  expect(language).toHaveClass('failed');
+  expect(language).toHaveTextContent('Line 2');
+  const missingTitle = screen.getByText('Give the page a nonempty title').closest('li');
+  expect(missingTitle).not.toHaveTextContent('Line');
+});
+
+it('uses the authenticated rejection and does not mark a locally valid draft complete', async () => {
+  useLearningStore.setState({ language: 'en' });
+  useLearningStore.getState().saveCourseDraft('html', lesson.id, validCode);
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      verified: true,
+      passed: false,
+      checks: [{ id: 'link', passed: false, line: 3 }],
+    }),
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<CoursePractice courseId="html" lesson={lesson} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Check solution' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(labels[2].failed);
+  expect(screen.getByText('Add a meaningful HTTPS documentation link').closest('li')).toHaveTextContent('Line 3');
+  expect(fetchMock).toHaveBeenCalledWith('/api/practice/submit', expect.objectContaining({ method: 'POST' }));
+  expect(screen.queryByText(labels[2].passed)).not.toBeInTheDocument();
+  expect(useLearningStore.getState().courses.html?.completedPractice).not.toContain(lesson.id);
 });

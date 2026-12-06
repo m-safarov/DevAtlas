@@ -54,49 +54,52 @@ function mainContent(root: Node | undefined): Element[] {
   return found;
 }
 
+function check(
+  id: PracticeCheck['id'],
+  passed: boolean,
+  candidates: Element[] = [],
+): PracticeCheck {
+  // A missing or ambiguous tag has no trustworthy line number.
+  const line = !passed && candidates.length === 1
+    ? candidates[0]?.sourceCodeLocation?.startLine
+    : undefined;
+  return line === undefined ? { id, passed } : { id, passed, line };
+}
+
 /** Server-side HTML5 parsing only. Learner JavaScript is never evaluated. */
 export function validateFirstHtmlLesson(code: string): PracticeCheck[] {
-  const document = parse(code);
+  const document = parse(code, { sourceCodeLocationInfo: true });
   const html = descendants(document, 'html')[0];
   const head = descendants(html, 'head')[0];
   const body = descendants(html, 'body')[0];
   const mainElements = mainContent(body);
   const metas = descendants(head, 'meta');
+  const encodingTags = metas.filter((meta) => meta.attrs.some(({ name }) => name === 'charset'));
+  const viewportTags = metas.filter((meta) => attr(meta, 'name').toLowerCase() === 'viewport');
+  const titles = descendants(head, 'title');
+  const headings = mainElements.filter((node) => node.tagName === 'h1');
+  const paragraphs = mainElements.filter((node) => node.tagName === 'p');
+  const links = mainElements.filter((node) => node.tagName === 'a');
   return [
-    {
-      id: 'doctype',
-      passed: document.childNodes.some(
-        (node) =>
-          node.nodeName === '#documentType' && 'name' in node && node.name.toLowerCase() === 'html',
-      ),
-    },
-    { id: 'language', passed: Boolean(attr(html, 'lang').trim()) },
-    {
-      id: 'encoding',
-      passed: metas.some((meta) => /^utf-?8$/i.test(attr(meta, 'charset').trim())),
-    },
-    {
-      id: 'viewport',
-      passed: metas.some(
-        (meta) =>
-          attr(meta, 'name').toLowerCase() === 'viewport' &&
-          /(?:^|,)\s*width\s*=\s*device-width\s*(?:,|$)/i.test(attr(meta, 'content')),
-      ),
-    },
-    { id: 'title', passed: descendants(head, 'title').some(hasText) },
-    { id: 'heading', passed: mainElements.some((node) => node.tagName === 'h1' && hasText(node)) },
-    { id: 'paragraph', passed: mainElements.some((node) => node.tagName === 'p' && hasText(node)) },
-    {
-      id: 'link',
-      passed: mainElements.some((link) => {
-        if (link.tagName !== 'a') return false;
-        if (!hasText(link)) return false;
-        try {
-          return new URL(attr(link, 'href')).protocol === 'https:';
-        } catch {
-          return false;
-        }
-      }),
-    },
+    check('doctype', document.childNodes.some(
+      (node) =>
+        node.nodeName === '#documentType' && 'name' in node && node.name.toLowerCase() === 'html',
+    )),
+    check('language', Boolean(attr(html, 'lang').trim()), html ? [html] : []),
+    check('encoding', encodingTags.some((meta) => /^utf-?8$/i.test(attr(meta, 'charset').trim())), encodingTags),
+    check('viewport', viewportTags.some(
+      (meta) => /(?:^|,)\s*width\s*=\s*device-width\s*(?:,|$)/i.test(attr(meta, 'content')),
+    ), viewportTags),
+    check('title', titles.some(hasText), titles),
+    check('heading', headings.some(hasText), headings.length ? headings : descendants(body, 'h1')),
+    check('paragraph', paragraphs.some(hasText), paragraphs.length ? paragraphs : descendants(body, 'p')),
+    check('link', links.some((link) => {
+      if (!hasText(link)) return false;
+      try {
+        return new URL(attr(link, 'href')).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }), links.length ? links : descendants(body, 'a')),
   ];
 }
