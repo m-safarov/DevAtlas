@@ -5,7 +5,8 @@ import { emptyProgress } from '@/lib/account/progress';
 import type { CourseLesson } from '@/lib/courses/schema';
 import { useLearningStore } from '@/stores/learning-store';
 
-const auth = vi.hoisted(() => ({ getSession: vi.fn() }));
+const auth = vi.hoisted(() => ({ getSession: vi.fn(), account: vi.fn() }));
+vi.mock('@/components/account/account-provider', () => ({ useAccount: auth.account }));
 // This suite covers the existing practice diagnostics; the independently
 // mounted assessment has its own account-aware component and browser tests.
 vi.mock('@/components/courses/lesson-assessment',()=>({LessonAssessment:()=>null}));
@@ -29,9 +30,11 @@ const validCode = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><m
 beforeEach(() => {
   localStorage.clear();
   useLearningStore.setState({ ...emptyProgress(), ready:true, contentLanguage:'ru' });
-  auth.getSession.mockResolvedValue({ data:{ session:{ access_token:'test-session-token' } }, error:null });
+  auth.getSession.mockResolvedValue({ data:{ session:{ access_token:'test-session-token', user:{ id:'learner-a' } } }, error:null });
+  auth.account.mockReturnValue({ user:{ id:'learner-a' }, loading:false });
+  vi.stubEnv('NEXT_PUBLIC_PRACTICE_AI_ENABLED', '');
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 it('shows a localized reference together with a code solution', () => {
   useLearningStore.setState({ language: 'en', contentLanguage: 'en' });
@@ -132,4 +135,49 @@ it('uses the authenticated rejection and does not mark a locally valid draft com
   expect(fetchMock).toHaveBeenCalledWith('/api/practice/submit', expect.objectContaining({ method: 'POST' }));
   expect(screen.queryByText(labels[2].passed)).not.toBeInTheDocument();
   expect(useLearningStore.getState().courses.html?.completedPractice).not.toContain(lesson.id);
+});
+
+it('requests only a public failure code and locale when an authenticated learner asks for a hint', async () => {
+  vi.stubEnv('NEXT_PUBLIC_PRACTICE_AI_ENABLED', 'true');
+  useLearningStore.setState({ language: 'en' });
+  useLearningStore.getState().saveCourseDraft('html', lesson.id, validCode.replace(' lang="ru"', ''));
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ focus: 'example' }) });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<CoursePractice courseId="html" lesson={lesson} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Check solution' }));
+  expect(screen.getByText('Incorrect. Fix:')).toBeVisible();
+  expect(fetchMock).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Explain the first issue with AI' }));
+  expect(await screen.findByText('<html lang="en">')).toBeVisible();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledWith('/api/practice/explain', expect.objectContaining({
+    body: JSON.stringify({ checkId: 'language', locale: 'en' }),
+  }));
+  expect(screen.getByText('Incorrect. Fix:')).toBeVisible();
+  expect(useLearningStore.getState().courses.html?.completedPractice).not.toContain(lesson.id);
+});
+
+it('keeps the deterministic fix visible when the explanation is offline', async () => {
+  vi.stubEnv('NEXT_PUBLIC_PRACTICE_AI_ENABLED', 'true');
+  useLearningStore.setState({ language: 'en' });
+  useLearningStore.getState().saveCourseDraft('html', lesson.id, '<p>Draft</p>');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
+  render(<CoursePractice courseId="html" lesson={lesson} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Check solution' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Explain the first issue with AI' }));
+  expect(await screen.findByText('AI guidance is unavailable. Use the fix above.')).toBeVisible();
+  expect(screen.getByText('Incorrect. Fix:')).toBeVisible();
+  expect(screen.getByText('Declare an HTML document: <!doctype html>')).toBeVisible();
+});
+
+it('does not expose the AI explanation action to guests', () => {
+  vi.stubEnv('NEXT_PUBLIC_PRACTICE_AI_ENABLED', 'true');
+  auth.account.mockReturnValue({ user: null, loading: false });
+  useLearningStore.setState({ language: 'en' });
+  useLearningStore.getState().saveCourseDraft('html', lesson.id, '<p>Draft</p>');
+  render(<CoursePractice courseId="html" lesson={lesson} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Check solution' }));
+  expect(screen.getByText('Incorrect. Fix:')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Explain the first issue with AI' })).not.toBeInTheDocument();
 });

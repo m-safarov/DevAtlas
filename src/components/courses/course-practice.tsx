@@ -23,6 +23,7 @@ import { getSessionWithTimeout } from '@/lib/supabase/session';
 import type { PracticeSubmissionResult } from '@/lib/practice/types';
 import dynamic from 'next/dynamic';
 import { HintGate } from './hint-gate';
+import { PracticeExplanation } from './practice-explanation';
 import { LocalPracticeDownload } from './local-practice-download';
 import { PRACTICE_COPY, RUBRIC, practiceFileName, type HtmlCheckId } from './course-practice-copy';
 
@@ -65,6 +66,7 @@ export function CoursePractice({
   }[state.language];
   const [runningLocal, setRunningLocal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [checkRevision, setCheckRevision] = useState(0);
   const [serverStatus, setServerStatus] = useState<'verified' | 'unavailable' | null>(null);
   const code = state.courses[courseId]?.drafts[lesson.id] ?? practice.execution?.starter ?? '';
   const completed = state.courses[courseId]?.completedPractice.includes(lesson.id);
@@ -87,6 +89,9 @@ export function CoursePractice({
   const labels = PRACTICE_COPY[state.language];
   const lineLabel = { ru: 'Строка', tg: 'Сатр', en: 'Line', es: 'Línea' }[state.language];
   const passed = results?.every((check) => check.passed);
+  const firstFailure = results?.find((check) => !check.passed)?.id;
+  const explainableCheck = HTML_CHECK_IDS.find((id) => id === firstFailure);
+  const showExplanation = process.env.NEXT_PUBLIC_PRACTICE_AI_ENABLED === 'true' && explainableCheck;
 
   async function runInBrowserSandbox() {
     if (!code.trim()) return;
@@ -115,6 +120,7 @@ export function CoursePractice({
   /** Run semantic checks in the browser and ask the server to confirm valid submissions. */
   async function verify() {
     if (submitting) return;
+    setCheckRevision((revision) => revision + 1);
     // An old response must not mark a new draft or account as complete.
     const storageName = useLearningStore.persist.getOptions().name;
     const current = () =>
@@ -328,6 +334,9 @@ export function CoursePractice({
                       </li>
                     ))}
                 </ul>
+              )}
+              {showExplanation && (
+                <PracticeExplanation checkId={showExplanation} locale={state.language} revision={checkRevision} />
               )}
             </>
           )}
