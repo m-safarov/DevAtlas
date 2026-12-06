@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { mergeProgress, progressSnapshot } from './progress';
+import { mergeProgress, progressSnapshot, updateBookmark } from './progress';
+import { bookmarkKey, type BookmarkEdit } from '@/lib/bookmarks';
 import { useLearningStore } from '@/stores/learning-store';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
@@ -19,6 +20,18 @@ export function startAccountSync(
   let lastSaved = '',
     timer: ReturnType<typeof setTimeout> | undefined;
 
+  const bookmarkChanges = new Map<
+    string,
+    { edit: BookmarkEdit; saved: boolean; resolve: (confirmed: boolean) => void }
+  >();
+  let bookmarkConflicts = 0;
+
+  function failBookmarks() {
+    for (const change of bookmarkChanges.values()) change.resolve(false);
+    bookmarkChanges.clear();
+    bookmarkConflicts = 0;
+  }
+
   function schedule(delay: number) {
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -35,6 +48,7 @@ export function startAccountSync(
       return;
     }
     if (!navigator.onLine) {
+      failBookmarks();
       status('offline');
       return;
     }
@@ -66,7 +80,12 @@ export function startAccountSync(
         lastSaved = JSON.stringify(remote);
         initialized = true;
       }
-      const snapshot = progressSnapshot(useLearningStore.getState());
+      const localSnapshot = progressSnapshot(useLearningStore.getState());
+      const edits = [...bookmarkChanges.entries()];
+      const snapshot = { ...localSnapshot };
+      for (const [, { edit, saved }] of edits) {
+        Object.assign(snapshot, updateBookmark(snapshot, edit, saved));
+      }
       const serialized = JSON.stringify(snapshot);
       if (serialized !== lastSaved) {
         const { data: saved, error: writeError } = await client.rpc('react_mentor_save_progress', {
@@ -75,6 +94,7 @@ export function startAccountSync(
         });
         if (stopped) return;
         if (writeError?.code === 'PT409' || writeError?.code === '40001') {
+          if (edits.length && ++bookmarkConflicts >= 3) failBookmarks();
           schedule(200);
           return;
         }
@@ -82,8 +102,26 @@ export function startAccountSync(
         revision = saved[0].revision;
         lastSaved = serialized;
       }
+      if (edits.length) {
+        const { bookmarks, deletedBookmarks } = mergeProgress(
+          snapshot,
+          progressSnapshot(useLearningStore.getState()),
+        );
+        applying = true;
+        try {
+          useLearningStore.setState({ bookmarks, deletedBookmarks });
+        } finally {
+          applying = false;
+        }
+        for (const [key, change] of edits) {
+          bookmarkChanges.delete(key);
+          change.resolve(true);
+        }
+        bookmarkConflicts = 0;
+      }
       if (!queued && timer === undefined) status('synced');
     } catch {
+      failBookmarks();
       if (!stopped) status(navigator.onLine ? 'error' : 'offline');
     } finally {
       busy = false;
@@ -103,8 +141,17 @@ export function startAccountSync(
   void sync();
   return {
     sync,
+    saveBookmark(edit: BookmarkEdit, saved: boolean) {
+      const key = bookmarkKey(edit);
+      if (stopped || bookmarkChanges.has(key)) return Promise.resolve(false);
+      return new Promise<boolean>((resolve) => {
+        bookmarkChanges.set(key, { edit, saved, resolve });
+        void sync();
+      });
+    },
     stop() {
       stopped = true;
+      failBookmarks();
       clearTimeout(timer);
       clearInterval(interval);
       unsubscribe();

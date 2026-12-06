@@ -58,6 +58,9 @@ jobs:
       - name: Vitest Unit & Integration Tests
         run: npm run test
 
+      - name: Synthetic practice AI safety contract
+        run: node --test tests/practice-ai-preview.test.mjs
+
       - name: Python Importer Tests
         run: node scripts/run-python-tests.mjs
 

@@ -145,3 +145,43 @@ it('does not re-apply setState on 30s intervals for a brand-new account with no 
     sync.stop();
   }
 });
+
+
+it('preserves lesson bookmarks and confirms one course bookmark across device snapshots', async () => {
+  let row = { revision: 1, data: { bookmarks: {
+    'html:1': { courseId: 'html', day: 1, title: 'Introduction', at: 1 },
+  } } };
+  const builder = {
+    select: () => builder,
+    eq: () => builder,
+    maybeSingle: async () => ({ data: row, error: null }),
+  };
+  const rpc = vi.fn(async (_name, args) => {
+    row = { revision: row.revision + 1, data: args.progress_data };
+    return { data: [row], error: null };
+  });
+  const client = { from: () => builder, rpc } as unknown as SupabaseClient;
+  switchLearningAccount('first');
+  const first = startAccountSync(client, 'first', vi.fn());
+  const edit = { courseId: 'html', title: 'HTML + CSS' } as const;
+  expect(await first.saveBookmark(edit, true)).toBe(true);
+  expect(await first.saveBookmark(edit, true)).toBe(true);
+  expect(rpc).toHaveBeenCalledTimes(1);
+  first.stop();
+
+  switchLearningAccount('second-device-cache');
+  const second = startAccountSync(client, 'first', vi.fn());
+  try {
+    await vi.advanceTimersByTimeAsync(10);
+    expect(Object.keys(useLearningStore.getState().bookmarks)).toEqual(['html:1', 'course:html']);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'PT409' } } as unknown as Awaited<ReturnType<typeof rpc>>);
+    const removal = second.saveBookmark(edit, false);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(await removal).toBe(true);
+    expect(row.data.bookmarks).toEqual({
+      'html:1': { courseId: 'html', day: 1, title: 'Introduction', at: 1 },
+    });
+  } finally {
+    second.stop();
+  }
+});

@@ -37,14 +37,14 @@ test('course choice persists and retired Notes preserve existing isolated course
   await page.locator('.category-card[data-category=programming]').click();
   await expect(page).toHaveURL('/courses/category/programming');
   await expect(page.locator('.course-card')).toHaveCount(COURSE_CATALOG.filter(course => course.id !== 'javascript-2' && course.category === 'programming').length);
-  await page.locator('[data-course=html]').getByRole('button').click();
+  await page.locator('[data-course=html]').getByRole('button', { name: /^Выбрать / }).click();
   await expect(page).toHaveURL('/courses/html/plan');
   await page.locator('.day-card-grid a.day-card').first().click();
   await expect(page).toHaveURL('/courses/html/home?day=1');
   await expect(page.locator('#html-day-01 > header > h2')).toContainText('саҳифаи аввал');
   await page.goto('/courses/category/programming');
   await expect(page.locator('.course-selected')).toHaveCount(1);
-  await expect(page.locator('[data-course=html] button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-course=html]').getByRole('button', { name: 'Выбрать HTML + CSS' })).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await expect(page.locator('[data-course=html]')).toHaveClass(/course-selected/);
   await page.screenshot({ path: testInfo.outputPath('courses.png') });
@@ -53,14 +53,14 @@ test('course choice persists and retired Notes preserve existing isolated course
   await expect(page.getByRole('button', { name: 'Новая заметка', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses.html.notes)).toEqual([note]);
   await page.goto('/courses/category/programming');
-  await page.locator('[data-course=javascript-1]').getByRole('button').click();
+  await page.locator('[data-course=javascript-1]').getByRole('button', { name: /^Выбрать / }).click();
   await expect(page).toHaveURL('/courses/javascript-1/plan');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses['javascript-1']?.notes ?? [])).toEqual([]);
   await page.goto('/courses/category/programming');
-  await page.locator('[data-course=html]').getByRole('button').click();
+  await page.locator('[data-course=html]').getByRole('button', { name: /^Выбрать / }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.courses.html.notes)).toEqual([note]);
   await page.goto('/courses/category/programming');
-  await page.locator('[data-course=react]').getByRole('button').click();
+  await page.locator('[data-course=react]').getByRole('button', { name: /^Выбрать / }).click();
   await expect(page).toHaveURL('/courses/react');
   await expect(page.getByRole('heading', { name: 'React · отдельный курс' })).toBeVisible();
   expect(errors).toEqual([]);
@@ -168,7 +168,7 @@ test('CSS and legacy Sass references stay readable while Tutor access is protect
 test('JavaScript stages retain 30 days and legacy practice links open the task', async ({ page }) => {
   await page.goto('/courses/category/programming');
   await expect(page.getByRole('heading', { name: 'JavaScript', exact: true })).toHaveCount(1);
-  await page.locator('[data-course=javascript-1]').getByRole('button').click();
+  await page.locator('[data-course=javascript-1]').getByRole('button', { name: /^Выбрать / }).click();
   await expect(page).toHaveURL('/courses/javascript-1/plan');
   await expect(page.locator('.day-card')).toHaveCount(30);
   await page.getByRole('link', { name: 'Месяц 2 · JS2 API и приложения', exact: true }).click();
@@ -216,7 +216,7 @@ test('React day opens optional practice and review aliases expose one working pa
 
 test('React has two month plans, keeps prerequisites and opens the practice library', async ({ page }) => {
   await page.goto('/courses/category/programming');
-  await page.locator('[data-course=react]').getByRole('button').click();
+  await page.locator('[data-course=react]').getByRole('button', { name: /^Выбрать / }).click();
   await expect(page).toHaveURL('/courses/react');
   await expect(page.locator('.react-month-option')).toHaveCount(2);
   await expect(page.getByText('Next.js — отдельный курс. Его темы больше не входят в план React.')).toBeVisible();
@@ -237,7 +237,7 @@ test('React has two month plans, keeps prerequisites and opens the practice libr
 
 test('Next.js has its own course, 20 real published days, and old React month 3 links redirect',async({page})=>{
  await page.goto('/courses/category/programming');
- await page.locator('[data-course=nextjs]').getByRole('button').click();
+ await page.locator('[data-course=nextjs]').getByRole('button', { name: /^Выбрать / }).click();
  await expect(page).toHaveURL('/courses/nextjs/plan');
  await expect(page.getByRole('heading',{name:'Учебный план'})).toBeVisible();
  await expect(page.locator('.day-card-grid .day-card')).toHaveCount(20);

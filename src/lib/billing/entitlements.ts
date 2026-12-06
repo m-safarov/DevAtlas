@@ -1,6 +1,26 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { referralSigningKey } from '@/lib/referral-link';
 
 export type MembershipTier = 'starter' | 'pro' | 'expert';
+
+export async function activeReferralReward(client: SupabaseClient, userId: string, now = new Date()) {
+  if (!referralSigningKey()) return { data: null, error: null };
+  return client.from('devatlas_referral_rewards')
+    .select('tier,expires_at')
+    .eq('user_id', userId)
+    .lte('starts_at', now.toISOString())
+    .gt('expires_at', now.toISOString())
+    .order('threshold', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+}
+
+export function preferredReferralReward(paid: unknown, reward: unknown) {
+  const tier = membershipTier(paid);
+  const earned = membershipTier(reward);
+  return earned !== 'starter' && (tier === 'starter' || (tier === 'pro' && earned === 'expert'));
+}
+
 export function membershipTier(row: unknown, now = Date.now()): MembershipTier {
   if (!row || typeof row !== 'object') return 'starter';
   const value = row as Record<string, unknown>;
@@ -22,5 +42,12 @@ export async function serverMembership(client: SupabaseClient, userId: string) {
     .eq('user_id', userId)
     .maybeSingle();
   if (result.error) return { tier: 'starter' as const, available: false };
-  return { tier: membershipTier(result.data), available: true };
+  const reward = await activeReferralReward(client, userId);
+  // A verified paid tier remains usable even if the independent reward read fails.
+  const tier = membershipTier(result.data);
+  if (reward.error) return { tier, available: tier !== 'starter' };
+  return {
+    tier: preferredReferralReward(result.data, reward.data) ? membershipTier(reward.data) : tier,
+    available: true,
+  };
 }

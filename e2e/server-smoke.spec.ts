@@ -13,7 +13,7 @@ test('direct public, learning and account routes render without server errors',a
     '/roadmap', '/dictionary', '/code-analysis', '/weak-topics', '/revision', '/bookmarks', '/notes',
     '/progress', '/plans', '/community', '/arena', '/sandbox', '/workshops',
     '/workshops/telegram-bots', '/programs', '/portfolio', '/certificates', '/ultra-studio',
-    '/u/invalid-token', '/verify/invalid-token', '/admin',
+    '/u/invalid-token', '/verify/invalid-token',
   ];
   for(const path of routes) {
     const response=await request.get(path);
@@ -61,4 +61,14 @@ test('main navigation opens study and account pages that survive refresh', async
     await page.reload();
     await expect(page.getByRole('heading', { name: heading, exact: true, level: 1 })).toBeVisible();
   }
+});
+
+test('signed-out administration returns a real 404 page', async ({ page, request }) => {
+  for (const path of ['/admin', '/admin/users', '/admin/audit']) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.locator('#not-found-heading')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'DevAtlas Admin' })).toHaveCount(0);
+  }
+  expect((await request.get('/api/admin/users')).status()).toBe(401);
 });

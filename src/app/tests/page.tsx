@@ -35,7 +35,7 @@ export default async function Page({
       notFound();
     const publicCourse = courseAccessTier(params.course) === 'starter';
     const content = publicCourse
-      ? await loadCourseContent(params.course).catch(() => undefined)
+      ? await loadCourseContent(params.course, { allowBundledFallback: true }).catch(() => undefined)
       : undefined;
     return (
       <PageTransition>

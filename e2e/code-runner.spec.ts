@@ -53,7 +53,12 @@ test('isolated function checks accept equivalent code and terminate infinite loo
 test('sandbox prints ordinary JavaScript output from an opaque worker', async ({ page }) => {
   await page.route('**/api/code-runner', (route) => route.fulfill({ json: { configured: false } }));
   await page.goto('/sandbox');
-  await page.locator('textarea').fill('console.log("Sum:", 2 + 3); console.log("Worker origin:", self.origin);');
+  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30000 });
+  await page.evaluate(() => {
+    const monaco = (window as unknown as { monaco: typeof import('monaco-editor') }).monaco;
+    const model = monaco.editor.getModels().find((item) => item.uri.path.includes('/sandbox/'))!;
+    model.setValue('console.log("Sum:", 2 + 3); console.log("Worker origin:", self.origin);');
+  });
   await page.getByRole('button', { name: /Запустить|Run Code/ }).click();
   await expect(page.locator('pre').filter({ hasText: 'Sum: 5' })).toContainText('Worker origin: null');
   await expect(page.locator('iframe[title="Isolated JavaScript sandbox"]')).toHaveCount(0);

@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { courseBookmarkTarget } from '@/lib/bookmarks';
 import { Progress } from '@/components/ui/progress';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import { courseDayCount } from '@/lib/course-copy';
@@ -56,6 +58,10 @@ export function CourseHeader({
             {section === 'plan' ? ui.planIntro : ui.dayIntro}
           </p>
         </div>
+        <BookmarkButton
+          target={courseBookmarkTarget(courseId)}
+          title={courseDisplayName(courseId, language)}
+        />
         {totalDays > 0 && (
           <div className="grid w-full gap-2 sm:w-56">
             <div className="flex items-baseline justify-between text-sm">

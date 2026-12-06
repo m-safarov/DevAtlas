@@ -3,6 +3,7 @@ import path from 'node:path';
 import { courseContentSchema, type CourseContent } from './schema';
 import { COURSE_IDS, type ImportedCourseId } from './ids';
 import { downloadCourseObject, getCourseRelease, type CourseRelease } from './course-storage';
+import { courseAccessTier } from './access';
 
 type CourseCache = Map<ImportedCourseId, Promise<CourseContent>>;
 
@@ -33,6 +34,8 @@ export async function loadLocalCourseContent(id: ImportedCourseId): Promise<Cour
 
   return loadCachedCourse(localContent, id, async () => {
     if (id === 'nextjs') return (await import('@/content/courses/nextjs')).default;
+    if (id === 'html') return (await import('@/content/courses/html.json')).default;
+    if (id === 'css') return (await import('@/content/courses/css.json')).default;
     // Keep newly bundled public courses available alongside older releases.
     if (id === 'ai-coding-tools')
       return (await import('@/content/courses/ai-coding-tools.json')).default;
@@ -44,9 +47,23 @@ export async function loadLocalCourseContent(id: ImportedCourseId): Promise<Cour
   });
 }
 
-export async function loadCourseContent(id: ImportedCourseId): Promise<CourseContent> {
+export async function loadCourseContent(
+  id: ImportedCourseId,
+  { allowBundledFallback = false }: { allowBundledFallback?: boolean } = {},
+): Promise<CourseContent> {
   if (!importedCourseIds.includes(id)) throw new Error('Unknown imported course');
 
+  try {
+    return await loadReleasedCourse(id);
+  } catch (error) {
+    if (!allowBundledFallback || (id !== 'html' && id !== 'css') || courseAccessTier(id) !== 'starter')
+      throw error;
+    console.warn(`Course content release unavailable for ${id}; using bundled curriculum.`);
+    return loadLocalCourseContent(id);
+  }
+}
+
+async function loadReleasedCourse(id: ImportedCourseId): Promise<CourseContent> {
   const release = await getCourseRelease();
   const reference = release?.courses[id];
   if (!release || !reference) return loadLocalCourseContent(id);

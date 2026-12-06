@@ -91,9 +91,7 @@ export function ComputerStage({
   progress?: MutableRefObject<number>;
   className: string;
 }) {
-  const [stageRef, visible, ever] = useVisible<HTMLDivElement>(
-    variant === 'story' ? '0px' : '200px',
-  );
+  const [stageRef, visible, ever] = useVisible<HTMLDivElement>('0px');
   const [mode, setMode] = useState<Mode>('pending');
   const [ready, setReady] = useState(false);
   const [motion, setMotion] = useState(true);
@@ -104,8 +102,9 @@ export function ComputerStage({
   const placeScreen = useCallback((transform: string, opacity: number) => {
     const element = overlay.current;
     if (!element) return;
-    element.style.transform = transform;
-    element.style.opacity = String(opacity);
+    if (element.style.transform !== transform) element.style.transform = transform;
+    const opacityValue = String(opacity);
+    if (element.style.opacity !== opacityValue) element.style.opacity = opacityValue;
   }, []);
 
   useEffect(() => {
@@ -116,8 +115,6 @@ export function ComputerStage({
       setCompact(small.matches);
     };
     update();
-    // The WebGL probe runs once, after mount (the server cannot know the device).
-    queueMicrotask(() => setMode(canUse3D() ? '3d' : 'flat'));
     reduce.addEventListener('change', update);
     small.addEventListener('change', update);
     return () => {
@@ -126,29 +123,35 @@ export function ComputerStage({
     };
   }, []);
 
+  useEffect(() => {
+    if (!ever) return;
+    // Defer the capability probe until the visitor can see this stage.
+    queueMicrotask(() => setMode(canUse3D() ? '3d' : 'flat'));
+  }, [ever]);
+
   // Parallax from the mouse, or from tilting a phone. Values stay in a ref: no re-render.
   useEffect(() => {
-    if (!motion || mode !== '3d') return;
+    if (!motion || mode !== '3d' || !visible) return;
+    const current = pointer.current;
     const onMove = (event: PointerEvent) => {
-      pointer.current = {
-        x: (event.clientX / window.innerWidth) * 2 - 1,
-        y: (event.clientY / window.innerHeight) * 2 - 1,
-      };
+      if (event.pointerType === 'touch') return;
+      current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      current.y = (event.clientY / window.innerHeight) * 2 - 1;
     };
     const onTilt = (event: DeviceOrientationEvent) => {
       if (event.gamma === null || event.beta === null) return;
-      pointer.current = {
-        x: Math.max(-1, Math.min(1, event.gamma / 30)),
-        y: Math.max(-1, Math.min(1, (event.beta - 45) / 30)),
-      };
+      current.x = Math.max(-1, Math.min(1, event.gamma / 30));
+      current.y = Math.max(-1, Math.min(1, (event.beta - 45) / 30));
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('deviceorientation', onTilt, { passive: true });
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('deviceorientation', onTilt);
+      current.x = 0;
+      current.y = 0;
     };
-  }, [motion, mode]);
+  }, [motion, mode, visible]);
 
   const show3d = mode === '3d' && ever;
   return (

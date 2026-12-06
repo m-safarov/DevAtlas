@@ -251,8 +251,12 @@ export function scoreCourseAssessment(
   const confirmed = correct >= total - 1;
   const level = confirmed ? claimedLevel : claimedLevel === 'advanced' && correct >= 3 ? 'middle' : 'beginner';
 
+  // CSS follows HTML in the published curriculum. An exact score suggests the next course,
+  // while a missed question keeps the learner on the current foundations.
+  const nextCourse = courseId === 'html' && total >= 5 && correct === total ? 'css' : courseId;
+
   return {
-    courseId: confirmed ? courseId : prerequisite ?? courseId,
+    courseId: confirmed ? nextCourse : prerequisite ?? courseId,
     assessedCourseId: courseId,
     correct,
     total,

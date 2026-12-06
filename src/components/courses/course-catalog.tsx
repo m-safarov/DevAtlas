@@ -1,11 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { LabCards } from '@/components/labs/lab-cards';
-import { LAB_COPY, labPlanName, type LabListing } from '@/lib/labs/market-copy';
-import { planForTier, type PlanId } from '@/lib/billing/plans';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import type { LabListing } from '@/lib/labs/market-copy';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+import { ArrowLeft, ChevronDown, Search } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
   PROGRAMMING_SUBTRACKS,
@@ -18,7 +17,7 @@ import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catal
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
-import { INTERFACE_LOCALES, type InterfaceLocale } from '@/lib/locale';
+import { contentLocaleFor, INTERFACE_LOCALES, type InterfaceLocale } from '@/lib/locale';
 import { HELPDESK_COPY, HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
@@ -27,7 +26,7 @@ import { CatalogOverview } from './catalog-overview';
 import { CATEGORY_ICONS } from './category-icons';
 import { CourseCard } from './course-card';
 import { MyCourses } from './my-courses';
-import { BROWSE_COPY, CATALOG_UI, courseCountLabel } from './course-catalog-copy';
+import { BROWSE_COPY, CATALOG_UI, FILTER_COPY, courseCountLabel } from './course-catalog-copy';
 
 // JavaScript month 2 is reached through the month tabs on the JS1 card.
 export const CATALOG_COURSES = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
@@ -168,81 +167,210 @@ export function CourseGroupList({
   );
 }
 
-/** The course catalog: direction cards and a search across every course. */
-export function CourseCatalog({ statuses, labs = [] }: { statuses: readonly CourseStatus[]; labs?: readonly LabListing[] }) {
+const CATALOG_FILTER_CHANGE = 'devatlas:catalog-filter-change';
+
+function subscribeToCatalogFilters(notify: () => void) {
+  window.addEventListener('popstate', notify);
+  window.addEventListener(CATALOG_FILTER_CHANGE, notify);
+  return () => {
+    window.removeEventListener('popstate', notify);
+    window.removeEventListener(CATALOG_FILTER_CHANGE, notify);
+  };
+}
+
+/** The canonical catalog, including the existing category URLs. */
+export function CourseCatalog({
+  statuses,
+  labs = [],
+  categoryId,
+}: {
+  statuses: readonly CourseStatus[];
+  labs?: readonly LabListing[];
+  categoryId?: CourseCategoryId;
+}) {
   const language = useLearningStore((state) => state.language);
+  const router = useRouter();
+  const serverSearch = useSearchParams().toString();
+  const search = useSyncExternalStore(
+    subscribeToCatalogFilters,
+    () => window.location.search,
+    () => serverSearch,
+  );
+  const params = new URLSearchParams(search);
   const labels = CATALOG_UI[language];
   const browse = BROWSE_COPY[language];
-  const helpdesk = HELPDESK_COPY[language];
-  const [query, setQuery] = useState('');
-  const [plan, setPlan] = useState<PlanId | 'all'>('all');
-  const [labsOnly, setLabsOnly] = useState(false);
+  const filter = FILTER_COPY[language];
+  const helpdesk = HELPDESK_COPY[contentLocaleFor(language)];
+  const query = (params.get('q') ?? '').slice(0, 160);
+  const track = PROGRAMMING_SUBTRACKS.find(({ id }) => id === params.get('track'))?.id;
+  const category =
+    categoryId ??
+    COURSE_CATEGORIES.find(({ id }) => id === params.get('category'))?.id ??
+    (track ? 'programming' : undefined);
+  const selectedTrack = category === 'programming' ? track : undefined;
 
-  const searchTerm = query.trim().toLowerCase();
+  function updateFilters(values: Record<string, string>, history: 'push' | 'replace' = 'push') {
+    const next = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    const search = next.size ? '?' + next.toString() : '';
+    if (categoryId && 'category' in values && values.category !== categoryId) {
+      router.push('/courses' + search);
+    } else {
+      if (categoryId) next.delete('category');
+      const url = window.location.pathname + (next.size ? '?' + next.toString() : '');
+      if (history === 'push') window.history.pushState(null, '', url);
+      else window.history.replaceState(null, '', url);
+      window.dispatchEvent(new Event(CATALOG_FILTER_CHANGE));
+    }
+  }
+
+  const reset = () => updateFilters({ category: '', track: '', q: '' });
+  const searchTerm = normalizeSearch(query.trim());
   const searching = searchTerm !== '';
-  const matchesHelpdesk = searchTerm.length >= 3 && ['helpdesk', 'full-stack', 'full stack'].some(
-    (term) => term.includes(searchTerm) || searchTerm.includes(term),
+  const candidates = CATALOG_COURSES.filter(
+    (course) => !searching || matchesSearch(course, query, language),
   );
-  const acceptsPlan = (tier: PlanId) => plan === 'all' || plan === tier;
-  const found = labsOnly ? [] : CATALOG_COURSES.filter((course) => acceptsPlan(planForTier(course.accessTier ?? 'starter')) && (!searching || matchesSearch(course, query, language)));
-  const words = normalizeSearch(searchTerm).split(/\s+/);
-  const labMatches = labs.filter((lab) => {
-    const text = normalizeSearch([lab.slug, lab.kind, ...Object.values(lab.title), ...Object.values(lab.summary)].join(' '));
-    return acceptsPlan(lab.plan) && words.every((word) => text.includes(word));
-  });
-  const showHelpdesk = !labsOnly && acceptsPlan('start') && (!searching || matchesHelpdesk);
-  const unfiltered = !searching && plan === 'all' && !labsOnly;
-  const visibleCount = found.length + labMatches.length + Number(showHelpdesk);
+  const found = candidates.filter(
+    (course) =>
+      (!category || course.category === category) &&
+      (!selectedTrack || course.subtrack === selectedTrack),
+  );
+  const words = searchTerm.split(/\s+/);
+  const labMatches = category
+    ? []
+    : labs.filter((lab) => {
+        const text = normalizeSearch(
+          [lab.slug, lab.kind, ...Object.values(lab.title), ...Object.values(lab.summary)].join(
+            ' ',
+          ),
+        );
+        return words.every((word) => text.includes(word));
+      });
+  const matchesHelpdesk =
+    searchTerm.length >= 3 &&
+    ['helpdesk', 'full-stack', 'full stack'].some(
+      (term) => term.includes(searchTerm) || searchTerm.includes(term),
+    );
+  const showHelpdesk = !category && (!searching || matchesHelpdesk);
+  const unfiltered = !category && !searching;
 
   return (
-    <section className="course-catalog flex flex-col gap-6 sm:gap-7" aria-labelledby="all-courses">
+    <section
+      className="course-catalog flex flex-col gap-6 sm:gap-7"
+      aria-labelledby="all-courses"
+      data-category-page={categoryId}
+    >
+      {categoryId && (
+        <Link
+          href="/courses"
+          transitionTypes={['nav-back']}
+          className="back-link inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground no-underline hover:text-foreground"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          {browse.back}
+        </Link>
+      )}
       <header className="course-intro !mb-0">
         <h1 id="all-courses" className="!mt-0">
-          {labels.title}
+          {categoryId ? categoryLabel(categoryId, language) : labels.title}
         </h1>
-        <p>{labels.intro}</p>
+        <p>
+          {labels.intro} <Link href="/plans" className="inline-flex min-h-11 items-center">{filter.compare}</Link>
+        </p>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <label className="catalog-search w-full !max-w-sm">
-          <Search size={17} aria-hidden="true" />
-          <input
-            aria-label={browse.searchLabel}
-            placeholder={browse.search}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-muted-foreground" aria-live="polite">
-              {courseCountLabel(visibleCount, language)}
+      <div className="catalog-filter-panel">
+        <div className="catalog-filter-controls">
+          <label className="catalog-filter-field">
+            <span>{browse.searchLabel}</span>
+            <span className="catalog-search max-w-none">
+              <Search size={17} aria-hidden="true" />
+              <input
+                aria-label={browse.searchLabel}
+                placeholder={browse.search}
+                value={query}
+                maxLength={160}
+                onChange={(event) => updateFilters({ q: event.target.value }, 'replace')}
+              />
             </span>
-          {showHelpdesk && (
-            <Link href={HELPDESK_PATH} className="button subtle text-sm no-underline">
-              {helpdesk.open}
-            </Link>
+          </label>
+          <label className="catalog-filter-field">
+            <span>{filter.category}</span>
+            <span className="catalog-select">
+              <select
+                value={category ?? ''}
+                onChange={(event) => updateFilters({ category: event.target.value, track: '' })}
+              >
+                <option value="">
+                  {browse.all} ({candidates.length})
+                </option>
+                {COURSE_CATEGORIES.map(({ id }) => (
+                  <option key={id} value={id}>
+                    {categoryLabel(id, language)} (
+                    {candidates.filter((course) => course.category === id).length})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </label>
+          {(!category || category === 'programming') && (
+            <label className="catalog-filter-field">
+              <span>{filter.track}</span>
+              <span className="catalog-select">
+                <select
+                  value={selectedTrack ?? ''}
+                  onChange={(event) =>
+                    updateFilters({
+                      category: event.target.value ? 'programming' : (category ?? ''),
+                      track: event.target.value,
+                    })
+                  }
+                >
+                  <option value="">{browse.allTracks}</option>
+                  {PROGRAMMING_SUBTRACKS.map(({ id }) => (
+                    <option key={id} value={id}>
+                      {subtrackLabel(id, language)} (
+                      {candidates.filter((course) => course.subtrack === id).length})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+          )}
+        </div>
+        <div className="catalog-filter-summary">
+          <span aria-live="polite">{courseCountLabel(found.length, language)}</span>
+          {!unfiltered && (
+            <button type="button" onClick={reset}>
+              {browse.reset}
+            </button>
           )}
         </div>
       </div>
 
-      {labs.length > 0 && <div aria-label={LAB_COPY[language].filter} role="group" className="flex flex-wrap items-center gap-2">
-        {(['all','start','pro','ultra'] as const).filter((p) => p === 'all' || labs.some((lab) => lab.plan === p) || CATALOG_COURSES.some((course) => planForTier(course.accessTier ?? 'starter') === p)).map((p) => (
-          <button type="button" key={p} aria-pressed={plan === p} className={plan === p ? 'button primary text-xs' : 'button subtle text-xs'} onClick={() => setPlan(p)}>{p === 'all' ? LAB_COPY[language].all : labPlanName(p,language)}</button>
-        ))}
-        <button type="button" aria-pressed={labsOnly} className={labsOnly ? 'button primary text-xs' : 'button subtle text-xs'} onClick={() => setLabsOnly(!labsOnly)}>{LAB_COPY[language].labs}</button>
-      </div>}
       {unfiltered && <CatalogCategoryGrid courses={CATALOG_COURSES} />}
-      {!unfiltered && <LabCards labs={labMatches} />}
-      <CourseGroupList courses={found} statuses={statuses} />
-      {unfiltered && <LabCards labs={labMatches} />}
-      {visibleCount === 0 && (
+      {found.length > 0 ? (
+        <CourseGroupList courses={found} statuses={statuses} showCategory={!category} />
+      ) : (
         <div role="status" className="catalog-empty">
           <Search size={25} aria-hidden="true" />
-          <p>{browse.noResults}</p>
-          <button type="button" className="button subtle" onClick={() => {setQuery('');setPlan('all');setLabsOnly(false);}}>
-            {browse.reset}
-          </button>
+          <p>{searching ? browse.noResults : browse.empty}</p>
         </div>
+      )}
+      {(labMatches.length > 0 || showHelpdesk) && (
+        <section className="grid gap-4" aria-label={filter.projects}>
+          <LabCards labs={labMatches} />
+          {showHelpdesk && (
+            <Link href={HELPDESK_PATH} className="button subtle w-fit text-sm no-underline">
+              {helpdesk.open}
+            </Link>
+          )}
+        </section>
       )}
       {unfiltered && (
         <>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { editor as MonacoEditor, Position } from 'monaco-editor';
 import Editor, { loader, type BeforeMount, type OnMount, type Monaco } from '@monaco-editor/react';
 import type { CodeEditorProps } from './code-editor';
 import { useLearningStore } from '@/stores/learning-store';
@@ -74,13 +75,51 @@ export function editorLanguage(path = '', explicit?: string) {
   if (/\.html?$/i.test(path)) return 'html';
   if (/\.(css|scss)$/i.test(path)) return 'css';
   if (/\.(js|jsx|mjs)$/i.test(path)) return 'javascript';
+  if (/\.sh$/i.test(path)) return 'shell';
   if (/\.py$/i.test(path)) return 'python';
   if (/\.(cpp|cc|cxx|hpp)$/i.test(path)) return 'cpp';
   if (/\.json$/i.test(path)) return 'json';
   return 'typescript';
 }
 
+const completions = {
+  python: [
+    ['print', 'print(${1:value})', 'https://docs.python.org/3/library/functions.html#print'],
+    ['len', 'len(${1:items})', 'https://docs.python.org/3/library/functions.html#len'],
+    ['range', 'range(${1:stop})', 'https://docs.python.org/3/library/stdtypes.html#range'],
+    ['enumerate', 'enumerate(${1:items})', 'https://docs.python.org/3/library/functions.html#enumerate'],
+    ['sorted', 'sorted(${1:items})', 'https://docs.python.org/3/library/functions.html#sorted'],
+  ],
+  shell: [
+    ['printf', "printf '%s\\n' \"${1:text}\"", 'https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-printf'],
+    ['read', 'read -r ${1:variable}', 'https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-read'],
+    ['cd', 'cd ${1:directory}', 'https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-cd'],
+    ['pwd', 'pwd', 'https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-pwd'],
+  ],
+} as const;
+
+let completionsRegistered = false;
+
 const configure: BeforeMount = (monaco) => {
+  if (!completionsRegistered) {
+    for (const [language, entries] of Object.entries(completions)) {
+      monaco.languages.registerCompletionItemProvider(language, {
+        provideCompletionItems(model: MonacoEditor.ITextModel, position: Position) {
+          const word = model.getWordUntilPosition(position);
+          const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+          return { suggestions: entries.map(([label, insertText, url]) => ({
+            label,
+            insertText,
+            range,
+            kind: monaco.languages.CompletionItemKind.Function,
+            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            documentation: url,
+          })) };
+        },
+      });
+    }
+    completionsRegistered = true;
+  }
   const defaults = monaco.languages.typescript;
   for (const target of [defaults.typescriptDefaults, defaults.javascriptDefaults]) {
     target.setCompilerOptions({
@@ -222,6 +261,8 @@ export default function MonacoCodeEditor({
           wordWrap: 'on',
           padding: { top: 16, bottom: 16 },
           suggestOnTriggerCharacters: true,
+          acceptSuggestionOnEnter: 'on',
+          tabCompletion: 'on',
           quickSuggestions: true,
           formatOnPaste: true,
           renderValidationDecorations: 'on',

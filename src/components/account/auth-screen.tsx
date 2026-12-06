@@ -14,6 +14,8 @@ import { GoogleMark } from './google-mark';
 import { Brand } from '@/components/layout/brand';
 import { AuthShowcase, AuthShowcaseMobile } from './auth-showcase';
 import { authFormSchema, type AuthFormValues, type AuthMode } from '@/lib/account/form-schemas';
+import { TELEGRAM_CONTINUE_PATH } from '@/lib/integrations/telegram-continue';
+import { TelegramBrowserLink } from './telegram-browser-link';
 
 export { FirstProfileScreen, MfaChallengeScreen, PasswordRecoveryScreen } from './account-gates';
 
@@ -22,7 +24,7 @@ function authEntryDestination() {
   if (pathname === '/login' || pathname === '/auth/callback') {
     return workspaceReturnPath(new URLSearchParams(search).get('next'), origin);
   }
-  return workspaceReturnPath(pathname + search + hash, origin);
+  return workspaceReturnPath(pathname + search + (pathname === TELEGRAM_CONTINUE_PATH ? '' : hash), origin);
 }
 
 /** Sign in, sign up or reset the password. Guests can skip it. */
@@ -192,6 +194,7 @@ export function AuthScreen() {
               <span>{copy.google}</span>
             </button>
           </div>
+          <TelegramBrowserLink language={language} />
           <div className="social-login-options">
             <button
               type="button"

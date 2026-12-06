@@ -70,7 +70,7 @@ export async function GET(request: Request) {
     }
 
     const course = progress.courses[courseId] ?? emptyCourseProgress();
-    const { lessons } = await loadCourseContent(courseId);
+    const { lessons } = await loadCourseContent(courseId, { allowBundledFallback: true });
     const plan = courseMonthPlan(lessons).filter(({ day }) => day > 0 && day <= publishedDays);
     const { current, days } = courseDayProgress(
       plan,

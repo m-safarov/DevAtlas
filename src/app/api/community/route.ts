@@ -19,6 +19,8 @@ const Input = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('message'),
+      requestId: uuid.optional(),
+      replyTo: uuid.optional(),
       text: z.string().trim().min(1).max(COMMUNITY_TEXT_MAX),
       language: z.enum(['tg', 'ru', 'en', 'es']).optional(),
     })
@@ -26,6 +28,8 @@ const Input = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('code'),
+      requestId: uuid.optional(),
+      replyTo: uuid.optional(),
       text: z.string().trim().min(1).max(COMMUNITY_CODE_MAX),
       language: z
         .string()
@@ -36,6 +40,8 @@ const Input = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('media'),
+      requestId: uuid.optional(),
+      replyTo: uuid.optional(),
       path: mediaPath,
       text: z.string().trim().max(COMMUNITY_TEXT_MAX).optional(),
     })
@@ -48,6 +54,17 @@ const Input = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('delete'), id: uuid }).strict(),
+  z.object({
+    kind: z.literal('edit'),
+    id: uuid,
+    text: z.string().trim().min(1).max(COMMUNITY_CODE_MAX),
+    language: z.enum(['tg', 'ru', 'en', 'es']).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal('report'),
+    id: uuid,
+    reason: z.enum(['spam', 'abuse', 'other']),
+  }).strict(),
   z.object({ kind: z.literal('heartbeat') }).strict(),
   z.object({ kind: z.literal('leave') }).strict(),
 ]);
@@ -58,6 +75,8 @@ type Row = {
   author_name: string;
   body: string;
   created_at: string;
+  reply_to?: string | null;
+  edited_at?: string | null;
   kind?: string;
   code_language?: string | null;
   attachment_path?: string | null;
@@ -73,14 +92,25 @@ const setupRequired = () => communityResponse({ error: 'setup_required' }, 503);
 export async function GET(request: Request) {
   const access = await requireMembership(request);
   if ('failure' in access) return access.failure;
+  const params = new URL(request.url).searchParams;
+  const before = params.get('before');
+  const id = params.get('id');
+  const cursor = before?.split('|');
+  if ((id && !uuid.safeParse(id).success) ||
+    (before && (cursor?.length !== 2 || !z.iso.datetime({ offset: true }).safeParse(cursor[0]).success ||
+      !uuid.safeParse(cursor[1]).success))) {
+    return communityResponse({ error: 'invalid_request' }, 400);
+  }
+  let query = access.client.from('react_mentor_chat_messages').select(
+    'id,author_id,author_name,body,created_at,kind,code_language,attachment_path,attachment_mime,reply_to,edited_at',
+  );
+  if (id) query = query.eq('id', id);
+  if (cursor && cursor.length === 2)
+    query = query.or(`created_at.lt.${cursor[0]},and(created_at.eq.${cursor[0]},id.lt.${cursor[1]})`);
   const [messages, online, moderation] = await Promise.all([
-    access.client
-      .from('react_mentor_chat_messages')
-      .select(
-        'id,author_id,author_name,body,created_at,kind,code_language,attachment_path,attachment_mime',
-      )
-      .order('created_at', { ascending: false })
-      .limit(60),
+    query.order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(id ? 1 : 61),
     access.client
       .from('react_mentor_chat_presence')
       .select('user_id', { count: 'exact', head: true })
@@ -90,7 +120,9 @@ export async function GET(request: Request) {
   if (setupMissing(messages.error)) return setupRequired();
   if (messages.error || online.error)
     return communityResponse({ error: 'service_unavailable' }, 503);
-  const rows = ((messages.data || []) as Row[]).reverse();
+  const fetched = (messages.data || []) as Row[];
+  const rows = fetched.slice(0, 60).reverse();
+  const older = fetched.length > 60 ? rows[0] : null;
   const paths = rows.flatMap((row) => (row.attachment_path ? [row.attachment_path] : []));
   const urls = new Map<string, string>();
   if (paths.length) {
@@ -106,12 +138,15 @@ export async function GET(request: Request) {
       author_name: row.author_name,
       body: row.body,
       created_at: row.created_at,
+      reply_to: row.reply_to ?? null,
+      edited_at: row.edited_at ?? null,
       kind: row.kind ?? 'text',
       code_language: row.code_language ?? null,
       media_type: row.attachment_mime ?? null,
       media_url: row.attachment_path ? (urls.get(row.attachment_path) ?? null) : null,
       mine: row.author_id === access.user.id,
     })),
+    nextCursor: older ? older.created_at + '|' + older.id : null,
     online: online.count || 0,
     tier: access.tier,
     moderation: moderation?.profanity ?? null,
@@ -160,6 +195,17 @@ export async function POST(request: Request) {
   const input = parsed.data;
   const { client, user, isPrivileged } = access;
 
+  if ('replyTo' in input && input.replyTo && !input.requestId)
+    return communityResponse({ error: 'invalid_request' }, 400);
+
+  if (input.kind === 'report') {
+    const result = await client.rpc('devatlas_report_chat', {
+      p_message_id: input.id,
+      p_reason: input.reason,
+    });
+    return result.error ? rpcFailure(result.error) : communityResponse({ ok: true });
+  }
+
   if (input.kind === 'delete') {
     const admin = getSupabaseAdminClient();
     if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
@@ -194,14 +240,14 @@ export async function POST(request: Request) {
       );
     }
     const checkText =
-      input.kind === 'message' || input.kind === 'code'
+      input.kind === 'message' || input.kind === 'code' || input.kind === 'edit'
         ? input.text
         : input.kind === 'media'
           ? (input.text ?? '')
           : '';
     if (checkText && containsProfanity(checkText)) {
       const strike = await recordProfanityStrike(user.id);
-      const lang = input.kind === 'message' && input.language ? input.language : 'tg';
+      const lang = (input.kind === 'message' || input.kind === 'edit') && input.language ? input.language : 'tg';
       return communityResponse(
         {
           error: strike.blocked ? 'profanity_blocked' : 'profanity_warning',
@@ -243,19 +289,38 @@ export async function POST(request: Request) {
 
   const admin = getSupabaseAdminClient();
   if (!admin) return communityResponse({ error: 'service_unavailable' }, 503);
+  if (input.kind === 'edit') {
+    const result = await admin.rpc('devatlas_edit_chat_own', {
+      author_uid: user.id,
+      message_id: input.id,
+      new_body: input.text,
+    });
+    return result.error
+      ? rpcFailure(result.error)
+      : communityResponse({ ok: true, editedAt: result.data ?? null });
+  }
   const postKind =
     input.kind === 'media'
       ? /\.(mp4|webm)$/.test(input.path) ? 'video' : 'image'
       : input.kind === 'message' ? 'text' : 'code';
-  const result = await admin.rpc('react_mentor_publish_post', {
+  const payload = {
     author_uid: user.id,
     post_kind: postKind,
     post_body: input.text ?? '',
     post_code_language: input.kind === 'code' ? (input.language ?? null) : null,
     post_attachment_path: input.kind === 'media' ? input.path : null,
-  });
+  };
+  const result = input.replyTo
+    ? await admin.rpc('devatlas_publish_chat_reply_once', {
+        ...payload,
+        request_uid: input.requestId,
+        reply_to_id: input.replyTo,
+      })
+    : input.requestId
+      ? await admin.rpc('devatlas_publish_chat_once', { ...payload, request_uid: input.requestId })
+      : await admin.rpc('react_mentor_publish_post', payload);
   if (result.error) return rpcFailure(result.error);
-  return communityResponse({ ok: true }, 201);
+  return communityResponse({ ok: true, id: result.data ?? null }, 201);
 }
 
 function setupOrUnavailable(error: { message?: string } | null) {

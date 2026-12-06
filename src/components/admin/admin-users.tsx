@@ -1,4 +1,5 @@
 'use client';
+import type { AdminSection } from '@/lib/account/admin-sections';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -217,9 +218,9 @@ function Table({
   );
 }
 
-export function AdminUsers() {
+export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSection, 'audit'> }) {
   const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>(section === 'plans' ? 'paid' : section === 'moderation' ? 'strikes' : 'all');
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -248,6 +249,7 @@ export function AdminUsers() {
 
   // Admins: their own small table, never mixed with ordinary users.
   useEffect(() => {
+    if (section !== 'users' && section !== 'overview') return;
     const controller = new AbortController();
     adminCall<Listing>('/api/admin/users?filter=admins', undefined, controller.signal)
       .then(setAdmins)
@@ -255,7 +257,7 @@ export function AdminUsers() {
         if (!controller.signal.aborted) setAdmins(null);
       });
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, section]);
 
   const requestKey = `${page}|${filter}|${q}|${reloadKey}`;
   const loading = loadedKey !== requestKey;
@@ -420,7 +422,7 @@ export function AdminUsers() {
   return (
     <div className={styles.wrap}>
       <div className={styles.head}>
-        <h1>Админ-панел</h1>
+        <h1>{{ overview: 'Админ-панел', users: 'Корбарон', plans: 'Обунаҳо', moderation: 'Модератсия', notifications: 'Паёмҳо' }[section]}</h1>
         <p className={styles.muted}>
           Корбарон, подпискаҳо, нақшҳо, модератсия, блок ва паёмҳо. Ҳар амал дар server санҷида ва
           дар журнал навишта мешавад.
@@ -445,7 +447,8 @@ export function AdminUsers() {
         </div>
       )}
 
-      {listing && (
+      {section === 'overview' && !listing && !error && <p role="status">??? ????????</p>}
+      {section === 'overview' && listing && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className={styles.stat}>
             <strong>{summary?.totalUsers ?? listing.total}</strong>
@@ -477,7 +480,7 @@ export function AdminUsers() {
         </div>
       )}
 
-      {admins && admins.users.length > 0 && (
+      {section === 'users' && admins && admins.users.length > 0 && (
         <section className={styles.section} aria-labelledby="admins-title">
           <h2 id="admins-title" className={styles.sectionTitle}>
             Админҳо
@@ -492,16 +495,16 @@ export function AdminUsers() {
         </section>
       )}
 
-      <section className={styles.section} aria-labelledby="users-title">
+      {section !== 'overview' && <section className={styles.section} aria-labelledby="users-title">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="users-title" className={`${styles.sectionTitle} !m-0`}>
             Корбарон
           </h2>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="button subtle" onClick={() => setBroadcastOpen(true)}>
+            {section === 'notifications' && <button type="button" className="button subtle" onClick={() => setBroadcastOpen(true)}>
               <Megaphone size={15} aria-hidden="true" />
               Паёми умумӣ
-            </button>
+            </button>}
             <button
               type="button"
               className="button subtle"
@@ -592,9 +595,9 @@ export function AdminUsers() {
             </button>
           </div>
         )}
-      </section>
+      </section>}
 
-      {listing && <AuditLog version={auditVersion} />}
+      {section === 'users' && listing && <AuditLog version={auditVersion} />}
 
       {dialog?.kind === 'details' && (
         <UserDetailDialog

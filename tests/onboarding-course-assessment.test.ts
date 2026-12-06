@@ -7,12 +7,13 @@ import { COURSE_IDS } from '@/lib/courses/ids';
 import type { authorizeCourseContent } from '@/lib/courses/access-server';
 import { loadOnboardingCourseAssessment } from '@/lib/onboarding-course-assessment';
 
-const { authorize } = vi.hoisted(() => ({
+const { authorize, getCourseRelease } = vi.hoisted(() => ({
   authorize: vi.fn<typeof authorizeCourseContent>(async () => ({ allowed: true })),
+  getCourseRelease: vi.fn(async () => null),
 }));
 vi.mock('@/lib/courses/access-server', () => ({ authorizeCourseContent: authorize }));
 vi.mock('@/lib/courses/course-storage', () => ({
-  getCourseRelease: async () => null,
+  getCourseRelease,
   downloadCourseObject: () => {
     throw new Error('Offline test must not request storage');
   },
@@ -67,6 +68,15 @@ describe('course-specific onboarding assessment', () => {
         'tier',
       ]);
     }
+  });
+
+  it('offers six real HTML questions while course storage is unavailable', async () => {
+    getCourseRelease.mockRejectedValueOnce(new Error('Course content storage is unavailable'));
+    const response = await GET(request('course=html&level=beginner'));
+    expect(response.status).toBe(200);
+    const { questions } = await response.json();
+    expect(questions).toHaveLength(6);
+    expect(questions.every(({ id }: { id: string }) => id.startsWith('html-'))).toBe(true);
   });
 
   it.each([

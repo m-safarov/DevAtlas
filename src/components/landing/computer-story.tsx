@@ -11,6 +11,7 @@ import { ComputerStage } from './computer-stage';
 import { LaptopStoryScreen } from './laptop-story-screen';
 
 const OPEN_THRESHOLD = 0.16;
+const STEP_INTERVAL_MS = 100;
 
 export function ComputerStory({
   title,
@@ -30,6 +31,8 @@ export function ComputerStory({
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
+  const manualSelection = useRef(false);
+  const visibleStep = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const { steps } = story;
   const totalSteps = steps.length + directions.length;
@@ -37,22 +40,51 @@ export function ComputerStory({
   useEffect(() => {
     let frame = 0;
     let scrollIndex = -1;
+    let stepTimer = 0;
+    function showStep(index: number) {
+      visibleStep.current = index;
+      setActiveIndex(index);
+    }
+    function advance() {
+      stepTimer = 0;
+      if (manualSelection.current || scrollIndex === visibleStep.current) return;
+      showStep(visibleStep.current + Math.sign(scrollIndex - visibleStep.current));
+      if (visibleStep.current !== scrollIndex)
+        stepTimer = window.setTimeout(advance, STEP_INTERVAL_MS);
+    }
     const update = () => {
       frame = 0;
       const element = track.current;
       const panel = pinned.current;
       if (!element || !panel) return;
-      const top = parseFloat(getComputedStyle(panel).top) || 0;
+      const panelStyle = getComputedStyle(panel);
+      if (panelStyle.position !== 'sticky') {
+        // Short viewports and reduced motion use the step controls without a pinned scroll track.
+        if (scrollIndex === -1) progress.current = OPEN_THRESHOLD + 0.04;
+        scrollIndex = 0;
+        return;
+      }
+      const top = parseFloat(panelStyle.top) || 0;
       const range = Math.max(1, element.offsetHeight - panel.offsetHeight);
       const value = Math.min(1, Math.max(0, (top - element.getBoundingClientRect().top) / range));
-      progress.current = value;
       // First 16% of scroll smoothly opens the closed laptop lid; remaining 84% steps through all 10 screens.
       const normalized =
         value <= OPEN_THRESHOLD ? 0 : (value - OPEN_THRESHOLD) / (1 - OPEN_THRESHOLD);
       const index = Math.min(totalSteps - 1, Math.floor(normalized * totalSteps));
+      if (!manualSelection.current || index !== scrollIndex) {
+        progress.current = value;
+        manualSelection.current = false;
+      }
       if (index === scrollIndex) return;
+      const firstPosition = scrollIndex === -1;
       scrollIndex = index;
-      setActiveIndex(index);
+      if (firstPosition || value <= 0 || value >= 1) {
+        window.clearTimeout(stepTimer);
+        stepTimer = 0;
+        showStep(index);
+      } else if (!stepTimer) {
+        advance();
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -62,12 +94,15 @@ export function ComputerStory({
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(stepTimer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
   }, [totalSteps]);
 
   const handleSelectStep = (index: number) => {
+    manualSelection.current = true;
+    visibleStep.current = index;
     setActiveIndex(index);
     // Ensure clicking any step opens the laptop lid smoothly and jumps cleanly to that slide.
     progress.current =
@@ -99,10 +134,15 @@ export function ComputerStory({
         <p className="mt-3 text-sm leading-relaxed text-slate-300/80 sm:text-base">{story.intro}</p>
       </div>
 
-      <div ref={track} data-laptop-track className="mx-auto mt-4 max-w-[1000px]">
+      <div
+        id="directions"
+        ref={track}
+        data-laptop-track
+        className="mx-auto mt-4 max-w-[1000px] scroll-mt-20 [overflow-anchor:none]"
+      >
         <div
           ref={pinned}
-          className="sticky top-[70px] flex min-h-[calc(100svh-90px)] flex-col items-center justify-center [@media(max-height:560px)]:static [@media(max-height:560px)]:min-h-0"
+          className="sticky top-[70px] flex min-h-[calc(100svh-90px)] flex-col items-center justify-center motion-reduce:static motion-reduce:min-h-0 [@media(max-height:560px)]:static [@media(max-height:560px)]:min-h-0"
         >
           <div className="relative w-full">
             <div
@@ -138,7 +178,7 @@ export function ComputerStory({
                   type="button"
                   aria-pressed={index === activeIndex}
                   onClick={() => handleSelectStep(index)}
-                  className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2.5 py-2 text-xs font-semibold text-slate-300/80 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] aria-pressed:border-[#818cf8]/45 aria-pressed:bg-[#4f46e5]/25 aria-pressed:text-white motion-reduce:transition-none sm:text-sm"
+                  className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-transparent px-2.5 py-2 text-xs font-semibold text-slate-300/80 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] active:bg-[#4f46e5]/35 aria-pressed:border-[#818cf8]/45 aria-pressed:bg-[#4f46e5]/25 aria-pressed:text-white motion-reduce:transition-none sm:text-sm"
                 >
                   <span aria-hidden="true" className="font-mono text-[#38bdf8]">
                     0{index + 1}
@@ -169,7 +209,7 @@ export function ComputerStory({
             </div>
 
             {/* Integrated Directions 05 - 10 inside the laptop showcase */}
-            <div id="directions" className="mt-3 scroll-mt-24">
+            <div className="mt-3">
               <div className="mb-2 flex items-center justify-between px-1">
                 <h3 className="m-0 text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">
                   {directionTitle}
@@ -187,10 +227,13 @@ export function ComputerStory({
                     <Link
                       key={category.id}
                       href={`/courses/category/${category.id}`}
-                      onMouseEnter={() => handleSelectStep(stepIdx)}
+                      onPointerMove={(event) => {
+                        // Scrolling a card under a stationary pointer should not change the selection.
+                        if (event.pointerType !== 'touch' && !selected) handleSelectStep(stepIdx);
+                      }}
                       onFocus={() => handleSelectStep(stepIdx)}
                       className={
-                        'group flex min-h-[54px] items-center gap-2.5 rounded-xl border px-3 py-2 text-left no-underline transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] motion-reduce:transition-none ' +
+                        'group grid min-h-[54px] grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1 rounded-xl border px-3 py-2 text-left no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] active:bg-[#4f46e5]/35 motion-reduce:transition-none sm:flex ' +
                         (selected
                           ? 'border-[#38bdf8]/55 bg-[#4f46e5]/25 text-white shadow-[0_8px_24px_-12px_rgba(56,189,248,0.5)]'
                           : 'border-slate-400/15 bg-[#0a1020]/85 text-slate-200 hover:border-[#38bdf8]/35 hover:bg-[#131d33]')
@@ -199,8 +242,8 @@ export function ComputerStory({
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#4f46e5]/20 text-[#818cf8] ring-1 ring-inset ring-[#818cf8]/25 group-hover:text-[#38bdf8]">
                         <Icon size={16} aria-hidden="true" />
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <strong className="block truncate text-xs font-semibold text-white sm:text-sm">
+                      <span className="col-span-2 row-start-2 min-w-0 flex-1">
+                        <strong className="block text-xs font-semibold text-white [overflow-wrap:anywhere] sm:truncate sm:text-sm">
                           <span className="mr-1 font-mono text-[11px] text-[#38bdf8]">
                             {String(stepIdx + 1).padStart(2, '0')}
                           </span>
@@ -225,7 +268,7 @@ export function ComputerStory({
         {/* Balanced scroll track: enough travel for lid open + 10 steps without feeling endless or jumpy. */}
         <div
           aria-hidden="true"
-          className="h-[clamp(1400px,230svh,2350px)] [@media(max-height:560px)]:h-12"
+          className="h-[clamp(1400px,230svh,2350px)] motion-reduce:hidden [@media(max-height:560px)]:hidden"
         />
       </div>
     </section>

@@ -5,6 +5,7 @@ import { MEMBERSHIPS, toBillingStatus, type MembershipRow } from '@/lib/billing/
 import { getDodoConfig } from '@/lib/billing/dodo-config';
 import { getSmartPayConfig } from '@/lib/billing/smartpay';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
+import { activeReferralReward, preferredReferralReward } from '@/lib/billing/entitlements';
 
 export const runtime = 'nodejs';
 
@@ -40,6 +41,21 @@ export async function GET(request: Request) {
     ...toBillingStatus((result.data as MembershipRow | null) ?? null, configured, true),
     ...localPayment,
   };
+  const reward = await activeReferralReward(client, user.id);
+  if (reward.error && !status.membership?.active)
+    return communityResponse({ error: 'service_unavailable' }, 503);
+  if (reward.data && preferredReferralReward(result.data, reward.data)) {
+    const earned = toBillingStatus({ ...reward.data, source: 'referral' }, configured, true);
+    if (earned.membership) {
+      const paidMembership = status.membership?.source === 'payment' ? status.membership : null;
+      return communityResponse({
+        ...status,
+        paidMembership,
+        isPrivileged: isPrivilegedUser(user),
+        membership: { ...earned.membership, canManage: Boolean(paidMembership?.canManage) },
+      });
+    }
+  }
   const privileged = isPrivilegedUser(user);
   if (!privileged) return communityResponse(status);
   if (!status.membership || !status.membership.active) {

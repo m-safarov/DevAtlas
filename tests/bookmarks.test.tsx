@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { BookmarkSyncContext } from '@/components/learning/bookmark-sync-context';
 import { BookmarksList } from '@/components/learning/bookmarks-list';
 import {
   accountStorageKey,
@@ -26,6 +27,11 @@ describe('bookmark addresses', () => {
     expect(bookmarkHref(html)).toBe('/courses/html/home?day=3');
     expect(bookmarkKey(react)).toBe('react:2:5');
     expect(bookmarkHref(react)).toBe('/home?month=2&day=5');
+    expect(bookmarkKey({ courseId: 'html' })).toBe('course:html');
+    expect(bookmarkHref({ courseId: 'html' })).toBe('/courses/html/plan');
+    expect(bookmarkHref({ courseId: 'react' })).toBe('/courses/react');
+    expect(bookmarkKey({ courseId: 'javascript-2' })).toBe('course:javascript-1');
+
   });
 });
 
@@ -97,6 +103,33 @@ describe('saved bookmarks', () => {
 });
 
 describe('bookmark screens', () => {
+  it('shows a signed-in course bookmark optimistically and rolls back a rejected save', async () => {
+    let rejectSave!: (result: boolean) => void;
+    const save = () => new Promise<boolean>((resolve) => { rejectSave = resolve; });
+    render(
+      <BookmarkSyncContext.Provider value={{ accountId: 'test', disabled: false, save }}>
+        <BookmarkButton target={{ courseId: 'html' }} title="HTML + CSS" />
+      </BookmarkSyncContext.Provider>,
+    );
+    const button = screen.getByRole('button', { name: BOOKMARKS_COPY.en.saveCourse('HTML + CSS') });
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toBeDisabled();
+    expect(useLearningStore.getState().bookmarks['course:html']).toBeUndefined();
+    rejectSave(false);
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'false'));
+    expect(screen.getByRole('status')).toHaveTextContent(BOOKMARKS_COPY.en.failed);
+    expect(button).toBeEnabled();
+  });
+
+  it('shows one course link and keeps the existing lesson bookmark for the same course', () => {
+    useLearningStore.getState().toggleBookmark({ courseId: 'html', title: 'HTML + CSS' });
+    useLearningStore.getState().toggleBookmark(html);
+    render(<BookmarksList />);
+    expect(screen.getByRole('link', { name: 'Course HTML + CSS' })).toHaveAttribute('href', '/courses/html/plan');
+    expect(screen.getByRole('link', { name: /Day 3/ })).toHaveAttribute('href', '/courses/html/home?day=3');
+  });
+
   it('the lesson button saves and unsaves with a pressed state', () => {
     render(<BookmarkButton target={{ courseId: 'css', day: 7 }} title="Flexbox" />);
     const button = screen.getByRole('button', { name: BOOKMARKS_COPY.en.save });

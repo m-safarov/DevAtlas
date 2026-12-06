@@ -72,7 +72,20 @@ describe('premium course API authorization before content loading', () => {
     expect(response.headers.get('cache-control')).toBe('public, max-age=60');
     expect(mocks.authenticatedUser).not.toHaveBeenCalled();
     expect(mocks.serverClient).not.toHaveBeenCalled();
-    expect(mocks.load).toHaveBeenCalledWith('html');
+    expect(mocks.load).toHaveBeenCalledWith('html', { allowBundledFallback: true });
+  });
+  it.each([
+    ['guest', undefined],
+    ['new Start', 'Bearer synthetic-new-start'],
+    ['existing Start', 'Bearer synthetic-existing-start'],
+    ['Pro', 'Bearer synthetic-pro'],
+    ['Ultra', 'Bearer synthetic-ultra'],
+  ])('keeps the HTML course open for %s when billing is unavailable', async (_account, bearer) => {
+    mocks.serverClient.mockImplementation(() => { throw new Error('Billing is down'); });
+    const response = await request('html', bearer);
+    expect(response.status).toBe(200);
+    expect(mocks.authenticatedUser).not.toHaveBeenCalled();
+    expect(mocks.serverClient).not.toHaveBeenCalled();
   });
   it('denies every premium course without bearer authentication and sends no private body', async () => {
     for (const course of ['javascript-pro', 'backend-pro', 'architecture-expert', 'ux-pro', 'business-pro']) {

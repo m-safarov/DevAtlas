@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useRef, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, Lightformer, RoundedBox, Sparkles } from '@react-three/drei';
-import { Vector3, type Camera, type Group } from 'three';
+import { Vector3, type Camera, type Group, type PointLight } from 'three';
 import { quadToCssMatrix, smoothstep } from '@/lib/webgl-support';
 import { ComputerHardware } from './computer-hardware';
 import { LaptopHardware } from './laptop-hardware';
@@ -309,6 +309,7 @@ function Laptop({ placeScreen, progress, pointer, motion, compact }: SceneProps)
   const rig = useRef<Group>(null);
   const lid = useRef<Group>(null);
   const hinge = useRef<Group>(null);
+  const screenLight = useRef<PointLight>(null);
   const halo = useRef<Group>(null);
   const crystalRefs = useRef<(Group | null)[]>([]);
   const corner = useMemo(() => new Vector3(), []);
@@ -379,13 +380,25 @@ function Laptop({ placeScreen, progress, pointer, motion, compact }: SceneProps)
 
     // Power on screen content ONLY once the lid has realistically opened past 70%.
     const screenOpacity = motion ? smoothstep(0.11, 0.18, travel) : 1;
-    placeScreen(projectGlass(lid.current, camera, size, corner), screenOpacity);
+    if (screenLight.current) screenLight.current.intensity = screenOpacity * 1.4;
+    if (screenOpacity > 0) {
+      placeScreen(projectGlass(lid.current, camera, size, corner), screenOpacity);
+    } else {
+      placeScreen('scale(0)', 0);
+    }
   });
 
   return (
     <>
       <group ref={rig} rotation={[0.06, 0, 0]}>
         <LaptopHardware screenRef={lid} hingeRef={hinge} />
+        <pointLight
+          ref={screenLight}
+          position={[0, -0.62, 0.48]}
+          color="#bfdbfe"
+          intensity={0}
+          distance={2.6}
+        />
       </group>
       {/* Subtle Cobalt/Cyan architectural halo behind the laptop */}
       <group ref={halo} position={[0, -0.25, -1.35]}>
@@ -623,6 +636,22 @@ function Computer({ placeScreen, progress, pointer, motion, compact }: SceneProp
   );
 }
 
+function SceneReady({ onReady }: { onReady: () => void }) {
+  const frame = useRef<number | null>(null);
+
+  useFrame(() => {
+    // Keep the flat scene visible until the canvas has submitted its first frame.
+    if (frame.current === null) frame.current = requestAnimationFrame(onReady);
+  });
+  useEffect(() => {
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+    };
+  }, []);
+  return null;
+}
+
 export default function ComputerScene(props: SceneProps) {
   const { variant, motion, visible, compact, onReady, onFail } = props;
   const isStory = variant === 'story';
@@ -667,9 +696,10 @@ export default function ComputerScene(props: SceneProps) {
   return (
     <Canvas
       camera={{ position: [0, 0.75, 10], fov: 35, near: 0.1, far: 60 }}
-      dpr={compact ? [1, 1.25] : [1, 1.5]}
+      dpr={compact ? 1 : [1, 1.5]}
       frameloop={!visible ? 'never' : motion ? 'always' : 'demand'}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+      style={{ pointerEvents: 'none' }}
       onCreated={({ gl }) => {
         const canvas = gl.domElement;
         canvas.addEventListener(
@@ -680,7 +710,6 @@ export default function ComputerScene(props: SceneProps) {
           },
           { once: true },
         );
-        requestAnimationFrame(onReady);
       }}
     >
       {/* Balanced 3-point studio lighting: Warm key + Cobalt fill + Sky-Cyan rim */}
@@ -726,6 +755,7 @@ export default function ComputerScene(props: SceneProps) {
           />
         </>
       )}
+      <SceneReady onReady={onReady} />
     </Canvas>
   );
 }

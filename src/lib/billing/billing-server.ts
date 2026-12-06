@@ -22,11 +22,12 @@ export type BillingStatus = {
   configured: boolean;
   signedIn: boolean;
   localPrices?: Record<PaidTier, number>;
+  paidMembership?: BillingStatus['membership'];
   membership: null | {
     tier: PaidTier;
     expiresAt: string;
     active: boolean;
-    source: 'admin' | 'payment';
+    source: 'admin' | 'payment' | 'referral';
     provider?: 'smartpay';
     status: string | null;
     cancelAtPeriodEnd: boolean;
@@ -54,7 +55,7 @@ export function toBillingStatus(
       tier: row.tier,
       expiresAt: row.expires_at,
       active: Number.isFinite(end) && end > nowMs,
-      source: payment ? 'payment' : 'admin',
+      source: payment ? 'payment' : row.source === 'referral' ? 'referral' : 'admin',
       ...(payment && row.provider === 'smartpay' ? { provider: 'smartpay' as const } : {}),
       status: payment ? (row.provider_status ?? null) : null,
       cancelAtPeriodEnd: payment && row.cancel_at_period_end === true,

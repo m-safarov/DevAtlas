@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { PageTransition } from '@/components/layout/page-transition';
 import { LAB_LISTINGS } from '@/lib/labs/listings';
 import { CourseCatalog } from '@/components/courses/course-catalog';
@@ -19,7 +20,9 @@ export async function generateMetadata() {
 export default function CoursesPage() {
   return (
     <PageTransition>
-      <CourseCatalog statuses={catalogCourseStatuses()} labs={LAB_LISTINGS} />
+      <Suspense>
+        <CourseCatalog statuses={catalogCourseStatuses()} labs={LAB_LISTINGS} />
+      </Suspense>
     </PageTransition>
   );
 }

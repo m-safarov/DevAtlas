@@ -1,19 +1,20 @@
 'use client';
 
-import { useState } from 'react';
-import { ExternalLink, Heart, Plus, Rocket, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, Plus, Rocket, Sparkles } from 'lucide-react';
 import type { InterfaceLocale } from '@/lib/locale';
-import { sanitizeExternalUrl } from '@/lib/portfolio/portfolio-engine';
+import { githubRepositoryUrl } from '@/lib/community/showcase';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { getSessionWithTimeout } from '@/lib/supabase/session';
 
 export type ShowcaseProject = {
   id: string;
   author: string;
   title: string;
-  track: string;
+  track?: string;
   summary: string;
   stack: string[];
   url?: string;
-  likes: number;
 };
 
 const SEED_PROJECTS: ShowcaseProject[] = [
@@ -24,7 +25,6 @@ const SEED_PROJECTS: ShowcaseProject[] = [
     track: 'Telegram Bots',
     summary: 'Боти қабули фармоиш барои қаҳвахона бо менюи inline ва огоҳии фаврӣ ба бариста.',
     stack: ['Node.js', 'grammY', 'SQLite'],
-    likes: 18,
   },
   {
     id: 'seed-tajik-finance',
@@ -33,7 +33,6 @@ const SEED_PROJECTS: ShowcaseProject[] = [
     track: 'Frontend',
     summary: 'Ҳисобкунаки буҷети оилавӣ бо графикҳои моҳона ва режими оффлайн дар браузер.',
     stack: ['React', 'TypeScript', 'Tailwind'],
-    likes: 24,
   },
   {
     id: 'seed-ai-shorts-kit',
@@ -42,11 +41,8 @@ const SEED_PROJECTS: ShowcaseProject[] = [
     track: 'AI Video',
     summary: 'Силсилаи 5 мультфилми 45-сониягӣ бо қаҳрамони доимӣ, субтитр ва дубляжи тоҷикӣ.',
     stack: ['Storyboarding', 'Google Flow', 'CapCut'],
-    likes: 31,
   },
 ];
-
-const STORAGE_KEY = 'devatlas-student-showcase-v1';
 
 const COPY: Record<
   InterfaceLocale,
@@ -54,7 +50,6 @@ const COPY: Record<
     heading: string;
     subtitle: string;
     addBtn: string;
-    authorLabel: string;
     titleLabel: string;
     stackLabel: string;
     summaryLabel: string;
@@ -68,11 +63,10 @@ const COPY: Record<
     heading: 'Намоишгоҳи корҳои донишҷӯён (Showcase)',
     subtitle: 'Лоиҳаҳои воқеии шогирдони DevAtlas. Кори худро илова кунед, то дигарон бинанд ва баҳо диҳанд.',
     addBtn: '+ Иловаи лоиҳаи ман',
-    authorLabel: 'Номи шумо',
     titleLabel: 'Номи лоиҳа',
     stackLabel: 'Технологияҳо (бо вергул: React, SQL, Figma)',
     summaryLabel: 'Шарҳи кӯтоҳ: чӣ мекунад?',
-    urlLabel: 'Линки GitHub ё Демо (ихтиёрӣ)',
+    urlLabel: 'Репозитории GitHub (ихтиёрӣ)',
     publish: 'Нашр дар Showcase',
     cancel: 'Бекор',
     openDemo: 'Кушодани лоиҳа',
@@ -81,11 +75,10 @@ const COPY: Record<
     heading: 'Витрина проектов студентов (Showcase)',
     subtitle: 'Реальные работы учеников DevAtlas. Опубликуйте свой проект, чтобы собрать обратную связь.',
     addBtn: '+ Добавить мой проект',
-    authorLabel: 'Ваше имя',
     titleLabel: 'Название проекта',
     stackLabel: 'Стек (через запятую: React, SQL, Figma)',
     summaryLabel: 'Коротко: что делает проект?',
-    urlLabel: 'Ссылка на GitHub или демо (необязательно)',
+    urlLabel: 'Репозиторий GitHub (необязательно)',
     publish: 'Опубликовать',
     cancel: 'Отмена',
     openDemo: 'Открыть проект',
@@ -94,11 +87,10 @@ const COPY: Record<
     heading: 'Student Project Showcase',
     subtitle: 'Real projects built by DevAtlas learners. Publish your work to inspire others and build proof.',
     addBtn: '+ Submit My Project',
-    authorLabel: 'Your name',
     titleLabel: 'Project title',
     stackLabel: 'Tech stack (comma-separated: React, SQL, Figma)',
     summaryLabel: 'Short summary',
-    urlLabel: 'GitHub or live demo URL (optional)',
+    urlLabel: 'GitHub repository (optional)',
     publish: 'Publish to Showcase',
     cancel: 'Cancel',
     openDemo: 'Open project',
@@ -107,80 +99,97 @@ const COPY: Record<
     heading: 'Galería de Proyectos (Showcase)',
     subtitle: 'Proyectos reales creados por estudiantes de DevAtlas. Publica el tuyo para compartirlo.',
     addBtn: '+ Publicar mi proyecto',
-    authorLabel: 'Tu nombre',
     titleLabel: 'Nombre del proyecto',
     stackLabel: 'Tecnologías (separadas por coma)',
     summaryLabel: 'Resumen breve',
-    urlLabel: 'Enlace GitHub o demo (opcional)',
+    urlLabel: 'Repositorio GitHub (opcional)',
     publish: 'Publicar',
     cancel: 'Cancelar',
     openDemo: 'Abrir proyecto',
   },
 };
 
-export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
-  const copy = COPY[locale];
-  const [projects, setProjects] = useState<ShowcaseProject[]>(() => {
-    if (typeof window === 'undefined') return SEED_PROJECTS;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return SEED_PROJECTS;
-      const saved = JSON.parse(raw) as ShowcaseProject[];
-      if (Array.isArray(saved) && saved.length > 0) {
-        return [...saved, ...SEED_PROJECTS];
-      }
-    } catch {
-      /* ignore */
-    }
-    return SEED_PROJECTS;
+const statusCopy = {
+  tg: { login: 'Барои нашр ворид шавед.', loading: 'Лоиҳаҳо бор мешаванд…', load: 'Боркунӣ муяссар нашуд.', save: 'Лоиҳа нашр нашуд. Аз нав кӯшиш кунед.', url: 'Пайванди HTTPS-и репозитории GitHub-ро ворид кунед.', samples: 'Намунаҳои лоиҳа', retry: 'Аз нав', saved: 'Лоиҳа нашр шуд.' },
+  ru: { login: 'Войдите, чтобы опубликовать проект.', loading: 'Загружаем проекты…', load: 'Не удалось загрузить проекты.', save: 'Проект не опубликован. Попробуйте ещё раз.', url: 'Введите HTTPS-ссылку на репозиторий GitHub.', samples: 'Примеры проектов', retry: 'Повторить', saved: 'Проект опубликован.' },
+  en: { login: 'Sign in to publish a project.', loading: 'Loading projects…', load: 'Could not load projects.', save: 'Project was not published. Try again.', url: 'Enter an HTTPS GitHub repository link.', samples: 'Example projects', retry: 'Retry', saved: 'Project published.' },
+  es: { login: 'Inicia sesión para publicar un proyecto.', loading: 'Cargando proyectos…', load: 'No se pudieron cargar los proyectos.', save: 'No se publicó el proyecto. Inténtalo de nuevo.', url: 'Introduce un enlace HTTPS a un repositorio de GitHub.', samples: 'Proyectos de ejemplo', retry: 'Reintentar', saved: 'Proyecto publicado.' },
+};
+
+async function requestShowcase(userId: string, init: RequestInit = {}) {
+  const client = getSupabaseBrowserClient();
+  const result = client && await getSessionWithTimeout(client);
+  const session = result?.data.session;
+  if (!session || session.user.id !== userId) throw new Error('authentication_required');
+  const response = await fetch('/api/community/showcase', {
+    ...init,
+    headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    signal: init.signal || AbortSignal.timeout(12_000),
   });
-  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'service_unavailable');
+  return data;
+}
+
+export function StudentShowcase({ locale, userId }: { locale: InterfaceLocale; userId?: string }) {
+  const copy = COPY[locale];
+  const labels = statusCopy[locale];
+  const [projects, setProjects] = useState<ShowcaseProject[]>([]);
+  const [loading, setLoading] = useState(Boolean(userId));
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, retry] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
-  const [author, setAuthor] = useState('');
   const [title, setTitle] = useState('');
   const [stack, setStack] = useState('');
   const [summary, setSummary] = useState('');
   const [url, setUrl] = useState('');
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState<'save' | 'url' | 'saved' | null>(null);
 
-  function handleSubmit(event: React.FormEvent) {
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    requestShowcase(userId, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
+      .then((data: { projects: ShowcaseProject[] }) => {
+        if (!controller.signal.aborted) setProjects((current) => [
+          ...current.filter((item) => !data.projects.some((project) => project.id === item.id)),
+          ...data.projects,
+        ]);
+      })
+      .catch(() => { if (!controller.signal.aborted) setLoadFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [userId, attempt]);
+
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!title.trim() || !summary.trim()) return;
-    const item: ShowcaseProject = {
-      id: `user-${Date.now()}`,
-      author: author.trim() || 'DevAtlas Student',
-      title: title.trim().slice(0, 80),
-      track: 'Student Project',
-      summary: summary.trim().slice(0, 240),
-      stack: stack
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 5),
-      url: sanitizeExternalUrl(url) || undefined,
-      likes: 1,
-    };
-    setProjects((prev) => {
-      const userOnly = [item, ...prev.filter((p) => p.id.startsWith('user-'))];
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userOnly));
-      } catch {
-        /* ignore */
-      }
-      return [item, ...prev];
-    });
-    setTitle('');
-    setStack('');
-    setSummary('');
-    setUrl('');
-    setFormOpen(false);
-  }
-
-  function toggleLike(id: string) {
-    const already = Boolean(likedIds[id]);
-    setLikedIds((prev) => ({ ...prev, [id]: !already }));
-    setProjects((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, likes: item.likes + (already ? -1 : 1) } : item)),
-    );
+    if (!userId || sending) return;
+    if (url.trim() && !githubRepositoryUrl(url)) {
+      setFeedback('url');
+      return;
+    }
+    setSending(true);
+    setFeedback(null);
+    try {
+      const data = await requestShowcase(userId, {
+        method: 'POST',
+        body: JSON.stringify({
+          title, summary, url, stack: [...new Set(stack.split(',').map((tag) => tag.trim()).filter(Boolean))].slice(0, 5),
+        }),
+      });
+      setProjects((current) => [data.project, ...current.filter((item) => item.id !== data.project.id)]);
+      setTitle('');
+      setStack('');
+      setSummary('');
+      setUrl('');
+      setFormOpen(false);
+      setFeedback('saved');
+    } catch (error) {
+      setFeedback(error instanceof Error && error.message === 'invalid_repository' ? 'url' : 'save');
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -193,14 +202,14 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
           </h2>
           <p className="m-0 mt-1 text-xs text-muted-foreground">{copy.subtitle}</p>
         </div>
-        <button
+        {userId && <button
           type="button"
           onClick={() => setFormOpen((v) => !v)}
           className="button primary inline-flex items-center gap-1.5 text-xs"
         >
           <Plus size={14} aria-hidden="true" />
           {copy.addBtn}
-        </button>
+        </button>}
       </div>
 
       {formOpen && (
@@ -209,19 +218,11 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
           className="grid gap-3 rounded-2xl border border-primary/30 bg-card p-5 sm:grid-cols-2"
         >
           <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-            {copy.authorLabel}
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
-            />
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
             {copy.titleLabel}
             <input
               type="text"
               required
+              maxLength={80}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
@@ -240,6 +241,7 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
             {copy.urlLabel}
             <input
               type="url"
+              maxLength={240}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://github.com/..."
@@ -251,13 +253,14 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
             <textarea
               rows={2}
               required
+              maxLength={240}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
             />
           </label>
           <div className="flex gap-2 sm:col-span-2">
-            <button type="submit" className="button primary text-xs">
+            <button type="submit" disabled={sending} className="button primary text-xs">
               {copy.publish}
             </button>
             <button type="button" onClick={() => setFormOpen(false)} className="button subtle text-xs">
@@ -267,8 +270,16 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
         </form>
       )}
 
+      {!userId && <p>{labels.login}</p>}
+      {loading && <p role="status">{labels.loading}</p>}
+      {loadFailed && <p role="alert">{labels.load}{' '}
+        <button className="button subtle" onClick={() => { setLoadFailed(false); setLoading(true); retry((v) => v + 1); }}>
+          {labels.retry}
+        </button>
+      </p>}
+      {feedback && <p role={feedback === 'saved' ? 'status' : 'alert'}>{labels[feedback]}</p>}
       <div className="grid gap-4 md:grid-cols-2">
-        {projects.map((project) => (
+        {[...projects, ...SEED_PROJECTS].map((project) => (
           <article
             key={project.id}
             className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]"
@@ -276,8 +287,8 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                  <Sparkles size={13} aria-hidden="true" />
-                  {project.track}
+                  {project.track && <><Sparkles size={13} aria-hidden="true" />
+                  {labels.samples} · {project.track}</>}
                 </span>
                 <span>{project.author}</span>
               </div>
@@ -295,32 +306,19 @@ export function StudentShowcase({ locale }: { locale: InterfaceLocale }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border/60 pt-3">
-              <button
-                type="button"
-                onClick={() => toggleLike(project.id)}
-                className={
-                  'inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ' +
-                  (likedIds[project.id]
-                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-600'
-                    : 'border-border bg-background text-muted-foreground hover:text-foreground')
-                }
-              >
-                <Heart size={13} aria-hidden="true" />
-                {project.likes}
-              </button>
-              {project.url && (
+            {project.url && githubRepositoryUrl(project.url) && (
+              <div className="flex items-center justify-between border-t border-border/60 pt-3">
                 <a
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand no-underline hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-brand no-underline hover:underline"
                 >
                   {copy.openDemo}
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
-              )}
-            </div>
+              </div>
+            )}
           </article>
         ))}
       </div>

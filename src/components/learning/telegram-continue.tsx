@@ -11,7 +11,7 @@ import { getSessionWithTimeout } from '@/lib/supabase/session';
 import { workspaceReturnPath } from '@/lib/workspace-navigation';
 
 export function TelegramContinue({ copy, screen }: { copy: typeof TELEGRAM_CONTINUE_COPY.ru; screen: string | null }) {
-  const { user } = useAccount();
+  const { user, loading, needsMfa, restoreFailed, reload } = useAccount();
   const userId = user?.is_anonymous ? undefined : user?.id;
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -22,6 +22,7 @@ export function TelegramContinue({ copy, screen }: { copy: typeof TELEGRAM_CONTI
       router.replace(screen);
       return;
     }
+    if (loading || needsMfa || restoreFailed) return;
     if (!userId) {
       router.replace('/courses');
       return;
@@ -49,11 +50,11 @@ export function TelegramContinue({ copy, screen }: { copy: typeof TELEGRAM_CONTI
       if (!controller.signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [attempt, router, screen, userId]);
+  }, [attempt, loading, needsMfa, restoreFailed, router, screen, userId]);
 
   return (
     <section className="flex min-h-56 flex-col items-center justify-center gap-4 text-center">
-      {failed ? (
+      {failed || restoreFailed ? (
         <>
           <p role="alert">{copy.failed}</p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -62,7 +63,8 @@ export function TelegramContinue({ copy, screen }: { copy: typeof TELEGRAM_CONTI
               type="button"
               onClick={() => {
                 setFailed(false);
-                setAttempt((value) => value + 1);
+                if (restoreFailed) void reload();
+                else setAttempt((value) => value + 1);
               }}
             >
               {copy.retry}

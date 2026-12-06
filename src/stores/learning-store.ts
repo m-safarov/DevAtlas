@@ -10,6 +10,7 @@ import {
   emptyProgress,
   emptyCourseProgress,
   progressSnapshot,
+  updateBookmark,
   type CourseProgress,
   type DaySubmission,
   type Progress,
@@ -89,7 +90,7 @@ interface LearningState extends Progress {
     verified?: boolean,
   ) => void;
   saveCourseDraft: (courseId: ImportedCourseId, id: string, code: string) => void;
-  /** Saves a lesson day to come back to, or removes it when it is already saved. */
+  /** Saves a course or lesson day, or removes it when it is already saved. */
   toggleBookmark: (target: BookmarkTarget & { title: string }) => void;
   removeBookmark: (key: string) => void;
 }
@@ -468,30 +469,11 @@ export const useLearningStore = create<LearningState>()(
         },
         toggleBookmark(target) {
           const key = bookmarkKey(target);
-          const { bookmarks, deletedBookmarks } = get();
-          if (bookmarks[key]) return get().removeBookmark(key);
-          set({
-            bookmarks: {
-              ...bookmarks,
-              [key]: {
-                courseId: target.courseId,
-                day: target.day,
-                ...(target.courseId === 'react' ? { month: target.month ?? 1 } : {}),
-                title: target.title.slice(0, 300),
-                // Later than this key's last removal, so saving it again survives sync.
-                at: Math.max(Date.now(), (deletedBookmarks[key] ?? 0) + 1),
-              },
-            },
-          });
+          set(updateBookmark(get(), target, !get().bookmarks[key]));
         },
         removeBookmark(key) {
-          const { bookmarks, deletedBookmarks } = get();
-          const saved = bookmarks[key];
-          if (!saved) return;
-          set({
-            bookmarks: Object.fromEntries(Object.entries(bookmarks).filter(([id]) => id !== key)),
-            deletedBookmarks: { ...deletedBookmarks, [key]: Math.max(Date.now(), saved.at + 1) },
-          });
+          const saved = get().bookmarks[key];
+          if (saved) set(updateBookmark(get(), saved, false));
         },
       };
     },

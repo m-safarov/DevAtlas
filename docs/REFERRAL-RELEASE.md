@@ -1,0 +1,9 @@
+# Referral rewards rollout
+
+Apply the referral migration after the assessment ledger, submission limits, and Telegram outbox on the preview database. The referral flow needs the authenticated Supabase server configuration and a separate, randomly generated `DEVATLAS_REFERRAL_SIGNING_KEY` of at least 32 characters in the server-only hosting secret store. Do not reuse the bot token, payment keys or frontend environment variables. The secret signing gate leaves existing billing reads independent until the referral migration is available. Rotating it invalidates unclaimed landing cookies. Learners can reopen their existing invite before creating an account.
+
+Use one ordinary inviter and a new synthetic learner on the preview. The learner opens the opaque invite before registration, confirms the account and passes the server-verified first HTML lesson assessment. This is the currently supported qualifying checkpoint. The inviter sees one qualified invite in Settings. A click, a failed result, and repeat attempts leave the total unchanged. The old invite cannot be used for new attributions after the inviter replaces it. Existing attributions remain valid.
+
+A reward grants once at 7 and 15 qualifying invites. The ledger is separate from memberships and from payment provider records. An active higher tier takes precedence. Time left on a same or lower-tier reward is scheduled after paid or higher access and remains in the ledger. A later verified payment stays under the billing provider's existing controls.
+
+For rollback, unset the signing key and redeploy the previous application with compatible route behavior. Retain referral tables and their history so earned rewards survive reinstatement. Removing the active integration hides referral access on the reverted application. Restore a compatible version promptly if learners have active earned days. Do not drop the private identity and reward records during a deployment rollback.

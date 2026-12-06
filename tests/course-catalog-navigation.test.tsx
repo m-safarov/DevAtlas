@@ -8,12 +8,16 @@ import { CourseCatalog } from '@/components/courses/course-catalog';
 import { CategoryCatalog } from '@/components/courses/course-catalog-category';
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), chooseCourse: vi.fn(), setState: vi.fn() }));
+const catalog = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
 const statuses = catalogCourseStatuses();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mocks.push }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock('@/stores/learning-store', () => ({
   useLearningStore: Object.assign(
     (select: (state: unknown) => unknown) =>
-      select({ language: 'ru', selectedCourse: 'html', courseChosen: true }),
+      select({ language: 'ru', selectedCourse: 'html', courseChosen: true, bookmarks: {} }),
     { getState: () => ({ chooseCourse: mocks.chooseCourse }) },
   ),
 }));
@@ -21,6 +25,7 @@ vi.mock('@/stores/app-store', () => ({ useAppStore: { setState: mocks.setState }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.history.replaceState(null, '', '/courses');
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -31,7 +36,10 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('general course catalog navigation', () => {
   it('shows the full course list and keeps direct links to each direction', async () => {
@@ -46,6 +54,27 @@ describe('general course catalog navigation', () => {
     expect(container.querySelector('.course-access-filters')).not.toBeInTheDocument();
     expect(container.querySelector('.subtrack-filters')).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Проверяем материалы…')).not.toBeInTheDocument());
+  });
+
+  it('filters by category and track, supports deep links and keeps counts tied to course cards', () => {
+    window.history.replaceState(null, '', '/courses?category=programming&track=frontend');
+    const { container } = render(<CourseCatalog statuses={statuses} />);
+    const track = screen.getByRole('combobox', { name: 'Специализация' });
+    expect(track).toHaveValue('frontend');
+    expect(container.querySelector('[data-course="html"]')).toBeInTheDocument();
+    expect(container.querySelectorAll('.course-card')).toHaveLength(
+      catalog.filter((course) => course.subtrack === 'frontend').length,
+    );
+    fireEvent.change(track, { target: { value: 'backend' } });
+    expect(window.location.search).toBe('?category=programming&track=backend');
+    expect(container.querySelector('[data-course="html"]')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.course-card')).toHaveLength(
+      catalog.filter((course) => course.subtrack === 'backend').length,
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'Направление' }), { target: { value: 'design' } });
+    expect(window.location.search).toBe('?category=design');
+    expect(screen.queryByRole('combobox', { name: 'Специализация' })).not.toBeInTheDocument();
+    expect(container.querySelector('[data-course="ux-design"]')).toBeInTheDocument();
   });
 
   it('finds Tajik course terms with a Russian interface and restores the full list', () => {

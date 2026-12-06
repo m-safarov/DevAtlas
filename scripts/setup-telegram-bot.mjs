@@ -7,7 +7,8 @@
  * - Production Webhook (message + callback_query) with X-Telegram-Bot-Api-Secret-Token
  *
  * Usage:
- *   npm run telegram:setup -- --url=https://react-mentor-opal.vercel.app
+ *   npm run telegram:setup -- --check
+ *   npm run telegram:setup -- --apply --url=https://react-mentor-opal.vercel.app
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -34,12 +35,20 @@ if (!token) {
   process.exit(1);
 }
 
-const urlArg = process.argv.find((a) => a.startsWith('--url='))?.slice(6)?.trim() || '';
-const siteUrl = (urlArg || process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+const args = process.argv.slice(2);
+const apply = args.includes('--apply');
+const urls = args.filter((arg) => arg.startsWith('--url='));
+const siteUrl = 'https://react-mentor-opal.vercel.app';
+if (args.some((arg) => !['--check', '--apply'].includes(arg) && !arg.startsWith('--url=')) ||
+    (apply && args.includes('--check')) || urls.length > 1 ||
+    (apply && urls[0] !== '--url=' + siteUrl) ||
+    (urls.length && urls[0] !== '--url=' + siteUrl)) {
+  console.error('Use --check or --apply --url=' + siteUrl + '. Only production DevAtlas is supported.');
+  process.exit(1);
+}
 const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || '';
-const isHttps = /^https:\/\/[^/\s]+/i.test(siteUrl) && !/localhost|127\.0\.0\.1/i.test(siteUrl);
-if (isHttps && !/^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret)) {
-  console.error('Set a valid TELEGRAM_WEBHOOK_SECRET before registering the HTTPS webhook.');
+if (apply && !/^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret)) {
+  console.error('Set the production TELEGRAM_WEBHOOK_SECRET before changing the webhook.');
   process.exit(1);
 }
 
@@ -47,11 +56,13 @@ async function tg(method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
     body: JSON.stringify(payload),
   });
   const data = await res.json();
   if (!data.ok) {
-    throw new Error(`${method} failed: ${data.description || JSON.stringify(data)}`);
+    throw new Error(`${method} failed (HTTP ${res.status}).`);
   }
   return data.result;
 }
@@ -86,17 +97,28 @@ async function tryUploadAvatar() {
 
 async function main() {
   const me = await tg('getMe', {});
-  console.log(`Connected bot: @${me.username} (${me.first_name})`);
+  if (me?.username?.toLowerCase() !== 'devatlas_official_bot')
+    throw new Error('Bot token does not belong to the official DevAtlas bot.');
+  const expectedWebhook = siteUrl + '/api/integrations/telegram/webhook';
+  const webhook = await tg('getWebhookInfo', {});
+  const health = await fetch(expectedWebhook, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+  const configured = health.ok && (await health.json())?.configured === true;
+  console.log(JSON.stringify({ officialBot: true, currentWebhookMatches: webhook.url === expectedWebhook, configured }));
+  if (!apply) {
+    if (!configured || webhook.url !== expectedWebhook) process.exitCode = 1;
+    return;
+  }
+  if (!configured) throw new Error('The production webhook endpoint is not ready.');
 
   // Russian (Default)
   await tg('setMyShortDescription', {
     short_description:
-      'DevAtlas — 43 курса IT и AI, 6 воркшопов, Code Sandbox, QR-сертификаты, CV-портфолио и Арена 1v1.',
+      'DevAtlas — курсы IT и AI, 6 воркшопов, Code Sandbox, QR-сертификаты, CV-портфолио и Арена 1v1.',
   });
   await tg('setMyDescription', {
     description:
       'DevAtlas — интерактивная образовательная платформа для карьеры в IT и AI.\n\n' +
-      '• 43 курса: Frontend, Backend, Python, SQL, AI, UX, Маркетинг, Бизнес\n' +
+      '• Каталог курсов: Frontend, Backend, Python, SQL, AI, UX, Маркетинг, Бизнес\n' +
       '• 6 практических воркшопов: Telegram-боты, Фриланс, AI без кода, No-Code, Excel+AI, Дети\n' +
       '• QR-сертификаты с публичной проверкой, конструктор CV и Арена 1v1\n\n' +
       'Нажмите START, чтобы открыть приложение прямо в Telegram.',
@@ -114,7 +136,7 @@ async function main() {
       { command: 'career', description: 'Тест выбора IT-профессии (2 мин)' },
       { command: 'arena', description: 'Арена 1v1 и недельный рейтинг' },
       { command: 'plans', description: 'Тарифы Start, Pro и Ultra' },
-      { command: 'remind', description: 'Вкл/выкл напоминания об учёбе' },
+      { command: 'remind', description: 'Настройки уведомлений' },
       { command: 'lang', description: 'Переключить язык (RU / EN)' },
       { command: 'help', description: 'Список команд и справка' },
     ],
@@ -124,13 +146,13 @@ async function main() {
   await tg('setMyShortDescription', {
     language_code: 'en',
     short_description:
-      'DevAtlas — 43 Coding & AI courses, 6 workshops, Code Sandbox, QR certificates, CV builder & 1v1 Arena.',
+      'DevAtlas — Coding & AI courses, 6 workshops, Code Sandbox, QR certificates, CV builder & 1v1 Arena.',
   });
   await tg('setMyDescription', {
     language_code: 'en',
     description:
       'DevAtlas — interactive learning platform for Coding, AI & Career.\n\n' +
-      '• 43 structured courses: React, Next.js, Python, Backend, SQL, AI, UX, Business\n' +
+      '• Course catalog: React, Next.js, Python, Backend, SQL, AI, UX, Business\n' +
       '• 6 market workshops: Telegram Bots, Freelancing, AI Automation, No-Code, Excel+AI, Kids\n' +
       '• QR-verified certificates, public CV portfolio & 1v1 Code Duel Arena\n\n' +
       'Tap START to launch DevAtlas inside Telegram.',
@@ -139,12 +161,12 @@ async function main() {
     language_code: 'en',
     commands: [
       { command: 'start', description: 'Main menu & launch DevAtlas App' },
-      { command: 'courses', description: '43 courses & Code Sandbox' },
+      { command: 'courses', description: 'Course catalog & Code Sandbox' },
       { command: 'workshops', description: '6 practical market workshops' },
       { command: 'career', description: '2-minute IT Career Finder quiz' },
       { command: 'arena', description: '1v1 Code Duel & weekly leaderboard' },
       { command: 'plans', description: 'Start, Pro & Ultra plans' },
-      { command: 'remind', description: 'Toggle study reminders' },
+      { command: 'remind', description: 'Notification settings' },
       { command: 'lang', description: 'Switch language (EN / RU)' },
       { command: 'help', description: 'Commands & help' },
     ],
@@ -153,28 +175,18 @@ async function main() {
 
   await tryUploadAvatar();
 
-  if (isHttps) {
-    await tg('setChatMenuButton', {
-      menu_button: {
-        type: 'web_app',
-        text: 'DevAtlas',
-        web_app: { url: `${siteUrl}/telegram/continue?screen=%2Fcourses` },
-      },
-    });
-    console.log(`✓ Mini App Menu Button configured -> ${siteUrl}/courses`);
-
-    await tg('setWebhook', {
-      url: `${siteUrl}/api/integrations/telegram/webhook`,
-      secret_token: webhookSecret,
-      allowed_updates: ['message', 'callback_query'],
-    });
-    console.log(
-      `✓ Production webhook registered (message + callback_query) -> ${siteUrl}/api/integrations/telegram/webhook`,
-    );
-  } else {
-    await tg('deleteWebhook', { drop_pending_updates: false });
-    console.log('ℹ No public HTTPS URL provided; webhook cleared for local polling.');
-  }
+  await tg('setChatMenuButton', {
+    menu_button: { type: 'web_app', text: 'DevAtlas', web_app: { url: siteUrl + '/telegram/continue?screen=%2Fcourses' } },
+  });
+  await tg('setWebhook', {
+    url: expectedWebhook,
+    secret_token: webhookSecret,
+    allowed_updates: ['message', 'callback_query'],
+    drop_pending_updates: false,
+  });
+  const after = await tg('getWebhookInfo', {});
+  if (after.url !== expectedWebhook) throw new Error('Telegram did not verify the production webhook URL.');
+  console.log('Production webhook URL verified. Check /start and signed-in linking separately.');
 }
 
 main().catch((err) => {

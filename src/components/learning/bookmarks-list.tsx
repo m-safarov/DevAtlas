@@ -1,19 +1,19 @@
 'use client';
 import Link from 'next/link';
-import { Bookmark, Trash2 } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { CourseIcon } from '@/components/courses/course-icon';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import { BOOKMARKS_COPY, bookmarkHref } from '@/lib/bookmarks';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useLearningStore } from '@/stores/learning-store';
+import { BookmarkButton } from './bookmark-button';
 import { PageHeading } from './page-heading';
 
 export function BookmarksList() {
   const language = useLearningStore((state) => state.language);
   const ready = useLearningStore((state) => state.ready);
   const bookmarks = useLearningStore((state) => state.bookmarks);
-  const removeBookmark = useLearningStore((state) => state.removeBookmark);
   const chooseCourse = useLearningStore((state) => state.chooseCourse);
   const copy = BOOKMARKS_COPY[language];
   const ui = LEARNING_UI_COPY[language];
@@ -45,8 +45,15 @@ export function BookmarksList() {
       {header}
       <ul className="grid gap-3">
         {entries.map(([key, bookmark]) => {
-          const day = `${bookmark.month ? `${monthLabel} ${bookmark.month} · ` : ''}${ui.day} ${bookmark.day}`;
-          const title = bookmark.title || day;
+          const courseName =
+            bookmark.courseId === 'javascript-1' && bookmark.day === undefined
+              ? 'JavaScript'
+              : courseDisplayName(bookmark.courseId, language);
+          const day =
+            bookmark.day === undefined
+              ? copy.course
+              : `${bookmark.month ? `${monthLabel} ${bookmark.month} · ` : ''}${ui.day} ${bookmark.day}`;
+          const title = bookmark.day === undefined ? courseName : bookmark.title || day;
           return (
             <li
               key={key}
@@ -54,31 +61,25 @@ export function BookmarksList() {
             >
               <Link
                 href={bookmarkHref(bookmark)}
+                aria-label={bookmark.day === undefined ? copy.course + ' ' + title : undefined}
                 // React days live at /home, which shows the selected course: select React first.
                 onClick={() => {
-                  if (bookmark.courseId === 'react') chooseCourse('react');
+                  if (bookmark.courseId === 'react' && bookmark.day !== undefined)
+                    chooseCourse('react');
                 }}
                 className="flex min-w-0 flex-1 items-center gap-3 no-underline"
               >
                 <CourseIcon courseId={bookmark.courseId} size={36} />
                 <span className="grid min-w-0">
                   <span className="truncate text-xs text-muted-foreground">
-                    {courseDisplayName(bookmark.courseId, language)} · {day}
+                    {bookmark.day === undefined ? day : courseName + ' · ' + day}
                   </span>
                   <strong className="truncate text-[15px] font-semibold text-foreground">
                     {title}
                   </strong>
                 </span>
               </Link>
-              <button
-                type="button"
-                className="icon-button shrink-0"
-                aria-label={`${copy.remove}: ${title}`}
-                title={copy.remove}
-                onClick={() => removeBookmark(key)}
-              >
-                <Trash2 size={17} aria-hidden="true" />
-              </button>
+              <BookmarkButton target={bookmark} title={title} remove />
             </li>
           );
         })}

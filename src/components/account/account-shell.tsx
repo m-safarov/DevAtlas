@@ -65,6 +65,9 @@ export function AccountShell({
   const tutorOpen = useAppStore((state) => state.tutorDrawerOpen);
   const [tutorMounted, setTutorMounted] = useState(false);
   if (tutorOpen && !tutorMounted) setTutorMounted(true);
+  // Admin routes render their own shell and are authorized before this component.
+  if (pathname === '/__devatlas_missing__' || pathname === '/admin' || pathname.startsWith('/admin/'))
+    return <div className="min-h-svh bg-background text-foreground">{children}</div>;
   // Public pages must remain readable without Supabase, guest mode or login.
   if (
     pathname === '/' ||

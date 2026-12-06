@@ -8,6 +8,7 @@ import { useAccount } from '@/components/account/account-provider';
 import { PracticeLock } from '@/components/courses/practice-lock';
 import { FinalLink } from '@/components/projects/final-link';
 import { REACT_TITLE } from '@/lib/projects/react-title';
+import { BookmarkButton } from './bookmark-button';
 
 const labels = {
   ru: {
@@ -264,6 +265,7 @@ export function ReactCourseEntry() {
           <h1>{ui.title}</h1>
           <p>{ui.intro}</p>
         </div>
+        <BookmarkButton target={{ courseId: 'react' }} title="React" />
       </div>
       <h2 className="react-entry-title">
         <BookOpen size={21} />

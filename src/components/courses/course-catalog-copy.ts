@@ -23,7 +23,8 @@ type CatalogCopy = {
 export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   ru: {
     title: 'Все курсы',
-    intro: 'Ищите по теме, выбирайте тариф или откройте курс с интерактивными заданиями.',
+    intro:
+      'Курсы для самостоятельного обучения доступны бесплатно. Pro добавляет презентации и чат с ИИ-наставником. Ultra включает голосового помощника.',
     route: 'Рекомендуемый путь для веб-разработки',
     routeNote: 'Начните с HTML. Каждый следующий день открывается после завершения предыдущего.',
     selected: 'Выбрано',
@@ -40,7 +41,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   en: {
     title: 'All courses',
-    intro: 'Search by subject, choose a plan or open a course with interactive exercises.',
+    intro:
+      'Core self-study courses are free. Pro adds lesson presentations and AI Tutor chat. Ultra includes the voice assistant.',
     route: 'Recommended web development path',
     routeNote: 'Study Git alongside this path. C++ is a separate path.',
     selected: 'Selected',
@@ -58,7 +60,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   tg: {
     title: 'Ҳамаи курсҳо',
-    intro: 'Курсро аз рӯи мавзӯъ ё тариф ёбед, ё курсеро бо машқҳои интерактивӣ кушоед.',
+    intro:
+      'Курсҳо барои омӯзиши мустақилона ройгонанд. Pro муаррифии дарсҳо ва чат бо роҳнамои AI илова мекунад. Ultra ёвари овозӣ дорад.',
     route: 'Роҳи тавсияшавандаи веб-барномасозӣ',
     routeNote: 'Git-ро ҳамзамон омӯзед. C++ самти алоҳида аст.',
     selected: 'Интихоб шудааст',
@@ -75,7 +78,8 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
   },
   es: {
     title: 'Todos los cursos',
-    intro: 'Busca por tema, elige un plan o abre un curso con ejercicios interactivos.',
+    intro:
+      'Los cursos de autoaprendizaje son gratuitos. Pro a?ade las presentaciones y el chat con el tutor de IA. Ultra incluye el asistente de voz.',
     route: 'Ruta recomendada de desarrollo web',
     routeNote: 'Estudia Git junto con esta ruta. C++ es una ruta aparte.',
     selected: 'Elegido',
@@ -163,3 +167,28 @@ export function courseCountLabel(count: number, locale: InterfaceLocale) {
   if (locale === 'es') return `${count} ${count === 1 ? 'curso' : 'cursos'}`;
   return `${count} ${count === 1 ? 'course' : 'courses'}`;
 }
+
+export const FILTER_COPY: Record<
+  InterfaceLocale,
+  { category: string; track: string; projects: string; compare: string }
+> = {
+  ru: {
+    category: 'Направление',
+    track: 'Специализация',
+    projects: 'Проектные практикумы',
+    compare: 'Сравнить тарифы',
+  },
+  tg: {
+    category: 'Самт',
+    track: 'Ихтисос',
+    projects: 'Машқҳои лоиҳавӣ',
+    compare: 'Муқоисаи тарофаҳо',
+  },
+  en: { category: 'Category', track: 'Track', projects: 'Project labs', compare: 'Compare plans' },
+  es: {
+    category: 'Categoría',
+    track: 'Especialidad',
+    projects: 'Laboratorios de proyectos',
+    compare: 'Comparar planes',
+  },
+};

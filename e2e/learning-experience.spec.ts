@@ -9,88 +9,59 @@ test.beforeEach(async ({ page }) => {
     if (!localStorage.getItem('react-mentor-learning-v2')) {
       localStorage.setItem(
         'react-mentor-learning-v2',
-        JSON.stringify({ version: 2, state: { language: 'tg', contentLanguage: 'tg' } }),
+        JSON.stringify({ version: 2, state: { language: 'tg', contentLanguage: 'tg', preferenceClock: { language: 1 } } }),
       );
     }
   });
 });
 
-test('15-question onboarding builds a beginner plan and a daily schedule', async ({
-  page,
-}, testInfo) => {
+test('onboarding starts with direction and keeps the study schedule optional', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await Promise.all([
-    page.waitForURL(/\/onboarding$/, { timeout: 20000 }),
-    page
-      .locator('section[aria-labelledby="landing-hero-heading"] a[href="/onboarding"]')
-      .first()
-      .click(),
-  ]);
+  await page.locator('section[aria-labelledby="landing-hero-heading"] a[href="/onboarding"]').first().click();
   await expect(page).toHaveURL('/onboarding');
-  await expect(page.getByText('Савол 1 аз 15')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('heading', { name: 'Роҳи омӯзиши худро ёбед' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('onboarding-question.png') });
-  // Always choose the first option, except: direction = frontend (1st), coded = never (1st), language = tg (1st).
-  for (let index = 0; index < 15; index++) await page.locator('.answer-option').first().click();
+  await page.locator('.answer-option').first().click();
   await page.getByRole('button', { name: 'Гузаштан бе санҷиш' }).click();
   await expect(page.getByRole('heading', { name: /HTML \+ CSS/ })).toBeVisible();
+  await expect(page.locator('.onboarding-week span.active')).toHaveCount(5);
+  await page.getByText('Танзимоти омӯзиш (ихтиёрӣ)', { exact: true }).click();
+  await page.locator('select').filter({ has: page.locator('option[value="3"]') }).first().selectOption('3');
   await expect(page.locator('.onboarding-week span.active')).toHaveCount(3);
-  await expect(page.getByRole('link', { name: /Рӯзи 0/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('onboarding-plan.png'), fullPage: true });
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth,
-  );
-  expect(overflow).toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   await page.goto('/settings');
   await expect(page.locator('.onboarding-banner')).toContainText('HTML + CSS');
   expect(errors).toEqual([]);
 });
 
-test('placement check measures knowledge and sets level and course', async ({ page }, testInfo) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+test('general placement still measures knowledge and recommends a course', async ({ page }, testInfo) => {
   await page.goto('/onboarding');
-  // First option everywhere (frontend, tg), except question 4 «have you coded?» → «a little».
-  for (let index = 0; index < 15; index++)
-    await page
-      .locator('.answer-option')
-      .nth(index === 3 ? 1 : 0)
-      .click();
+  await page.locator('.answer-option').first().click();
   await expect(page.getByRole('heading', { name: 'Санҷиши кӯтоҳи дониш' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('');
   await page.getByRole('button', { name: /Сар кардан/ }).click();
-  await expect(page.getByText('Савол 1 аз 6')).toBeVisible();
-  // Tier 1 right (HTML <a>, flex row), everything after «I don't know».
+  await expect(page.getByText('Савол 1 аз 6', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: '<a>', exact: true }).click();
   await page.locator('.answer-option').first().click();
   await expect(page.locator('.placement-code')).toContainText('nums.map');
   for (let index = 0; index < 4; index++)
-    await page.getByRole('button', { name: 'Намедонам' }).click();
+    await page.getByRole('button', { name: 'Намедонам', exact: true }).click();
   await expect(page.getByRole('heading', { name: /JavaScript · JS1/ })).toBeVisible();
   await expect(page.locator('.level-badge')).toContainText('Миёна');
   await expect(page.locator('.onboarding-level')).toContainText('2 / 6');
   await page.screenshot({ path: testInfo.outputPath('placement-result.png'), fullPage: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
-    false,
-  );
-  await page.goto('/settings');
-  await expect(page.locator('.onboarding-banner')).toContainText('Миёна');
-  expect(errors).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 });
 
-test('placement check can be skipped and then uses the self-estimate', async ({ page }) => {
+test('placement can be skipped and then uses the selected self-estimate', async ({ page }) => {
   await page.goto('/onboarding');
-  // Choose the middle self-assessment and the first option elsewhere.
-  for (let index = 0; index < 15; index++)
-    await page
-      .locator('.answer-option')
-      .nth(index === 12 ? 1 : 0)
-      .click();
+  await page.locator('.answer-option').first().click();
+  await page.getByRole('combobox', { name: 'Душвории санҷиш' }).selectOption('middle');
   await page.getByRole('button', { name: 'Гузаштан бе санҷиш' }).click();
-  await expect(
-    page.getByText('Сатҳи тахминӣ аз рӯи ҷавобҳои худи шумо.', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('Сатҳи тахминӣ аз рӯи ҷавобҳои худи шумо.', { exact: true })).toBeVisible();
   await expect(page.locator('.level-badge')).toContainText('Миёна');
 });
 
@@ -100,7 +71,7 @@ test('a course-specific check reviews all six answers and keeps the original cou
   await page.goto('/onboarding');
   const selectedCourse = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state.selectedCourse);
-  for (let index = 0; index < 15; index++) await page.locator('.answer-option').first().click();
+  await page.locator('.answer-option').first().click();
   const previousCourse = await selectedCourse();
   await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('javascript-pro');
   const request = page.waitForResponse(response =>
@@ -124,6 +95,43 @@ test('a course-specific check reviews all six answers and keeps the original cou
   await page.getByRole('link', { name: /Кушодани.*JavaScript/ }).click();
   await expect(page).toHaveURL('/courses/javascript-pro/plan');
 });
+
+for (const { course, high, low } of [
+  { course: 'html', high: '/courses/css/plan', low: '/courses/html/plan' },
+  { course: 'react', high: '/courses/react', low: '/courses/javascript-2/plan' },
+]) {
+  for (const correct of [true, false]) {
+    test(`${course} placement opens the ${correct ? 'high-score' : 'low-score'} recommendation`, async ({ page }) => {
+      await page.goto('/onboarding');
+      await page.locator('.answer-option').first().click();
+      await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption(course);
+      const assessment = page.waitForResponse(response =>
+        new URL(response.url()).pathname === '/api/onboarding/assessment',
+      );
+      await page.getByRole('button', { name: 'Сар кардан', exact: true }).click();
+      const response = await assessment;
+      expect(response.status()).toBe(200);
+      const { questions } = await response.json();
+      expect(questions).toHaveLength(6);
+      for (const question of questions) {
+        await expect(page.getByRole('heading', { name: question.question.tg })).toBeVisible();
+        if (correct) await page.locator('.answer-option').nth(question.correctIndex).click();
+        else await page.getByRole('button', { name: 'Намедонам', exact: true }).click();
+      }
+      await expect(page.locator('.onboarding-level')).toContainText(correct ? '6 / 6' : '0 / 6');
+      await page.getByText('Баррасии ҷавобҳо', { exact: true }).click();
+      const review = page.locator('details[open] li');
+      await expect(review).toHaveCount(6);
+      await expect(review.first()).toContainText(questions[0].explanation.tg);
+      const recommendation = page.getByRole('link', { name: 'Курсро сар кардан', exact: true });
+      const next = correct ? high : low;
+      await expect(recommendation).toHaveAttribute('href', next);
+      await recommendation.click();
+      await expect(page).toHaveURL(next);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    });
+  }
+}
 
 test('Day 0 explains VS Code and the console and checks understanding', async ({
   page,
@@ -196,7 +204,7 @@ test(`lessons have an ordering game; guest practice blocks large pastes`, async 
   await page.screenshot({ path: testInfo.outputPath('paste-guard.png') });
 });
 
-test('a direction page lists its courses without filters and a card opens the plan', async ({
+test('a direction page exposes its filters and a card opens the plan', async ({
   page,
 }, testInfo) => {
   const { COURSE_CATALOG } = await import('../src/content/courses/catalog');
@@ -205,12 +213,14 @@ test('a direction page lists its courses without filters and a card opens the pl
   );
   await page.goto('/courses/category/programming');
   await expect(page.locator('.course-card')).toHaveCount(listed.length);
-  // The old level and length filters are gone: one page per direction, no filter bar.
+  await expect(page.locator('.catalog-filter-panel').getByRole('textbox')).toBeVisible();
+  await expect(page.locator('.course-catalog').getByRole('combobox')).toHaveCount(2);
+  // Retired level and length filters must stay gone.
   await expect(
     page.locator('.course-extra-filters, .course-access-filters, .subtrack-filters'),
   ).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('direction-page.png') });
-  await page.locator('[data-course=html]').getByRole('button').click();
+  await page.locator('[data-course=html] .course-open').click();
   await expect(page).toHaveURL('/courses/html/plan');
 });
 
