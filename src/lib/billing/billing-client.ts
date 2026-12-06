@@ -33,6 +33,7 @@ export async function billingFetch<T>(
     | '/api/billing/checkout'
     | '/api/billing/local-checkout'
     | '/api/billing/portal'
+    | '/api/referrals'
     | `/api/learning/presentation?${string}`,
   options: { method?: 'GET' | 'POST'; body?: unknown; login?: boolean; signal?: AbortSignal } = {},
 ): Promise<T> {

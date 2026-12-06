@@ -15,7 +15,6 @@ import {
   Crown,
   MessagesSquare,
   ChevronsUpDown,
-  ShieldCheck,
   Award,
   Briefcase,
   Sparkles,
@@ -212,7 +211,6 @@ const EXTRA_NAV = {
     careerTest: 'Test de carrera',
   },
 };
-const ADMIN_LABEL = { ru: 'Админ', en: 'Admin', tg: 'Админ', es: 'Admin' };
 export function Sidebar() {
   const account = useAccount();
   const membership = useMembershipStatus();
@@ -432,19 +430,6 @@ export function Sidebar() {
           </nav>
         ))}
         <div className="sidebar-bottom">
-          {/* Only a shortcut for the owner. The server checks the role and 2FA on every request. */}
-          {account.user?.app_metadata?.app_role === 'admin' && (
-            <Link
-              transitionTypes={['nav-fade']}
-              href="/admin"
-              aria-current={pathname === '/admin' ? 'page' : undefined}
-              className={'nav-item group/nav gap-3 ' + (pathname === '/admin' ? 'active' : '')}
-              onClick={() => setOpen(false)}
-            >
-              <NavIcon icon={ShieldCheck} active={pathname === '/admin'} />
-              {ADMIN_LABEL[language]}
-            </Link>
-          )}
           <Link
             transitionTypes={['nav-fade']}
             href="/settings"

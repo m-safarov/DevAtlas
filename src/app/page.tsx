@@ -102,9 +102,9 @@ export default async function Page() {
                       ? 'Тест выбора профессии'
                       : 'Career Finder Quiz'}
                 </Link>
-                <Link href="#directions" className={ghostLink}>
+                <a href="#directions" className={ghostLink}>
                   {copy.seePlatform}
-                </Link>
+                </a>
               </div>
             </div>
             <div className="animate-fade-in">
@@ -125,7 +125,7 @@ export default async function Page() {
         <section
           id="faq"
           aria-labelledby="public-faq-heading"
-          className="mx-auto max-w-[900px] px-5 pb-20 sm:px-6"
+          className="mx-auto max-w-[900px] scroll-mt-20 px-5 pb-20 sm:px-6"
         >
           <h2 id="public-faq-heading" className={sectionTitle}>
             {landing.faqTitle}

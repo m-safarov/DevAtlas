@@ -89,6 +89,33 @@ test('catalog opens each direction on its own page and search finds courses ever
   await page.screenshot({ path: testInfo.outputPath('design-catalog.png'), fullPage: true });
 });
 
+test('category and track filters appear above the courses and survive reload', async ({ page }) => {
+  await page.goto('/courses');
+  const category = page.getByRole('combobox', { name: 'Направление', exact: true });
+  const track = page.getByRole('combobox', { name: 'Специализация', exact: true });
+  await expect(track).toBeInViewport();
+
+  await track.selectOption('frontend');
+  await expect(page).toHaveURL(/\/courses\?category=programming&track=frontend$/);
+  await expect(page.locator('.course-card')).toHaveCount(
+    catalog.filter((course) => course.subtrack === 'frontend').length,
+  );
+  await expect(page.locator('[data-course="html"]')).toBeVisible();
+  await track.selectOption('backend');
+  await expect(page.locator('.course-card')).toHaveCount(
+    catalog.filter((course) => course.subtrack === 'backend').length,
+  );
+  await expect(page.locator('[data-course="html"]')).toHaveCount(0);
+  await page.reload();
+  await expect(category).toHaveValue('programming');
+  await expect(track).toHaveValue('backend');
+  await page.goBack();
+  await expect(track).toHaveValue('frontend');
+  await page.getByRole('button', { name: 'Сбросить фильтры' }).click();
+  await expect(page).toHaveURL('/courses');
+  await expect(page.locator('.course-card')).toHaveCount(catalog.length);
+});
+
 test('advanced courses share one level and signed-out learners can open them and practice', async ({
   page,
 }) => {

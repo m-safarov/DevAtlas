@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${interCode.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${interCode.variable} ${jetbrains.variable} motion-safe:[&:has(#directions)]:scroll-smooth`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />

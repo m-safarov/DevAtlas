@@ -57,6 +57,7 @@ const insertObject =
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+  create table public.devatlas_arena_scores(id int);
   create schema auth;
   create table auth.users(id uuid primary key, banned_until timestamptz, raw_app_meta_data jsonb);
   create function auth.role() returns text language sql as $$ select current_setting('request.jwt.claim.role',true) $$;
@@ -88,6 +89,9 @@ beforeAll(async () => {
     '20261130183537_account_community_authorization.sql',
     // Idempotent: running it again must succeed.
     '20261130183537_account_community_authorization.sql',
+    '20261130183536_public_submissions.sql',
+    '20261206070000_community_showcase.sql',
+    '20261206072000_community_chat_actions.sql',
   ]) {
     const sql = await readFile(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8');
     await db.exec(sql.replace('create extension if not exists "uuid-ossp";', ''));
@@ -348,5 +352,81 @@ describe('community chat for every signed-in member', () => {
     expect((await db.query(
       'delete from storage.objects where name = $1 returning name', [deleted.rows[0].path],
     )).rows).toEqual([{ name: media }]);
+  });
+});
+
+
+describe('Community message actions', () => {
+  it('stores an idempotent reply and preserves the existing delete operation', async () => {
+    const target = (await publish(A, 'text', 'Original thread')).rows[0].id;
+    const request = crypto.randomUUID();
+    const call = 'select public.devatlas_publish_chat_reply_once($1,$2,$3,$4,null,null,$5) as id';
+    await actor(B);
+    await expect(db.query(call, [B, request, 'text', 'Response', target])).rejects.toThrow(/permission denied/i);
+    await db.exec('reset role; set role service_role');
+    const args = [B, request, 'text', 'Response', target];
+    const first = await db.query<{ id: string }>(call, args);
+    const retry = await db.query(call, args);
+    expect(retry.rows).toEqual(first.rows);
+    await expect(db.query(call, [B, crypto.randomUUID(), 'text', 'Missing', crypto.randomUUID()]))
+      .rejects.toThrow(/message unavailable/i);
+    await actor(A);
+    const { rows } = await db.query('select body, reply_to from public.react_mentor_chat_messages order by created_at');
+    expect(rows).toEqual([{ body: 'Original thread', reply_to: null }, { body: 'Response', reply_to: target }]);
+    await db.query('select public.react_mentor_delete_message($1)', [target]);
+    expect((await db.query('select body, reply_to from public.react_mentor_chat_messages')).rows)
+      .toEqual([{ body: 'Response', reply_to: null }]);
+    await db.exec('reset role; set role service_role');
+    expect((await db.query(call, args)).rows).toEqual(first.rows);
+  });
+
+  it('allows edits only through the moderated server procedure and only for the author', async () => {
+    const id = (await publish(A, 'text', 'Original')).rows[0].id;
+    const edit = 'select public.devatlas_edit_chat_own($1,$2,$3) as edited';
+    await actor(A);
+    await expect(db.query(edit, [A, id, 'Direct browser attempt'])).rejects.toThrow(/permission denied/i);
+    await expect(db.query("update public.react_mentor_chat_messages set body = 'Direct'")).rejects.toThrow(/permission denied/i);
+    await db.exec('reset role; set role service_role');
+    await expect(db.query(edit, [B, id, 'Other account edit'])).rejects.toThrow(/message unavailable/i);
+    await expect(db.query(edit, [A, id, 'x'.repeat(2001)])).rejects.toThrow(/invalid message/i);
+    const saved = await db.query<{ edited: Date }>(edit, [A, id, '  Edited body  ']);
+    expect(saved.rows[0].edited).toBeInstanceOf(Date);
+    expect((await db.query(edit, [A, id, 'Edited body'])).rows).toEqual(saved.rows);
+    await actor(B);
+    expect((await db.query('select body, edited_at from public.react_mentor_chat_messages where id=$1', [id])).rows)
+      .toEqual([{ body: 'Edited body', edited_at: saved.rows[0].edited }]);
+  });
+
+  it('rejects self-reports, enforces MFA and retains private deduplicated reports after delete', async () => {
+    const id = (await publish(A, 'text', 'Report fixture')).rows[0].id;
+    const report = 'select public.devatlas_report_chat($1,$2)';
+    await actor(A);
+    await expect(db.query(report, [id, 'spam'])).rejects.toThrow(/invalid report/i);
+    await actor(B, false);
+    await expect(db.query(report, [id, 'spam'])).rejects.toThrow(/membership required/i);
+    await actor(B);
+    await expect(db.query(report, [id, 'unknown'])).rejects.toThrow(/invalid report/i);
+    await db.query(report, [id, 'spam']);
+    await db.query(report, [id, 'other']);
+    await expect(db.query('select * from public.devatlas_chat_reports')).rejects.toThrow(/permission denied/i);
+    await actor(A);
+    await db.query('select public.react_mentor_delete_message($1)', [id]);
+    await db.exec('reset role; set role service_role');
+    expect((await db.query('select message_id,author_id,reporter_id,reason from public.devatlas_chat_reports')).rows)
+      .toEqual([{ message_id: id, author_id: A, reporter_id: B, reason: 'spam' }]);
+  });
+
+  it('limits distinct reports and permits retrying an accepted report', async () => {
+    const result = await db.query<{ id: string }>(
+      "insert into public.react_mentor_chat_messages(author_id,author_name,body) select $1,'Learner A','Fixture' from generate_series(1,6) returning id",
+      [A],
+    );
+    await actor(B);
+    for (const { id } of result.rows.slice(0, 5)) {
+      await db.query("select public.devatlas_report_chat($1,'spam')", [id]);
+    }
+    await expect(db.query("select public.devatlas_report_chat($1,'spam')", [result.rows[5].id]))
+      .rejects.toThrow(/too many reports/i);
+    await db.query("select public.devatlas_report_chat($1,'spam')", [result.rows[0].id]);
   });
 });

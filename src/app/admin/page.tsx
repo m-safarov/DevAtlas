@@ -1,13 +1,8 @@
-import type { Metadata } from 'next';
-import { PageTransition } from '@/components/layout/page-transition';
+import { notFound } from 'next/navigation';
 import { AdminUsers } from '@/components/admin/admin-users';
+import { getAdminPageSession } from '@/lib/account/admin-page-session';
 
-export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
-
-export default function AdminPage() {
-  return (
-    <PageTransition>
-      <AdminUsers />
-    </PageTransition>
-  );
+export default async function AdminPage() {
+  if (!(await getAdminPageSession()).ok) notFound();
+  return <AdminUsers section="overview" />;
 }

@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { BookmarkSyncContext } from '@/components/learning/bookmark-sync-context';
 import type { Session, User } from '@supabase/supabase-js';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
@@ -281,11 +282,15 @@ export function AccountProvider({
     coordinator.current?.stop();
     sessionStorage.removeItem('react-mentor-guest');
     const client = getSupabaseBrowserClient();
+    const clearAdminSession = currentSession.current?.user.app_metadata?.app_role === 'admin';
     const result = await client?.auth.signOut({ scope: 'local' });
     if (result?.error) {
       setError('Не удалось выйти. Повторите попытку.');
       setLoading(false);
       return;
+    }
+    if (clearAdminSession) {
+      await fetch('/api/admin/page-session', { method: 'DELETE', keepalive: true }).catch(() => {});
     }
     await loadSession(null);
   }
@@ -317,7 +322,15 @@ export function AccountProvider({
         },
       }}
     >
-      {children}
+      <BookmarkSyncContext.Provider value={{
+        accountId: session?.user.id,
+        disabled: loading || needsMfa || restoreFailed,
+        save: session
+          ? (edit, saved) => coordinator.current?.saveBookmark(edit, saved) ?? Promise.resolve(false)
+          : undefined,
+      }}>
+        {children}
+      </BookmarkSyncContext.Provider>
     </Context.Provider>
   );
 }

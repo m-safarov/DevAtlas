@@ -1,8 +1,10 @@
 'use client';
 
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { courseBookmarkTarget } from '@/lib/bookmarks';
 import { Badge } from '@/components/ui/badge';
-import type { CourseCatalogEntry } from '@/content/courses/catalog';
+import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catalog';
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import { courseDayCount } from '@/lib/course-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
@@ -39,6 +41,11 @@ export function CourseCard({
       }
     : undefined;
 
+  const publishedDays =
+    (course.publishedDays ?? 0) +
+    (isJavaScript
+      ? (COURSE_CATALOG.find(({ id }) => id === 'javascript-2')?.publishedDays ?? 0)
+      : 0);
   const name = isJavaScript ? 'JavaScript' : courseDisplayName(course.id, language);
   const isSelected =
     selectedCourse === course.id || (isJavaScript && selectedCourse === 'javascript-2');
@@ -62,26 +69,29 @@ export function CourseCard({
         <span className="course-symbol flex size-14 items-center justify-center rounded-2xl bg-muted shadow-xs">
           <CourseIcon courseId={course.id} size={40} shared />
         </span>
-        <div className="flex flex-wrap items-start justify-end gap-1.5">
-          {tier !== 'starter' && <Badge>{tier === 'expert' ? 'Ultra' : 'Pro'}</Badge>}
-          {isSelected ? (
-            <Badge variant="active">
-              <CheckCircle2 size={14} aria-hidden="true" />
-              {labels.selected}
-            </Badge>
-          ) : course.id === 'html' ? (
-            <Badge variant="active">{labels.recommended}</Badge>
-          ) : course.introductoryDays ? (
-            <Badge className="intro-badge">{browse.intro}</Badge>
-          ) : null}
+        <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {tier !== 'starter' && <Badge>{tier === 'expert' ? 'Ultra' : 'Pro'}</Badge>}
+            {isSelected ? (
+              <Badge variant="active">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                {labels.selected}
+              </Badge>
+            ) : course.id === 'html' ? (
+              <Badge variant="active">{labels.recommended}</Badge>
+            ) : course.introductoryDays ? (
+              <Badge className="intro-badge">{browse.intro}</Badge>
+            ) : null}
+          </div>
+          <BookmarkButton target={courseBookmarkTarget(course.id)} title={name} />
         </div>
       </div>
 
       <div className="grid gap-1">
         <h3 className="text-base font-semibold text-foreground">{name}</h3>
-        {course.publishedDays ? (
+        {publishedDays > 0 ? (
           <span className="font-mono text-xs text-brand">
-            {courseDayCount(course.publishedDays, language)}
+            {courseDayCount(publishedDays, language)}
           </span>
         ) : null}
       </div>

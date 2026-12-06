@@ -40,3 +40,33 @@ test('TypeScript editor shows real syntax diagnostics and inserts a completion',
   }),{timeout:15000}).toBe(0);
   expect(externalScripts).toEqual([]);
 });
+
+test('HTML sandbox accepts an Emmet suggestion on Enter and renders the edited heading', async ({ page }) => {
+  await page.goto('/sandbox');
+  await page.getByRole('button', { name: 'HTML / CSS Live', exact: true }).click();
+  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 30000 });
+  const update = () => page.evaluate(() => {
+    const monaco = (window as unknown as { monaco: typeof import('monaco-editor') }).monaco;
+    const editor = monaco.editor.getEditors()[0];
+    editor.getModel()!.setValue('h1');
+    editor.setPosition({ lineNumber: 1, column: 3 });
+    editor.focus();
+    editor.trigger('keyboard', 'editor.action.triggerSuggest', {});
+  });
+  await expect(async () => {
+    await update();
+    await expect(page.locator('.suggest-widget .monaco-list-row').filter({ hasText: /h1/i }).first()).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 12000 });
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('DevAtlas preview');
+  await expect(page.frameLocator('iframe[title="Live HTML preview"]').getByRole('heading', {
+    name: 'DevAtlas preview',
+  })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('End');
+  const before = await page.evaluate(() =>
+    (window as unknown as { monaco: typeof import('monaco-editor') }).monaco.editor.getEditors()[0].getModel()!.getLineCount());
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() =>
+    (window as unknown as { monaco: typeof import('monaco-editor') }).monaco.editor.getEditors()[0].getModel()!.getLineCount())).toBe(before + 1);
+});

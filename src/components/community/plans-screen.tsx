@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Briefcase, Check, Copy, Gift, Share2, Sparkles } from 'lucide-react';
+import { Award, Briefcase, Check, Gift, Sparkles } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import { BillingRequestError, billingFetch } from '@/lib/billing/billing-client';
@@ -44,9 +44,7 @@ const GROWTH_COPY: Record<
     openTool: string;
     referralTitle: string;
     referralText: string;
-    copyInvite: string;
-    copied: string;
-    shareTelegram: string;
+    openInvites: string;
   }
 > = {
   tg: {
@@ -61,9 +59,7 @@ const GROWTH_COPY: Record<
     referralTitle: 'Дӯстатро ба DevAtlas даъват кун',
     referralText:
       'Линки шахсии худро ба дӯстон ва гурӯҳҳои Telegram фирист, то якҷоя омӯзед.',
-    copyInvite: 'Нусхаи линки даъват',
-    copied: 'Нусхабардорӣ шуд!',
-    shareTelegram: 'Фиристодан ба Telegram',
+    openInvites: 'Даъватҳо ва мукофотҳо',
   },
   ru: {
     toolsTitle: 'Инструменты внутри Pro и Ultra',
@@ -77,9 +73,7 @@ const GROWTH_COPY: Record<
     referralTitle: 'Пригласите друзей в DevAtlas',
     referralText:
       'Поделитесь личной ссылкой-приглашением с друзьями или в учебной группе Telegram.',
-    copyInvite: 'Скопировать ссылку',
-    copied: 'Скопировано!',
-    shareTelegram: 'Поделиться в Telegram',
+    openInvites: 'Приглашения и награды',
   },
   en: {
     toolsTitle: 'Live Tools Inside Pro & Ultra',
@@ -93,9 +87,7 @@ const GROWTH_COPY: Record<
     referralTitle: 'Invite friends to DevAtlas',
     referralText:
       'Share your personal invite link with friends or study groups to learn together.',
-    copyInvite: 'Copy invite link',
-    copied: 'Copied!',
-    shareTelegram: 'Share on Telegram',
+    openInvites: 'Invitations and rewards',
   },
   es: {
     toolsTitle: 'Herramientas incluidas en Pro y Ultra',
@@ -109,9 +101,7 @@ const GROWTH_COPY: Record<
     referralTitle: 'Invita a tus amigos a DevAtlas',
     referralText:
       'Comparte tu enlace personal en Telegram o con tus compañeros para estudiar juntos.',
-    copyInvite: 'Copiar enlace',
-    copied: '¡Copiado!',
-    shareTelegram: 'Compartir en Telegram',
+    openInvites: 'Invitaciones y recompensas',
   },
 };
 
@@ -120,7 +110,7 @@ type Returned = Checkout & { state: 'return' | 'cancelled' | 'failed' };
 
 /** The paid plan (or a higher one) is in the database, from a real payment. */
 function reached(status: BillingStatus | null, checkout: Checkout) {
-  const membership = status?.membership;
+  const membership = status?.paidMembership ?? status?.membership;
   return Boolean(
     membership?.active &&
     membership.source === 'payment' &&
@@ -141,7 +131,7 @@ function formatDate(iso: string, locale: InterfaceLocale) {
 
 function describeMembership(membership: Membership, copy: MembershipCopy, locale: InterfaceLocale) {
   const date = formatDate(membership.expiresAt, locale);
-  if (membership.source === 'admin') return fill(copy.giftUntil, { date });
+  if (membership.source === 'admin' || membership.source === 'referral') return fill(copy.giftUntil, { date });
   if (membership.status === 'on_hold' || membership.status === 'past_due') return copy.onHold;
   if (!membership.active) return '';
   if (membership.provider === 'smartpay') return fill(copy.activeUntil, { date });
@@ -163,23 +153,7 @@ export function PlansScreen() {
   const [returned, setReturned] = useState<Returned | null>(null);
   const [waitFor, setWaitFor] = useState<Checkout | null>(null);
   const [slow, setSlow] = useState(false);
-  const [inviteCopied, setInviteCopied] = useState(false);
   const growth = GROWTH_COPY[locale];
-  const refCode = userId ? userId.replace(/[^a-z0-9]/gi, '').slice(0, 8) : 'devatlas';
-  const inviteUrl =
-    typeof window === 'undefined'
-      ? `/career-test?ref=${refCode}`
-      : `${window.location.origin}/career-test?ref=${refCode}`;
-
-  async function copyInviteLink() {
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setInviteCopied(true);
-      setTimeout(() => setInviteCopied(false), 2200);
-    } catch {
-      // Ignore clipboard failures in restricted environments.
-    }
-  }
 
   const load = useCallback(async () => {
     try {
@@ -301,6 +275,7 @@ export function PlansScreen() {
   }
 
   const membership = status?.membership ?? null;
+  const paidMembership = status?.paidMembership ?? membership;
   const configured = status?.configured === true;
   const localPrices = status?.localPrices;
   const signedIn = status?.signedIn === true;
@@ -353,8 +328,8 @@ export function PlansScreen() {
         </button>
       );
     }
-    const hasActivePayment = membership?.active && membership.source === 'payment';
-    const recurringAvailable = configured && !(hasActivePayment && membership?.provider === 'smartpay');
+    const hasActivePayment = paidMembership?.active && paidMembership.source === 'payment';
+    const recurringAvailable = configured && !(hasActivePayment && paidMembership?.provider === 'smartpay');
     const localPrice =
       priceInDiram !== undefined && !hasActivePayment
         ? new Intl.NumberFormat(DATE_LOCALE[locale], { style: 'currency', currency: 'TJS' }).format(
@@ -562,31 +537,9 @@ export function PlansScreen() {
         </div>
         <p className="mt-2 mb-4 text-xs leading-5 text-muted-foreground">{growth.referralText}</p>
         <div className={`flex flex-wrap gap-2 ${styles.growthActions}`}>
-          <button
-            type="button"
-            onClick={() => void copyInviteLink()}
-            className="button subtle inline-flex items-center gap-1.5 text-xs"
-          >
-            <Copy size={14} aria-hidden="true" />
-            {inviteCopied ? growth.copied : growth.copyInvite}
-          </button>
-          <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent('DevAtlas — Free IT Career Finder & Interactive Courses')}`}
-            target="_blank"
-            rel="noreferrer"
-            className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
-          >
-            <Share2 size={14} aria-hidden="true" />
-            {growth.shareTelegram}
-          </a>
-          <a
-            href={`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}?start=ref_${encodeURIComponent(refCode)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="button subtle inline-flex items-center gap-1.5 text-xs no-underline"
-          >
-            @{process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || 'devatlas_official_bot'}
-          </a>
+          <Link href={userId ? '/settings#referrals' : '/login?next=%2Fsettings%23referrals'} className="button subtle">
+            {growth.openInvites}
+          </Link>
         </div>
       </div>
 

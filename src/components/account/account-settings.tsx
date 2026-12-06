@@ -8,8 +8,11 @@ import { useLearningStore } from '@/stores/learning-store';
 import { useAccount } from './account-provider';
 import { PROFILE_COPY } from './profile-copy';
 import { ACCOUNT_COPY, type AccountCopyKey } from '@/lib/account-copy';
+import { CommunityProfileSettings } from '@/components/community/community-profile';
+import { adminCall } from '@/components/admin/admin-api';
 import { SecuritySettings } from './security-settings';
 import { SessionsSettings } from './sessions-settings';
+import { TelegramLinkSettings } from './telegram-link-settings';
 
 /** Settings → account: plan, devices, two-factor security and sessions. */
 export function AccountSettings() {
@@ -18,6 +21,22 @@ export function AccountSettings() {
   const language = useLearningStore((state) => state.language);
   const copy = ACCOUNT_COPY[language];
 
+  const [adminState, setAdminState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const adminCopy = {
+    ru: ['Открыть админ-панель', 'Не удалось открыть панель. Проверьте вход с 2FA.'],
+    tg: ['Кушодани админ-панел', 'Панел кушода нашуд. Воридшавиро бо 2FA санҷед.'],
+    en: ['Open admin console', 'Could not open the console. Check your sign-in with 2FA.'],
+    es: ['Abrir la consola de administración', 'No se pudo abrir la consola. Comprueba tu acceso con 2FA.'],
+  }[language];
+  async function openAdmin() {
+    setAdminState('loading');
+    try {
+      await adminCall('/api/admin/page-session', { method: 'POST', body: {} });
+      window.location.assign('/admin');
+    } catch {
+      setAdminState('error');
+    }
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountCopyKey | ''>('');
   const [message, setMessage] = useState<AccountCopyKey | ''>('');
@@ -135,7 +154,20 @@ export function AccountSettings() {
         {error && <p role="alert" className="error-message">{copy[error]}</p>}
         {message && <p role="status" className="account-success">{copy[message]}</p>}
       </section>
+      {!account.user.is_anonymous && <CommunityProfileSettings key={'community-profile:' + account.user.id} accountId={account.user.id} locale={language} />}
+      {!account.user.is_anonymous && (
+        <TelegramLinkSettings key={'telegram:' + account.user.id} userId={account.user.id} language={language} />
+      )}
       <SecuritySettings />
+      {account.user.app_metadata?.app_role === 'admin' && (
+        <section className="panel account-panel">
+          <button type="button" className="button subtle" onClick={openAdmin}
+            disabled={adminState === 'loading'}>
+            {adminCopy[0]}
+          </button>
+          {adminState === 'error' && <p role="alert">{adminCopy[1]}</p>}
+        </section>
+      )}
       <SessionsSettings key={account.user.id} />
     </>
   );

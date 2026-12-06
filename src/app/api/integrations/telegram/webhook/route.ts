@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { claimTelegramLink } from '@/lib/integrations/telegram-link';
 import {
   TELEGRAM_CONTINUE_COPY,
   TELEGRAM_CONTINUE_PATH,
@@ -37,6 +38,7 @@ export type BotView =
   | 'help';
 
 const TelegramUser = z.object({
+  id: z.number().int().min(1).max(4503599627370495).optional(),
   first_name: z.string().optional(),
   username: z.string().optional(),
   language_code: z.string().optional(),
@@ -585,27 +587,21 @@ export function buildTelegramReply(
   const arg = parts[1]?.trim() ?? '';
 
   if (cmd === '/remind') {
-    const hasHttps = isHttpsOrigin(origin);
-    const openLabel: Record<BotLang, string> = {
-      ru: 'Открыть DevAtlas',
-      tg: 'Кушодани DevAtlas',
-      en: 'Open DevAtlas',
+    const label = { ru: 'Настройки уведомлений', tg: 'Танзими огоҳиҳо', en: 'Notification settings' };
+    const text = {
+      ru: 'Подключите Telegram в DevAtlas и выберите, какие уведомления вы хотите получать.',
+      tg: 'Telegram-ро дар DevAtlas пайваст кунед ва огоҳиҳои дилхоҳро интихоб кунед.',
+      en: 'Connect Telegram in DevAtlas and choose which notifications you want to receive.',
     };
-    const openBtn: TelegramInlineButton = hasHttps
-      ? { text: openLabel[lang], web_app: { url: `${origin}/courses` } }
-      : { text: openLabel[lang], url: `${origin}/courses` };
-    const textMap: Record<BotLang, string> = {
-      ru: remindersEnabled
-        ? '<b>Напоминания об учёбе включены.</b>\nВы будете получать уведомления о новых уроках и буткемпах. Повторная команда <code>/remind</code> отключит их.'
-        : '<b>Напоминания отключены.</b>\nОтправьте <code>/remind</code> в любой момент, чтобы включить снова.',
-      tg: remindersEnabled
-        ? '<b>Ёдраскунии дарсҳо фаъол шуд.</b>\nОид ба дарсҳо ва марафонҳои нав хабар мегиред. Барои хомӯш кардан боз <code>/remind</code> фиристед.'
-        : '<b>Ёдраскунӣ хомӯш шуд.</b>\nҲар вақт бо <code>/remind</code> дубора фаъол карда метавонед.',
-      en: remindersEnabled
-        ? '<b>Study reminders enabled.</b>\nWe will notify you about new workshops and bootcamps. Send <code>/remind</code> again to turn off.'
-        : '<b>Study reminders paused.</b>\nSend <code>/remind</code> anytime to re-enable.',
+    const settings = '/settings#telegram';
+    const launch = new URLSearchParams({ lang, screen: settings });
+    return {
+      withBanner: false,
+      text: text[lang],
+      buttons: [[isHttpsOrigin(origin)
+        ? { text: label[lang], web_app: { url: origin + TELEGRAM_CONTINUE_PATH + '?' + launch } }
+        : { text: label[lang], url: origin + settings }]],
     };
-    return { withBanner: false, text: textMap[lang], buttons: [[openBtn]] };
   }
 
   const refMatch = cmd === '/start' ? /^ref_([a-zA-Z0-9_-]{2,32})$/.exec(arg) : null;
@@ -758,13 +754,22 @@ export async function POST(request: Request) {
   let lang: BotLang = resolveBotLang(body.message?.from?.language_code);
   const parts = text.split(/\s+/);
   const cmd = (parts[0]?.split('@')[0] ?? '').toLowerCase();
+  if (cmd === '/start' && parts[1]?.startsWith('link_')) {
+    const challenge = /^link_([A-Za-z0-9_-]{32})$/.exec(parts[1])?.[1];
+    const sender = body.message?.from?.id;
+    if (!challenge || !sender || chatId !== sender || body.message?.chat.type !== 'private')
+      return NextResponse.json({ ok: true, ignored: true });
+    const delivered = await claimTelegramLink(admin, challenge, sender, lang);
+    return delivered === 'delivered'
+      ? NextResponse.json({ ok: true })
+      : NextResponse.json({ error: 'link_unavailable' }, { status: 503 });
+  }
   const refMatch = cmd === '/start' ? /^ref_([a-zA-Z0-9_-]{2,32})$/.exec(parts[1] ?? '') : null;
 
-  let remindersEnabled = true;
   if (admin) {
     const existing = await admin
       .from('devatlas_telegram_users')
-      .select('reminders_enabled, language_code')
+      .select('language_code')
       .eq('chat_id', chatId)
       .maybeSingle();
 
@@ -775,9 +780,6 @@ export async function POST(request: Request) {
     ) {
       lang = existing.data.language_code;
     }
-    if (cmd === '/remind') {
-      remindersEnabled = existing.data ? !existing.data.reminders_enabled : true;
-    }
 
     await admin.from('devatlas_telegram_users').upsert(
       {
@@ -786,7 +788,6 @@ export async function POST(request: Request) {
         first_name: firstName || null,
         language_code: lang,
         ...(refMatch ? { referral_code: refMatch[1] } : {}),
-        ...(cmd === '/remind' ? { reminders_enabled: remindersEnabled } : {}),
         last_seen_at: new Date().toISOString(),
       },
       { onConflict: 'chat_id' },
@@ -801,7 +802,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const reply = buildTelegramReply(text, origin, firstName, remindersEnabled, lang);
+  const reply = buildTelegramReply(text, origin, firstName, undefined, lang);
   const buttons = buttonsForChat(reply.buttons, body.message?.chat.type);
 
   let sent = false;

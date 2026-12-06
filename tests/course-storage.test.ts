@@ -125,6 +125,30 @@ describe('course storage releases', () => {
     expect(mocks.download.mock.calls).toEqual([[manifestPath], [objectPath]]);
   });
 
+  it.each(['html', 'css'] as const)(
+    'serves bundled %s lessons and index when the content release cannot be read',
+    async (id) => {
+      const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        configureManifest(fixture(id).manifest);
+        const { GET } = await import('@/app/api/courses/[courseId]/route');
+        const { loadLocalCourseContent, loadCourseContent } = await import('@/lib/courses/content');
+        const local = await loadLocalCourseContent(id);
+        const context = { params: Promise.resolve({ courseId: id }) };
+        const index = await GET(new Request(`https://example.test/api/courses/${id}?view=index`), context);
+        const day = await GET(new Request(`https://example.test/api/courses/${id}?day=1&practice=1`), context);
+        expect(index.status).toBe(200);
+        expect((await index.json()).plan[0].lesson.id).toBe(local.lessons[0].id);
+        expect(day.status).toBe(200);
+        expect((await day.json()).lesson).toEqual(local.lessons[0]);
+        expect(warning).toHaveBeenCalledWith(expect.stringContaining('using bundled curriculum'));
+        await expect(loadCourseContent(id)).rejects.toThrow('Could not read course content storage');
+      } finally {
+        warning.mockRestore();
+      }
+    },
+  );
+
   it('evicts failures from both caches, checks integrity and refuses a local fallback', async () => {
     const { course, courseBytes, coursePointer, manifest } = fixture();
     const objectPath = `objects/${coursePointer.sha256}`;

@@ -7,12 +7,16 @@ vi.mock('@/lib/supabase/server', () => ({ getSupabaseServerClient: mocks.server 
 vi.mock('@/lib/supabase/admin', () => ({ getSupabaseAdminClient: mocks.admin }));
 
 import { requireAdmin } from '@/lib/account/require-admin';
+import { POST as openAdminPage, DELETE as clearAdminPage } from '@/app/api/admin/page-session/route';
+import { proxy } from '@/proxy';
+import { NextRequest } from 'next/server';
 import { authenticatedUser } from '@/lib/account/require-user';
 import { DELETE as deleteUser, GET as listUsers } from '@/app/api/admin/users/route';
 import { POST as changeMembership } from '@/app/api/admin/memberships/route';
 import { POST as changeRole } from '@/app/api/admin/roles/route';
 import { POST as changeBan } from '@/app/api/admin/bans/route';
 import { POST as sendNotification } from '@/app/api/admin/notifications/route';
+import { GET as readCommunityReports } from '@/app/api/admin/community-reports/route';
 import { GET as readAudit } from '@/app/api/admin/audit/route';
 
 const OWNER_ID = '00000000-0000-4000-8000-000000000001';
@@ -724,4 +728,61 @@ describe('audit log', () => {
     const all = await body(await readAudit(request(undefined, { url: url('abc') })));
     expect(all.entries).toHaveLength(3);
   });
+});
+
+describe('private admin page session', () => {
+  const origin = 'https://example.test';
+  const path = origin + '/api/admin/page-session';
+  const page = (cookie?: string) => new NextRequest(origin + '/admin/users', {
+    headers: cookie ? { cookie } : {},
+  });
+  const open = (source = origin) => openAdminPage(new Request(path, {
+    method: 'POST',
+    headers: { origin: source, authorization: 'Bearer synthetic-admin-token' },
+  }));
+
+  it('requires a same-origin MFA admin to open the server-rendered console', async () => {
+    signIn(helper);
+    expect((await open('https://other.test')).status).toBe(403);
+    signIn(learner);
+    expect((await open()).status).toBe(403);
+    signIn(helper, { level: 'aal1' });
+    expect((await open()).status).toBe(403);
+    signIn(helper);
+    const response = await open();
+    expect(response.status).toBe(204);
+    expect(response.headers.get('set-cookie')).toMatch(/Path=\/admin.*Max-Age=900.*Secure.*HttpOnly.*SameSite=strict/i);
+  });
+
+  it('rechecks revoked admin roles at the HTTP boundary and clears the page session', async () => {
+    expect((await proxy(page())).status).toBe(404);
+    const cookie = 'devatlas-admin-page=synthetic-admin-token';
+    signIn(helper);
+    expect((await proxy(page(cookie))).headers.get('x-middleware-next')).toBe('1');
+    signIn(learner);
+    const blocked = await proxy(page(cookie));
+    expect(blocked.status).toBe(404);
+    expect(blocked.headers.get('cache-control')).toContain('no-store');
+    const cleared = clearAdminPage(new Request(path, { method: 'DELETE', headers: { origin } }));
+    expect(cleared.headers.get('set-cookie')).toMatch(/Max-Age=0/i);
+  });
+});
+
+it('only lists redacted Community reports for a verified MFA administrator', async () => {
+  const data = [{ message_id: 'synthetic-message-id', reason: 'spam', created_at: '2026-12-06T13:00:00Z' }];
+  const limit = vi.fn().mockResolvedValue({ data, error: null });
+  const order = vi.fn().mockReturnValue({ limit });
+  const select = vi.fn().mockReturnValue({ order });
+  mocks.admin.mockReturnValue({ from: vi.fn().mockReturnValue({ select }) });
+  signIn(learner);
+  expect((await readCommunityReports(request())).status).toBe(403);
+  expect(mocks.admin).not.toHaveBeenCalled();
+  signIn(helper, { level: 'aal1' });
+  expect((await readCommunityReports(request())).status).toBe(403);
+  signIn(helper);
+  const result = await readCommunityReports(request());
+  expect(result.status).toBe(200);
+  expect(result.headers.get('cache-control')).toBe('private, no-store');
+  expect(await result.json()).toEqual({ reports: data });
+  expect(select).toHaveBeenCalledWith('message_id,reason,created_at');
 });

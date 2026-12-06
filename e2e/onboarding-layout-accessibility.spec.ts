@@ -74,14 +74,13 @@ test('onboarding, the placement check and the level badge fit 320px and stay rea
     await page.goto('/settings');
     await page.evaluate(value => {
       localStorage.clear();
-      localStorage.setItem('react-mentor-learning-v2', JSON.stringify({ version: 2, state: { language: 'tg', contentLanguage: 'tg', theme: value } }));
+      localStorage.setItem('react-mentor-learning-v2', JSON.stringify({ version: 2, state: { language: 'tg', contentLanguage: 'tg', theme: value, preferenceClock: { language: 1 } } }));
     }, theme);
     await page.goto('/onboarding');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    for (let index = 0; index < 15; index++) {
-      await noOverflow(page, `${theme} question ${index + 1}`);
-      await page.locator('.answer-option').nth(index === 3 ? 1 : 0).click();
-    }
+    await noOverflow(page, `${theme} direction`);
+    await page.locator('.answer-option').first().click();
+    await noOverflow(page, `${theme} course selection`);
     await page.getByRole('combobox', { name: 'Курс барои санҷиш' }).selectOption('');
     await page.getByRole('button', { name: /Сар кардан/ }).click();
     await page.getByRole('button', { name: '<a>', exact: true }).click();

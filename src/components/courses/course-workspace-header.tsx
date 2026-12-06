@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { BookmarkButton } from '@/components/learning/bookmark-button';
+import { courseBookmarkTarget } from '@/lib/bookmarks';
 import { Progress } from '@/components/ui/progress';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import type { ImportedCourseId } from '@/lib/courses/ids';
@@ -52,6 +54,10 @@ export function CourseWorkspaceHeader({
           </span>
           <h1 className="text-2xl leading-8 font-semibold tracking-tight">{title}</h1>
         </div>
+        <BookmarkButton
+          target={courseBookmarkTarget(courseId)}
+          title={courseDisplayName(courseId, language)}
+        />
         {totalDays > 0 && (
           <div className="grid w-full gap-1.5 sm:w-44">
             <div className="flex items-baseline justify-between text-sm tabular-nums">

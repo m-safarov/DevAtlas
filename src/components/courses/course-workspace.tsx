@@ -104,7 +104,9 @@ function CourseAccessGate({
   const requiredTier = courseAccessTier(courseId);
 
   const message =
-    accessStatus === 401
+    requiredTier === 'starter'
+      ? ui.courseUnavailable
+      : accessStatus === 401
       ? premium.login
       : accessStatus === 403
         ? premium.required + ' ' + planName(requiredTier === 'expert' ? 'expert' : 'pro')
@@ -122,7 +124,7 @@ function CourseAccessGate({
             {premium.signIn}
           </Link>
         )}
-        {accessStatus && (
+        {accessStatus && requiredTier !== 'starter' && (
           <Link className="button subtle" href="/plans">
             {premium.plans}
           </Link>

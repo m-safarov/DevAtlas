@@ -91,12 +91,12 @@ async function main() {
   // Russian (Default)
   await tg('setMyShortDescription', {
     short_description:
-      'DevAtlas — 43 курса IT и AI, 6 воркшопов, Code Sandbox, QR-сертификаты, CV-портфолио и Арена 1v1.',
+      'DevAtlas — курсы IT и AI, 6 воркшопов, Code Sandbox, QR-сертификаты, CV-портфолио и Арена 1v1.',
   });
   await tg('setMyDescription', {
     description:
       'DevAtlas — интерактивная образовательная платформа для карьеры в IT и AI.\n\n' +
-      '• 43 курса: Frontend, Backend, Python, SQL, AI, UX, Маркетинг, Бизнес\n' +
+      '• Каталог курсов: Frontend, Backend, Python, SQL, AI, UX, Маркетинг, Бизнес\n' +
       '• 6 практических воркшопов: Telegram-боты, Фриланс, AI без кода, No-Code, Excel+AI, Дети\n' +
       '• QR-сертификаты с публичной проверкой, конструктор CV и Арена 1v1\n\n' +
       'Нажмите START, чтобы открыть приложение прямо в Telegram.',
@@ -114,7 +114,7 @@ async function main() {
       { command: 'career', description: 'Тест выбора IT-профессии (2 мин)' },
       { command: 'arena', description: 'Арена 1v1 и недельный рейтинг' },
       { command: 'plans', description: 'Тарифы Start, Pro и Ultra' },
-      { command: 'remind', description: 'Вкл/выкл напоминания об учёбе' },
+      { command: 'remind', description: 'Настройки уведомлений' },
       { command: 'lang', description: 'Переключить язык (RU / EN)' },
       { command: 'help', description: 'Список команд и справка' },
     ],
@@ -124,13 +124,13 @@ async function main() {
   await tg('setMyShortDescription', {
     language_code: 'en',
     short_description:
-      'DevAtlas — 43 Coding & AI courses, 6 workshops, Code Sandbox, QR certificates, CV builder & 1v1 Arena.',
+      'DevAtlas — Coding & AI courses, 6 workshops, Code Sandbox, QR certificates, CV builder & 1v1 Arena.',
   });
   await tg('setMyDescription', {
     language_code: 'en',
     description:
       'DevAtlas — interactive learning platform for Coding, AI & Career.\n\n' +
-      '• 43 structured courses: React, Next.js, Python, Backend, SQL, AI, UX, Business\n' +
+      '• Course catalog: React, Next.js, Python, Backend, SQL, AI, UX, Business\n' +
       '• 6 market workshops: Telegram Bots, Freelancing, AI Automation, No-Code, Excel+AI, Kids\n' +
       '• QR-verified certificates, public CV portfolio & 1v1 Code Duel Arena\n\n' +
       'Tap START to launch DevAtlas inside Telegram.',
@@ -139,12 +139,12 @@ async function main() {
     language_code: 'en',
     commands: [
       { command: 'start', description: 'Main menu & launch DevAtlas App' },
-      { command: 'courses', description: '43 courses & Code Sandbox' },
+      { command: 'courses', description: 'Course catalog & Code Sandbox' },
       { command: 'workshops', description: '6 practical market workshops' },
       { command: 'career', description: '2-minute IT Career Finder quiz' },
       { command: 'arena', description: '1v1 Code Duel & weekly leaderboard' },
       { command: 'plans', description: 'Start, Pro & Ultra plans' },
-      { command: 'remind', description: 'Toggle study reminders' },
+      { command: 'remind', description: 'Notification settings' },
       { command: 'lang', description: 'Switch language (EN / RU)' },
       { command: 'help', description: 'Commands & help' },
     ],

@@ -2,7 +2,7 @@ export const TELEGRAM_CONTINUE_PATH = '/telegram/continue';
 
 const TELEGRAM_SCREENS = new Set([
   '/arena', '/career-test', '/certificates', '/courses', '/plans', '/portfolio', '/programs',
-  '/progress', '/revision', '/sandbox', '/ultra-studio', '/visualizers', '/workshops',
+  '/progress', '/revision', '/settings#telegram', '/sandbox', '/ultra-studio', '/visualizers', '/workshops',
 ]);
 
 export function telegramScreen(screen: unknown) {

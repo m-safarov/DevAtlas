@@ -130,3 +130,49 @@ describe('community chat for every signed-in member',()=>{
   expect(mocks.remove).toHaveBeenCalledOnce();
  });
 });
+
+
+describe('Community message actions route', () => {
+  const id = '33333333-3333-4333-8333-333333333333';
+  const requestId = '44444444-4444-4444-8444-444444444444';
+  const account = '11111111-1111-4111-8111-111111111111';
+
+  it('requires a valid idempotency key and stores replies through the trusted publisher', async () => {
+    mocks.requireMembership.mockResolvedValue({ client: {}, user: { id: account }, tier: 'starter' });
+    expect((await chatPost(req({ kind: 'message', text: 'Reply', replyTo: id }))).status).toBe(400);
+    expect((await chatPost(req({ kind: 'message', text: 'Reply', replyTo: 'bad', requestId }))).status).toBe(400);
+    expect(mocks.publish).not.toHaveBeenCalled();
+    mocks.publish.mockResolvedValue({ data: id, error: null });
+    expect((await chatPost(req({ kind: 'message', text: 'Reply', replyTo: id, requestId }))).status).toBe(201);
+    expect(mocks.publish).toHaveBeenCalledWith('devatlas_publish_chat_reply_once', {
+      author_uid: account, request_uid: requestId, reply_to_id: id,
+      post_body: 'Reply', post_kind: 'text', post_code_language: null, post_attachment_path: null,
+    });
+  });
+
+  it('derives edit ownership from the authenticated account and returns missing rows as 404', async () => {
+    mocks.requireMembership.mockResolvedValue({ client: {}, user: { id: account }, tier: 'starter' });
+    expect((await chatPost(req({ kind: 'edit', id, text: 'Edit', author_uid: id }))).status).toBe(400);
+    expect(mocks.publish).not.toHaveBeenCalled();
+    mocks.publish.mockResolvedValueOnce({ error: { code: 'P0002' } })
+      .mockResolvedValueOnce({ data: '2026-12-06T12:00:00Z', error: null });
+    expect((await chatPost(req({ kind: 'edit', id, text: ' Edit ' }))).status).toBe(404);
+    const response = await chatPost(req({ kind: 'edit', id, text: ' Edit ' }));
+    expect(await response.json()).toEqual({ ok: true, editedAt: '2026-12-06T12:00:00Z' });
+    expect(mocks.publish).toHaveBeenCalledWith('devatlas_edit_chat_own', {
+      author_uid: account, message_id: id, new_body: 'Edit',
+    });
+  });
+
+  it('allows only the reason list and submits reports through the authenticated client', async () => {
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    mocks.requireMembership.mockResolvedValue({ client: { rpc }, user: { id: account }, tier: 'starter' });
+    expect((await chatPost(req({ kind: 'report', id, reason: 'unknown' }))).status).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
+    const response = await chatPost(req({ kind: 'report', id, reason: 'abuse' }));
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(await response.json()).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith('devatlas_report_chat', { p_message_id: id, p_reason: 'abuse' });
+    expect(mocks.publish).not.toHaveBeenCalled();
+  });
+});

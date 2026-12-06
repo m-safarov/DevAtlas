@@ -57,6 +57,12 @@ export function CoursePractice({
   const [results, setResults] = useState<HtmlCheck[] | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sandboxOut, setSandboxOut] = useState<{ stdout: string; stderr: string } | null>(null);
+  const pythonCopy = {
+    ru: ['Проверить синтаксис', 'Быстрая проверка не нашла ошибок. Код не запускался.'],
+    tg: ['Санҷиши синтаксис', 'Санҷиши кӯтоҳ хато наёфт. Код иҷро нашуд.'],
+    en: ['Check syntax', 'The basic check found no issues. Code was not run.'],
+    es: ['Comprobar sintaxis', 'La comprobación básica no encontró errores. El código no se ejecutó.'],
+  }[state.language];
   const [runningLocal, setRunningLocal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverStatus, setServerStatus] = useState<'verified' | 'unavailable' | null>(null);
@@ -67,6 +73,7 @@ export function CoursePractice({
   const written = practice.kind === 'written';
   const language =
     COURSE_CATALOG.find((course) => course.id === courseId)?.editorLanguage ?? 'typescript';
+  const pythonPrecheck = language === 'python';
   const canRunBrowserCode =
     !written &&
     !practice.execution &&
@@ -92,7 +99,7 @@ export function CoursePractice({
             : language === 'python'
               ? checkPythonLocally(code)
               : await runJavaScriptLocally(code);
-      setSandboxOut(out);
+      setSandboxOut(pythonPrecheck ? { stdout: '', stderr: out.stderr } : out);
     } finally {
       setRunningLocal(false);
     }
@@ -213,7 +220,7 @@ export function CoursePractice({
                   onClick={() => void runInBrowserSandbox()}
                 >
                   <Play size={16} />
-                  {runningLocal ? copy.loading : 'Run'}
+                  {runningLocal ? copy.loading : pythonPrecheck ? pythonCopy[0] : 'Run'}
                 </button>
               )}
               {automatic && (
@@ -245,6 +252,7 @@ export function CoursePractice({
           role="region"
           aria-live="polite"
         >
+          {pythonPrecheck && !sandboxOut.stderr && <p className="m-0">{pythonCopy[1]}</p>}
           {sandboxOut.stdout && (
             <pre className="m-0 whitespace-pre-wrap text-emerald-300">{sandboxOut.stdout}</pre>
           )}

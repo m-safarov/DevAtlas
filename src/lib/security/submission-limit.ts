@@ -5,6 +5,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 const limits = {
   program: { client: 3, global: 30 },
   arena: { client: 12, global: 240 },
+  showcase: { client: 3, global: 60 },
   referral: { client: 30, global: 600 },
   runner: { client: 6, global: 60 },
 };

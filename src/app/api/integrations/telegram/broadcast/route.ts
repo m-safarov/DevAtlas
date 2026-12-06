@@ -29,19 +29,19 @@ export async function GET(request: Request) {
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
 
   const admin = getSupabaseAdminClient();
-  let subscriberCount = 0;
-  if (admin) {
-    const { count } = await admin
-      .from('devatlas_telegram_users')
-      .select('chat_id', { count: 'exact', head: true })
-      .eq('reminders_enabled', true);
-    subscriberCount = count ?? 0;
-  }
+  if (!admin) return NextResponse.json({ error: 'database_not_configured' }, { status: 503 });
+  const { count, error } = await admin
+    .from('devatlas_telegram_accounts')
+    .select('telegram_user_id,devatlas_telegram_preferences!inner(kind)', { count: 'exact', head: true })
+    .eq('devatlas_telegram_preferences.kind', 'product_update')
+    .eq('devatlas_telegram_preferences.enabled', true)
+    .is('notifications_blocked_at', null);
+  if (error) return NextResponse.json({ error: 'subscriber_lookup_failed' }, { status: 503 });
 
   return NextResponse.json({
     ok: true,
     configured: isTelegramBotConfigured(),
-    subscriberCount,
+    subscriberCount: count ?? 0,
   });
 }
 
@@ -81,34 +81,33 @@ export async function POST(request: Request) {
         ]
       : undefined;
 
-  if (chatId !== undefined) {
-    const ok = await sendTelegramMessage({ chatId, text: message, buttons });
-    return NextResponse.json({ ok, delivered: ok ? 1 : 0, failed: ok ? 0 : 1 });
-  }
-
-  if (!broadcast) {
+  if (chatId === undefined && !broadcast) {
     return NextResponse.json({ error: 'chat_id_or_broadcast_required' }, { status: 400 });
   }
 
   const admin = getSupabaseAdminClient();
-  if (!admin) {
-    return NextResponse.json({ error: 'database_not_configured' }, { status: 503 });
-  }
+  if (!admin) return NextResponse.json({ error: 'database_not_configured' }, { status: 503 });
 
-  const { data, error } = await admin
-    .from('devatlas_telegram_users')
-    .select('chat_id')
-    .eq('reminders_enabled', true)
-    .limit(500);
+  let eligible = admin
+    .from('devatlas_telegram_accounts')
+    .select('telegram_user_id,devatlas_telegram_preferences!inner(kind)')
+    .eq('devatlas_telegram_preferences.kind', 'product_update')
+    .eq('devatlas_telegram_preferences.enabled', true)
+    .is('notifications_blocked_at', null);
+  if (chatId !== undefined) eligible = eligible.eq('telegram_user_id', chatId);
 
+  const { data, error } = await eligible.limit(chatId === undefined ? 500 : 1);
   if (error || !data) {
-    return NextResponse.json({ error: 'subscriber_lookup_failed' }, { status: 500 });
+    return NextResponse.json({ error: 'subscriber_lookup_failed' }, { status: 503 });
+  }
+  if (chatId !== undefined && !data.length) {
+    return NextResponse.json({ error: 'subscriber_not_found' }, { status: 404 });
   }
 
   let delivered = 0;
   let failed = 0;
   for (const row of data) {
-    const sent = await sendTelegramMessage({ chatId: row.chat_id, text: message, buttons });
+    const sent = await sendTelegramMessage({ chatId: row.telegram_user_id, text: message, buttons });
     if (sent) delivered += 1;
     else failed += 1;
   }

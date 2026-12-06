@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -81,6 +82,7 @@ export function OnboardingResult({
   locale,
   onChooseCourse,
   onRestart,
+  preferences,
 }: {
   plan: OnboardingPlan;
   review?: AssessmentReview[];
@@ -88,6 +90,7 @@ export function OnboardingResult({
   locale: OnboardingLocale;
   onChooseCourse: (id: CourseId) => void;
   onRestart: () => void;
+  preferences: ReactNode;
 }) {
   const ui = UI[locale];
   const testUi = TEST_UI[locale];
@@ -97,7 +100,8 @@ export function OnboardingResult({
   const advancedPrerequisite = entry?.learningStage === 'advanced' ? entry.prerequisite : null;
   let reason = pickText(plan.reason, locale);
   if (assessedCourse && plan.score) {
-    if (assessedCourse !== plan.courseId) reason = testUi.reviewPrerequisite;
+    if (assessedCourse !== plan.courseId)
+      reason = plan.score.correct === plan.score.total ? testUi.followOn : testUi.reviewPrerequisite;
     else if (plan.level === 'beginner' && plan.score.correct < plan.score.total - 1)
       reason = testUi.reviewFundamentals;
     else reason = testUi.sameCourse;
@@ -167,12 +171,12 @@ export function OnboardingResult({
       )}
       <div className="button-row">
         {plan.beginner && (
-          <Link className="button primary" href="/start">
+          <Link className="button subtle" href="/start">
             {ui.day0} <ArrowRight size={16} />
           </Link>
         )}
         <Link
-          className={'button ' + (plan.beginner ? 'subtle' : 'primary')}
+          className="button primary"
           href={courseRoute(plan.courseId)}
           onClick={() => onChooseCourse(plan.courseId)}
         >
@@ -192,6 +196,7 @@ export function OnboardingResult({
         </Link>
       </div>
 
+      {preferences}
       <p className="onboarding-pace">
         <CalendarDays size={18} /> {plan.minutesPerDay} {ui.perDay} · {plan.daysPerWeek}{' '}
         {ui.perWeek} · {ui.finish} {plan.weeks} {ui.weeks}

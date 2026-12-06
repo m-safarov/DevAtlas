@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { COURSE_IDS, type CourseId } from '@/lib/courses/ids';
+import { bookmarkKey, courseBookmarkTarget, type BookmarkEdit } from '@/lib/bookmarks';
 import { INTERFACE_LOCALES, migrateSavedLocale } from '@/lib/locale';
 
 const id = z.string().min(1).max(200);
@@ -71,7 +72,7 @@ export type DaySubmission = CourseProgress['daySubmissions'][string];
 export const emptyCourseProgress = (): CourseProgress => studyProgressSchema.parse({});
 const bookmarkSchema = z.object({
   courseId: z.enum(COURSE_IDS),
-  day: z.number().int().min(1).max(1000),
+  day: z.number().int().min(1).max(1000).optional(),
   // React days are numbered within a month.
   month: z.number().int().min(1).max(2).optional(),
   title: z.string().max(300).default(''),
@@ -82,9 +83,10 @@ const bookmarks = z.preprocess(
   (value) =>
     value && typeof value === 'object'
       ? Object.fromEntries(
-          Object.entries(value).filter(
-            ([key, entry]) => key.length <= 80 && bookmarkSchema.safeParse(entry).success,
-          ),
+          Object.entries(value).filter(([key, entry]) => {
+            const parsed = bookmarkSchema.safeParse(entry);
+            return parsed.success && key === bookmarkKey(parsed.data);
+          }),
         )
       : {},
   z.record(z.string(), bookmarkSchema),
@@ -106,7 +108,7 @@ export const progressSchema = studyProgressSchema.extend({
     )
     .default({}),
   preferenceClock: clock,
-  // Lesson days saved to come back to, keyed by bookmarkKey(). The newer change wins on sync.
+  // Saved courses and lesson days, keyed by bookmarkKey(). The newer change wins on sync.
   bookmarks,
   deletedBookmarks: clock,
 });
@@ -117,6 +119,47 @@ export function progressSnapshot(value: unknown): Progress {
 }
 export function accountStorageKey(userId: string | null) {
   return userId ? `react-mentor-account-v1:${userId}` : 'react-mentor-learning-v2';
+}
+
+/** Apply a desired bookmark state without changing its clock when it is already correct. */
+export function updateBookmark(
+  { bookmarks, deletedBookmarks }: Pick<Progress, 'bookmarks' | 'deletedBookmarks'>,
+  edit: BookmarkEdit,
+  saved: boolean,
+): Pick<Progress, 'bookmarks' | 'deletedBookmarks'> {
+  const key = bookmarkKey(edit);
+  const existing = bookmarks[key];
+  if (Boolean(existing) === saved) return { bookmarks, deletedBookmarks };
+
+  if (!saved) {
+    const next = { ...bookmarks };
+    delete next[key];
+    return {
+      bookmarks: next,
+      deletedBookmarks: { ...deletedBookmarks, [key]: Math.max(Date.now(), existing.at + 1) },
+    };
+  }
+
+  const target =
+    edit.day === undefined
+      ? courseBookmarkTarget(edit.courseId)
+      : {
+          courseId: edit.courseId,
+          day: edit.day,
+          ...(edit.courseId === 'react' ? { month: edit.month ?? 1 } : {}),
+        };
+
+  return {
+    bookmarks: {
+      ...bookmarks,
+      [key]: {
+        ...target,
+        title: edit.title.slice(0, 300),
+        at: Math.max(Date.now(), (deletedBookmarks[key] ?? 0) + 1),
+      },
+    },
+    deletedBookmarks,
+  };
 }
 
 /** Monotonic achievements, timestamped edits/deletions; never add XP twice. */

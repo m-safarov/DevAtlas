@@ -85,3 +85,26 @@ test('a React day bookmark opens React even after another course was selected', 
   await expect(page.getByRole('button', { name: 'Bookmarked' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+
+test('the course bookmark does not open the card and matches the course plan', async ({ page }) => {
+  await page.goto('/courses?category=programming&track=frontend');
+  const card = page.locator('.course-card[data-course="html"]');
+  await card.getByRole('button', { name: 'Bookmark course · HTML + CSS' }).click();
+  await expect(page).toHaveURL('/courses?category=programming&track=frontend');
+  await expect(card.getByRole('button', { name: 'Course bookmarked · HTML + CSS' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.goto('/courses/html/plan');
+  await expect(page.getByRole('button', { name: 'Course bookmarked · HTML + CSS' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.goto('/bookmarks');
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Course HTML + CSS', exact: true })).toHaveAttribute(
+    'href',
+    '/courses/html/plan',
+  );
+});

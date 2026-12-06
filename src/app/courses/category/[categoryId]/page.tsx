@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { PageTransition } from '@/components/layout/page-transition';
 import { CategoryCatalog } from '@/components/courses/course-catalog-category';
@@ -45,7 +46,9 @@ export default async function CourseCategoryPage({
   const courses = COURSE_CATALOG.filter((course) => course.category === categoryId);
   return (
     <PageTransition>
-      <CategoryCatalog categoryId={categoryId} statuses={catalogCourseStatuses(courses)} />
+      <Suspense>
+        <CategoryCatalog categoryId={categoryId} statuses={catalogCourseStatuses(courses)} />
+      </Suspense>
     </PageTransition>
   );
 }

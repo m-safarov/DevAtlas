@@ -81,7 +81,9 @@ export default async function CoursePage({
   if (section === 'practice') redirect(`/courses/${courseId}/home${dayQuery}#day-practice`);
   if (section === 'weak-topics') redirect(`/courses/${courseId}/revision`);
   const publicCourse = courseAccessTier(courseId) === 'starter';
-  const content = publicCourse ? await loadCourseContent(courseId).catch(() => undefined) : undefined;
+  const content = publicCourse
+    ? await loadCourseContent(courseId, { allowBundledFallback: true }).catch(() => undefined)
+    : undefined;
   const exercise = APPLIED_CASES[courseId];
   const final = publicCourse && (section === 'plan' || section === 'home') ? projectFor(courseId) : null;
   const relatedLabs = LAB_LISTINGS.filter((lab) => lab.relatedCourses.includes(courseId));

@@ -11,7 +11,7 @@ export type LivePlanStatus = {
   plan: PlanId;
   active: boolean;
   expiresAt: string | null;
-  source: 'admin' | 'payment' | null;
+  source: NonNullable<BillingStatus['membership']>['source'] | null;
   isPrivileged: boolean;
   refresh: () => void;
 };
@@ -23,7 +23,7 @@ type CachedMembership = {
   plan: PlanId;
   active: boolean;
   expiresAt: string | null;
-  source: 'admin' | 'payment' | null;
+  source: LivePlanStatus['source'];
   isPrivileged: boolean;
   fetchedAt: number;
 };
@@ -52,7 +52,8 @@ function readSessionCache(userId: string): CachedMembership | null {
         plan: parsed.plan,
         active: Boolean(parsed.active),
         expiresAt: typeof parsed.expiresAt === 'string' ? parsed.expiresAt : null,
-        source: parsed.source === 'admin' || parsed.source === 'payment' ? parsed.source : null,
+        source: parsed.source === 'admin' || parsed.source === 'payment' || parsed.source === 'referral'
+          ? parsed.source : null,
         isPrivileged: Boolean(parsed.isPrivileged),
         fetchedAt: parsed.fetchedAt,
       };
@@ -125,18 +126,15 @@ async function fetchMembershipStatus(userId: string, force = false): Promise<Cac
       return next;
     })
     .catch(() => {
-      const fallback: CachedMembership =
-        cachedMembership?.userId === userId
-          ? { ...cachedMembership, fetchedAt: Date.now() }
-          : {
-              userId,
-              plan: 'start',
-              active: false,
-              expiresAt: null,
-              source: null,
-              isPrivileged: false,
-              fetchedAt: Date.now(),
-            };
+      const fallback: CachedMembership = {
+        userId,
+        plan: 'start',
+        active: false,
+        expiresAt: null,
+        source: null,
+        isPrivileged: false,
+        fetchedAt: Date.now(),
+      };
       cachedMembership = fallback;
       writeSessionCache(fallback);
       return fallback;

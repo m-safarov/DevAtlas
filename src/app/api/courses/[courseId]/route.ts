@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ cour
   )
     return Response.json({ error: 'invalid_course_day' }, { status: 400, headers: privateHeaders });
   // Authorize the course before loading either delivery format.
-  const content = await loadCourseContent(courseId).catch(() => null);
+  const content = await loadCourseContent(courseId, { allowBundledFallback: true }).catch(() => null);
   if (!content)
     return Response.json({ error: 'course_unavailable' }, {
       status: 503,

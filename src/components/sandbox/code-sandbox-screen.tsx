@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download, ExternalLink, Play, RotateCcw, Terminal } from 'lucide-react';
 import type { SandboxLanguage } from '@/app/api/code-runner/route';
+import { CodeEditor } from '@/components/learning/code-editor';
 import { PageHeading } from '@/components/learning/page-heading';
 import type { InterfaceLocale } from '@/lib/locale';
 import {
@@ -11,7 +12,6 @@ import {
 } from '@/lib/sandbox/sandbox-templates';
 import { runJavaScriptLocally } from '@/lib/sandbox/browser-runner';
 import {
-  checkPythonLocally,
   HTML_SANDBOX_STARTER,
   runSqlLocally,
   runTypeScriptLocally,
@@ -127,22 +127,27 @@ export function CodeSandboxScreen() {
   const copy = SANDBOX_COPY[locale];
 
   const [language, setLanguage] = useState<ExtendedSandboxMode>('javascript');
-  const [code, setCode] = useState(SANDBOX_TEMPLATES[0].starter);
+  const draftKey = 'sandbox:' + language;
+  const draft = useLearningStore((state) => state.drafts[draftKey]);
+  const saveDraft = useLearningStore((state) => state.saveDraft);
   const [stdin, setStdin] = useState('');
   const [projectName, setProjectName] = useState('devatlas-starter');
   const [stdout, setStdout] = useState('');
   const [stderr, setStderr] = useState('');
-  const [liveHtml, setLiveHtml] = useState(HTML_SANDBOX_STARTER);
   const [running, setRunning] = useState(false);
   const [serverConfigured, setServerConfigured] = useState<boolean | null>(null);
 
   const activeTemplate =
     language === 'html-live'
-      ? { id: 'javascript' as SandboxLanguage, label: 'HTML / CSS / JS', filename: 'index.html', starter: HTML_SANDBOX_STARTER }
+      ? { id: 'javascript' as SandboxLanguage, label: 'HTML / CSS', filename: 'index.html', starter: HTML_SANDBOX_STARTER }
       : language === 'sqlite-wasm'
         ? { id: 'javascript' as SandboxLanguage, label: 'SQL (SQLite WASM)', filename: 'query.sql', starter: SQL_SANDBOX_STARTER }
         : (SANDBOX_TEMPLATES.find((item) => item.id === language) ?? SANDBOX_TEMPLATES[0]);
 
+  const code = draft ?? activeTemplate.starter;
+  function setCode(value: string) {
+    saveDraft(draftKey, value);
+  }
   useEffect(() => {
     fetch('/api/code-runner')
       .then((res) => res.json())
@@ -152,15 +157,6 @@ export function CodeSandboxScreen() {
 
   function switchLanguage(next: ExtendedSandboxMode) {
     setLanguage(next);
-    if (next === 'html-live') {
-      setCode(HTML_SANDBOX_STARTER);
-      setLiveHtml(HTML_SANDBOX_STARTER);
-    } else if (next === 'sqlite-wasm') {
-      setCode(SQL_SANDBOX_STARTER);
-    } else {
-      const template = SANDBOX_TEMPLATES.find((item) => item.id === next) ?? SANDBOX_TEMPLATES[0];
-      setCode(template.starter);
-    }
     setStdout('');
     setStderr('');
   }
@@ -176,33 +172,26 @@ export function CodeSandboxScreen() {
     setStdout('');
     setStderr('');
     try {
-      if (language === 'html-live') {
-        setLiveHtml(code);
-        setStdout('HTML/CSS preview updated.');
-        return;
-      }
       if (language === 'sqlite-wasm') {
         const localSql = await runSqlLocally(code);
         setStdout(localSql.stdout);
         setStderr(localSql.stderr);
         return;
       }
-      if (language === 'javascript' && !serverConfigured) {
+      if (language === 'javascript') {
         const local = await runJavaScriptLocally(code);
         setStdout(local.stdout);
         setStderr(local.stderr);
         return;
       }
-      if (language === 'typescript' && !serverConfigured) {
+      if (language === 'typescript') {
         const local = await runTypeScriptLocally(code);
         setStdout(local.stdout);
         setStderr(local.stderr);
         return;
       }
-      if (language === 'python' && serverConfigured === false) {
-        const local = checkPythonLocally(code);
-        setStdout(local.stdout);
-        setStderr(local.stderr);
+      if (serverConfigured === false) {
+        setStderr(copy.serverMissing);
         return;
       }
       const client = getSupabaseBrowserClient();
@@ -219,23 +208,9 @@ export function CodeSandboxScreen() {
       });
       const data = (await res.json()) as { stdout?: string; stderr?: string; message?: string; error?: string };
       if (!res.ok) {
-        if (language === 'javascript') {
-          const local = await runJavaScriptLocally(code);
-          setStdout(local.stdout);
-          setStderr(local.stderr);
-        } else if (language === 'typescript') {
-          const local = await runTypeScriptLocally(code);
-          setStdout(local.stdout);
-          setStderr(local.stderr);
-        } else if (language === 'python') {
-          const local = checkPythonLocally(code);
-          setStdout(local.stdout);
-          setStderr(local.stderr);
-        } else {
-          setStderr(
-            res.status === 401 ? copy.signInRequired : data.message || data.error || 'Execution failed',
-          );
-        }
+        setStderr(
+          res.status === 401 ? copy.signInRequired : data.message || data.error || copy.serverMissing,
+        );
         return;
       }
       setStdout(data.stdout || '');
@@ -336,7 +311,7 @@ export function CodeSandboxScreen() {
                 <RotateCcw size={14} aria-hidden="true" />
                 {copy.reset}
               </button>
-              <button
+              {language !== 'html-live' && <button
                 type="button"
                 disabled={running || !code.trim()}
                 onClick={() => void handleRun()}
@@ -344,19 +319,31 @@ export function CodeSandboxScreen() {
               >
                 <Play size={14} aria-hidden="true" />
                 {running ? copy.running : copy.run}
-              </button>
+              </button>}
             </div>
           </div>
 
-          <textarea
-            rows={14}
-            spellCheck={false}
+          <CodeEditor
+            path={'sandbox/' + activeTemplate.filename}
+            label={activeTemplate.filename}
+            language={language === 'html-live' ? 'html' : language === 'sqlite-wasm' ? 'sql'
+              : language === 'bash' ? 'shell' : language === 'go' ? 'go' : language}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="w-full rounded-xl border border-border bg-[#0b1020] p-4 font-mono text-sm leading-6 text-slate-100 outline-none focus:border-primary"
+            onChange={setCode}
+            emmet={language === 'html-live' || undefined}
           />
+          {(language === 'python' || language === 'bash') && (
+            <p className="text-xs">
+              {{ ru: 'Подсказки для базовых команд. Справочник', tg: 'Пешниҳоди фармонҳои асосӣ. Роҳнамо',
+                en: 'Completions for basic commands. Reference', es: 'Sugerencias de comandos básicos. Referencia' }[locale]}
+              {' · '}
+              <a href={language === 'python' ? 'https://docs.python.org/3/library/functions.html' : 'https://www.gnu.org/software/bash/manual/html_node/Shell-Builtin-Commands.html'}>
+                {language === 'python' ? 'Python' : 'Bash'}
+              </a>
+            </p>
+          )}
 
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+          {!isLocalNative && <label className="grid gap-1 text-xs font-medium text-muted-foreground">
             {copy.stdinLabel}
             <input
               type="text"
@@ -364,7 +351,7 @@ export function CodeSandboxScreen() {
               onChange={(e) => setStdin(e.target.value)}
               className="rounded-xl border border-border bg-background px-3 py-2 font-mono text-xs text-foreground"
             />
-          </label>
+          </label>}
         </div>
 
         <div className="flex flex-col gap-4">
@@ -377,12 +364,12 @@ export function CodeSandboxScreen() {
                 title="Live HTML preview"
                 sandbox="allow-scripts"
                 referrerPolicy="no-referrer"
-                srcDoc={safeHtmlPreview(liveHtml)}
+                srcDoc={safeHtmlPreview(code)}
                 className="h-[320px] w-full border-0 bg-white"
               />
             </div>
           ) : (
-            <div className="flex-1 rounded-2xl border border-border bg-[#0b1020] p-4 text-slate-100 shadow-[var(--depth-1)]">
+            <div aria-live="polite" className="flex-1 rounded-2xl border border-border bg-[#0b1020] p-4 text-slate-100 shadow-[var(--depth-1)]">
               <div className="flex items-center gap-2 border-b border-white/10 pb-2.5 text-xs font-semibold text-sky-300">
                 <Terminal size={15} aria-hidden="true" />
                 {copy.outputLabel}

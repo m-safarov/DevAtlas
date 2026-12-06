@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { POST as webhook } from '@/app/api/integrations/telegram/webhook/route';
+import { POST as webhook, buildTelegramReply, buildTelegramView } from '@/app/api/integrations/telegram/webhook/route';
 import { GET as resume } from '@/app/api/learning/continue/route';
 import { loadCourseContent } from '@/lib/courses/content';
+import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { courseMonthPlan } from '@/lib/courses/plan';
 import { telegramScreen } from '@/lib/integrations/telegram-continue';
 
@@ -12,9 +13,25 @@ afterEach(() => {
 });
 
 describe('Telegram webhook resume menu', () => {
+  it.each(['ru', 'tg', 'en'] as const)('uses the course catalog count in %s', (lang) => {
+    expect(buildTelegramView({ view: 'courses', lang, origin: 'https://devatlas.example' }).text)
+      .toContain('· ' + COURSE_CATALOG.length + ' ');
+  });
+
+  it('opens notification preferences without claiming any setting was changed', () => {
+    const origin = 'https://devatlas-fixture.example';
+    const reply = buildTelegramReply('/remind', origin, '', true, 'en');
+    expect(reply.text).toContain('choose which notifications');
+    expect(reply.buttons).toContainEqual([{
+      text: 'Notification settings',
+      web_app: { url: origin + '/telegram/continue?lang=en&screen=%2Fsettings%23telegram' },
+    }]);
+  });
+
   it('selects only known workspace screens and defaults an invalid screen to the catalog', () => {
     expect(telegramScreen('/plans')).toBe('/plans');
     expect(telegramScreen('/courses')).toBe('/courses');
+    expect(telegramScreen('/settings#telegram')).toBe('/settings#telegram');
     expect(telegramScreen(undefined)).toBeNull();
     expect(telegramScreen(['/plans', '/courses'])).toBe('/courses');
     expect(telegramScreen('https://outside.example')).toBe('/courses');
@@ -168,6 +185,14 @@ describe('server lesson continuation', () => {
     expect(await a.json()).toEqual({ href: '/courses/html/home?day=' + second.day });
     expect(await (await continueFor('b', '?user_id=' + learnerIds.a)).json()).toEqual({ href: '/courses' });
     expect(progressReads).toEqual([learnerIds.a, learnerIds.b]);
+  });
+
+  it('resolves the signed-in learner’s HTML lesson when stored course delivery is unavailable', async () => {
+    fakeProgressBackend({ a: { courseChosen: true, selectedCourse: 'html' } });
+    vi.stubEnv('DEVATLAS_COURSE_RELEASE', 'a'.repeat(64));
+    const result = await continueFor('a');
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({ href: '/courses/html/home?day=1' });
   });
 
   it('opens the next unconfirmed React day after a saved submission', async () => {

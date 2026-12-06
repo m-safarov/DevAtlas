@@ -2,7 +2,9 @@
 export const UI = {
   tg: {
     title: 'Роҳи омӯзиши худро ёбед',
-    subtitle: 'Самт ва вақти омӯзишро интихоб кунед, то курс ва нақшаи мувофиқ гиред.',
+    subtitle: 'Самт ва курсро интихоб кунед, то қадами аввалини худро ёбед.',
+    preferences: 'Танзимоти омӯзиш (ихтиёрӣ)',
+    useDefault: 'Бо нобаёнӣ',
     step: 'Савол',
     of: 'аз',
     back: 'Ақиб',
@@ -29,7 +31,9 @@ export const UI = {
   },
   ru: {
     title: 'Найдите свой путь обучения',
-    subtitle: 'Укажите направление и время на учёбу, чтобы получить курс и расписание.',
+    subtitle: 'Выберите направление и курс, чтобы узнать, с чего начать.',
+    preferences: 'Настроить обучение (необязательно)',
+    useDefault: 'По умолчанию',
     step: 'Вопрос',
     of: 'из',
     back: 'Назад',
@@ -55,7 +59,9 @@ export const UI = {
   },
   en: {
     title: 'Find your learning path',
-    subtitle: 'Choose a direction and study pace to get a course and schedule.',
+    subtitle: 'Choose a direction and course to find your next step.',
+    preferences: 'Study preferences (optional)',
+    useDefault: 'Use the default',
     step: 'Question',
     of: 'of',
     back: 'Back',
@@ -80,7 +86,9 @@ export const UI = {
   },
   es: {
     title: 'Encuentra tu ruta de aprendizaje',
-    subtitle: 'Elige un área y un ritmo de estudio para recibir un curso y un horario.',
+    subtitle: 'Elige un área y un curso para encontrar tu siguiente paso.',
+    preferences: 'Preferencias de estudio (opcional)',
+    useDefault: 'Usar el valor predeterminado',
     step: 'Pregunta',
     of: 'de',
     back: 'Atrás',
@@ -113,6 +121,8 @@ export const TEST_UI = {
     intro:
       '5–6 савол мувофиқи курс ва сатҳи интихобкардаи шумо. Агар мутмаин набошед, «Намедонам»-ро интихоб кунед.',
     chooseCourse: 'Курс барои санҷиш',
+    difficulty: 'Душвории санҷиш',
+    followOn: 'Ҷавобҳои шумо нишон медиҳанд, ки метавонед CSS-ро амиқтар омӯзед.',
     directionOnly: 'Саволҳои умумӣ аз рӯи самт',
     loading: 'Саволҳо бор мешаванд…',
     loadError: 'Саволҳо бор нашуданд. Аз нав кӯшиш кунед ё саволҳои умумиро интихоб кунед.',
@@ -143,6 +153,8 @@ export const TEST_UI = {
     intro:
       '5–6 вопросов по курсу и выбранному уровню. Если сомневаетесь, выберите «Не знаю».',
     chooseCourse: 'Курс для проверки',
+    difficulty: 'Сложность проверки',
+    followOn: 'По вашим ответам рекомендуем перейти к углублённому курсу CSS.',
     directionOnly: 'Общие вопросы по направлению',
     loading: 'Загружаем вопросы…',
     loadError: 'Вопросы не загрузились. Попробуйте снова или выберите общие вопросы.',
@@ -173,6 +185,8 @@ export const TEST_UI = {
     intro:
       '5–6 questions based on your course and selected level. If you’re unsure, choose “I don’t know.”',
     chooseCourse: 'Course to assess',
+    difficulty: 'Check difficulty',
+    followOn: 'Your answers suggest moving on to study CSS in more depth.',
     directionOnly: 'General questions for this area',
     loading: 'Loading questions…',
     loadError: 'Could not load the questions. Try again or choose general questions.',
@@ -203,6 +217,8 @@ export const TEST_UI = {
     intro:
       '5–6 preguntas sobre el curso y el nivel que elegiste. Si tienes dudas, elige «No lo sé».',
     chooseCourse: 'Curso para la prueba',
+    difficulty: 'Dificultad de la prueba',
+    followOn: 'Tus respuestas indican que puedes pasar a estudiar CSS en mayor profundidad.',
     directionOnly: 'Preguntas generales sobre el área',
     loading: 'Cargando preguntas…',
     loadError: 'No se pudieron cargar las preguntas. Inténtalo de nuevo o elige preguntas generales.',

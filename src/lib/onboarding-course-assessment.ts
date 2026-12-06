@@ -104,7 +104,7 @@ async function availableQuestions(courseId: CourseId): Promise<CourseQuestion[][
     return [...byTopic.values()];
   }
 
-  const { lessons } = await loadCourseContent(courseId);
+  const { lessons } = await loadCourseContent(courseId, { allowBundledFallback: true });
   return courseMonthPlan(lessons)
     .map(({ lesson }) =>
       lesson.questions.flatMap((item) => {

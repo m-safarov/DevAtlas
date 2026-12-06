@@ -87,6 +87,20 @@ describe('onboarding self-assessment', () => {
     expect(lower.review.every(({ selected }) => selected === UNSURE_OPTION)).toBe(true);
   });
 
+  it('recommends the real CSS follow-on only when the HTML check is fully correct', () => {
+    const questions = onboardingAssessmentQuestions('frontend', 'beginner').map((item) => ({
+      ...item,
+      explanation: item.options[item.correctIndex],
+    }));
+    const correct = Object.fromEntries(questions.map(({ id, correctIndex }) => [id, correctIndex]));
+    const { id, correctIndex } = questions[0];
+    expect(scoreCourseAssessment('html', null, 'beginner', questions, correct).courseId).toBe('css');
+    expect(scoreCourseAssessment('html', null, 'beginner', questions, {
+      ...correct, [id]: (correctIndex + 1) % questions[0].options.length,
+    }).courseId).toBe('html');
+    expect(scoreCourseAssessment('html', null, 'beginner', questions, {}).courseId).toBe('html');
+  });
+
   it('uses the goal for an undecided learner and retains a score-free estimate when skipped', () => {
     const answers = { direction: 'unknown', goal: 'own', claimedLevel: 'beginner' };
     const direction = onboardingAssessmentDirection(answers);

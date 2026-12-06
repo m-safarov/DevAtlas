@@ -33,6 +33,14 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
   const user=(id:string)=>({id,aud:'authenticated',role:'authenticated',email:id===ids.a ? 'a@example.com':'b@example.com',created_at:new Date().toISOString(),app_metadata:{provider:'email',providers:['email']},user_metadata:{},factors:factors.get(id) || []});
   const token=(id:string,aal='aal1')=>[Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),Buffer.from(JSON.stringify({sub:id,exp:Math.floor(Date.now()/1000)+3600,aal,amr:[]})).toString('base64url'),'test-signature'].join('.');
   const session=(id:string,aal='aal1')=>({access_token:token(id,aal),refresh_token:'test-refresh:'+id+':'+aal,token_type:'bearer',expires_in:3600,user:user(id)});
+  // These account settings use server routes, so the browser-only Auth
+  // fixture supplies their isolated defaults as well.
+  await page.route('**/api/community/profile', (route) => route.fulfill({
+    json: { settings: { bio: '', show_bio: false, show_avatar: false, birth_date: null } },
+  }));
+  await page.route('**/api/integrations/telegram/link', (route) => route.fulfill({
+    json: { state: 'disconnected' },
+  }));
   await page.route('https://auth-test.supabase.co/**',async route=>{
     const req=route.request(),url=new URL(req.url());const method=req.method();
     const bearer=req.headers().authorization?.split(' ')[1];
