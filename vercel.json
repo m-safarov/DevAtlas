@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "ignoreCommand": "git log -1 --format=%s | grep -Fxq 'chore(release): consolidate branches without a Vercel deployment'"
 }
