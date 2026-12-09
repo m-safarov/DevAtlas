@@ -98,6 +98,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Алгоритмҳо · Пешрафта',
     'Algoritmos avanzados',
   ),
+  'cpp-advanced': text(
+    'C++ · Продвинутый',
+    'Advanced C++',
+    'C++ · Пешрафта',
+    'C++ avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',
