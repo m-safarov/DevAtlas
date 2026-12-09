@@ -423,4 +423,10 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз: CTE ва рекурсия, функсияҳои равзанагӣ, индексҳои таркибӣ, EXPLAIN ANALYZE, қулфҳо, JSONB, RLS ва қисмбандии ҷадвалҳо.',
     '30 días: CTEs y recursión, funciones de ventana, índices compuestos y de cobertura, EXPLAIN ANALYZE, bloqueos, JSONB, RLS y particionado.',
   ),
+  'typescript-advanced': text(
+    '30 дней: вариантность, satisfies, типы на уровне типов, branded-типы, автоматы состояний, generic-компоненты React, Next.js, end-to-end типы, публикация пакетов и TypeScript 7.',
+    '30 days: variance, satisfies, type-level programming, branded types, state machines, generic React components, Next.js, end-to-end types, package publishing and TypeScript 7.',
+    '30 рӯз: вариантнокӣ, satisfies, барномасозӣ дар сатҳи тип, branded-типҳо, автоматҳои ҳолат, компонентҳои generic-и React, Next.js, типҳои end-to-end, нашри бастаҳо ва TypeScript 7.',
+    '30 días: varianza, satisfies, programación a nivel de tipos, tipos con marca, máquinas de estado, componentes genéricos de React, Next.js, tipos de extremo a extremo, publicación de paquetes y TypeScript 7.',
+  ),
 };

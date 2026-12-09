@@ -68,6 +68,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'SQL · Пешрафта',
     'SQL avanzado',
   ),
+  'typescript-advanced': text(
+    'TypeScript · Продвинутый',
+    'Advanced TypeScript',
+    'TypeScript · Пешрафта',
+    'TypeScript avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',
