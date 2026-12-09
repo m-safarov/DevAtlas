@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 82 course IDs across Beginner and Advanced. 2512 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 83 course IDs across Beginner and Advanced. 2542 scheduled days.
 
-Missing: 35 · Planned: 0 · In Progress: 0 · Published: 79 · Verified: 0
+Missing: 34 · Planned: 0 · In Progress: 0 · Published: 80 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -55,7 +55,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Mobile (mobile) | beginner | Published | mobile | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | advanced | Missing | — | 0 | mobile-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Swift (swift) | beginner | Published | swift | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Swift (swift) | advanced | Missing | — | 0 | swift-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Swift (swift) | advanced | Published | swift-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Kotlin (kotlin) | beginner | Published | kotlin | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Kotlin (kotlin) | advanced | Missing | — | 0 | kotlin-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Telegram Bots (telegram-bots) | beginner | Published | telegram-bots | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |

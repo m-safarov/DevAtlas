@@ -82,7 +82,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('bash', 'Bash', ['bash']),
   track('git', 'Git / GitHub', ['git', 'git-advanced']),
   track('mobile', 'Mobile', ['mobile']),
-  track('swift', 'Swift', ['swift']),
+  track('swift', 'Swift', ['swift', 'swift-advanced']),
   track('kotlin', 'Kotlin', ['kotlin']),
   track('telegram-bots', 'Telegram Bots', ['telegram-bots']),
   track('qa-testing', 'QA & Testing', ['qa-testing']),

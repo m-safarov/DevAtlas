@@ -140,6 +140,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Ruby · Пешрафта',
     'Ruby avanzado',
   ),
+  'swift-advanced': text(
+    'Swift · Продвинутый',
+    'Advanced Swift',
+    'Swift · Пешрафта',
+    'Swift avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',

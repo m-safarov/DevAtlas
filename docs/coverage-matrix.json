@@ -3,13 +3,13 @@
   "summary": {
     "tracks": 57,
     "stages": 114,
-    "courses": 82,
-    "publishedDays": 2512,
+    "courses": 83,
+    "publishedDays": 2542,
     "statuses": {
-      "Missing": 35,
+      "Missing": 34,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 79,
+      "Published": 80,
       "Verified": 0
     }
   },
@@ -823,16 +823,18 @@
       "trackId": "swift",
       "trackName": "Swift",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "swift-advanced",
+      "status": "Published",
+      "courseIds": [
+        "swift-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
