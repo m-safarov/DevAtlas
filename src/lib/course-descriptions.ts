@@ -435,4 +435,10 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯзи CSS-и муосир: қабатҳои каскадӣ, :has(), саволҳои контейнерӣ, subgrid, oklch, light-dark(), аниматсияҳо аз рӯи ҳаракат, View Transitions, anchor positioning, самаранокӣ ва дастрасӣ.',
     '30 días de CSS moderno: capas en cascada, :has(), consultas de contenedor, subgrid, oklch, light-dark(), animaciones por desplazamiento, View Transitions, anchor positioning, rendimiento y accesibilidad.',
   ),
+  'html-advanced': text(
+    '30 дней современного HTML: доступные формы и проверка, dialog и popover, адаптивные изображения и видео с субтитрами, метаданные, Open Graph и JSON-LD, подсказки загрузки, CSP, ARIA, custom elements, Shadow DOM и многоязычные страницы.',
+    '30 days of modern HTML: accessible forms and validation, dialog and popover, responsive images and captioned video, metadata, Open Graph and JSON-LD, resource hints, CSP, ARIA, custom elements, Shadow DOM and multilingual pages.',
+    '30 рӯзи HTML-и муосир: шаклҳои дастрас ва санҷиш, dialog ва popover, тасвирҳои мутобиқшаванда ва видео бо субтитрҳо, метамаълумот, Open Graph ва JSON-LD, ишораҳои боркунӣ, CSP, ARIA, custom elements, Shadow DOM ва саҳифаҳои бисёрзабона.',
+    '30 días de HTML moderno: formularios accesibles y validación, dialog y popover, imágenes adaptables y vídeo con subtítulos, metadatos, Open Graph y JSON-LD, indicaciones de carga, CSP, ARIA, custom elements, Shadow DOM y páginas multilingües.',
+  ),
 };

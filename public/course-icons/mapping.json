@@ -421,6 +421,7 @@
     "nodejs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cpu" },
     "sql-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Database" },
     "typescript-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TypePlus" },
-    "css-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BracesPlus" }
+    "css-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BracesPlus" },
+    "html-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "CodeXmlPlus" }
   }
 }
