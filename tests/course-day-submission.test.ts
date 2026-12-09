@@ -44,14 +44,26 @@ function lesson(day: number): CourseLesson {
 const lessons = Array.from({ length: 7 }, (_, index) => lesson(index + 1));
 const plan = courseMonthPlan(lessons);
 
+it('keeps days 1-20 open and unlocks day 21 onwards one by one', () => {
+  const longPlan = courseMonthPlan(Array.from({ length: 23 }, (_, index) => lesson(index + 1)));
+  const upTo = (last: number) => Array.from({ length: last }, (_, index) => String(index + 1));
+  expect(blockingCourseDay(longPlan, 1, [])).toBeUndefined();
+  expect(blockingCourseDay(longPlan, 20, [])).toBeUndefined();
+  expect(blockingCourseDay(longPlan, 21, [])?.day).toBe(1);
+  expect(blockingCourseDay(longPlan, 21, upTo(19))?.day).toBe(20);
+  expect(blockingCourseDay(longPlan, 21, upTo(20))).toBeUndefined();
+  expect(blockingCourseDay(longPlan, 22, upTo(20))?.day).toBe(21);
+  expect(blockingCourseDay(longPlan, 23, upTo(22))).toBeUndefined();
+});
+
 beforeEach(() => useLearningStore.setState({ ...emptyProgress(), ready: true }));
 
-it('requires the first incomplete day and records each submitted answer once, including blanks', () => {
+it('records each submitted answer once, including blanks', () => {
   const state = useLearningStore.getState();
   state.completeCourseLesson('html', 'lesson-1');
   state.completeCourseLesson('html', 'lesson-3');
-  expect(blockingCourseDay(plan, 3, [])?.day).toBe(1);
-  expect(state.submitCourseDay('html', 3, plan, {}, '')).toBeNull();
+  expect(blockingCourseDay(plan, 3, [])).toBeUndefined();
+  expect(state.submitCourseDay('html', 2, plan, {}, '')).toBeNull();
   const first = state.submitCourseDay('html', 1, plan, { 'first-1': 1 }, '');
   expect(first?.score).toBe(50);
   expect(first?.answers[1]).toMatchObject({ answer: '', correct: false });
@@ -61,7 +73,7 @@ it('requires the first incomplete day and records each submitted answer once, in
 
   const progress = useLearningStore.getState().courses.html!;
   expect(progress.confirmedDays).toEqual(['1']);
-  expect(blockingCourseDay(plan, 3, progress.confirmedDays)?.day).toBe(2);
+  expect(blockingCourseDay(plan, 3, progress.confirmedDays)).toBeUndefined();
   expect(
     reviewPlan(
       [

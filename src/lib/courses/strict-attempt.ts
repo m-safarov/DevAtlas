@@ -94,10 +94,19 @@ export function gradeCourseDay(
   return answers;
 }
 
+/** Days 1–20 of every course are open from the start, so a learner can look around freely. */
+export const FREE_COURSE_DAYS = 20;
+
+/**
+ * Returns the earlier day that still blocks `selectedDay`, or undefined when it is open.
+ * Days up to FREE_COURSE_DAYS are always open. From day 21 on, a day opens only when
+ * every earlier day is confirmed, so days 21, 22, 23… unlock one by one.
+ */
 export function blockingCourseDay<T extends { day: number }>(
   days: readonly T[],
   selectedDay: number,
   confirmed: readonly string[],
 ): T | undefined {
+  if (selectedDay <= FREE_COURSE_DAYS) return undefined;
   return days.find((item) => item.day < selectedDay && !confirmed.includes(String(item.day)));
 }

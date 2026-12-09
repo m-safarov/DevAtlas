@@ -102,8 +102,8 @@ it('restores the original submitted result after reload and offers no second sub
   expect(useLearningStore.getState().courses.html!.confirmedDays).toEqual(['1']);
 });
 
-it('blocks a later day until the earliest unfinished day has been submitted', () => {
-  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 2)} day={2} />);
+it('blocks day 21 and later until the earliest unfinished day has been submitted', () => {
+  render(<CourseWorkspace courseId="html" section="answers" initialWorkspace={courseWorkspaceDelivery(content, 'answers', 21)} day={21} />);
   expect(screen.getByRole('alert')).toHaveTextContent(
     'Сначала изучите урок и отправьте тест за день 1.',
   );
