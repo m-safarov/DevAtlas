@@ -122,6 +122,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Go · Пешрафта',
     'Go avanzado',
   ),
+  'rust-advanced': text(
+    'Rust · Продвинутый',
+    'Advanced Rust',
+    'Rust · Пешрафта',
+    'Rust avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',

@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 79 course IDs across Beginner and Advanced. 2422 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 80 course IDs across Beginner and Advanced. 2452 scheduled days.
 
-Missing: 38 · Planned: 0 · In Progress: 0 · Published: 76 · Verified: 0
+Missing: 37 · Planned: 0 · In Progress: 0 · Published: 77 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -35,7 +35,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Go (go) | beginner | Published | go | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Go (go) | advanced | Published | go-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Rust (rust) | beginner | Published | rust | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Rust (rust) | advanced | Missing | — | 0 | rust-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Rust (rust) | advanced | Published | rust-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | PHP (php) | beginner | Published | php | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | PHP (php) | advanced | Missing | — | 0 | php-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Ruby (ruby) | beginner | Published | ruby | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
