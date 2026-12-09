@@ -3,13 +3,13 @@
   "summary": {
     "tracks": 57,
     "stages": 114,
-    "courses": 71,
-    "publishedDays": 2182,
+    "courses": 72,
+    "publishedDays": 2212,
     "statuses": {
-      "Missing": 46,
+      "Missing": 45,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 68,
+      "Published": 69,
       "Verified": 0
     }
   },
@@ -70,16 +70,18 @@
       "trackId": "css",
       "trackName": "CSS",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "css-advanced",
+      "status": "Published",
+      "courseIds": [
+        "css-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {

@@ -429,4 +429,10 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз: вариантнокӣ, satisfies, барномасозӣ дар сатҳи тип, branded-типҳо, автоматҳои ҳолат, компонентҳои generic-и React, Next.js, типҳои end-to-end, нашри бастаҳо ва TypeScript 7.',
     '30 días: varianza, satisfies, programación a nivel de tipos, tipos con marca, máquinas de estado, componentes genéricos de React, Next.js, tipos de extremo a extremo, publicación de paquetes y TypeScript 7.',
   ),
+  'css-advanced': text(
+    '30 дней современного CSS: каскадные слои, :has(), контейнерные запросы, subgrid, oklch, light-dark(), анимации по прокрутке, View Transitions, anchor positioning, производительность и доступность.',
+    '30 days of modern CSS: cascade layers, :has(), container queries, subgrid, oklch, light-dark(), scroll-driven animations, View Transitions, anchor positioning, performance and accessibility.',
+    '30 рӯзи CSS-и муосир: қабатҳои каскадӣ, :has(), саволҳои контейнерӣ, subgrid, oklch, light-dark(), аниматсияҳо аз рӯи ҳаракат, View Transitions, anchor positioning, самаранокӣ ва дастрасӣ.',
+    '30 días de CSS moderno: capas en cascada, :has(), consultas de contenedor, subgrid, oklch, light-dark(), animaciones por desplazamiento, View Transitions, anchor positioning, rendimiento y accesibilidad.',
+  ),
 };
