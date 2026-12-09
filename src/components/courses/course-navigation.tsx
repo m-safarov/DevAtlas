@@ -35,7 +35,7 @@ export function TrackPath({
             transitionTypes={['nav-fade']}
             aria-current={entry.course === courseId ? 'location' : undefined}
             className={cn(
-              'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium no-underline transition-colors',
+              'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium no-underline transition-colors',
               entry.course === courseId
                 ? 'border-primary bg-primary-soft text-brand'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground',
