@@ -71,7 +71,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('cpp', 'C++', ['cpp', 'cpp-advanced']),
   track('java', 'Java', ['java', 'java-advanced']),
   track('csharp', 'C#', ['csharp', 'csharp-advanced']),
-  track('go', 'Go', ['go']),
+  track('go', 'Go', ['go', 'go-advanced']),
   track('rust', 'Rust', ['rust']),
   track('php', 'PHP', ['php']),
   track('ruby', 'Ruby', ['ruby']),
