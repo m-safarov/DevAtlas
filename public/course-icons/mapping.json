@@ -429,6 +429,7 @@
     "java-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Coffee" },
     "csharp-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Hash" },
     "go-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Workflow" },
-    "rust-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cog" }
+    "rust-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cog" },
+    "php-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Server" }
   }
 }

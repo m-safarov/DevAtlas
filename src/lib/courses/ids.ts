@@ -79,6 +79,7 @@ export const COURSE_IDS = [
   'csharp-advanced',
   'go-advanced',
   'rust-advanced',
+  'php-advanced',
 ] as const;
 export type CourseId = (typeof COURSE_IDS)[number];
 export type ImportedCourseId = Exclude<CourseId, 'react'>;
