@@ -76,6 +76,10 @@ export function CoursePractice({
   const language =
     COURSE_CATALOG.find((course) => course.id === courseId)?.editorLanguage ?? 'typescript';
   const pythonPrecheck = language === 'python';
+  // Basic and advanced HTML/CSS courses render their practice in the preview iframe.
+  const isCssCourse = courseId === 'css' || courseId === 'css-advanced';
+  const isMarkupCourse = isCssCourse || courseId === 'html' || courseId === 'html-advanced';
+  const isAdvancedMarkup = courseId === 'html-advanced' || courseId === 'css-advanced';
   const canRunBrowserCode =
     !written &&
     !practice.execution &&
@@ -234,19 +238,19 @@ export function CoursePractice({
             onChange={update}
             pasteGuard
             emmet={
-              courseId === 'html' || courseId === 'css'
-                ? (lesson.day ?? 0) >= EMMET_FROM_DAY
+              isMarkupCourse
+                ? isAdvancedMarkup || (lesson.day ?? 0) >= EMMET_FROM_DAY
                 : undefined
             }
           />
           <div className="editor-footer">
             <span>{copy.saved}</span>
             <div className="button-row">
-              {(courseId === 'html' || courseId === 'css') && (
+              {isMarkupCourse && (
                 <button
                   className="button subtle"
                   disabled={!code.trim()}
-                  onClick={() => setPreview(courseId === 'css' ? buildCssPreviewHtml(code) : code)}
+                  onClick={() => setPreview(isCssCourse ? buildCssPreviewHtml(code) : code)}
                 >
                   <Eye size={16} />
                   {ui.showHtml}
@@ -278,7 +282,7 @@ export function CoursePractice({
           </div>
         </div>
       )}
-      {(courseId === 'html' || courseId === 'css') && preview !== null && (
+      {isMarkupCourse && preview !== null && (
         <iframe
           title={ui.htmlResult}
           className="html-preview"
