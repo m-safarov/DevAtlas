@@ -420,6 +420,9 @@
     "python-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Code2" },
     "nodejs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cpu" },
     "sql-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Database" },
-    "typescript-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TypePlus" }
+    "typescript-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TypePlus" },
+    "css-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BracesPlus" },
+    "html-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "CodeXmlPlus" },
+    "git-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "GitBranchPlus" }
   }
 }

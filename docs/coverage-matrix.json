@@ -3,13 +3,13 @@
   "summary": {
     "tracks": 57,
     "stages": 114,
-    "courses": 71,
-    "publishedDays": 2182,
+    "courses": 74,
+    "publishedDays": 2272,
     "statuses": {
-      "Missing": 46,
+      "Missing": 43,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 68,
+      "Published": 71,
       "Verified": 0
     }
   },
@@ -36,16 +36,18 @@
       "trackId": "html",
       "trackName": "HTML + CSS",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "html-advanced",
+      "status": "Published",
+      "courseIds": [
+        "html-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -70,16 +72,18 @@
       "trackId": "css",
       "trackName": "CSS",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "css-advanced",
+      "status": "Published",
+      "courseIds": [
+        "css-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -733,16 +737,18 @@
       "trackId": "git",
       "trackName": "Git / GitHub",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "git-advanced",
+      "status": "Published",
+      "courseIds": [
+        "git-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {

@@ -60,8 +60,8 @@ function track(id: string, name: string, courses: CourseId[]): LearningTrack {
 }
 
 export const LEARNING_TRACKS: LearningTrack[] = [
-  track('html', 'HTML + CSS', ['html']),
-  track('css', 'CSS', ['css']),
+  track('html', 'HTML + CSS', ['html', 'html-advanced']),
+  track('css', 'CSS', ['css', 'css-advanced']),
   track('javascript', 'JavaScript', ['javascript-1', 'javascript-2', 'javascript-pro']),
   track('typescript', 'TypeScript', ['typescript', 'typescript-advanced']),
   track('react', 'React', ['react', 'react-advanced']),
@@ -80,7 +80,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('sql', 'SQL', ['sql', 'sql-advanced']),
   track('mongodb', 'MongoDB', ['mongodb']),
   track('bash', 'Bash', ['bash']),
-  track('git', 'Git / GitHub', ['git']),
+  track('git', 'Git / GitHub', ['git', 'git-advanced']),
   track('mobile', 'Mobile', ['mobile']),
   track('swift', 'Swift', ['swift']),
   track('kotlin', 'Kotlin', ['kotlin']),

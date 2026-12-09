@@ -2,18 +2,18 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 71 course IDs across Beginner and Advanced. 2182 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 74 course IDs across Beginner and Advanced. 2272 scheduled days.
 
-Missing: 46 · Planned: 0 · In Progress: 0 · Published: 68 · Verified: 0
+Missing: 43 · Planned: 0 · In Progress: 0 · Published: 71 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
 | Track | Stage | Status | Published course IDs | Days | Proposed missing ID | Pending evidence |
 |---|---|---|---|---:|---|---|
 | HTML + CSS (html) | beginner | Published | html | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| HTML + CSS (html) | advanced | Missing | — | 0 | html-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| HTML + CSS (html) | advanced | Published | html-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | CSS (css) | beginner | Published | css | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| CSS (css) | advanced | Missing | — | 0 | css-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| CSS (css) | advanced | Published | css-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | JavaScript (javascript) | beginner | Published | javascript-1, javascript-2 | 60 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | JavaScript (javascript) | advanced | Published | javascript-pro | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | TypeScript (typescript) | beginner | Published | typescript | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
@@ -51,7 +51,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Bash (bash) | beginner | Published | bash | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Bash (bash) | advanced | Missing | — | 0 | bash-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Git / GitHub (git) | beginner | Published | git | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Git / GitHub (git) | advanced | Missing | — | 0 | git-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Git / GitHub (git) | advanced | Published | git-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | beginner | Published | mobile | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | advanced | Missing | — | 0 | mobile-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Swift (swift) | beginner | Published | swift | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |

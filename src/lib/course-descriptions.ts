@@ -429,4 +429,22 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз: вариантнокӣ, satisfies, барномасозӣ дар сатҳи тип, branded-типҳо, автоматҳои ҳолат, компонентҳои generic-и React, Next.js, типҳои end-to-end, нашри бастаҳо ва TypeScript 7.',
     '30 días: varianza, satisfies, programación a nivel de tipos, tipos con marca, máquinas de estado, componentes genéricos de React, Next.js, tipos de extremo a extremo, publicación de paquetes y TypeScript 7.',
   ),
+  'css-advanced': text(
+    '30 дней современного CSS: каскадные слои, :has(), контейнерные запросы, subgrid, oklch, light-dark(), анимации по прокрутке, View Transitions, anchor positioning, производительность и доступность.',
+    '30 days of modern CSS: cascade layers, :has(), container queries, subgrid, oklch, light-dark(), scroll-driven animations, View Transitions, anchor positioning, performance and accessibility.',
+    '30 рӯзи CSS-и муосир: қабатҳои каскадӣ, :has(), саволҳои контейнерӣ, subgrid, oklch, light-dark(), аниматсияҳо аз рӯи ҳаракат, View Transitions, anchor positioning, самаранокӣ ва дастрасӣ.',
+    '30 días de CSS moderno: capas en cascada, :has(), consultas de contenedor, subgrid, oklch, light-dark(), animaciones por desplazamiento, View Transitions, anchor positioning, rendimiento y accesibilidad.',
+  ),
+  'html-advanced': text(
+    '30 дней современного HTML: доступные формы и проверка, dialog и popover, адаптивные изображения и видео с субтитрами, метаданные, Open Graph и JSON-LD, подсказки загрузки, CSP, ARIA, custom elements, Shadow DOM и многоязычные страницы.',
+    '30 days of modern HTML: accessible forms and validation, dialog and popover, responsive images and captioned video, metadata, Open Graph and JSON-LD, resource hints, CSP, ARIA, custom elements, Shadow DOM and multilingual pages.',
+    '30 рӯзи HTML-и муосир: шаклҳои дастрас ва санҷиш, dialog ва popover, тасвирҳои мутобиқшаванда ва видео бо субтитрҳо, метамаълумот, Open Graph ва JSON-LD, ишораҳои боркунӣ, CSP, ARIA, custom elements, Shadow DOM ва саҳифаҳои бисёрзабона.',
+    '30 días de HTML moderno: formularios accesibles y validación, dialog y popover, imágenes adaptables y vídeo con subtítulos, metadatos, Open Graph y JSON-LD, indicaciones de carga, CSP, ARIA, custom elements, Shadow DOM y páginas multilingües.',
+  ),
+  'git-advanced': text(
+    '30 дней профессионального Git: объекты и ссылки, чистая история через rebase и autosquash, merge, rerere и cherry-pick, поиск регрессий через bisect, worktree, хуки и Husky, подпись коммитов SSH-ключом, .gitattributes, защита от утечки секретов, правила веток, GitHub Actions, SemVer-релизы и учения по восстановлению.',
+    '30 days of professional Git: objects and refs, clean history with rebase and autosquash, merge, rerere and cherry-pick, finding regressions with bisect, worktrees, hooks and Husky, SSH commit signing, .gitattributes, preventing secret leaks, branch rules, GitHub Actions, SemVer releases and recovery drills.',
+    '30 рӯзи Git-и касбӣ: объектҳо ва пайвандҳо, таърихи тоза тавассути rebase ва autosquash, merge, rerere ва cherry-pick, ҷустуҷӯи регрессияҳо тавассути bisect, worktree, ҳукҳо ва Husky, имзои коммитҳо бо калиди SSH, .gitattributes, ҳимоя аз фош шудани сирҳо, қоидаҳои шоха, GitHub Actions, релизҳои SemVer ва машқҳои барқароркунӣ.',
+    '30 días de Git profesional: objetos y referencias, historial limpio con rebase y autosquash, merge, rerere y cherry-pick, búsqueda de regresiones con bisect, worktrees, hooks y Husky, firma de commits con SSH, .gitattributes, prevención de fugas de secretos, reglas de ramas, GitHub Actions, versiones SemVer y simulacros de recuperación.',
+  ),
 };
