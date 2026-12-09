@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 74 course IDs across Beginner and Advanced. 2272 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 75 course IDs across Beginner and Advanced. 2302 scheduled days.
 
-Missing: 43 · Planned: 0 · In Progress: 0 · Published: 71 · Verified: 0
+Missing: 42 · Planned: 0 · In Progress: 0 · Published: 72 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -25,7 +25,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Python (python) | beginner | Published | python | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Python (python) | advanced | Published | python-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Algorithms (algorithms) | beginner | Published | algorithms | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Algorithms (algorithms) | advanced | Missing | — | 0 | algorithms-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Algorithms (algorithms) | advanced | Published | algorithms-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | C++ (cpp) | beginner | Published | cpp | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | C++ (cpp) | advanced | Missing | — | 0 | cpp-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Java (java) | beginner | Published | java | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |

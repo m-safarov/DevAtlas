@@ -423,6 +423,7 @@
     "typescript-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TypePlus" },
     "css-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "BracesPlus" },
     "html-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "CodeXmlPlus" },
-    "git-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "GitBranchPlus" }
+    "git-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "GitBranchPlus" },
+    "algorithms-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Network" }
   }
 }
