@@ -441,4 +441,10 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯзи HTML-и муосир: шаклҳои дастрас ва санҷиш, dialog ва popover, тасвирҳои мутобиқшаванда ва видео бо субтитрҳо, метамаълумот, Open Graph ва JSON-LD, ишораҳои боркунӣ, CSP, ARIA, custom elements, Shadow DOM ва саҳифаҳои бисёрзабона.',
     '30 días de HTML moderno: formularios accesibles y validación, dialog y popover, imágenes adaptables y vídeo con subtítulos, metadatos, Open Graph y JSON-LD, indicaciones de carga, CSP, ARIA, custom elements, Shadow DOM y páginas multilingües.',
   ),
+  'git-advanced': text(
+    '30 дней профессионального Git: объекты и ссылки, чистая история через rebase и autosquash, merge, rerere и cherry-pick, поиск регрессий через bisect, worktree, хуки и Husky, подпись коммитов SSH-ключом, .gitattributes, защита от утечки секретов, правила веток, GitHub Actions, SemVer-релизы и учения по восстановлению.',
+    '30 days of professional Git: objects and refs, clean history with rebase and autosquash, merge, rerere and cherry-pick, finding regressions with bisect, worktrees, hooks and Husky, SSH commit signing, .gitattributes, preventing secret leaks, branch rules, GitHub Actions, SemVer releases and recovery drills.',
+    '30 рӯзи Git-и касбӣ: объектҳо ва пайвандҳо, таърихи тоза тавассути rebase ва autosquash, merge, rerere ва cherry-pick, ҷустуҷӯи регрессияҳо тавассути bisect, worktree, ҳукҳо ва Husky, имзои коммитҳо бо калиди SSH, .gitattributes, ҳимоя аз фош шудани сирҳо, қоидаҳои шоха, GitHub Actions, релизҳои SemVer ва машқҳои барқароркунӣ.',
+    '30 días de Git profesional: objetos y referencias, historial limpio con rebase y autosquash, merge, rerere y cherry-pick, búsqueda de regresiones con bisect, worktrees, hooks y Husky, firma de commits con SSH, .gitattributes, prevención de fugas de secretos, reglas de ramas, GitHub Actions, versiones SemVer y simulacros de recuperación.',
+  ),
 };

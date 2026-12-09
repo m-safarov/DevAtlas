@@ -80,7 +80,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('sql', 'SQL', ['sql', 'sql-advanced']),
   track('mongodb', 'MongoDB', ['mongodb']),
   track('bash', 'Bash', ['bash']),
-  track('git', 'Git / GitHub', ['git']),
+  track('git', 'Git / GitHub', ['git', 'git-advanced']),
   track('mobile', 'Mobile', ['mobile']),
   track('swift', 'Swift', ['swift']),
   track('kotlin', 'Kotlin', ['kotlin']),

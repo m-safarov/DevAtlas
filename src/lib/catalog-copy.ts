@@ -86,6 +86,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'HTML · Пешрафта',
     'HTML avanzado',
   ),
+  'git-advanced': text(
+    'Git · Продвинутый',
+    'Advanced Git',
+    'Git · Пешрафта',
+    'Git avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',

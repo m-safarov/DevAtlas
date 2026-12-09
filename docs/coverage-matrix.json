@@ -3,13 +3,13 @@
   "summary": {
     "tracks": 57,
     "stages": 114,
-    "courses": 73,
-    "publishedDays": 2242,
+    "courses": 74,
+    "publishedDays": 2272,
     "statuses": {
-      "Missing": 44,
+      "Missing": 43,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 70,
+      "Published": 71,
       "Verified": 0
     }
   },
@@ -737,16 +737,18 @@
       "trackId": "git",
       "trackName": "Git / GitHub",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "git-advanced",
+      "status": "Published",
+      "courseIds": [
+        "git-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {

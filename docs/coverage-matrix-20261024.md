@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 73 course IDs across Beginner and Advanced. 2242 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 74 course IDs across Beginner and Advanced. 2272 scheduled days.
 
-Missing: 44 · Planned: 0 · In Progress: 0 · Published: 70 · Verified: 0
+Missing: 43 · Planned: 0 · In Progress: 0 · Published: 71 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -51,7 +51,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Bash (bash) | beginner | Published | bash | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Bash (bash) | advanced | Missing | — | 0 | bash-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Git / GitHub (git) | beginner | Published | git | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Git / GitHub (git) | advanced | Missing | — | 0 | git-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Git / GitHub (git) | advanced | Published | git-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | beginner | Published | mobile | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | advanced | Missing | — | 0 | mobile-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Swift (swift) | beginner | Published | swift | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
