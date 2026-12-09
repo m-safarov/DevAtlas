@@ -110,6 +110,12 @@ const DISPLAY_NAMES: Partial<Record<CourseId, LocalizedText>> = {
     'Java · Пешрафта',
     'Java avanzado',
   ),
+  'csharp-advanced': text(
+    'C# · Продвинутый',
+    'Advanced C#',
+    'C# · Пешрафта',
+    'C# avanzado',
+  ),
   backend: text(
     'Серверная разработка',
     'Backend development',

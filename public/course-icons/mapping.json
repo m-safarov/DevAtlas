@@ -426,6 +426,7 @@
     "git-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "GitBranchPlus" },
     "algorithms-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Network" },
     "cpp-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cpu" },
-    "java-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Coffee" }
+    "java-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Coffee" },
+    "csharp-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Hash" }
   }
 }

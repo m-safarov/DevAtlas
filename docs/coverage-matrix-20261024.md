@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 77 course IDs across Beginner and Advanced. 2362 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 78 course IDs across Beginner and Advanced. 2392 scheduled days.
 
-Missing: 40 · Planned: 0 · In Progress: 0 · Published: 74 · Verified: 0
+Missing: 39 · Planned: 0 · In Progress: 0 · Published: 75 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -31,7 +31,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Java (java) | beginner | Published | java | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Java (java) | advanced | Published | java-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | C# (csharp) | beginner | Published | csharp | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| C# (csharp) | advanced | Missing | — | 0 | csharp-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| C# (csharp) | advanced | Published | csharp-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Go (go) | beginner | Published | go | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Go (go) | advanced | Missing | — | 0 | go-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Rust (rust) | beginner | Published | rust | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |

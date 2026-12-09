@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/delivery-report.mjs`. CI checks `--check`. Inventory comes from every real catalog/content loader, including React and Next.js. Checkpoint metadata comes from [delivery-state.json](delivery-state.json); it is a recorded checkpoint, not a live deployment assertion.
 
-Recorded main checkpoint: `e87fac9d81b9c859ff1b385c9197f19cdf7a6a29` (recorded 2026-10-31; historical audit baseline `d5ed179175d3f524ec1d14956ff44ff98164467e`). 77 course IDs, 57 tracks, 114 stage requirements and 2362 scheduled days (2362 free, 0 membership-restricted). The curriculum includes 60 Beginner and 17 Advanced course IDs.
+Recorded main checkpoint: `e87fac9d81b9c859ff1b385c9197f19cdf7a6a29` (recorded 2026-10-31; historical audit baseline `d5ed179175d3f524ec1d14956ff44ff98164467e`). 78 course IDs, 57 tracks, 114 stage requirements and 2392 scheduled days (2392 free, 0 membership-restricted). The curriculum includes 60 Beginner and 18 Advanced course IDs.
 
-74 stages have published curricula. 40 stages are missing (0 Beginner, 40 Advanced). 17 tracks have both stages published. Published status records course availability. JavaScript 1 and 2 are two IDs in one Beginner stage.
+75 stages have published curricula. 39 stages are missing (0 Beginner, 39 Advanced). 18 tracks have both stages published. Published status records course availability. JavaScript 1 and 2 are two IDs in one Beginner stage.
 
 Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](audits/2026-10-26-tasks.md). Historical checklists are dated evidence, not today’s completion status.
 
@@ -89,6 +89,7 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 | algorithms-advanced | advanced | free | 30 |
 | cpp-advanced | advanced | free | 30 |
 | java-advanced | advanced | free | 30 |
+| csharp-advanced | advanced | free | 30 |
 
 ## Implemented and bounded
 
@@ -101,7 +102,7 @@ Current P0/P1/P2 tasks, acceptance criteria and blockers: [full audit register](
 - Backend currently has 44 authored days with RU/TG/EN explanations and five checks per day, including its 44-day capstone sequence. Supported function tasks reuse the isolated browser runner; code traces are explanatory and local Node.js project tests are separate. Daily CLI graders exercise learner files against actual Node/SQLite cases; capstone gates load the supplied project modules and reject broken ownership. Reference success does not establish learner authorship or server attestation.
 - React function labs retain their existing isolated browser runner. Other native languages are not advertised as browser-compiled merely because an editor exists. Provision and test isolated trusted runners before enabling them.
 - Existing TutorDrawer and Floating Site Agent remain the two assistants. Owner-scoped local Agent history, cancellation and mandatory persistent AI budget reservations are implemented; live budget migration/configuration and shared persistent multi-chat remain pending. Do not represent local chat history as complete server history.
-- Current course access comes from `courseAccessTier` in src/lib/courses/access.ts. 77 courses are free and 0 require membership. Beginner and Advanced describe curriculum levels. The independent billing feature uses verified Dodo membership webhooks when configured.
+- Current course access comes from `courseAccessTier` in src/lib/courses/access.ts. 78 courses are free and 0 require membership. Beginner and Advanced describe curriculum levels. The independent billing feature uses verified Dodo membership webhooks when configured.
 
 ## Required remaining work
 
@@ -109,7 +110,7 @@ All twelve short-course blueprints now have their planned scheduled lessons in t
 
 All 0 fourteen-day programs still require a reviewed continuation: .
 
-Complete the 40 missing programs in the track/stage matrix, deepen HTML/JS1/JS2/Git/C++ and other thin explanations, and roll out meaningful assessments/projects across full curricula. Do not publish a plan as a lesson or duplicate days to reach a number.
+Complete the 39 missing programs in the track/stage matrix, deepen HTML/JS1/JS2/Git/C++ and other thin explanations, and roll out meaningful assessments/projects across full curricula. Do not publish a plan as a lesson or duplicate days to reach a number.
 
 Subject visualizers, complete AI Mentor history and live quota activation, the full platform design update, personalized roadmap/placement/repetition, project portfolios and remaining product functions still require implementation and verification. Human review authority cannot come from learner-editable metadata. Subjective mastery needs actual authorized human review.
 
