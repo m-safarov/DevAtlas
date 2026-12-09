@@ -12,10 +12,10 @@ describe('strict track × stage coverage',()=>{
   const rows=buildStageCoverage(courses,LEARNING_TRACKS);
   expect(rows).toHaveLength(114);
   expect(new Set(rows.map(row=>`${row.trackId}/${row.stage}`)).size).toBe(114);
-  expect(rows.filter(row=>row.status==='Published')).toHaveLength(78);
-  expect(rows.filter(row=>row.status==='Missing')).toHaveLength(36);
+  expect(rows.filter(row=>row.status==='Published')).toHaveLength(79);
+  expect(rows.filter(row=>row.status==='Missing')).toHaveLength(35);
   expect(rows.some(row=>row.status==='Verified')).toBe(false);
-  expect(rows.reduce((sum,row)=>sum+row.publishedDays,0)).toBe(2482);
+  expect(rows.reduce((sum,row)=>sum+row.publishedDays,0)).toBe(2512);
  });
  it('preserves completed Kotlin, both JavaScript Beginner modules and Architecture foundations',()=>{
   const rows=buildStageCoverage(courses,LEARNING_TRACKS);

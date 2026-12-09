@@ -18,7 +18,7 @@ describe('published course access tiers', () => {
     const advanced = COURSE_CATALOG.filter((course) => course.learningStage === 'advanced');
     expect(advanced.map((course) => course.id)).toEqual([
       'javascript-pro', 'backend-pro', 'architecture-expert', 'ux-pro', 'business-pro',
-      'react-advanced', 'nextjs-advanced', 'python-advanced', 'nodejs-advanced', 'sql-advanced', 'typescript-advanced', 'css-advanced', 'html-advanced', 'git-advanced', 'algorithms-advanced', 'cpp-advanced', 'java-advanced', 'csharp-advanced', 'go-advanced', 'rust-advanced', 'php-advanced',
+      'react-advanced', 'nextjs-advanced', 'python-advanced', 'nodejs-advanced', 'sql-advanced', 'typescript-advanced', 'css-advanced', 'html-advanced', 'git-advanced', 'algorithms-advanced', 'cpp-advanced', 'java-advanced', 'csharp-advanced', 'go-advanced', 'rust-advanced', 'php-advanced', 'ruby-advanced',
     ]);
     for (const { id: courseId } of advanced) {
       const response = await GET(new Request(`https://example.test/api/courses/${courseId}?practice=1`), {

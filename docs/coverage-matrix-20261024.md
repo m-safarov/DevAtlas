@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 81 course IDs across Beginner and Advanced. 2482 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 82 course IDs across Beginner and Advanced. 2512 scheduled days.
 
-Missing: 36 · Planned: 0 · In Progress: 0 · Published: 78 · Verified: 0
+Missing: 35 · Planned: 0 · In Progress: 0 · Published: 79 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -39,7 +39,7 @@ Published describes existing curriculum availability, not completion of the stri
 | PHP (php) | beginner | Published | php | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | PHP (php) | advanced | Published | php-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Ruby (ruby) | beginner | Published | ruby | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Ruby (ruby) | advanced | Missing | — | 0 | ruby-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Ruby (ruby) | advanced | Published | ruby-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Backend (backend) | beginner | Published | backend | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Backend (backend) | advanced | Published | backend-pro | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Node.js (nodejs) | beginner | Published | nodejs | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
