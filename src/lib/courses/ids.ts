@@ -69,6 +69,7 @@ export const COURSE_IDS = [
   'python-advanced',
   'nodejs-advanced',
   'sql-advanced',
+  'typescript-advanced',
 ] as const;
 export type CourseId = (typeof COURSE_IDS)[number];
 export type ImportedCourseId = Exclude<CourseId, 'react'>;

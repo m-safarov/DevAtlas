@@ -419,6 +419,7 @@
     "nextjs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Triangle" },
     "python-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Code2" },
     "nodejs-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Cpu" },
-    "sql-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Database" }
+    "sql-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "Database" },
+    "typescript-advanced": { "kind": "subject", "source": "DevAtlas Custom SVG", "license": "MIT", "icon": "TypePlus" }
   }
 }

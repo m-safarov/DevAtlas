@@ -63,7 +63,7 @@ export const LEARNING_TRACKS: LearningTrack[] = [
   track('html', 'HTML + CSS', ['html']),
   track('css', 'CSS', ['css']),
   track('javascript', 'JavaScript', ['javascript-1', 'javascript-2', 'javascript-pro']),
-  track('typescript', 'TypeScript', ['typescript']),
+  track('typescript', 'TypeScript', ['typescript', 'typescript-advanced']),
   track('react', 'React', ['react', 'react-advanced']),
   track('nextjs', 'Next.js', ['nextjs', 'nextjs-advanced']),
   track('python', 'Python', ['python', 'python-advanced']),
