@@ -9,6 +9,8 @@ const contentPolicy = "object-src 'none'; base-uri 'self'; form-action 'self'";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Do not advertise the framework in every response (X-Powered-By: Next.js).
+  poweredByHeader: false,
   ...(storedCourseRelease
     ? { outputFileTracingExcludes: { '/*': [localCourses, localDownloads, localPracticeLibrary] } }
     : {
