@@ -22,6 +22,7 @@ import { CAREER_BUNDLES, pickStartingCourse } from '@/lib/programs/career-bundle
 import { WEEKLY_CHALLENGES } from '@/lib/arena/weekly-challenges';
 import { buildTelegramReply } from '@/app/api/integrations/telegram/webhook/route';
 import { COURSE_IDS } from '@/lib/courses/ids';
+import { coursePublishedDays } from '@/content/courses/catalog';
 
 describe('Interactive Visualizers engines', () => {
   it('evaluates INNER, LEFT, RIGHT and FULL SQL JOINs accurately', () => {
@@ -89,6 +90,15 @@ describe('Career Bundles, Weekly Challenges & Telegram Bot upgrades', () => {
     expect(pickStartingCourse(['html', 'css', 'react'], 'basics')).toBe('css');
     expect(pickStartingCourse(['html', 'css', 'react'], 'projects')).toBe('react');
     expect(WEEKLY_CHALLENGES.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('shows each career bundle length as the real sum of its course days', () => {
+    for (const bundle of CAREER_BUNDLES) {
+      const scheduled = bundle.courses.reduce((days, cid) => days + coursePublishedDays(cid), 0);
+      expect(bundle.durationDays).toBe(scheduled);
+      expect(bundle.durationDays).toBeGreaterThan(0);
+    }
+    expect(CAREER_BUNDLES.find((bundle) => bundle.id === 'bundle-frontend-90')?.durationDays).toBe(260);
   });
 
   it('responds to /daily, /visualizers, /sandbox, /programs and /certificates in RU/TG/EN', () => {
