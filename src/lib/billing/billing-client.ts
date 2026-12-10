@@ -1,4 +1,4 @@
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { loadSupabaseBrowserClient } from '@/lib/supabase/lazy-client';
 import { getSessionWithTimeout } from '@/lib/supabase/session';
 
 /** Browser side of the billing API. The access token is read from the saved session. */
@@ -13,9 +13,9 @@ export class BillingRequestError extends Error {
 }
 
 async function accessToken(): Promise<string | null> {
-  const client = getSupabaseBrowserClient();
-  if (!client) return null;
   try {
+    const client = await loadSupabaseBrowserClient();
+    if (!client) return null;
     const { data, error } = await getSessionWithTimeout(client);
     return error || !data.session ? null : data.session.access_token;
   } catch {

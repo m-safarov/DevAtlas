@@ -1,24 +1,44 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useAccount } from './account-provider';
-import { AuthScreen } from './auth-screen';
-import { Header } from '@/components/layout/header';
-import { Sidebar } from '@/components/layout/sidebar';
-import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
-import { ActivityTracker } from '@/components/providers/activity-tracker';
 import { useAppStore } from '@/stores/app-store';
 import { CourseBoundary } from '@/components/courses/course-boundary';
 import { useLearningStore } from '@/stores/learning-store';
 import { ACCOUNT_COPY, accountErrorKey } from '@/lib/account-copy';
 import type { InterfaceLocale } from '@/lib/locale';
-import { SiteAgent } from '@/components/agent/site-agent';
 import { Brand } from '@/components/layout/brand';
 import { PageTransition } from '@/components/layout/page-transition';
 import { LoadingState } from '@/components/learning/loading-state';
 import { GrowthBootstrap } from '@/components/providers/growth-bootstrap';
 import { HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
+
+type AppShellParts = typeof import('./app-shell-parts');
+let loadedParts: AppShellParts | null = null;
+let partsRequest: Promise<AppShellParts> | null = null;
+function loadAppShellParts() {
+  partsRequest ??= import('./app-shell-parts').then(
+    (parts) => (loadedParts = parts),
+    (cause) => {
+      partsRequest = null;
+      throw cause;
+    },
+  );
+  return partsRequest;
+}
+
+function isPublicPath(pathname: string) {
+  return (
+    pathname === '/' ||
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
+    pathname === '/onboarding' ||
+    pathname === '/career-test' ||
+    pathname.startsWith('/verify/') ||
+    pathname.startsWith('/u/')
+  );
+}
 
 function AccountGateLoading() {
   const language = useLearningStore((state) => state.language);
@@ -65,19 +85,27 @@ export function AccountShell({
   const tutorOpen = useAppStore((state) => state.tutorDrawerOpen);
   const [tutorMounted, setTutorMounted] = useState(false);
   if (tutorOpen && !tutorMounted) setTutorMounted(true);
+  const [parts, setParts] = useState(loadedParts);
+  const [partsFailed, setPartsFailed] = useState(false);
+  const isAdminPath = pathname === '/__devatlas_missing__' || pathname === '/admin' || pathname.startsWith('/admin/');
+  const needsParts = !parts && !partsFailed && !isAdminPath && !isPublicPath(pathname);
+  useEffect(() => {
+    // Starts together with the account restore, so both are usually ready at the same time.
+    if (!needsParts) return;
+    let active = true;
+    loadAppShellParts().then(
+      (loaded) => active && setParts(loaded),
+      () => active && setPartsFailed(true),
+    );
+    return () => {
+      active = false;
+    };
+  }, [needsParts]);
   // Admin routes render their own shell and are authorized before this component.
-  if (pathname === '/__devatlas_missing__' || pathname === '/admin' || pathname.startsWith('/admin/'))
+  if (isAdminPath)
     return <div className="min-h-svh bg-background text-foreground">{children}</div>;
   // Public pages must remain readable without Supabase, guest mode or login.
-  if (
-    pathname === '/' ||
-    pathname === '/privacy' ||
-    pathname === '/terms' ||
-    pathname === '/onboarding' ||
-    pathname === '/career-test' ||
-    pathname.startsWith('/verify/') ||
-    pathname.startsWith('/u/')
-  )
+  if (isPublicPath(pathname))
     return (
       <>
         <GrowthBootstrap />
@@ -146,6 +174,30 @@ export function AccountShell({
       </div>
     );
   }
+  if (partsFailed)
+    return (
+      <div className="account-screen">
+        <section className="auth-card">
+          <Brand variant="auth" />
+          <h1>{copy.openFailed}</h1>
+          <button
+            className="button primary"
+            onClick={() => {
+              setPartsFailed(false);
+            }}
+          >
+            {copy.retry}
+          </button>
+        </section>
+      </div>
+    );
+  if (!parts)
+    return (
+      <div className="account-screen flex min-h-[100dvh] items-center justify-center">
+        <LoadingState label={copy.opening} size="lg" />
+      </div>
+    );
+  const { ActivityTracker, AuthScreen, Header, MobileTabBar, Sidebar, SiteAgent } = parts;
   if (!account.user && (!account.guest || pathname === '/login' || pathname === '/auth/callback'))
     return (
       <PageTransition>

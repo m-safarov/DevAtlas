@@ -7,6 +7,7 @@ import {useAppStore} from '@/stores/app-store';
 
 const mocked=vi.hoisted(()=>({client:null as SupabaseClient|null,listener:null as ((event:string,next:Session|null)=>void)|null}));
 vi.mock('@/lib/supabase/client',()=>({isSupabaseConfigured:true,getSupabaseBrowserClient:()=>mocked.client}));
+vi.mock('@/lib/supabase/config',()=>({isSupabaseConfigured:true}));
 vi.mock('@/lib/account/sync',()=>({startAccountSync:()=>({stop:vi.fn(),sync:vi.fn()})}));
 const session={access_token:'saved-access',refresh_token:'saved-refresh',user:{id:'account-a'}} as Session;
 function Probe(){const a=useAccount();return <><div data-testid="account-state">{JSON.stringify({loading:a.loading,userId:a.user?.id,profile:a.profile?.displayName,restoreFailed:a.restoreFailed,error:a.error})}</div><button onClick={a.reload}>Reopen account</button></>;}

@@ -1,9 +1,9 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { BookmarkSyncContext } from '@/components/learning/bookmark-sync-context';
-import type { Session, User } from '@supabase/supabase-js';
-import { isAuthRetryableFetchError } from '@supabase/supabase-js';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { isRetryableAuthError, loadSupabaseBrowserClient } from '@/lib/supabase/lazy-client';
 import { verifySavedSession } from '@/lib/account/session';
 import { startAccountSync, type SyncStatus } from '@/lib/account/sync';
 import { switchLearningAccount } from '@/stores/learning-store';
@@ -84,8 +84,9 @@ export function AccountProvider({
         activeSecondsToday: 0,
         sidebarOpen: false,
       });
-      const client = getSupabaseBrowserClient();
       try {
+        const client = next ? await loadSupabaseBrowserClient() : null;
+        if (run !== generation.current) return;
         if (next && client) {
           next = await verifySavedSession(client, next);
           if (run !== generation.current) return;
@@ -147,7 +148,7 @@ export function AccountProvider({
         if (run === generation.current) {
           retryRestoration.current = true;
           setError(
-            isAuthRetryableFetchError(cause)
+            isRetryableAuthError(cause)
               ? 'Не удалось проверить подключение. Сохранённый вход восстановится, когда появится интернет.'
               : cause instanceof Error
                 ? cause.message
@@ -162,19 +163,33 @@ export function AccountProvider({
   );
 
   const reload = useCallback(async () => {
-    const client = getSupabaseBrowserClient();
+    const run = ++generation.current;
+    let client: SupabaseClient | null;
+    try {
+      client = await loadSupabaseBrowserClient();
+    } catch {
+      // The sign-in code could not be downloaded, usually because the device is offline.
+      if (run !== generation.current) return;
+      retryRestoration.current = true;
+      setRestoreFailed(true);
+      setLoading(false);
+      setError(
+        'Сохранённый вход временно недоступен. Подключитесь к интернету — аккаунт восстановится автоматически.',
+      );
+      return;
+    }
+    if (run !== generation.current) return;
     if (!client) {
       await loadSession(null);
       return;
     }
-    const run = ++generation.current;
     setLoading(true);
     setRestoreFailed(false);
     setError('');
     const { data, error: sessionError } = await client.auth.getSession();
     if (run !== generation.current) return;
     if (sessionError) {
-      const retryable = isAuthRetryableFetchError(sessionError);
+      const retryable = isRetryableAuthError(sessionError);
       retryRestoration.current = retryable;
       setRestoreFailed(retryable);
       setLoading(false);
@@ -197,8 +212,8 @@ export function AccountProvider({
       generation.current++;
       coordinator.current?.stop();
     };
-    const client = getSupabaseBrowserClient();
-    const listener = client?.auth.onAuthStateChange((event, next) => {
+    let listener: ReturnType<SupabaseClient['auth']['onAuthStateChange']> | undefined;
+    const listen = (event: string, next: Session | null) => {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       // Supabase callbacks hold its auth lock. Never await auth calls inside them.
       if (event === 'INITIAL_SESSION') return;
@@ -227,17 +242,24 @@ export function AccountProvider({
         if (active) void loadSession(next);
       }, 0);
       scheduled.add(timer);
-    });
+    };
+    // supabase-js is downloaded here, after the page is shown. The listener is attached
+    // before the saved session is read, as before; a failed download is retried online.
+    const connect = async () => {
+      const client = await loadSupabaseBrowserClient().catch(() => null);
+      if (active && client && !listener) listener = client.auth.onAuthStateChange(listen);
+      if (active) await reload();
+    };
     const online = () => {
-      if (active && retryRestoration.current) void reload();
+      if (active && retryRestoration.current) void connect();
     };
     const pageShow = (event: PageTransitionEvent) => {
-      if (active && event.persisted) void reload();
+      if (active && event.persisted) void connect();
     };
     window.addEventListener('online', online);
     window.addEventListener('pageshow', pageShow);
     void Promise.resolve().then(() => {
-      if (active) return reload();
+      if (active) return connect();
     });
     return () => {
       active = false;
@@ -250,8 +272,8 @@ export function AccountProvider({
   }, [loadSession, reload]);
 
   async function saveProfile(name: string, avatarPath?: string | null) {
-    const client = getSupabaseBrowserClient(),
-      active = currentSession.current;
+    const active = currentSession.current;
+    const client = await loadSupabaseBrowserClient().catch(() => null);
     const trimmed = name.trim();
     if (!client || !active || active.user.id !== session?.user.id)
       throw new Error('Не удалось сохранить профиль. Попробуйте ещё раз.');
@@ -281,9 +303,12 @@ export function AccountProvider({
     setLoading(true);
     coordinator.current?.stop();
     sessionStorage.removeItem('react-mentor-guest');
-    const client = getSupabaseBrowserClient();
     const clearAdminSession = currentSession.current?.user.app_metadata?.app_role === 'admin';
-    const result = await client?.auth.signOut({ scope: 'local' });
+    const client = await loadSupabaseBrowserClient().catch(() => undefined);
+    const result =
+      client === undefined
+        ? { error: new Error('sign-out code unavailable') }
+        : await client?.auth.signOut({ scope: 'local' });
     if (result?.error) {
       setError('Не удалось выйти. Повторите попытку.');
       setLoading(false);

@@ -1,11 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from './config';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-export const isSupabaseConfigured = Boolean(
-  supabaseUrl && supabaseAnonKey && supabaseUrl.startsWith('http') && supabaseAnonKey.length > 10,
-);
+export { isSupabaseConfigured };
 
 let browserClient: SupabaseClient | null = null;
 
