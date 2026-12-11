@@ -2,9 +2,9 @@
 
 Regenerate: `node scripts/coverage-matrix.mjs`. Validate without writing: `node scripts/coverage-matrix.mjs --check`.
 
-57 tracks × 2 stages = 114 stage requirements. 74 course IDs across Beginner and Advanced. 2272 scheduled days.
+57 tracks × 2 stages = 114 stage requirements. 83 course IDs across Beginner and Advanced. 2542 scheduled days.
 
-Missing: 43 · Planned: 0 · In Progress: 0 · Published: 71 · Verified: 0
+Missing: 34 · Planned: 0 · In Progress: 0 · Published: 80 · Verified: 0
 
 Published describes existing curriculum availability, not completion of the strict delivery requirements. Pending verification lists evidence still required; it is not an instruction to regenerate already-completed lessons. Planned and In Progress require actual authoring records. Verified requires content, assessment, localization, project and integration evidence; this source-only report never grants it automatically.
 
@@ -25,21 +25,21 @@ Published describes existing curriculum availability, not completion of the stri
 | Python (python) | beginner | Published | python | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Python (python) | advanced | Published | python-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Algorithms (algorithms) | beginner | Published | algorithms | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Algorithms (algorithms) | advanced | Missing | — | 0 | algorithms-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Algorithms (algorithms) | advanced | Published | algorithms-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | C++ (cpp) | beginner | Published | cpp | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| C++ (cpp) | advanced | Missing | — | 0 | cpp-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| C++ (cpp) | advanced | Published | cpp-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Java (java) | beginner | Published | java | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Java (java) | advanced | Missing | — | 0 | java-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Java (java) | advanced | Published | java-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | C# (csharp) | beginner | Published | csharp | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| C# (csharp) | advanced | Missing | — | 0 | csharp-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| C# (csharp) | advanced | Published | csharp-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Go (go) | beginner | Published | go | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Go (go) | advanced | Missing | — | 0 | go-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Go (go) | advanced | Published | go-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Rust (rust) | beginner | Published | rust | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Rust (rust) | advanced | Missing | — | 0 | rust-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Rust (rust) | advanced | Published | rust-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | PHP (php) | beginner | Published | php | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| PHP (php) | advanced | Missing | — | 0 | php-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| PHP (php) | advanced | Published | php-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Ruby (ruby) | beginner | Published | ruby | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Ruby (ruby) | advanced | Missing | — | 0 | ruby-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Ruby (ruby) | advanced | Published | ruby-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Backend (backend) | beginner | Published | backend | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Backend (backend) | advanced | Published | backend-pro | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Node.js (nodejs) | beginner | Published | nodejs | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
@@ -55,7 +55,7 @@ Published describes existing curriculum availability, not completion of the stri
 | Mobile (mobile) | beginner | Published | mobile | 44 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Mobile (mobile) | advanced | Missing | — | 0 | mobile-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Swift (swift) | beginner | Published | swift | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
-| Swift (swift) | advanced | Missing | — | 0 | swift-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
+| Swift (swift) | advanced | Published | swift-advanced | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Kotlin (kotlin) | beginner | Published | kotlin | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |
 | Kotlin (kotlin) | advanced | Missing | — | 0 | kotlin-advanced | authored-syllabus, complete-lessons, practice-and-capstone, assessment-and-feedback, ru-tg-en-review |
 | Telegram Bots (telegram-bots) | beginner | Published | telegram-bots | 30 | — | content-and-source-review, interactive-learning-flow, assessment-and-project-evidence, ru-tg-en-review, end-to-end-validation |

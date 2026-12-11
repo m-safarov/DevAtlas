@@ -3,13 +3,13 @@
   "summary": {
     "tracks": 57,
     "stages": 114,
-    "courses": 74,
-    "publishedDays": 2272,
+    "courses": 83,
+    "publishedDays": 2542,
     "statuses": {
-      "Missing": 43,
+      "Missing": 34,
       "Planned": 0,
       "In Progress": 0,
-      "Published": 71,
+      "Published": 80,
       "Verified": 0
     }
   },
@@ -289,16 +289,18 @@
       "trackId": "algorithms",
       "trackName": "Algorithms",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "algorithms-advanced",
+      "status": "Published",
+      "courseIds": [
+        "algorithms-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -323,16 +325,18 @@
       "trackId": "cpp",
       "trackName": "C++",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "cpp-advanced",
+      "status": "Published",
+      "courseIds": [
+        "cpp-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -357,16 +361,18 @@
       "trackId": "java",
       "trackName": "Java",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "java-advanced",
+      "status": "Published",
+      "courseIds": [
+        "java-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -391,16 +397,18 @@
       "trackId": "csharp",
       "trackName": "C#",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "csharp-advanced",
+      "status": "Published",
+      "courseIds": [
+        "csharp-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -425,16 +433,18 @@
       "trackId": "go",
       "trackName": "Go",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "go-advanced",
+      "status": "Published",
+      "courseIds": [
+        "go-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -459,16 +469,18 @@
       "trackId": "rust",
       "trackName": "Rust",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "rust-advanced",
+      "status": "Published",
+      "courseIds": [
+        "rust-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -493,16 +505,18 @@
       "trackId": "php",
       "trackName": "PHP",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "php-advanced",
+      "status": "Published",
+      "courseIds": [
+        "php-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -527,16 +541,18 @@
       "trackId": "ruby",
       "trackName": "Ruby",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "ruby-advanced",
+      "status": "Published",
+      "courseIds": [
+        "ruby-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {
@@ -807,16 +823,18 @@
       "trackId": "swift",
       "trackName": "Swift",
       "stage": "advanced",
-      "status": "Missing",
-      "courseIds": [],
-      "publishedDays": 0,
-      "proposedCourseId": "swift-advanced",
+      "status": "Published",
+      "courseIds": [
+        "swift-advanced"
+      ],
+      "publishedDays": 30,
+      "proposedCourseId": null,
       "pendingVerification": [
-        "authored-syllabus",
-        "complete-lessons",
-        "practice-and-capstone",
-        "assessment-and-feedback",
-        "ru-tg-en-review"
+        "content-and-source-review",
+        "interactive-learning-flow",
+        "assessment-and-project-evidence",
+        "ru-tg-en-review",
+        "end-to-end-validation"
       ]
     },
     {

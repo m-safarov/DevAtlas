@@ -47,7 +47,7 @@ describe('published course taxonomy',()=>{
   }
  });
  it('groups programming subjects by actual track instead of mixing languages and tools',()=>{
-  const tracks={frontend:['html','css','javascript-1','javascript-2','react','nextjs','javascript-pro','typescript','react-advanced','nextjs-advanced','typescript-advanced','css-advanced','html-advanced'],backend:['backend','nodejs','php','java','csharp','backend-pro','architecture-expert','telegram-bots','architecture-foundations','supabase-saas','nodejs-advanced'],languages:['python','go','rust','ruby','cpp','python-advanced'],mobile:['mobile','swift','kotlin'],databases:['sql','mongodb','sql-advanced'],tools:['bash','git','qa-testing','devops-docker','cybersecurity','git-advanced'],algorithms:['algorithms']};
+  const tracks={frontend:['html','css','javascript-1','javascript-2','react','nextjs','javascript-pro','typescript','react-advanced','nextjs-advanced','typescript-advanced','css-advanced','html-advanced'],backend:['backend','nodejs','php','java','csharp','backend-pro','architecture-expert','telegram-bots','architecture-foundations','supabase-saas','nodejs-advanced','java-advanced','csharp-advanced','go-advanced','rust-advanced','php-advanced','ruby-advanced'],languages:['python','go','rust','ruby','cpp','python-advanced','cpp-advanced'],mobile:['mobile','swift','kotlin','swift-advanced'],databases:['sql','mongodb','sql-advanced'],tools:['bash','git','qa-testing','devops-docker','cybersecurity','git-advanced'],algorithms:['algorithms','algorithms-advanced']};
   for(const [subtrack,ids] of Object.entries(tracks))for(const id of ids)expect(COURSE_CATALOG.find(course=>course.id===id)).toMatchObject({category:'programming',subtrack});
  });
  it('keeps non-technical courses separate from runtime and code editor claims',()=>{
@@ -68,7 +68,7 @@ describe('published course taxonomy',()=>{
  });
  it('groups all ten advanced modules and preserves their published scope',()=>{
   const advanced=COURSE_CATALOG.filter(course=>course.learningStage==='advanced');
-  expect(advanced.map(course=>course.id)).toEqual(['javascript-pro','backend-pro','architecture-expert','ux-pro','business-pro','react-advanced','nextjs-advanced','python-advanced','nodejs-advanced','sql-advanced','typescript-advanced','css-advanced','html-advanced','git-advanced']);
+  expect(advanced.map(course=>course.id)).toEqual(['javascript-pro','backend-pro','architecture-expert','ux-pro','business-pro','react-advanced','nextjs-advanced','python-advanced','nodejs-advanced','sql-advanced','typescript-advanced','css-advanced','html-advanced','git-advanced','algorithms-advanced','cpp-advanced','java-advanced','csharp-advanced','go-advanced','rust-advanced','php-advanced','ruby-advanced','swift-advanced']);
   for(const course of advanced)expect(course.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='css')?.publishedDays).toBe(30);
   expect(COURSE_CATALOG.find(course=>course.id==='nextjs')?.publishedDays).toBe(20);
