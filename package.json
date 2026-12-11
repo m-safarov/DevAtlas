@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:journeys": "playwright test --config playwright.config.journeys.ts",
     "test:auth": "playwright test --config playwright.auth.config.ts",
     "telegram:setup": "node scripts/setup-telegram-bot.mjs",
     "telegram:dev": "node scripts/run-telegram-bot-local.mjs",
