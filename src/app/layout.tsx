@@ -5,11 +5,7 @@ import { SITE_NAME, socialMetadata } from '@/lib/seo';
 import { publicSiteUrl } from '@/lib/site-url';
 import localFont from 'next/font/local';
 import './globals.css';
-import { LearningProvider } from '@/components/providers/learning-provider';
-import { TelegramMiniApp } from '@/components/providers/telegram-mini-app';
-import { AccountProvider } from '@/components/account/account-provider';
-import { AccountShell } from '@/components/account/account-shell';
-
+import { RootDocument } from './root-document';
 const inter = localFont({
   src: './fonts/Inter.woff2',
   weight: '100 900',
@@ -34,11 +30,6 @@ const jetbrains = localFont({
   display: 'swap',
   adjustFontFallback: false,
 });
-// This small presentation-only cache lets the browser paint the last theme
-// before account-scoped progress has finished loading. The store remains the
-// source of truth once the active account is ready.
-const themeBootstrap = `(function(){try{var theme=localStorage.getItem('devatlas-theme');if(!theme){var saved=localStorage.getItem('react-mentor-learning-v2');theme=saved?JSON.parse(saved).state?.theme:null}if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme}catch(_){}})();`;
-
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const copy = PUBLIC_COPY[locale];
@@ -59,22 +50,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getRequestLocale();
   return (
-    <html
-      lang={locale}
-      suppressHydrationWarning
+    <RootDocument
+      fallback={locale}
       className={`${inter.variable} ${interCode.variable} ${jetbrains.variable} motion-safe:[&:has(#directions)]:scroll-smooth`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
-      </head>
-      <body>
-        <TelegramMiniApp />
-        <AccountProvider initialLocale={locale}>
-          <LearningProvider initialLocale={locale}>
-            <AccountShell initialLocale={locale}>{children}</AccountShell>
-          </LearningProvider>
-        </AccountProvider>
-      </body>
-    </html>
+      {children}
+    </RootDocument>
   );
 }

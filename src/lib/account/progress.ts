@@ -1,122 +1,174 @@
-import { z } from 'zod';
-import { COURSE_IDS, type CourseId } from '@/lib/courses/ids';
+import { COURSE_IDS, type CourseId, type ImportedCourseId } from '@/lib/courses/ids';
 import { bookmarkKey, courseBookmarkTarget, type BookmarkEdit } from '@/lib/bookmarks';
 import { INTERFACE_LOCALES, migrateSavedLocale } from '@/lib/locale';
 
-const id = z.string().min(1).max(200);
-const clock = z.record(z.string(), z.number().nonnegative()).default({});
-const answer = z.object({
-  questionId: id,
-  topicId: id,
-  mode: z.enum(['learn', 'test', 'interview', 'revision']),
-  correct: z.boolean(),
-  answer: z.string().max(30000),
-  date: z.string().max(30),
-});
-const review = z.object({
-  questionId: id,
-  topicId: id,
-  due: z.string().max(30),
-  repetitions: z.number().int().nonnegative(),
-});
-// Migrate removed language choices before validating the saved profile.
-const interfaceLanguage = z.preprocess(
-  (value) =>
-    migrateSavedLocale(value, typeof navigator === 'undefined' ? [] : navigator.languages) ?? value,
-  z.enum(INTERFACE_LOCALES),
-);
-export const studyProgressSchema = z.object({
-  dailySets: z.record(z.string(), z.array(id)).default({}),
-  studied: z.array(id).default([]),
-  answers: z.record(z.string(), answer).default({}),
-  reviews: z.record(z.string(), review).default({}),
-  awards: z.record(z.string(), z.number().nonnegative()).default({}),
-  completedTopics: z.array(id).default([]),
-  completedPractice: z.array(id).default([]),
-  confirmedDays: z.array(id).default([]),
-  daySubmissions: z
-    .record(
-      id,
-      z.object({
-        day: z.number().int().positive(),
-        date: z.string().max(30),
-        score: z.number().int().min(0).max(100),
-        answers: z
-          .array(
-            z.object({
-              id,
-              mode: z.enum(['test', 'interview']),
-              correct: z.boolean(),
-              answer: z.string().max(1500),
-            }),
-          )
-          .max(100),
+// Storage switches and Zustand writes are synchronous. Decode only known fields,
+// including on the server, without loading the form validator on public routes.
+type Reader<T> = (value: unknown) => T;
+function invalid(): never {
+  throw new TypeError('Invalid learning progress');
+}
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid();
+  return value as Record<string, unknown>;
+}
+function fields<T extends Record<string, Reader<unknown>>>(readers: T) {
+  return (value: unknown) => {
+    const input = object(value);
+    return Object.fromEntries(
+      Object.entries(readers).map(([key, read]) => [
+        key,
+        read(Object.hasOwn(input, key) ? input[key] : undefined),
+      ]),
+    ) as { [K in keyof T]: ReturnType<T[K]> };
+  };
+}
+function record<T>(read: Reader<T>, validateKey?: Reader<unknown>): Reader<Record<string, T>> {
+  return (value) =>
+    Object.fromEntries(
+      Object.entries(object(value)).map(([key, item]) => {
+        validateKey?.(key);
+        return [key, read(item)];
       }),
-    )
-    .default({}),
-  drafts: z.record(z.string(), z.string().max(200000)).default({}),
+    );
+}
+function list<T>(read: Reader<T>, max = Infinity): Reader<T[]> {
+  return (value) => {
+    if (!Array.isArray(value) || value.length > max) invalid();
+    return Array.from(value, (item) => read(item));
+  };
+}
+function fallback<T>(read: Reader<T>, initial: T): Reader<T> {
+  return (value) => read(value === undefined ? initial : value);
+}
+function choice<const T extends readonly (number | string)[]>(values: T): Reader<T[number]> {
+  return (value) => (values.some((item) => item === value) ? (value as T[number]) : invalid());
+}
+const text =
+  (max: number, min = 0) =>
+  (value: unknown) =>
+    typeof value === 'string' && value.length >= min && value.length <= max ? value : invalid();
+const bool = (value: unknown) => (typeof value === 'boolean' ? value : invalid());
+const nonnegative = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : invalid();
+const integer =
+  (min = 0, max = Number.MAX_SAFE_INTEGER) =>
+  (value: unknown) => {
+    const n = nonnegative(value);
+    return Number.isSafeInteger(n) && n >= min && n <= max ? n : invalid();
+  };
+const id = text(200, 1);
+const ids = fallback(list(id), []);
+const clock = fallback(record(nonnegative), {});
+const courseId = choice(COURSE_IDS);
+const answer = fields({
+  questionId: id,
+  topicId: id,
+  mode: choice(['learn', 'test', 'interview', 'revision']),
+  correct: bool,
+  answer: text(30000),
+  date: text(30),
+});
+const review = fields({ questionId: id, topicId: id, due: text(30), repetitions: integer() });
+const submission = fields({
+  day: integer(1),
+  date: text(30),
+  score: integer(0, 100),
+  answers: list(
+    fields({ id, mode: choice(['test', 'interview']), correct: bool, answer: text(1500) }),
+    100,
+  ),
+});
+const study = {
+  dailySets: fallback(record(list(id)), {}),
+  studied: ids,
+  answers: fallback(record(answer), {}),
+  reviews: fallback(record(review), {}),
+  awards: clock,
+  completedTopics: ids,
+  completedPractice: ids,
+  confirmedDays: ids,
+  daySubmissions: fallback(record(submission, id), {}),
+  drafts: fallback(record(text(200000)), {}),
   // Question ids answered correctly in test mode at least once — durable mastery
   // evidence, distinct from the per-day review answers which reset by date.
-  masteredQuestions: z.array(id).default([]),
-  notes: z
-    .array(z.object({ id, title: z.string().max(1000), content: z.string().max(200000) }))
-    .default([]),
+  masteredQuestions: ids,
+  notes: fallback(list(fields({ id, title: text(1000), content: text(200000) })), []),
   draftClock: clock,
   noteClock: clock,
   deletedNotes: clock,
   reviewClock: clock,
-  studySeconds: z.record(z.string(), z.number().int().nonnegative()).default({}),
-});
-export type CourseProgress = z.infer<typeof studyProgressSchema>;
+  studySeconds: fallback(record(integer()), {}),
+};
+const readStudy = fields(study);
+export const studyProgressSchema = { parse: readStudy };
+export type CourseProgress = ReturnType<typeof readStudy>;
 export type DaySubmission = CourseProgress['daySubmissions'][string];
-export const emptyCourseProgress = (): CourseProgress => studyProgressSchema.parse({});
-const bookmarkSchema = z.object({
-  courseId: z.enum(COURSE_IDS),
-  day: z.number().int().min(1).max(1000).optional(),
-  // React days are numbered within a month.
-  month: z.number().int().min(1).max(2).optional(),
-  title: z.string().max(300).default(''),
-  at: z.number().nonnegative(),
-});
+export const emptyCourseProgress = () => readStudy({});
+function readBookmark(value: unknown): BookmarkEdit & { at: number } {
+  const item = object(value);
+  return {
+    courseId: courseId(item.courseId),
+    ...(item.day === undefined ? {} : { day: integer(1, 1000)(item.day) }),
+    // React days are numbered within a month.
+    ...(item.month === undefined ? {} : { month: integer(1, 2)(item.month) }),
+    title: fallback(text(300), '')(item.title),
+    at: nonnegative(item.at),
+  };
+}
 // A malformed saved bookmark is dropped on its own instead of making the whole profile unreadable.
-const bookmarks = z.preprocess(
-  (value) =>
-    value && typeof value === 'object'
-      ? Object.fromEntries(
-          Object.entries(value).filter(([key, entry]) => {
-            const parsed = bookmarkSchema.safeParse(entry);
-            return parsed.success && key === bookmarkKey(parsed.data);
-          }),
-        )
-      : {},
-  z.record(z.string(), bookmarkSchema),
-);
-export const progressSchema = studyProgressSchema.extend({
-  language: interfaceLanguage.default('ru'),
-  contentLanguage: z.enum(['tg', 'ru', 'en']).default('tg'),
-  dailyLimit: z.union([z.literal(5), z.literal(10), z.literal(15)]).default(10),
-  activeMonth: z.number().int().min(1).max(3).default(1),
-  theme: z.enum(['light', 'dark']).default('light'),
-  selectedCourse: z.enum(COURSE_IDS).default('react'),
-  courseChosen: z.boolean().default(false),
-  courses: z.partialRecord(z.enum(COURSE_IDS).exclude(['react']), studyProgressSchema).default({}),
+function bookmarks(value: unknown) {
+  const saved: Record<string, ReturnType<typeof readBookmark>> = {};
+  if (value && typeof value === 'object')
+    for (const [key, entry] of Object.entries(value)) {
+      try {
+        const parsed = readBookmark(entry);
+        if (key === bookmarkKey(parsed)) saved[key] = parsed;
+      } catch {
+        continue;
+      }
+    }
+  return saved;
+}
+const visibility = fields({ hidden: bool, at: nonnegative });
+export const progressSnapshot = fields({
+  ...study,
+  // Migrate removed language choices before validating the saved profile.
+  language: (value: unknown = 'ru') =>
+    choice(INTERFACE_LOCALES)(
+      migrateSavedLocale(value, typeof navigator === 'undefined' ? [] : navigator.languages) ??
+        value,
+    ),
+  contentLanguage: fallback(choice(['tg', 'ru', 'en']), 'tg'),
+  dailyLimit: fallback(choice([5, 10, 15]), 10),
+  activeMonth: fallback(integer(1, 3), 1),
+  theme: fallback(choice(['light', 'dark']), 'light'),
+  selectedCourse: fallback(courseId, 'react'),
+  courseChosen: fallback(bool, false),
+  courses: (value: unknown = {}): Partial<Record<ImportedCourseId, CourseProgress>> =>
+    record(readStudy, (key) => (courseId(key) === 'react' ? invalid() : key))(value),
   // Courses removed from "My courses". Progress is kept; the newest change wins on sync.
-  courseVisibility: z
-    .partialRecord(
-      z.enum(COURSE_IDS),
-      z.object({ hidden: z.boolean(), at: z.number().nonnegative() }),
-    )
-    .default({}),
+  courseVisibility: (
+    value: unknown = {},
+  ): Partial<Record<CourseId, ReturnType<typeof visibility>>> =>
+    record(visibility, courseId)(value),
   preferenceClock: clock,
   // Saved courses and lesson days, keyed by bookmarkKey(). The newer change wins on sync.
   bookmarks,
   deletedBookmarks: clock,
 });
-export type Progress = z.infer<typeof progressSchema>;
-export const emptyProgress = (): Progress => progressSchema.parse({});
-export function progressSnapshot(value: unknown): Progress {
-  return progressSchema.parse(value);
-}
+export type Progress = ReturnType<typeof progressSnapshot>;
+export const emptyProgress = () => progressSnapshot({});
+export const progressSchema = {
+  parse: progressSnapshot,
+  safeParse(value: unknown) {
+    try {
+      return { success: true, data: progressSnapshot(value) } as const;
+    } catch (error) {
+      return { success: false, error } as const;
+    }
+  },
+};
 export function accountStorageKey(userId: string | null) {
   return userId ? `react-mentor-account-v1:${userId}` : 'react-mentor-learning-v2';
 }
