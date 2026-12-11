@@ -352,7 +352,8 @@
 }
 @media (max-width: 359px) {
   .app-header .brand-icon {
-    display: none;
+    width: 24px;
+    height: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
