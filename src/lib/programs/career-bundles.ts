@@ -1,3 +1,4 @@
+import { coursePublishedDays } from '@/content/courses/catalog';
 import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
 
@@ -18,10 +19,9 @@ const T = (tg: string, ru: string, en: string, es: string): Record<InterfaceLoca
   es,
 });
 
-export const CAREER_BUNDLES: CareerBundle[] = [
+const BUNDLES: Omit<CareerBundle, 'durationDays'>[] = [
   {
     id: 'bundle-frontend-90',
-    durationDays: 90,
     dailyMinutes: 25,
     title: T(
       'Frontend Developer (аз 0 то Junior)',
@@ -45,7 +45,6 @@ export const CAREER_BUNDLES: CareerBundle[] = [
   },
   {
     id: 'bundle-backend-90',
-    durationDays: 90,
     dailyMinutes: 30,
     title: T(
       'Backend, DevOps & SQL Developer',
@@ -69,7 +68,6 @@ export const CAREER_BUNDLES: CareerBundle[] = [
   },
   {
     id: 'bundle-ai-60',
-    durationDays: 60,
     dailyMinutes: 20,
     title: T(
       'AI-мутахассис, Ботҳо ва Автоматизатсия',
@@ -93,7 +91,6 @@ export const CAREER_BUNDLES: CareerBundle[] = [
   },
   {
     id: 'bundle-design-growth-60',
-    durationDays: 60,
     dailyMinutes: 20,
     title: T(
       'Дизайн, SMM, Видео ва Бизнеси Онлайн',
@@ -117,7 +114,6 @@ export const CAREER_BUNDLES: CareerBundle[] = [
   },
   {
     id: 'bundle-qa-python-60',
-    durationDays: 60,
     dailyMinutes: 25,
     title: T(
       'QA Testing, Python & Data Science',
@@ -140,6 +136,12 @@ export const CAREER_BUNDLES: CareerBundle[] = [
     courses: ['qa-testing', 'python', 'python-data-science', 'excel-sheets-ai', 'english-for-it', 'git'],
   },
 ];
+
+/** The length comes from the real course schedule, so a bundle never promises fewer days than its courses hold. */
+export const CAREER_BUNDLES: CareerBundle[] = BUNDLES.map((bundle) => ({
+  ...bundle,
+  durationDays: bundle.courses.reduce((days, course) => days + coursePublishedDays(course), 0),
+}));
 
 export type PlacementLevel = 'zero' | 'basics' | 'projects';
 
