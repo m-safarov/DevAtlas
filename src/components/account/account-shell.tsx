@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useAccount } from './account-provider';
 import { useAppStore } from '@/stores/app-store';
@@ -38,6 +38,15 @@ function isPublicPath(pathname: string) {
     pathname.startsWith('/verify/') ||
     pathname.startsWith('/u/')
   );
+}
+
+function SignInRedirect({ pathname }: { pathname: string }) {
+  const router = useRouter();
+  useEffect(() => {
+    // Only carry the known private route. Query strings and fragments can contain auth data.
+    router.replace('/login?next=' + encodeURIComponent(pathname));
+  }, [pathname, router]);
+  return <AccountGateLoading />;
 }
 
 function AccountGateLoading() {
@@ -174,6 +183,12 @@ export function AccountShell({
       </div>
     );
   }
+  if (
+    !account.user &&
+    !account.guest &&
+    ['/profile', '/profile/edit', '/settings', '/bookmarks', '/progress'].includes(pathname)
+  )
+    return <SignInRedirect pathname={pathname} />;
   if (partsFailed)
     return (
       <div className="account-screen">

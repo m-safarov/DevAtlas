@@ -78,6 +78,31 @@ jobs:
       - name: Playwright Mock Auth Regression
         run: npm run test:auth
 
+  e2e:
+    name: Production account journeys
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build with an isolated auth endpoint
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://auth-test.invalid' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY || 'local-test-placeholder' }}
+      - name: Test guest, authentication and language flows
+        run: npm run test:e2e:journeys
+        env:
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+
   windows:
     name: Windows · ${{ matrix.shell }} · Node ${{ matrix.node }} · Unicode path
     runs-on: windows-2022
