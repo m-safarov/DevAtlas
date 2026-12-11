@@ -21,8 +21,11 @@ test('a guest can enter the learning workspace', async ({ page }) => {
 });
 
 test('a private profile edit requires a redirect to sign in', async ({ page }) => {
-  await page.goto('/profile/edit');
+  await page.goto('/profile/edit?next=https%3A%2F%2Fexample.org%2F#section');
   await expect(page).toHaveURL(/\/login(?:[?#]|$)/);
+  const destination = new URL(page.url());
+  expect([...destination.searchParams]).toEqual([['next', '/profile/edit']]);
+  expect(destination.hash).toBe('');
   await expect(page.getByLabel('Электронная почта', { exact: true })).toBeVisible();
 });
 
