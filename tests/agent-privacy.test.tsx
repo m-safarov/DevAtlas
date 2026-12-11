@@ -44,6 +44,7 @@ function installSpeech(recognition = true) {
   synthesis.cancel.mockClear();
   synthesis.speak.mockReset();
   synthesis.speak.mockImplementation((utterance: FakeUtterance) => spoken.push(utterance));
+  vi.stubGlobal('isSecureContext', true);
   vi.stubGlobal('speechSynthesis', synthesis);
   vi.stubGlobal(
     'SpeechSynthesisUtterance',
@@ -233,6 +234,30 @@ it('stops the voice on request and answers "stop" without a reply', async () => 
   const before = spoken.length;
   say('stop');
   expect(spoken).toHaveLength(before);
+});
+
+it('does not offer voice input on an insecure origin', async () => {
+  vi.stubGlobal('isSecureContext', false);
+  render(<SiteAgent />);
+  await openPanel();
+  expect(screen.queryByRole('button', { name: 'Speak' })).not.toBeInTheDocument();
+  expect(recognitions).toHaveLength(0);
+});
+
+it('explains a synchronous microphone permission denial', async () => {
+  vi.stubGlobal(
+    'SpeechRecognition',
+    class {
+      start() {
+        throw new DOMException('Permission denied', 'NotAllowedError');
+      }
+    },
+  );
+  render(<SiteAgent />);
+  await openPanel();
+  tapMic();
+  expect(screen.getByText(/Microphone access is blocked/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Speak' })).toBeEnabled();
 });
 
 it('shows a hint and keeps working when the microphone is blocked', async () => {

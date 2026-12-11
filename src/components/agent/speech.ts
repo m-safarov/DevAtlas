@@ -250,7 +250,7 @@ export type Recognition = {
  * not, so the assistant then points to the AI Tutor chat.
  */
 export function recognitionConstructor(): (new () => Recognition) | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || !window.isSecureContext) return null;
   const scope = window as unknown as {
     SpeechRecognition?: new () => Recognition;
     webkitSpeechRecognition?: new () => Recognition;

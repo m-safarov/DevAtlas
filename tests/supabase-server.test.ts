@@ -107,6 +107,18 @@ describe('selectTutorProvider env trimming', () => {
 });
 
 describe('next.config.ts security headers', () => {
+  it('allows same-origin voice input and keeps camera and location blocked', async () => {
+    const rules = (await nextConfig.headers?.()) ?? [];
+    const policies = rules.flatMap(({ source, headers }) =>
+      headers
+        .filter(({ key }) => key.toLowerCase() === 'permissions-policy')
+        .map(({ value }) => ({ source, value })),
+    );
+    expect(policies).toEqual([
+      { source: '/:path*', value: 'camera=(), microphone=(self), geolocation=()' },
+    ]);
+  });
+
   it('sets sandbox CSP for /course-files/:path* and preserves /api/:path* no-store', async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
     expect(rules).toContainEqual({

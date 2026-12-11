@@ -280,8 +280,12 @@ export function useVoiceAssistant({
     try {
       next.start();
       setPhase('listening');
-    } catch {
+    } catch (error) {
       recognition.current = null;
+      const denied =
+        error instanceof DOMException &&
+        (error.name === 'NotAllowedError' || error.name === 'SecurityError');
+      setNotice(denied ? 'micDenied' : 'noSpeech');
       setPhase('idle');
     }
   }, []);

@@ -40,7 +40,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
     stopSpeaking: 'Остановить голос',
     heard: 'Вы сказали',
     noSpeech: 'Не расслышал. Нажмите на микрофон и повторите.',
-    micDenied: 'Нет доступа к микрофону. Разрешите его в настройках браузера.',
+    micDenied: 'Нет доступа к микрофону. Разрешите доступ для этого сайта в настройках браузера и попробуйте снова.',
     languageUnsupported:
       'Браузер не распознаёт этот язык. Переключите язык интерфейса на русский или английский.',
     unsupported: 'Этот браузер не умеет слушать голос. Откройте AI Tutor и напишите вопрос там.',
@@ -77,7 +77,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
     stopSpeaking: 'Қатъи овоз',
     heard: 'Шумо гуфтед',
     noSpeech: 'Нашунидам. Микрофонро пахш кунед ва такрор кунед.',
-    micDenied: 'Ба микрофон иҷозат нест. Онро дар танзимоти браузер фаъол кунед.',
+    micDenied: 'Микрофон дастнорас аст. Дар танзимоти браузер ба ин сомона иҷозаи истифодаи микрофон диҳед ва бори дигар кӯшиш кунед.',
     languageUnsupported:
       'Браузер ин забонро намешиносад. Забони интерфейсро ба русӣ ё англисӣ иваз кунед.',
     unsupported:
@@ -115,7 +115,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
     stopSpeaking: 'Stop the voice',
     heard: 'You said',
     noSpeech: 'I did not catch that. Tap the microphone and try again.',
-    micDenied: 'Microphone access is blocked. Allow it in your browser settings.',
+    micDenied: 'Microphone access is blocked. Allow microphone access for this site in your browser settings and try again.',
     languageUnsupported:
       'Your browser cannot recognise this language. Switch the interface to English or Russian.',
     unsupported:
