@@ -14,8 +14,8 @@ import { dateKey } from '@/lib/learning';
  *   totals and in course progress, never in a week.
  */
 
-export const REPORT_WEEK_DAYS = 7;
-export const INTERVIEW_MODE = 'interview';
+const REPORT_WEEK_DAYS = 7;
+const INTERVIEW_MODE = 'interview';
 const REACT_SOURCE_ID = 'react';
 const DAY_MS = 86_400_000;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,7 +54,7 @@ export interface ProgressReportInput {
   dayOf?: (ms: number) => string;
 }
 
-export interface ReportItem {
+interface ReportItem {
   sourceId: string;
   /** Topic or lesson id, as stored in the answers. */
   itemId: string;
@@ -63,7 +63,7 @@ export interface ReportItem {
   practice: number;
 }
 
-export interface WeekLeft {
+interface WeekLeft {
   sourceId: string;
   total: number;
   daysDone: number;
@@ -105,7 +105,7 @@ export interface CourseReport {
   correct: number;
 }
 
-export interface ReportTotals {
+interface ReportTotals {
   activeDays: number;
   seconds: number;
   /** Consecutive active days ending today (or yesterday, when today has none yet). */

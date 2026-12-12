@@ -3,10 +3,8 @@ import type { ModerationSummary, TutorStrikeNotice } from './shared';
 import type { TutorLanguage } from './scope';
 import { PROFANITY_MAX_STRIKES, profanityStrikeMessage } from './profanity';
 
-export const TUTOR_MAX_STRIKES = 3 as const;
-export const TUTOR_BLOCK_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
-
-export { PROFANITY_MAX_STRIKES, profanityStrikeMessage };
+const TUTOR_MAX_STRIKES = 3 as const;
+const TUTOR_BLOCK_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_LOCAL_STRIKE_ENTRIES = 5000;
@@ -269,7 +267,7 @@ export async function getModerationStatus(userId: string | null): Promise<Modera
   return buildSummary(offTopic, profanity);
 }
 
-export async function getTutorStrikeStatus(userId: string | null): Promise<TutorStrikeNotice> {
+async function getTutorStrikeStatus(userId: string | null): Promise<TutorStrikeNotice> {
   const key = userId?.trim();
   if (!key) return emptyNotice('off_topic');
   const admin = UUID_RE.test(key) ? getSupabaseAdminClient() : null;

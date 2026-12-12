@@ -1,13 +1,13 @@
 import type { Locale } from '@/lib/locale';
 type Localized = Record<Locale, string>;
 
-export type MarketLabTest = {
+type MarketLabTest = {
   setup?: string;
   args?: unknown[];
   expected: unknown;
 };
 
-export type MarketLabLesson = {
+type MarketLabLesson = {
   id: string;
   title: Localized;
   teaching: Localized;
@@ -1581,4 +1581,3 @@ ORDER BY buy_units DESC, sku ASC;`,
     ],
   },
 ];
-

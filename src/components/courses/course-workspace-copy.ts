@@ -38,9 +38,3 @@ export const WRONG_ANSWER: Localized = {
   tg: 'Нодуруст — бори дигар кӯшиш кунед',
   en: 'Incorrect — try again',
 };
-
-export const SERVER_CONFIRMATION_FAILED: Localized = {
-  ru: 'Серверная запись не подтверждена. Продолжение доступно как самостоятельное обучение; подтверждённое освоение не начислено.',
-  tg: 'Сабти сервер тасдиқ нашуд. Идомаи омӯзиши мустақил дастрас аст; азхудкунии тасдиқшуда дода нашуд.',
-  en: 'Server recording was not confirmed. You can continue self-study; verified mastery was not granted.',
-};

@@ -61,7 +61,7 @@ export type EventArgs = {
   cancel: boolean;
 };
 
-export function eventArgs(overrides: Partial<EventArgs> = {}): EventArgs {
+function eventArgs(overrides: Partial<EventArgs> = {}): EventArgs {
   return {
     id: 'wh_1',
     type: 'subscription.active',

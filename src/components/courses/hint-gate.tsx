@@ -5,7 +5,7 @@ import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
 /** A hint opens three minutes after the task was first shown. */
-export const HINT_DELAY_MS = 3 * 60 * 1000;
+const HINT_DELAY_MS = 3 * 60 * 1000;
 
 const COPY: Record<InterfaceLocale, { hint: string; in: string }> = {
   ru: { hint: 'Подсказка', in: 'Подсказка через' },
@@ -20,7 +20,7 @@ export function formatCountdown(ms: number) {
 }
 
 /** When the task was first opened in this tab; kept across reloads so a refresh does not reset it. */
-export function taskStartedAt(taskId: string, now = Date.now()) {
+function taskStartedAt(taskId: string, now = Date.now()) {
   const key = 'devatlas-task-start:' + taskId;
   try {
     const saved = Number(sessionStorage.getItem(key));

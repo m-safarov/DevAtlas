@@ -5,9 +5,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-export const COURSE_BUCKET = 'devatlas-course-content';
-export const MAX_OBJECT_BYTES = 16 * 1024 * 1024;
-export const MAX_MANIFEST_BYTES = 256 * 1024;
+const COURSE_BUCKET = 'devatlas-course-content';
+const MAX_OBJECT_BYTES = 16 * 1024 * 1024;
+const MAX_MANIFEST_BYTES = 256 * 1024;
 const root = fileURLToPath(new URL('../', import.meta.url));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -221,7 +221,7 @@ export function parseArguments(argv) {
   return { mode, projectRef };
 }
 
-export async function main(argv = process.argv.slice(2), env = process.env) {
+async function main(argv = process.argv.slice(2), env = process.env) {
   const options = parseArguments(argv);
   const target = options.mode === 'publish' ? publishTarget(options.projectRef, env) : null;
   const local = await loadLocalCourses();

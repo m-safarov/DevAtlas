@@ -10,11 +10,9 @@ export {
   pickText,
   type OnboardingAnswers,
   type OnboardingLocale,
-  type OnboardingQuestion,
-  type QuestionId,
 } from './onboarding-questions';
 
-export interface HardwareRecommendation {
+interface HardwareRecommendation {
   required: boolean;
   title: Text;
   cpu: string;
@@ -23,7 +21,7 @@ export interface HardwareRecommendation {
   reason: Text;
 }
 
-export interface RoadmapStep {
+interface RoadmapStep {
   courseId: CourseId;
   stageLabel: Text;
   isCurrent: boolean;
@@ -62,7 +60,7 @@ export interface OnboardingPlan {
 }
 
 /** One published course day ≈ 60 minutes of focused study and practice for a beginner. */
-export const MINUTES_PER_COURSE_DAY = 60;
+const MINUTES_PER_COURSE_DAY = 60;
 
 const CATALOG_SET = new Set<string>(COURSE_CATALOG.map((c) => c.id));
 
@@ -391,7 +389,7 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
 }
 
 /** Level estimated only from self-assessment, used when the placement test is skipped. */
-export function selfLevel(a: OnboardingAnswers): PlacementLevel {
+function selfLevel(a: OnboardingAnswers): PlacementLevel {
   if (a.claimedLevel === 'beginner' || a.claimedLevel === 'middle' || a.claimedLevel === 'advanced')
     return a.claimedLevel;
   if (a.coded === 'never' || a.computer === 'new') return 'beginner';

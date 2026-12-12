@@ -24,7 +24,7 @@ export type MembershipRow = {
   granted_at?: string | null;
 };
 
-export type AdminMembership = {
+type AdminMembership = {
   tier: 'pro' | 'expert';
   expiresAt: string;
   active: boolean;
@@ -112,7 +112,7 @@ export function forbiddenReason(actor: User, target: User, action: AdminAction):
   return null;
 }
 
-export function toMembership(
+function toMembership(
   row: MembershipRow | null | undefined,
   emails: Map<string, string | null>,
   now = Date.now(),

@@ -87,7 +87,7 @@ export function sqlJoinQuery(joinType: JoinType): string {
   return `SELECT u.id, u.name, o.order_id, o.item, o.amount\nFROM users u\n${clause} orders o ON u.id = o.user_id;`;
 }
 
-export type GitCommit = {
+type GitCommit = {
   id: string;
   label: string;
   branch: string;
@@ -168,7 +168,7 @@ export function gitMergeIntoMain(state: GitGraphState, sourceBranch: string): Gi
   };
 }
 
-export type EventLoopStep = {
+type EventLoopStep = {
   line: number;
   callStack: string[];
   webApis: string[];

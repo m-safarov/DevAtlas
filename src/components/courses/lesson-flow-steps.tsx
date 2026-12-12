@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { buildPuzzle } from '@/lib/games/code-order';
-import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
 import type { CoursePlanDay, CoursePlanLesson } from '@/lib/courses/plan';
@@ -12,16 +11,8 @@ import { courseText, type CourseLesson } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useLearningStore } from '@/stores/learning-store';
-import { CourseQuestion } from './course-question';
-import {
-  Extra,
-  FlowDemo,
-  FlowNotes,
-  FlowPrediction,
-  FlowRecap,
-  StepCard,
-} from './lesson-flow';
-import { useDayCopy, useFlowText } from './lesson-flow-copy';
+import { Extra, FlowDemo, FlowPrediction, StepCard } from './lesson-flow';
+import { useDayCopy } from './lesson-flow-copy';
 
 function OrderGameLoading() {
   const language = useLearningStore((state) => state.language);
@@ -156,82 +147,8 @@ export function LearnStep({
   );
 }
 
-/** Step 3: the quiz of the day, a short recap and links to more questions. */
-export function CheckStep({
-  courseId,
-  lesson,
-  day,
-  progress,
-  checked,
-  practiceOpen = true,
-}: {
-  courseId: ImportedCourseId;
-  lesson: CourseLesson;
-  day: number;
-  progress: CourseProgress;
-  checked: boolean;
-  /** The graded assessment lives inside the practice block. */
-  practiceOpen?: boolean;
-}) {
-  const language = useLearningStore((state) => state.language);
-  const ui = LEARNING_UI_COPY[language];
-  const t = useDayCopy();
-  const { label } = useFlowText();
-  const flow = lesson.learningFlow;
-  const total = lesson.questions.length;
-  const right = lesson.questions.filter((question) =>
-    progress.masteredQuestions.includes(question.id),
-  ).length;
-  // The assessment form lives at the end of the practice of the first HTML day.
-  const hasAssessment =
-    practiceOpen && flow && flow.assessmentMode !== 'local-only' && lesson.id === 'html-day-01';
-
-  return (
-    <StepCard step="check" title={t('check')} done={checked}>
-      {total > 0 ? (
-        <>
-          <p className="flex items-center justify-between gap-3 text-sm font-medium text-foreground">
-            {t('quiz')}
-            <span className="badge">
-              {t('quizScore')}: {right} / {total}
-            </span>
-          </p>
-          {lesson.questions.map((question) => (
-            <CourseQuestion
-              key={'test' + question.id}
-              courseId={courseId}
-              lesson={lesson}
-              question={question}
-              mode="test"
-            />
-          ))}
-        </>
-      ) : (
-        <p className="text-sm text-muted-foreground">{t('noQuiz')}</p>
-      )}
-
-      {flow && <FlowRecap flow={flow} />}
-      {flow && <FlowNotes flow={flow} lessonId={lesson.id} />}
-
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {hasAssessment && (
-          <a className="text-link" href={`#${lesson.id}-assessment`}>
-            {label('test')}
-          </a>
-        )}
-        <Link className="text-link" prefetch={false} href={courseSectionHref(courseId, 'answers', day)}>
-          {t('qa')}
-        </Link>
-        <Link className="text-link" prefetch={false} href={courseSectionHref(courseId, 'tests', day)}>
-          {ui.testsInterview}
-        </Link>
-      </div>
-    </StepCard>
-  );
-}
-
 /** First paragraph of a text, and the rest (folded under "More"). */
-export function splitLead(body: string): [string, string] {
+function splitLead(body: string): [string, string] {
   const parts = body.trim().split(/\n\s*\n/);
   return [parts[0] ?? '', parts.slice(1).join('\n\n')];
 }

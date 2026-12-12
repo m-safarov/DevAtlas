@@ -15,16 +15,7 @@ export const COURSE_CATEGORY_IDS = [
   'lifestyle',
 ] as const;
 export type CourseCategoryId = (typeof COURSE_CATEGORY_IDS)[number];
-export const PROGRAMMING_SUBTRACK_IDS = [
-  'frontend',
-  'backend',
-  'mobile',
-  'languages',
-  'databases',
-  'tools',
-  'algorithms',
-] as const;
-export type ProgrammingSubtrackId = (typeof PROGRAMMING_SUBTRACK_IDS)[number];
+export type ProgrammingSubtrackId = (typeof PROGRAMMING_SUBTRACKS)[number]['id'];
 type Labels = Record<InterfaceLocale, string>;
 
 export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: Labels }[] = [
@@ -129,11 +120,7 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
   },
 ];
 
-export const PROGRAMMING_SUBTRACKS: {
-  id: ProgrammingSubtrackId;
-  symbol: string;
-  labels: Labels;
-}[] = [
+export const PROGRAMMING_SUBTRACKS = [
   {
     id: 'frontend',
     symbol: '</>',
@@ -197,7 +184,7 @@ export const PROGRAMMING_SUBTRACKS: {
       en: 'Algorithms',
     },
   },
-];
+] as const satisfies readonly { id: string; symbol: string; labels: Labels }[];
 
 export function categoryLabel(id: CourseCategoryId, locale: InterfaceLocale): string {
   return COURSE_CATEGORIES.find((category) => category.id === id)!.labels[locale];

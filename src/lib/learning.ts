@@ -1,14 +1,6 @@
 import type { LearningQuestion } from '@/content/course';
 
 export type StudyMode = 'learn' | 'test' | 'interview' | 'revision';
-export interface AnswerRecord {
-  questionId: string;
-  topicId: string;
-  mode: StudyMode;
-  correct: boolean;
-  answer: string;
-  date: string;
-}
 export interface ReviewRecord {
   questionId: string;
   topicId: string;

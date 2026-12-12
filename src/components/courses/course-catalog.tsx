@@ -17,7 +17,7 @@ import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catal
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
-import { contentLocaleFor, LOCALES, type InterfaceLocale } from '@/lib/locale';
+import { contentLocaleFor, LOCALES } from '@/lib/locale';
 import { HELPDESK_COPY, HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
@@ -29,18 +29,14 @@ import { MyCourses } from './my-courses';
 import { BROWSE_COPY, CATALOG_UI, FILTER_COPY, courseCountLabel } from './course-catalog-copy';
 
 // JavaScript month 2 is reached through the month tabs on the JS1 card.
-export const CATALOG_COURSES = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
+const CATALOG_COURSES = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');
 
 function normalizeSearch(value: string) {
   return value.normalize('NFKC').toLowerCase().replaceAll('ё', 'е');
 }
 
 /** Search matches course names, descriptions and directions in any available language. */
-export function matchesSearch(
-  course: CourseCatalogEntry,
-  query: string,
-  language: InterfaceLocale,
-) {
+function matchesSearch(course: CourseCatalogEntry, query: string) {
   const searchable = [
     course.id,
     course.name,
@@ -68,7 +64,7 @@ type CourseGroup = {
 };
 
 /** Programming is grouped by specialization, every other category is one group. */
-export function groupCourses(courses: CourseCatalogEntry[]): CourseGroup[] {
+function groupCourses(courses: CourseCatalogEntry[]): CourseGroup[] {
   return COURSE_CATEGORIES.flatMap(({ id }): CourseGroup[] => {
     if (id !== 'programming') {
       const inCategory = courses.filter((course) => course.category === id);
@@ -230,7 +226,7 @@ export function CourseCatalog({
   const searchTerm = normalizeSearch(query.trim());
   const searching = searchTerm !== '';
   const candidates = CATALOG_COURSES.filter(
-    (course) => !searching || matchesSearch(course, query, language),
+    (course) => !searching || matchesSearch(course, query),
   );
   const found = candidates.filter(
     (course) =>

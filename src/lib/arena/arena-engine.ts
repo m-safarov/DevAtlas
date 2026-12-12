@@ -17,7 +17,7 @@ export type ArenaChallenge = {
   correctCount: number;
 };
 
-export const ARENA_QUESTIONS: ArenaQuestion[] = [
+const ARENA_QUESTIONS: ArenaQuestion[] = [
   {
     id: 'fe-1',
     track: 'frontend',

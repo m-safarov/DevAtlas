@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const assessmentText = z.object({
+const assessmentText = z.object({
   ru: z.string().min(1),
   tg: z.string().min(1),
   en: z.string().min(1),
@@ -39,7 +39,7 @@ const matching = z.object({
   right: z.array(option).min(2).max(6),
   correctPairs: z.record(identifier, identifier),
 });
-export const assessmentQuestion = z.union([choice, multiple, text, matching]);
+const assessmentQuestion = z.union([choice, multiple, text, matching]);
 export const assessmentBankSchema = z
   .object({
     courseId: identifier,
@@ -123,7 +123,7 @@ export const assessmentSubmissionSchema = z
   });
 export type AssessmentSubmission = z.infer<typeof assessmentSubmissionSchema>;
 
-export type PublicAssessmentQuestion<T = AssessmentQuestion> = T extends AssessmentQuestion
+type PublicAssessmentQuestion<T = AssessmentQuestion> = T extends AssessmentQuestion
   ? Omit<
       T,
       'correctOptionId' | 'correctOptionIds' | 'acceptedAnswers' | 'correctPairs' | 'explanation'

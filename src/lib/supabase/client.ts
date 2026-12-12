@@ -1,8 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from './config';
 
-export { isSupabaseConfigured };
-
 let browserClient: SupabaseClient | null = null;
 
 export function getSupabaseBrowserClient(): SupabaseClient | null {

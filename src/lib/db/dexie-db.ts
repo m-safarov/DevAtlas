@@ -12,7 +12,7 @@ import type {
   DataMode,
 } from '@/types';
 
-export interface LocalDraft {
+interface LocalDraft {
   id: string; // `${taskId}_${manager}_${level}_${mode}`
   taskId: string;
   manager: StateManagerType;
@@ -22,7 +22,7 @@ export interface LocalDraft {
   updatedAt: string;
 }
 
-export interface LocalTodo {
+interface LocalTodo {
   id: string;
   title: string;
   completed: boolean;
@@ -30,7 +30,7 @@ export interface LocalTodo {
   updatedAt: string;
 }
 
-export interface SyncQueueItem {
+interface SyncQueueItem {
   id: string;
   action: 'insert_event' | 'save_note' | 'update_resume' | 'save_profile';
   payload: any;

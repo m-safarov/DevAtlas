@@ -2,7 +2,7 @@ import { coursePublishedDays } from '@/content/courses/catalog';
 import { isCourseId, type CourseId } from '@/lib/courses/ids';
 import type { ProgressSource } from '@/lib/progress/weekly-report';
 
-export type CertificateStatus = 'earned' | 'in_progress';
+type CertificateStatus = 'earned' | 'in_progress';
 
 export type CertificateRecord = {
   courseId: CourseId;

@@ -1,6 +1,6 @@
 import type { InterfaceLocale } from '@/lib/locale';
 
-export type LaptopStoryStep = {
+type LaptopStoryStep = {
   title: string;
   description: string;
   screenTitle: string;

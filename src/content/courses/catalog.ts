@@ -42,7 +42,7 @@ export function coursePublishedDays(id: CourseId) {
 
 /** A learning track lists the published Beginner and Advanced courses for a discipline. */
 export type LearningStage = 'beginner' | 'advanced';
-export interface TrackStageRef {
+interface TrackStageRef {
   stage: LearningStage;
   course: CourseId;
 }

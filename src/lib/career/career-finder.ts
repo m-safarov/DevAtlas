@@ -1,9 +1,9 @@
 import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
 
-export type CareerTrackId = 'frontend' | 'backend' | 'ai' | 'mobile' | 'design' | 'growth';
+type CareerTrackId = 'frontend' | 'backend' | 'ai' | 'mobile' | 'design' | 'growth';
 
-export type QuizOption = {
+type QuizOption = {
   id: string;
   label: Record<InterfaceLocale, string>;
   weights: Partial<Record<CareerTrackId, number>>;
@@ -201,7 +201,7 @@ export const CAREER_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
-export const CAREER_TRACKS: Record<CareerTrackId, CareerRecommendation> = {
+const CAREER_TRACKS: Record<CareerTrackId, CareerRecommendation> = {
   frontend: {
     id: 'frontend',
     title: {

@@ -22,7 +22,7 @@ export function courseMonthPlan(lessons: CourseLesson[]): CoursePlanDay[] {
 }
 
 /** Every day is open. "current" is the first day that is not finished yet. */
-export type CourseDayStatus = 'done' | 'current' | 'open';
+type CourseDayStatus = 'done' | 'current' | 'open';
 export interface CourseDayItem<Lesson extends CoursePlanLesson = CourseLesson>
   extends CoursePlanDay<Lesson> {
   status: CourseDayStatus;

@@ -1,6 +1,6 @@
 import type { InterfaceLocale } from '@/lib/locale';
 
-export type WorkshopSlug =
+type WorkshopSlug =
   | 'telegram-bots'
   | 'freelance-start'
   | 'ai-business-automation'
@@ -8,7 +8,7 @@ export type WorkshopSlug =
   | 'excel-sheets-ai'
   | 'kids-coding';
 
-export type WorkshopLesson = {
+type WorkshopLesson = {
   id: string;
   title: Record<InterfaceLocale, string>;
   explanation: Record<InterfaceLocale, string>;

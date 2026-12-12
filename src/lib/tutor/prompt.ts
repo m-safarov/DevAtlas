@@ -33,7 +33,7 @@ export const TUTOR_STYLE_PRESETS: Record<Exclude<TutorExplainStyle, 'default'>, 
 export const TUTOR_UNUSUAL_TOPIC_HINT =
   'This topic is outside our 43 core lessons but in the same learning field. Explain accurately from zero with a clean practical example.';
 
-export function tutorContext(topicId: string | undefined, query: string): string {
+function tutorContext(topicId: string | undefined, query: string): string {
   const terms =
     query
       .toLowerCase()

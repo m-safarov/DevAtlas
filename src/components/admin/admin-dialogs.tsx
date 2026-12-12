@@ -369,7 +369,7 @@ export function BanDialog({
   );
 }
 
-export const MESSAGE_MAX = 500;
+const MESSAGE_MAX = 500;
 
 export function NotifyDialog({
   email,

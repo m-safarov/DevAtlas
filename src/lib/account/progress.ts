@@ -101,7 +101,6 @@ const study = {
   studySeconds: fallback(record(integer()), {}),
 };
 const readStudy = fields(study);
-export const studyProgressSchema = { parse: readStudy };
 export type CourseProgress = ReturnType<typeof readStudy>;
 export type DaySubmission = CourseProgress['daySubmissions'][string];
 export const emptyCourseProgress = () => readStudy({});
@@ -261,7 +260,7 @@ export function mergeProgress(remote: Progress, local: Progress): Progress {
   );
   return merged;
 }
-export function mergeStudyProgress(remote: CourseProgress, local: CourseProgress): CourseProgress {
+function mergeStudyProgress(remote: CourseProgress, local: CourseProgress): CourseProgress {
   const merged = { ...remote };
   for (const key of [
     'studied',

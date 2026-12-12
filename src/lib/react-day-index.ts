@@ -10,7 +10,7 @@ export interface ReactDayIndex {
 }
 
 /** Acknowledging theory alone does not finish a day: apply each topic in practice. */
-export function reactDayReady(
+function reactDayReady(
   day: ReactDayIndex,
   completedTopics: readonly string[],
   completedPractice: readonly string[],

@@ -13,7 +13,6 @@ export type {
   PlacementDirection,
   PlacementLevel,
   PlacementQuestion,
-  PlacementTier,
 } from './placement-types';
 
 export const DONT_KNOW = t('Намедонам', 'Не знаю', "I don't know");

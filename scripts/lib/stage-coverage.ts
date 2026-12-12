@@ -1,7 +1,7 @@
 import type {LearningStage,LearningTrack} from '@/content/courses/catalog';
 
-export const COVERAGE_STATUSES=['Missing','Planned','In Progress','Published','Verified'] as const;
-export type CoverageStatus=typeof COVERAGE_STATUSES[number];
+const COVERAGE_STATUSES=['Missing','Planned','In Progress','Published','Verified'] as const;
+type CoverageStatus=typeof COVERAGE_STATUSES[number];
 interface CourseAvailability {courseId:string;learningStage:LearningStage;publishedDays:number}
 export interface StageCoverage {
   trackId:string;

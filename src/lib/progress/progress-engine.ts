@@ -1,14 +1,6 @@
 import { StudyEvent, TopicMastery, CourseProgress, StreakInfo, DailyPlan } from '@/types';
 import { TOPICS } from '@/content/topics';
 
-export interface ProgressCalculationResult {
-  courseProgress: CourseProgress;
-  topicMasteries: Record<string, TopicMastery>;
-  weakTopics: TopicMastery[];
-  streakInfo: StreakInfo;
-  dailyPlan: DailyPlan;
-}
-
 /**
  * Calculates topic mastery from verified events using normalized weights:
  * Practice: 40%, Quiz: 25%, Interview: 20%, Revision: 15%

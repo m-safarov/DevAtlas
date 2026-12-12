@@ -42,7 +42,7 @@ export type CommunityMessage = {
 type ErrorKey =
   'login' | 'membership' | 'setup' | 'service' | 'rate' | 'invalid' | 'type' | 'size' | 'upload';
 
-export function errorKey(status: number, code?: string): ErrorKey {
+function errorKey(status: number, code?: string): ErrorKey {
   if (code === 'setup_required') return 'setup';
   if (code === 'invalid_type') return 'type';
   if (code === 'too_large') return 'size';

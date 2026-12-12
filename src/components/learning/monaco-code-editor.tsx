@@ -70,7 +70,7 @@ function loadLocalEditor() {
   return localEditor;
 }
 
-export function editorLanguage(path = '', explicit?: string) {
+function editorLanguage(path = '', explicit?: string) {
   if (explicit) return explicit;
   if (/\.html?$/i.test(path)) return 'html';
   if (/\.(css|scss)$/i.test(path)) return 'css';

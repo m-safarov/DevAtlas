@@ -1,0 +1,15 @@
+{
+  "entry": [
+    "content/backend-lab/**/*.mjs",
+    "content/mobile-lab/**/*.mjs",
+    "scripts/{build-*,import-*}.{cjs,mjs}",
+    "scripts/{continuation-quality-audit,course-content-quality-report,track-coverage-report}.mjs",
+    "scripts/{react-board-runner,setup-accounts,verify-kotlin-examples}.mjs",
+    "scripts/course-authoring/verify_js.mjs",
+    "e2e/github-failure-reporter.ts",
+    "public/labs/market-sql.worker.js",
+    "public/sw.js",
+    "src/lib/practice/sqlite-worker.ts"
+  ],
+  "ignore": ["content/mobile-lab/component-tests/*.test.cjs"]
+}

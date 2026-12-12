@@ -4,8 +4,8 @@ export interface CodeOrderPuzzle {
   shuffled: number[];
 }
 
-export const MIN_GAME_LINES = 3;
-export const MAX_GAME_LINES = 10;
+const MIN_GAME_LINES = 3;
+const MAX_GAME_LINES = 10;
 
 const distinct = (lines: string[]) =>
   new Set(lines.map((line) => line.trim())).size === lines.length;

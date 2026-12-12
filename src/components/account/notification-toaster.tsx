@@ -5,8 +5,8 @@ import { useLearningStore } from '@/stores/learning-store';
 import type { InterfaceLocale } from '@/lib/locale';
 import styles from './notification-toaster.module.css';
 
-export const POLL_MS = 10_000;
-export const SHOW_MS = 8_000;
+const POLL_MS = 10_000;
+const SHOW_MS = 8_000;
 const TABLE = 'react_mentor_notifications';
 
 const COPY: Record<InterfaceLocale, { title: string; close: string }> = {

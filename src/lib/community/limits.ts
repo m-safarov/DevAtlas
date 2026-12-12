@@ -2,8 +2,8 @@
 export const COMMUNITY_BUCKET = 'community-media';
 export const COMMUNITY_TEXT_MAX = 2000;
 export const COMMUNITY_CODE_MAX = 8000;
-export const COMMUNITY_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
-export const COMMUNITY_VIDEO_MAX_BYTES = 25 * 1024 * 1024;
+const COMMUNITY_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const COMMUNITY_VIDEO_MAX_BYTES = 25 * 1024 * 1024;
 
 export const COMMUNITY_MEDIA_TYPES = {
   'image/jpeg': { kind: 'image', ext: 'jpg' },

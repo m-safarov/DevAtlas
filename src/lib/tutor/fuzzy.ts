@@ -80,7 +80,7 @@ export function wordsOf(text: string): string[] {
 }
 
 /** How many typos a word of this length may contain: none for short words, one, then two. */
-export function allowedEdits(word: string): number {
+function allowedEdits(word: string): number {
   const length = [...word].length;
   return length <= 3 ? 0 : length <= 7 ? 1 : 2;
 }

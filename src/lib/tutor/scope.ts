@@ -88,21 +88,3 @@ export function tutorScope(
 
   return 'outside';
 }
-
-export const tutorScopeReply: Record<TutorLanguage, { greeting: string; outside: string }> = {
-  tg: {
-    greeting: 'Салом! Ман AI Tutor-и DevAtlas ҳастам. Дар бораи курсҳо, дарсҳо ва код савол диҳед.',
-    outside:
-      'Ин савол берун аз мавзӯи курсҳои DevAtlas аст. Лутфан танҳо дар бораи курсҳои сайт ва код савол диҳед.',
-  },
-  ru: {
-    greeting: 'Привет! Я AI Tutor DevAtlas. Задавайте вопросы по курсам, урокам и коду.',
-    outside:
-      'Этот вопрос выходит за рамки курсов DevAtlas. Задавайте вопросы только по курсам платформы и коду.',
-  },
-  en: {
-    greeting: 'Hello! I am DevAtlas AI Tutor. Ask anything about our courses, lessons or code.',
-    outside:
-      'This request is outside DevAtlas course topics. Please ask only about DevAtlas courses and code.',
-  },
-};

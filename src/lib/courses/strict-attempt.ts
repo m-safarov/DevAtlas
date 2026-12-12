@@ -6,7 +6,7 @@ import { matchesWrittenAnswer } from '@/lib/grading/written-answer';
 export type AttemptQuestion = { id: string; mode: 'test' | 'interview' };
 
 /** Every question of a day's strict attempt: the quiz, then the written interview. */
-export function attemptQuestions(lesson: CourseLesson): AttemptQuestion[] {
+function attemptQuestions(lesson: CourseLesson): AttemptQuestion[] {
   return [
     ...lesson.questions.map((question) => ({ id: question.id, mode: 'test' as const })),
     ...(lesson.interview ? [lesson.interview] : lesson.questions).map((question) => ({

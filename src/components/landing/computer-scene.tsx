@@ -34,7 +34,7 @@ const SCREEN_W = 3.96;
 const SCREEN_H = 2.475;
 const SCREEN_Y = 0.07;
 const SCREEN_Z = 0.09;
-export const SCREEN_PX = { width: 1000, height: 625 };
+const SCREEN_PX = { width: 1000, height: 625 };
 // Top-left, top-right, bottom-right, bottom-left corners of the glass in monitor space.
 const CORNERS = [
   [-SCREEN_W / 2, SCREEN_Y + SCREEN_H / 2],

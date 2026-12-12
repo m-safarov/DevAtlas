@@ -28,7 +28,7 @@ import {
 
 export type { GuideContext } from './guide-text';
 
-export interface SiteGuideLink {
+interface SiteGuideLink {
   href: string;
   label: string;
 }

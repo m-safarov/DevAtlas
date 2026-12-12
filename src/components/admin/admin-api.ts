@@ -13,7 +13,7 @@ export type Membership = {
   grantedByEmail: string | null;
   grantedAt: string | null;
 };
-export type AdminModeration = {
+type AdminModeration = {
   offTopicStrikes: number;
   offTopicBlocked: boolean;
   offTopicBlockedUntil: string | null;
@@ -34,7 +34,7 @@ export type AdminUser = {
   membership: Membership | null;
   moderation?: AdminModeration | null;
 };
-export type AdminSummary = {
+type AdminSummary = {
   totalUsers: number;
   activePro: number;
   activeUltra: number;

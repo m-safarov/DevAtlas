@@ -17,7 +17,7 @@ let activeAudioCtx: AudioContext | null = null;
 let speakGeneration = 0;
 
 /** True when the browser can read text aloud. */
-export function speechOutputAvailable() {
+function speechOutputAvailable() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 

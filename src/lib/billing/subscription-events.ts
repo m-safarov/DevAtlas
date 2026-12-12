@@ -8,7 +8,7 @@ import { tierForProduct, type DodoConfig, type PaidTier } from './dodo-config';
  * the event type as a second guard, so an inconsistent event can only ever take access
  * away, never add it.
  */
-export const SUBSCRIPTION_EVENTS = [
+const SUBSCRIPTION_EVENTS = [
   'subscription.active',
   'subscription.updated',
   'subscription.renewed',

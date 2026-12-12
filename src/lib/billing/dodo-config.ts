@@ -5,7 +5,7 @@ import type { MembershipTier } from './entitlements';
  * in the browser. Without ALL of them payments stay switched off (`billing_not_configured`):
  * taking money without a webhook key to switch the plan on would charge people for nothing.
  */
-export type DodoEnvironment = 'test_mode' | 'live_mode';
+type DodoEnvironment = 'test_mode' | 'live_mode';
 export type PaidTier = Extract<MembershipTier, 'pro' | 'expert'>;
 
 export type DodoConfig = {

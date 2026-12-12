@@ -1,6 +1,6 @@
 import { isCourseId, type CourseId } from '@/lib/courses/ids';
 
-export type PortfolioProject = {
+type PortfolioProject = {
   id: string;
   title: string;
   stack: string;
@@ -59,7 +59,7 @@ export function sanitizeTelegramHandle(raw: string): string {
   return cleaned.slice(0, 32);
 }
 
-export function defaultPortfolioDraft(fallbackName: string): PortfolioDraft {
+function defaultPortfolioDraft(fallbackName: string): PortfolioDraft {
   return {
     fullName: fallbackName || 'DevAtlas Developer',
     headline: 'Junior Full-Stack Developer',

@@ -11,13 +11,12 @@ import { localizedReactLessonTitle, type ReactLessonTranslations } from '@/lib/r
 import { WrittenAnswer } from './written-answer';
 import { QuickFlashcardsDrill } from './quick-flashcards';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
-export { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
 
 /**
  * The single review list: lessons with a mistake or a due question, with links to the
  * explanation and to a new check. `mode` is kept for the old two-page callers.
  */
-export function ReviewBoard({
+function ReviewBoard({
   lessons,
   progress,
   mode = 'all',

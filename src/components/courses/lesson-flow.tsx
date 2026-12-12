@@ -13,66 +13,9 @@ import { CodeTrace, HtmlDocumentExplorer } from './lesson-flow-demos';
 
 export type DayStep = (typeof LEARNING_FLOW_STAGES)[number];
 /** Anchor id of one step on the day page. */
-export const stepAnchor = (step: DayStep) => `day-${step}`;
+const stepAnchor = (step: DayStep) => `day-${step}`;
 
 const STEPS: readonly DayStep[] = ['learn', 'practice', 'check'];
-const HINTS = {
-  learn: 'nowLearn',
-  practice: 'nowPractice',
-  check: 'nowCheck',
-  confirm: 'nowConfirm',
-  done: 'nowDone',
-} as const;
-
-/** Three step chips and one line that says what to do now. */
-export function LessonSteps({
-  done,
-  current,
-}: {
-  done: Record<DayStep, boolean>;
-  current: DayStep | 'confirm' | 'done';
-}) {
-  const t = useDayCopy();
-  return (
-    <nav aria-label={t('steps')} className="grid gap-2.5">
-      <ol className="grid grid-cols-3 gap-2">
-        {STEPS.map((step, index) => (
-          <li key={step} className="min-w-0">
-            <a
-              href={`#${stepAnchor(step)}`}
-              aria-current={current === step ? 'step' : undefined}
-              className={cn(
-                'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-[13px] leading-4 font-medium no-underline transition-colors sm:min-h-12 sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-sm',
-                current === step
-                  ? 'border-primary bg-primary-soft text-brand'
-                  : done[step]
-                    ? 'border-transparent bg-success-soft text-success'
-                    : 'border-border bg-card text-foreground hover:bg-muted',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                  done[step] ? 'text-success' : 'bg-muted text-muted-foreground',
-                )}
-              >
-                {done[step] ? <CheckCircle2 size={18} /> : index + 1}
-              </span>
-              <span className="min-w-0 text-center sm:text-left">
-                {t(step)}
-                {done[step] && <span className="sr-only"> ✓</span>}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p className="text-sm text-muted-foreground" role="status">
-        {t(HINTS[current])}
-      </p>
-    </nav>
-  );
-}
 
 /** One numbered step of the day. */
 export function StepCard({
@@ -155,23 +98,6 @@ export function Extra({
 }
 
 const list = 'grid list-disc gap-1.5 pl-5 marker:text-brand';
-
-/** Goals of the day and a real-world use. */
-export function FlowGoals({ flow }: { flow: DeliveredLearningFlow }) {
-  const { text, label } = useFlowText();
-  const t = useDayCopy();
-  return (
-    <Extra summary={t('goals')}>
-      <ul className={list}>
-        {flow.objectives.map((objective, index) => (
-          <li key={index}>{text(objective)}</li>
-        ))}
-      </ul>
-      <p className="font-medium text-foreground">{label('real')}</p>
-      <p>{text(flow.realWorld)}</p>
-    </Extra>
-  );
-}
 
 /** "What will change?" question with a hint and an explanation. */
 export function FlowPrediction({ flow, lessonId }: { flow: DeliveredLearningFlow; lessonId: string }) {
@@ -264,23 +190,6 @@ export function FlowChallenge({ flow }: { flow: DeliveredLearningFlow }) {
         <summary className="cursor-pointer font-medium">{label('example')}</summary>
         <p className="mt-2">{text(flow.miniChallenge.example)}</p>
       </details>
-    </Extra>
-  );
-}
-
-/** What to remember and what to ask yourself tomorrow. */
-export function FlowRecap({ flow }: { flow: DeliveredLearningFlow }) {
-  const { text, label } = useFlowText();
-  return (
-    <Extra summary={label('summary')}>
-      <ul className={list}>
-        {flow.summary.map((point, index) => (
-          <li key={index}>{text(point)}</li>
-        ))}
-      </ul>
-      {flow.review.map((prompt, index) => (
-        <p key={index}>{text(prompt)}</p>
-      ))}
     </Extra>
   );
 }

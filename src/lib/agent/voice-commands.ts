@@ -102,7 +102,7 @@ const HELP =
   /^(что ты умеешь|что ты можешь|что умеешь|помощь|помоги мне|what can you do|help|help me|кӯмак|чӣ кор карда метавонӣ|чи кор карда метавони|qu[eé] puedes hacer|ayuda|ay[uú]dame)$/;
 
 /** Lowercase, no punctuation, one space between words. */
-export function normalizeSpeech(text: string): string {
+function normalizeSpeech(text: string): string {
   return text
     .normalize('NFKC')
     .toLowerCase()

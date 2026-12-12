@@ -24,7 +24,7 @@ import { canConfirmReactDay } from './react-day-progress';
 import { flushPendingStudyTime } from './study-time';
 
 /** Saved progress could not be read; the provider shows a localized warning. */
-export const STORAGE_READ_FAILED = 'read-failed';
+const STORAGE_READ_FAILED = 'read-failed';
 
 export { registerStudyTimeFlush } from './study-time';
 

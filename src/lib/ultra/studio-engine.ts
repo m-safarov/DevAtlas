@@ -19,7 +19,7 @@ export type MockAnswerScore = {
   depthBonus: boolean;
 };
 
-export type ProjectAuditFinding = {
+type ProjectAuditFinding = {
   id: string;
   status: 'pass' | 'warn' | 'fail';
   title: Record<InterfaceLocale, string>;

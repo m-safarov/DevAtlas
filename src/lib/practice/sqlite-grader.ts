@@ -1,5 +1,5 @@
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js';
-export const SQLITE_CHECK_IDS = [
+const SQLITE_CHECK_IDS = [
   'baseline',
   'schema',
   'changed-data',
@@ -8,7 +8,7 @@ export const SQLITE_CHECK_IDS = [
   'negative-price',
   'null-name',
 ] as const;
-export interface SqliteCheck {
+interface SqliteCheck {
   id: (typeof SQLITE_CHECK_IDS)[number];
   passed: boolean;
   expected: string;

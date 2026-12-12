@@ -1,6 +1,6 @@
 export type LearningStatus =
   'Not Started' | 'Studying' | 'Practicing' | 'Tested' | 'Mastered' | 'Needs Review';
-export type ReviewMethod = 'Auto Verified' | 'Self Reviewed' | 'AI Feedback' | 'Human Reviewed';
+type ReviewMethod = 'Auto Verified' | 'Self Reviewed' | 'AI Feedback' | 'Human Reviewed';
 export interface LearningEvidence {
   lessonVersion: number;
   read: boolean;

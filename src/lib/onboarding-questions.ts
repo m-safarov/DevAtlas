@@ -12,12 +12,12 @@ export function pickText(text: Text, locale: OnboardingLocale): string {
   return text[locale] ?? text.en;
 }
 
-export interface OnboardingQuestion {
+interface OnboardingQuestion {
   id: QuestionId;
   question: Text;
   options: { value: string; label: Text }[];
 }
-export type QuestionId =
+type QuestionId =
   | 'goal'
   | 'direction'
   | 'computer'

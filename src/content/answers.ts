@@ -14,7 +14,7 @@ export interface SourceAnswerQuestion {
   explanation: string;
   diagrams: { title: string; steps: string[] }[];
 }
-export interface AnswerVariant extends SourceAnswerQuestion {
+interface AnswerVariant extends SourceAnswerQuestion {
   topicId: string;
   topicTitle: string;
   topicSources: string[];
@@ -28,7 +28,7 @@ export interface AnswerQuestion extends SourceAnswerQuestion {
   aliases: string[];
   variants: AnswerVariant[];
 }
-export interface AnswerReference {
+interface AnswerReference {
   id: string;
   question: string;
   topicId: string;
@@ -51,7 +51,7 @@ export interface AnswerTopic {
   relatedQuestions: AnswerReference[];
 }
 export type AnswerSource = 'all' | 'deep' | 'quiz' | 'interview';
-export const SOURCE_ANSWER_TOPICS: (Omit<AnswerTopic, 'questions' | 'relatedQuestions'> & {
+const SOURCE_ANSWER_TOPICS: (Omit<AnswerTopic, 'questions' | 'relatedQuestions'> & {
   questions: SourceAnswerQuestion[];
 })[] = data.topics;
 // Keep the imported evidence intact. One reading entry owns every exact title;

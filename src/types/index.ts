@@ -5,28 +5,9 @@
 export type DataMode = 'local' | 'global';
 export type StateManagerType = 'react_local' | 'zustand' | 'redux_toolkit' | 'jotai';
 export type PracticeLevel = 1 | 2 | 3 | 4; // 1: Сода, 2: Обычный, 3: Junior, 4: Production
-export type VerdictType = 'correct' | 'partially_correct' | 'incorrect';
+type VerdictType = 'correct' | 'partially_correct' | 'incorrect';
 
 // --- AUTH & WORKSPACE ---
-export interface DeviceInfo {
-  id: string;
-  workspaceId: string;
-  userId: string;
-  deviceFingerprint: string;
-  name: string;
-  platform: string;
-  lastSeen: string;
-  createdAt: string;
-}
-
-export interface WorkspaceMember {
-  id: string;
-  workspaceId: string;
-  userId: string;
-  role: 'owner' | 'member';
-  joinedAt: string;
-}
-
 export interface UserProfile {
   id: string;
   userId: string;
@@ -63,7 +44,7 @@ export interface ResumeSession {
 }
 
 // --- EVENT LEDGER & PROGRESS ---
-export type StudyEventType =
+type StudyEventType =
   | 'lesson_started'
   | 'lesson_completed'
   | 'quiz_answered'
@@ -152,7 +133,7 @@ export interface Topic {
   weight: number;
 }
 
-export interface LessonContent {
+interface LessonContent {
   whyNeeded: string;
   meaning: string;
   whatDoesItDo: string;
@@ -177,17 +158,7 @@ export interface Lesson {
   orderNum: number;
 }
 
-export interface QuizQuestion {
-  id: string;
-  topicId: string;
-  type: 'multiple_choice' | 'true_false' | 'find_bug' | 'code_output';
-  prompt: string;
-  options: string[];
-  answer: string;
-  explanation: string;
-}
-
-export interface PracticeTestCase {
+interface PracticeTestCase {
   id: string;
   description: string;
   input?: any;
@@ -222,7 +193,7 @@ export interface PracticeTask {
   recommendedTimeMinutes: number;
 }
 
-export interface InterviewRubric {
+interface InterviewRubric {
   requiredConcepts: string[];
   forbiddenContradictions: string[];
   keyTerms: string[];
@@ -240,7 +211,7 @@ export interface InterviewQuestion {
 }
 
 // --- CHECKER & GRADING ---
-export interface TestRunResult {
+interface TestRunResult {
   name: string;
   passed: boolean;
   message?: string;
@@ -274,19 +245,6 @@ export interface InterviewGradeResult {
 }
 
 // --- SPACED REPETITION ---
-export interface RevisionItem {
-  id: string;
-  workspaceId: string;
-  userId: string;
-  itemType: 'question' | 'practice' | 'topic';
-  refId: string;
-  topicId: string;
-  intervalDays: number;
-  repetitions: number;
-  nextReviewAt: string;
-  lastReviewedAt?: string;
-}
-
 // --- NOTES & SOURCES ---
 export interface NoteItem {
   id: string;
@@ -323,10 +281,3 @@ export interface CodingProfile {
 }
 
 // --- TUTOR CHAT ---
-export interface ChatMessage {
-  id: string;
-  sender: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
-  isDeep?: boolean;
-}
