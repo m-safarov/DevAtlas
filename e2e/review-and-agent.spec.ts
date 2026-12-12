@@ -18,6 +18,8 @@ test('imported-course review grades real choices and updates its schedule withou
  expect(saved.masteredQuestions).toEqual([]);expect(saved.awards[`revision:${question.id}`]).toBe(5);
  await page.reload();await expect(page.locator('.course-question')).toHaveCount(0);await expect(page.getByText('Пока нет тем')).toBeVisible();
  await page.goto('/courses/html/weak-topics');await expect(page).toHaveURL('/courses/html/revision');await expect(page.getByRole('heading',{name:'Повторение',exact:true})).toBeVisible();
+ // The redirect can render its heading before Chromium finishes the view transition.
+ await page.waitForFunction(() => !document.documentElement.matches(':active-view-transition'));
  await page.setViewportSize({width:320,height:740});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:testInfo.outputPath('review-320px.png')});expect(errors).toEqual([]);
 });
