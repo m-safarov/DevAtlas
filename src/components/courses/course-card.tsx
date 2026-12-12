@@ -5,8 +5,9 @@ import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { courseBookmarkTarget } from '@/lib/bookmarks';
 import { Badge } from '@/components/ui/badge';
 import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catalog';
-import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
+import { courseDisplayName } from '@/lib/catalog-copy';
 import { courseDayCount } from '@/lib/course-copy';
+import { DESCRIPTIONS } from '@/lib/course-descriptions';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
 import { cn } from '@/lib/utils';
@@ -96,7 +97,7 @@ export function CourseCard({
         ) : null}
       </div>
       <p className="flex-1 text-sm leading-6 text-muted-foreground">
-        {isJavaScript ? labels.jsDescription : courseDescription(course.id, language)}
+        {isJavaScript ? labels.jsDescription : DESCRIPTIONS[course.id][language]}
       </p>
 
       <div className="grid gap-1 border-t border-border pt-3 text-xs text-muted-foreground">

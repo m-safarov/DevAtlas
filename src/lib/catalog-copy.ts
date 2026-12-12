@@ -284,8 +284,10 @@ export function courseDisplayName(id: CourseId, locale: InterfaceLocale): string
 
 export function courseDescription(id: CourseId, locale: InterfaceLocale): string {
   const description = DESCRIPTIONS[id][locale];
-  const introductoryDays = COURSE_CATALOG.find((course) => course.id === id)?.introductoryDays;
-  return introductoryDays
-    ? `${INTRODUCTION[locale]} · ${courseDayCount(introductoryDays, locale)}. ${description}`
-    : description;
+  const course = COURSE_CATALOG.find((entry) => entry.id === id);
+  if (!course?.publishedDays || (course.publishedDays === 30 && !course.introductoryDays)) {
+    return description;
+  }
+  const intro = course.introductoryDays ? `${INTRODUCTION[locale]} · ` : '';
+  return `${intro}${courseDayCount(course.publishedDays, locale)}. ${description}`;
 }

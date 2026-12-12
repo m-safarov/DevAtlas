@@ -84,14 +84,14 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз: мураккабӣ, массивҳо, рекурсия, сортировка, дарахтҳо, графҳо, кучаҳо, барномасозии динамикӣ ва ҳалли масъалаҳо.',
   ),
   backend: text(
-    '44 дня с нуля: JavaScript, HTTP, SQLite, вход, права доступа и итоговый API с тестами. Нужен локальный Node.js.',
-    '44 days from zero: JavaScript, HTTP, SQLite, authentication, authorization and a tested final API. Local Node.js required.',
-    '44 рӯз аз сифр: JavaScript, HTTP, SQLite, воридшавӣ, ҳуқуқи дастрасӣ ва API-и ниҳоӣ бо тестҳо. Node.js-и маҳаллӣ лозим.',
+    'Начните с основ JavaScript, HTTP и SQLite. Настройте вход и права доступа, создайте API и напишите тесты. Нужен локальный Node.js.',
+    'Start with JavaScript, HTTP and SQLite. Set up authentication and permissions, then build and test an API. Local Node.js required.',
+    'Аз асосҳои JavaScript, HTTP ва SQLite оғоз кунед. Воридшавӣ ва ҳуқуқи дастрасиро танзим кунед, API созед ва онро санҷед. Node.js-и маҳаллӣ лозим аст.',
   ),
   mobile: text(
-    'Сорок четыре дня с нуля: экраны, навигация, сеть, хранение, качество и итоговый планировщик. Запуск через Expo на своём устройстве.',
-    'Forty-four days from zero: screens, navigation, network, storage, quality and the final planner. Run with Expo on your own device.',
-    'Чилу чор рӯз аз сифр: экранҳо, навигатсия, шабака, нигоҳдорӣ, сифат ва барномасози ниҳоӣ. Иҷро бо Expo дар дастгоҳи худ.',
+    'Создайте планировщик с нуля. Настройте экраны, навигацию, сеть и хранение данных. Проверьте приложение через Expo на своём устройстве.',
+    'Build a planner from scratch. Set up screens, navigation, networking and storage. Test the app with Expo on your own device.',
+    'Аз сифр барномаи банақшагирӣ созед. Экранҳо, паймоиш, шабака ва нигоҳдории маълумотро танзим кунед. Барномаро бо Expo дар дастгоҳи худ санҷед.',
   ),
   java: text(
     'Полный курс с нуля, 30 дней: типы и условия, циклы и массивы, методы, классы и ООП, интерфейсы, исключения, коллекции, дженерики и итоговая библиотека книг. Код запускается в локальном JDK.',
@@ -184,9 +184,9 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз аз ғоя то нашр: аудитория ва ҳадаф, санҷиши манбаъҳо, бриф, нақша ва сиёҳнавис, таҳрир ва далелҳо, матн бо тасвир, дастрасӣ ва ҳуқуқ, канал ва метрика, маводи ниҳоӣ барои портфолио.',
   ),
   'english-foundations': text(
-    '42 дня с нуля: буквы и звуки, глагол be, артикли и множественное число, there is/are, Present Simple, can, предлоги, Present Continuous, короткие письма и итоговый диалог.',
-    '42 days from zero: letters and sounds, the verb be, articles and plurals, there is/are, the Present Simple, can, prepositions, the Present Continuous, short emails and a final dialogue.',
-    '42 рӯз аз сифр: ҳарфҳо ва овозҳо, феъли be, артиклҳо ва шакли ҷамъ, there is/are, Present Simple, can, пешояндҳо, Present Continuous, мактубҳои кӯтоҳ ва гуфтугӯи ниҳоӣ.',
+    'От букв и звуков до коротких писем и диалогов. Изучите глагол be, артикли, множественное число, there is/are, Present Simple, can, предлоги и Present Continuous.',
+    'Start with letters and sounds and work up to short emails and dialogues. Learn be, articles, plurals, there is/are, the Present Simple, can, prepositions and the Present Continuous.',
+    'Аз ҳарфу овоз то мактубу гуфтугӯҳои кӯтоҳ. Феъли be, артиклҳо, шакли ҷамъ, there is/are, Present Simple, can, пешояндҳо ва Present Continuous-ро омӯзед.',
   ),
   'digital-literacy': text(
     '30 дней: устройства и файлы, проверка источников, документы и таблицы, защита аккаунта, права доступа и план восстановления.',

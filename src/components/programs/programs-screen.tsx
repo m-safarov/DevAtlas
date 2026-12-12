@@ -12,8 +12,9 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
-import { COURSE_CATALOG } from '@/content/courses/catalog';
+import { COURSE_CATALOG, coursePublishedDays } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
+import { courseDayCount } from '@/lib/course-copy';
 import type { CourseId } from '@/lib/courses/ids';
 import type { InterfaceLocale } from '@/lib/locale';
 import { CAREER_BUNDLES } from '@/lib/programs/career-bundles';
@@ -35,7 +36,6 @@ const PROGRAMS_COPY: Record<
     tabClassroom: string;
     tabInternships: string;
     applyBtn: string;
-    days: string;
     classroomTitle: string;
     classroomSubtitle: string;
     seatsLabel: string;
@@ -66,7 +66,6 @@ const PROGRAMS_COPY: Record<
     tabClassroom: 'Барои мактабҳо (B2B)',
     tabInternships: 'Стажировка ва Заказҳо',
     applyBtn: 'Сабти дархост',
-    days: 'рӯз',
     classroomTitle: 'DevAtlas Classroom — барои марказҳои омӯзишӣ, мактабҳо ва донишгоҳҳо',
     classroomSubtitle:
       'Ба донишҷӯёнатон дастрасии гурӯҳӣ ба ҳамаи курсҳои DevAtlas, Code Sandbox, QR-сертификат ва назорати пешрафт диҳед.',
@@ -103,7 +102,6 @@ const PROGRAMS_COPY: Record<
     tabClassroom: 'Для школ и курсов (B2B)',
     tabInternships: 'Стажировки и заказы',
     applyBtn: 'Оставить заявку',
-    days: 'дн.',
     classroomTitle: 'DevAtlas Classroom — для учебных центров, школ и вузов',
     classroomSubtitle:
       'Подключите группы учеников к 43 курсам, Code Sandbox, QR-сертификатам и трекингу прогресса.',
@@ -140,7 +138,6 @@ const PROGRAMS_COPY: Record<
     tabClassroom: 'Classroom (B2B)',
     tabInternships: 'Internships & Briefs',
     applyBtn: 'Apply / Inquire',
-    days: 'days',
     classroomTitle: 'DevAtlas Classroom — for Schools, Universities & Training Centers',
     classroomSubtitle:
       'Equip cohorts with 43 structured courses, multi-language Code Sandbox, and verifiable QR certificates.',
@@ -294,7 +291,7 @@ export function ProgramsScreen() {
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-brand">
-                    {bundle.durationDays} {copy.days}
+                    {courseDayCount(bundle.durationDays, locale)}
                   </span>
                   <span className="font-medium text-muted-foreground">
                     {bundleLabels[locale].daily(bundle.dailyMinutes)}
@@ -314,7 +311,7 @@ export function ProgramsScreen() {
                       href={bundleHref(cid)}
                       className="rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground no-underline hover:border-primary/50"
                     >
-                      {courseDisplayName(cid, locale)}
+                      {courseDisplayName(cid, locale)} · {courseDayCount(coursePublishedDays(cid), locale)}
                     </Link>
                   ))}
                 </div>
@@ -345,7 +342,7 @@ export function ProgramsScreen() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-brand">
-                  {item.durationDays} {copy.days}
+                  {courseDayCount(item.durationDays, locale)}
                 </span>
                 <strong className="text-xl font-bold text-foreground">${item.priceUsd}</strong>
               </div>
