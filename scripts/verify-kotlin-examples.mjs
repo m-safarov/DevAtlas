@@ -6,6 +6,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
+import {LOCALES} from '../src/lib/locale.ts';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const course=JSON.parse(readFileSync(path.join(root,'src/content/courses/kotlin.json'),'utf8'));
@@ -114,7 +115,7 @@ fun main() {
   for(const lesson of course.lessons){
     const day=String(lesson.day).padStart(2,'0');
     const guided=success(runHere(java,['-cp','lessons.jar',`guidedday${day}.GuidedLesson${day}Kt`]),`${lesson.id}: guided example`);
-    for(const locale of ['ru','tg','en']) assert.equal(normalizeOutput(guided),normalizeOutput(lesson.sections[0].output[locale]),`${lesson.id}: ${locale} guided output`);
+    for(const locale of LOCALES) assert.equal(normalizeOutput(guided),normalizeOutput(lesson.sections[0].output[locale]),`${lesson.id}: ${locale} guided output`);
     const practice=success(runHere(java,['-cp','lessons.jar',`practiceday${day}.PracticeLesson${day}Kt`]),`${lesson.id}: independent practice`);
     assert.equal(practice,expectedPracticeOutput(lesson.practice.solution,lesson.id).trim(),`${lesson.id}: practice output`);
     console.log(`${lesson.id}: guided and independent outputs matched`);

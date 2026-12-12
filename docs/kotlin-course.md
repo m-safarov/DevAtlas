@@ -36,7 +36,7 @@ including the Java `Math.multiplyExact` operation where overflow must be detecte
 
 ## Verify the published examples
 
-From the repository root, with `kotlinc` and `java` on `PATH`:
+Use Node.js 22.18+ or 24+ to import the shared TypeScript locale list. Run these commands from the repository root with `kotlinc` and `java` on `PATH`.
 
 ```sh
 node scripts/verify-kotlin-examples.mjs

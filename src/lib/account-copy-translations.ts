@@ -73,8 +73,6 @@ export const ACCOUNT_COPY_EN: AccountCopy = {
   factorRemoved: 'Authenticator disconnected.',
   factorRemoveError: 'Could not disconnect the authenticator. Verify your sign-in and try again.',
   session: 'Session',
-  sessionDescription:
-    'You stay signed in on this device after closing the browser. Signing out closes your account here; other devices stay signed in.',
   logout: 'Log out',
   logoutAccount: 'Log out of your account',
   challengeTitle: 'Verify your sign-in',
@@ -190,8 +188,6 @@ export const ACCOUNT_COPY_TG: AccountCopy = {
   factorRemoved: 'Authenticator қатъ шуд.',
   factorRemoveError: 'Authenticator қатъ нашуд. Воридшавиро тасдиқ карда, такрор кунед.',
   session: 'Сессия',
-  sessionDescription:
-    'Пас аз бастани браузер воридшавӣ дар ин дастгоҳ нигоҳ дошта мешавад. Баромадан аккаунтро дар ин ҷо мебандад; дар дастгоҳҳои дигар он кушода мемонад.',
   logout: 'Баромадан',
   logoutAccount: 'Баромадан аз аккаунт',
   challengeTitle: 'Воридшавиро тасдиқ кунед',

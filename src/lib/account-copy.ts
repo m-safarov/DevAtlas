@@ -72,8 +72,6 @@ const ru = {
   factorRemoved: 'Authenticator отключён.',
   factorRemoveError: 'Не удалось отключить authenticator. Подтвердите вход и повторите.',
   session: 'Сессия',
-  sessionDescription:
-    'Вход сохраняется на этом устройстве после закрытия браузера. Выход закроет аккаунт здесь; на других устройствах он останется открытым.',
   logout: 'Выйти',
   logoutAccount: 'Выйти из аккаунта',
   challengeTitle: 'Подтвердите вход',
