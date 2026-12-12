@@ -10,8 +10,6 @@ type PublicLocaleCopy = {
   heroEnd: string;
   heroDescription: string;
   seePlatform: string;
-  heroNote: string;
-  featuresTitle: string;
   features: { title: string; description: string }[];
   ctaTitle: string;
   ctaDescription: string;
@@ -44,9 +42,6 @@ export const PUBLIC_COPY: Record<InterfaceLocale, PublicLocaleCopy> = {
     heroDescription:
       'Барномасозӣ, муҳандисии AI, дизайн, соҳибкорӣ ва маркетинг: самти худро интихоб кунед. DevAtlas дарсҳо, супоришҳои амалӣ ва пайгирии пешрафтро дар як ҷо ҷамъ мекунад.',
     seePlatform: 'Дидани платформа',
-    heroNote:
-      'Омӯзиш ҳамчун меҳмон ҳам имконпазир аст. Ҳамоҳангсозии абрӣ ва AI-и онлайн ба танзимоти сервер вобастаанд.',
-    featuresTitle: 'Аз назария то амалия',
     features: [
       {
         title: 'Дарсҳои қадам ба қадам',
@@ -117,9 +112,6 @@ export const PUBLIC_COPY: Record<InterfaceLocale, PublicLocaleCopy> = {
     heroDescription:
       'Программирование, ИИ-инженерия, дизайн, бизнес и маркетинг — выберите своё направление. DevAtlas объединяет понятные уроки, практические задания и отслеживание прогресса.',
     seePlatform: 'Посмотреть платформу',
-    heroNote:
-      'Можно учиться как гость. Облачная синхронизация и онлайн-AI зависят от настроек сервера.',
-    featuresTitle: 'От теории к практике',
     features: [
       {
         title: 'Пошаговые уроки',
@@ -189,9 +181,6 @@ export const PUBLIC_COPY: Record<InterfaceLocale, PublicLocaleCopy> = {
     heroDescription:
       'Programming, AI engineering, design, business and marketing: choose your direction. DevAtlas brings together clear lessons, practical assignments and progress tracking.',
     seePlatform: 'Explore the platform',
-    heroNote:
-      'Guest learning is available. Cloud sync and online AI depend on server configuration.',
-    featuresTitle: 'From theory to practice',
     features: [
       {
         title: 'Step-by-step lessons',

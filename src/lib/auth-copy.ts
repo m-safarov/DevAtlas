@@ -17,7 +17,6 @@ export type AuthCopy = {
   hidePassword: string;
   passwordHint: string;
   loginTab: string;
-  panelTitle: string;
   panelBenefits: string[];
   panelFlow: string;
   creating: string;
@@ -58,7 +57,6 @@ export const AUTH_COPY: Record<InterfaceLocale, AuthCopy> = {
     hidePassword: 'Скрыть пароль',
     passwordHint: 'Не менее 8 символов',
     loginTab: 'Вход',
-    panelTitle: 'Учитесь спокойно, шаг за шагом.',
     panelBenefits: [
       'Понятные уроки по дням',
       'Практика и проверка результата',
@@ -103,7 +101,6 @@ export const AUTH_COPY: Record<InterfaceLocale, AuthCopy> = {
     hidePassword: 'Hide password',
     passwordHint: 'At least 8 characters',
     loginTab: 'Sign in',
-    panelTitle: 'Learn at your own pace, one step at a time.',
     panelBenefits: [
       'Clear lessons organized by day',
       'Practice and check your work',
@@ -148,7 +145,6 @@ export const AUTH_COPY: Record<InterfaceLocale, AuthCopy> = {
     hidePassword: 'Пинҳон кардани рамз',
     passwordHint: 'На камтар аз 8 аломат',
     loginTab: 'Воридшавӣ',
-    panelTitle: 'Оромона, қадам ба қадам омӯзед.',
     panelBenefits: [
       'Дарсҳои фаҳмо аз рӯйи рӯзҳо',
       'Машқ ва санҷиши натиҷа',
