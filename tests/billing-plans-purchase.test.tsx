@@ -68,7 +68,10 @@ function setLocation(search: string) {
 }
 const card = (plan: string) => document.querySelector<HTMLElement>(`[data-plan="${plan}"]`)!;
 async function ready() {
-  render(<PlansScreen />);
+  // Flush the mocked status response and the resulting render before reading the plan.
+  await act(async () => {
+    render(<PlansScreen />);
+  });
   await waitFor(() => expect(mocks.billingFetch).toHaveBeenCalled());
 }
 
