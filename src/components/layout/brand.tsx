@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Code } from 'lucide-react';
+import Image from 'next/image';
 import { BRAND_NAME } from '@/lib/brand';
 
 export function Brand({ variant = 'app' }: { variant?: 'app' | 'public' | 'auth' }) {
@@ -12,9 +12,7 @@ export function Brand({ variant = 'app' }: { variant?: 'app' | 'public' | 'auth'
       className={className}
       aria-label={BRAND_NAME}
     >
-      <span className="brand-icon">
-        <Code size={variant === 'public' ? 22 : 20} strokeWidth={2.2} aria-hidden="true" />
-      </span>
+      <Image className="brand-icon" src="/icon.svg" width={39} height={39} alt="" unoptimized />
       <span>
         Dev<span className="brand-light">Atlas</span>
       </span>

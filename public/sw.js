@@ -1,11 +1,12 @@
 // Minimal DevAtlas PWA service worker for home-screen installability.
 // Keeps API and dynamic routes network-first so auth and progress stay fresh.
-const CACHE_NAME = 'devatlas-shell-v1';
+const CACHE_NAME = 'devatlas-shell-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
+  const icons = ['/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-icon.png', '/favicon.ico'];
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/icon.svg']).catch(() => undefined)),
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(icons).catch(() => undefined)),
   );
 });
 
@@ -14,7 +15,11 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('devatlas-shell-') && key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );

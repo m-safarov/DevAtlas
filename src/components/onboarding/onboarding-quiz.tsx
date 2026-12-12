@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { Brand } from '@/components/layout/brand';
 import { useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Code } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import {
@@ -34,12 +34,7 @@ import { OnboardingResult } from './onboarding-result';
 function OnboardingShell({ children }: { children: ReactNode }) {
   return (
     <main className="onboarding">
-      <Link href="/" className="public-brand">
-        <span className="brand-icon">
-          <Code size={20} strokeWidth={2.2} aria-hidden="true" />
-        </span>
-        Dev<span>Atlas</span>
-      </Link>
+      <Brand variant="public" />
       {children}
     </main>
   );
