@@ -24,12 +24,12 @@ def Q(qid, question, options, correct, hint, section, answer=None):
 
 def steps(*items):
     """items: four (ru, tg, en) steps -> numbered task text in every language."""
-    words = {"ru": "Шаг", "tg": "Қадами", "en": "Step"}
-    out = {}
-    for lang in ("ru", "tg", "en"):
-        idx = {"ru": 0, "tg": 1, "en": 2}[lang]
-        out[lang] = "\n".join(f"{words[lang]} {n}. {item[idx]}" for n, item in enumerate(items, 1))
-    return out
+    words = T("Шаг", "Қадами", "Step")
+    translations = [T(*item) for item in items]
+    return {
+        lang: "\n".join(f"{label} {n}. {item[lang]}" for n, item in enumerate(translations, 1))
+        for lang, label in words.items()
+    }
 
 def P(task_steps, hints, solution, criteria):
     hs = [T(*h) for h in hints]
