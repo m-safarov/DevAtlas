@@ -21,6 +21,12 @@ export function isInterfaceLocale(value: unknown): value is ActiveInterfaceLocal
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
+/** Only a single, supported language can override the interface for one link. */
+export function localeFromLink(query: Pick<URLSearchParams, 'getAll'>): Locale | null {
+  const values = query.getAll('lang');
+  return values.length === 1 && isInterfaceLocale(values[0]) ? values[0] : null;
+}
+
 export function contentLocaleFor(locale: InterfaceLocale): ContentLocale {
   return locale;
 }

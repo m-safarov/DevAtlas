@@ -3,7 +3,7 @@ import { courseText, type CourseText } from '@/lib/courses/schema';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
-/** Text of the guided lesson flow in all four interface languages. */
+/** Text of the guided lesson flow in all supported interface languages. */
 const t = (ru: string, tg: string, en: string): Record<InterfaceLocale, string> => ({
   ru,
   tg,

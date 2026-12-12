@@ -19,7 +19,7 @@ type AnswersLibraryCopy = {
   pages: string;
 };
 
-/** Text of the answers library page in all four interface languages. */
+/** Text of the answers library page in all supported interface languages. */
 export const ANSWERS_LIBRARY_COPY: Record<InterfaceLocale, AnswersLibraryCopy> = {
   ru: {
     title: 'Ответы и интервью',

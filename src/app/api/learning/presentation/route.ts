@@ -9,6 +9,7 @@ import { courseDayDelivery } from '@/lib/courses/delivery';
 import { isCourseId } from '@/lib/courses/ids';
 import { courseMonthPlan } from '@/lib/courses/plan';
 import { courseLessonSlides, reactLessonSlides } from '@/lib/learning/presentation';
+import { isInterfaceLocale } from '@/lib/locale';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   const lang = query.get('lang');
   if (
     !course || !isCourseId(course) || !lesson || !/^[a-z0-9][a-z0-9_-]{0,119}$/.test(lesson) ||
-    (lang !== 'ru' && lang !== 'tg' && lang !== 'en') ||
+    !isInterfaceLocale(lang) ||
     ['course', 'lesson', 'lang'].some((key) => query.getAll(key).length !== 1)
   ) return error('invalid_presentation', 400);
 

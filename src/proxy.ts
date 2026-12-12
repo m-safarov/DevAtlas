@@ -3,6 +3,7 @@ import {
   isInterfaceLocale,
   LOCALE_COOKIE,
   localeFromAcceptLanguage,
+  localeFromLink,
   migrateSavedLocale,
   negotiateLocale,
 } from '@/lib/locale';
@@ -11,13 +12,13 @@ import { ADMIN_PAGE_COOKIE, checkAdminPage } from '@/lib/account/admin-page-sess
 
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
-  const explicit = searchParams.get('lang');
+  const explicit = localeFromLink(searchParams);
   const acceptLanguage = request.headers.get('accept-language');
   const isPublicPage = pathname === '/' || pathname === '/courses';
   const isLegacyPath = /^\/es(?:\/|$)/.test(pathname);
   const oldLanding = pathname === '/localized/es';
   const oldCatalog = pathname === '/localized/courses/es';
-  if (isLegacyPath || oldLanding || oldCatalog || (isPublicPage && /^es(?:-|$)/i.test(explicit ?? ''))) {
+  if (isLegacyPath || oldLanding || oldCatalog || (isPublicPage && /^es(?:-|$)/i.test(searchParams.get('lang') ?? ''))) {
     const target = request.nextUrl.clone();
     if (oldLanding) target.pathname = '/';
     if (oldCatalog) target.pathname = '/courses';
@@ -31,19 +32,19 @@ export async function proxy(request: NextRequest) {
 
   if (isPublicPage) {
     const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-    const locale = isInterfaceLocale(explicit)
-      ? explicit
-      : negotiateLocale({
-          savedLocale,
-          country: request.headers.get('x-vercel-ip-country'),
-          cloudflareCountry: request.headers.get('cf-ipcountry'),
-          acceptLanguage,
-        });
+    const locale = explicit ?? negotiateLocale({
+      savedLocale,
+      country: request.headers.get('x-vercel-ip-country'),
+      cloudflareCountry: request.headers.get('cf-ipcountry'),
+      acceptLanguage,
+    });
     const target = request.nextUrl.clone();
     target.pathname = (pathname === '/' ? '/localized/' : '/localized/courses/') + locale;
     const response = locale === DEFAULT_LOCALE ? NextResponse.next() : NextResponse.rewrite(target);
-    if (savedLocale && !isInterfaceLocale(savedLocale) && migrateSavedLocale(savedLocale)) {
-      response.cookies.set(LOCALE_COOKIE, locale, {
+    // A link can choose this page's language. Migrate the cookie independently.
+    const migrated = !isInterfaceLocale(savedLocale) && migrateSavedLocale(savedLocale, [acceptLanguage ?? '']);
+    if (migrated) {
+      response.cookies.set(LOCALE_COOKIE, migrated, {
         path: '/', sameSite: 'lax', maxAge: 31536000, secure: request.nextUrl.protocol === 'https:',
       });
     }
@@ -52,7 +53,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
   if (!/^\/admin(?:\/|$)/i.test(pathname)) {
-    if (!isInterfaceLocale(explicit)) return NextResponse.next();
+    if (!explicit) return NextResponse.next();
     // Forward the language of a deep link for this request only.
     request.cookies.set(LOCALE_COOKIE, explicit);
     return NextResponse.next({ request: { headers: request.headers } });

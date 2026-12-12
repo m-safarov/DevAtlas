@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { POST as webhook, buildTelegramReply, buildTelegramView } from '@/app/api/integrations/telegram/webhook/route';
+import { POST as webhook, buildTelegramReply, buildTelegramView, resolveBotLang } from '@/app/api/integrations/telegram/webhook/route';
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale';
 import { GET as resume } from '@/app/api/learning/continue/route';
 import { loadCourseContent } from '@/lib/courses/content';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
@@ -13,7 +14,7 @@ afterEach(() => {
 });
 
 describe('Telegram webhook resume menu', () => {
-  it.each(['ru', 'tg', 'en'] as const)('uses the course catalog count in %s', (lang) => {
+  it.each(LOCALES)('uses the course catalog count in %s', (lang) => {
     expect(buildTelegramView({ view: 'courses', lang, origin: 'https://devatlas.example' }).text)
       .toContain('· ' + COURSE_CATALOG.length + ' ');
   });
@@ -35,6 +36,11 @@ describe('Telegram webhook resume menu', () => {
     expect(telegramScreen(undefined)).toBeNull();
     expect(telegramScreen(['/plans', '/courses'])).toBe('/courses');
     expect(telegramScreen('https://outside.example')).toBe('/courses');
+  });
+
+  it('maps Telegram language tags to supported languages and falls back for unknown codes', () => {
+    for (const language of LOCALES) expect(resolveBotLang(language.toUpperCase() + '-XX')).toBe(language);
+    for (const language of [undefined, null, 'fr', 'tgx', '']) expect(resolveBotLang(language)).toBe(DEFAULT_LOCALE);
   });
 
   it('authenticates /start and delivers the localized Mini App button after language selection', async () => {
@@ -100,6 +106,17 @@ describe('Telegram webhook resume menu', () => {
       expect(reply_markup.inline_keyboard[0][0]).toMatchObject({
         web_app: { url: origin + '/telegram/continue?lang=' + lang + '&screen=%2Fcourses' },
       });
+    }
+
+    for (const data of ['lang:tg:friend77', 'view:courses:tg', 'view:courses:xx', 'lang:xx', 'lang:tg:!']) {
+      const result = await send({
+        callback_query: { id: 'fixture-language', from, data, message: { message_id: 1, chat } },
+      }, secret);
+      const accepted = data === 'lang:tg:friend77' || data === 'view:courses:tg';
+      expect(await result.json()).toEqual(accepted
+        ? { ok: true, callback: data, lang: 'tg' }
+        : { ok: true, ignored: true });
+      expect(delivered.at(-1)!.method).toBe(accepted ? 'editMessageText' : 'answerCallbackQuery');
     }
 
     const group = { id: -10001, type: 'group' };

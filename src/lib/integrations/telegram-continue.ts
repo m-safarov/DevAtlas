@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/locale';
+
 export const TELEGRAM_CONTINUE_PATH = '/telegram/continue';
 
 const TELEGRAM_SCREENS = new Set([
@@ -35,6 +37,6 @@ export const TELEGRAM_CONTINUE_COPY = {
     retry: 'Try again',
     catalog: 'Course catalog',
   },
-};
+} satisfies Record<Locale, Record<string, string>>;
 
-export type TelegramLanguage = keyof typeof TELEGRAM_CONTINUE_COPY;
+export type TelegramLanguage = Locale;

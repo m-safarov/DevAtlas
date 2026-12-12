@@ -103,6 +103,15 @@ test('an old Spanish cookie falls back to a supported browser language on the se
   expect(response.headers()['set-cookie']).toContain('react-mentor-locale=ru');
 });
 
+test('a link changes the page language without replacing a migrated cookie', async ({ request }) => {
+  const response = await request.get('/courses?lang=tg', {
+    headers: { 'accept-language': 'es,ru;q=0.8', cookie: 'react-mentor-locale=es' },
+  });
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('<html lang="tg"');
+  expect(response.headers()['set-cookie']).toContain('react-mentor-locale=ru');
+});
+
 test('unknown-country initial HTTP requests honor Accept-Language and English fallback',async({request})=>{
   // Use explicit request headers; device profiles can override Accept-Language
   // on browser navigation. This checks the actual Next.js server response.

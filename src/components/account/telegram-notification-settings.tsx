@@ -8,6 +8,7 @@ import {
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getSessionWithTimeout } from '@/lib/supabase/session';
 import type { InterfaceLocale } from '@/lib/locale';
+import { useSavedLearning } from '@/stores/learning-store';
 
 const copy = {
   ru: {
@@ -81,6 +82,7 @@ export function TelegramNotificationSettings({
   const [blocked, setBlocked] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const text = copy[language];
+  const savedLanguage = useSavedLearning((state) => state.language);
 
   useEffect(() => {
     const stop = new AbortController();
@@ -104,7 +106,7 @@ export function TelegramNotificationSettings({
       await requestPreferences(userId, AbortSignal.timeout(15_000), {
         kind,
         enabled: on,
-        language,
+        language: savedLanguage,
       });
       setEnabled((options) =>
         on ? [...(options ?? []), kind] : (options ?? []).filter((value) => value !== kind),

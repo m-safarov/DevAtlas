@@ -1,5 +1,6 @@
 'use client';
 
+import { createContext, useContext } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { LearningQuestion } from '@/content/course';
@@ -95,7 +96,8 @@ interface LearningState extends Progress {
   removeBookmark: (key: string) => void;
 }
 
-export const useLearningStore = create<LearningState>()(
+// Settings and exports must read the saved profile, even when a link localizes the page.
+export const useSavedLearning = create<LearningState>()(
   persist(
     (set, get) => {
       /** Progress of one course. A course that was never opened starts empty. */
@@ -112,7 +114,17 @@ export const useLearningStore = create<LearningState>()(
         ready: false,
         storageError: '',
         setPreferences(values) {
-          if (values.language) persistManualLocale(values.language);
+          if (values.language) {
+            persistManualLocale(values.language);
+            // A manual choice supersedes this link, including on reload.
+            if (typeof window !== 'undefined') {
+              const url = new URL(window.location.href);
+              if (url.searchParams.has('lang')) {
+                url.searchParams.delete('lang');
+                window.history.replaceState(null, '', url);
+              }
+            }
+          }
           set({
             ...values,
             preferenceClock: {
@@ -486,11 +498,38 @@ export const useLearningStore = create<LearningState>()(
         return progressSnapshot(state);
       },
       onRehydrateStorage: () => (_state, error) => {
-        if (error) useLearningStore.setState({ storageError: STORAGE_READ_FAILED });
+        if (error) useSavedLearning.setState({ storageError: STORAGE_READ_FAILED });
       },
     },
   ),
 );
+
+// A link can change the interface for this page without changing the learner's
+// profile. Storage, sync and getState() always see the original preferences.
+export function learningView(language: ActiveInterfaceLocale | null) {
+  if (!language) return (state: LearningState) => state;
+  // React requires a stable snapshot for consumers that select the entire store.
+  const views = new WeakMap<LearningState, LearningState>();
+  return (state: LearningState) => {
+    if (state.language === language) return state;
+    const cached = views.get(state);
+    if (cached) return cached;
+    const view = { ...state, language };
+    views.set(state, view);
+    return view;
+  };
+}
+
+export const LearningViewContext = createContext(learningView(null));
+
+function useLearningView(): LearningState;
+function useLearningView<T>(select: (state: LearningState) => T): T;
+function useLearningView<T>(select?: (state: LearningState) => T) {
+  const view = useContext(LearningViewContext);
+  return useSavedLearning((state) => select ? select(view(state)) : view(state));
+}
+
+export const useLearningStore = Object.assign(useLearningView, useSavedLearning);
 
 // Flush the current scope, then read the target cache BEFORE resetting it.
 // A reset must never overwrite another

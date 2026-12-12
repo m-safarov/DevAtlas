@@ -13,7 +13,7 @@ type AnswerReaderCopy = {
   allAnswers: string;
 };
 
-/** Text of the answer reading page in all four interface languages. */
+/** Text of the answer reading page in all supported interface languages. */
 export const ANSWER_READER_COPY: Record<InterfaceLocale, AnswerReaderCopy> = {
   ru: {
     addition: 'Дополнение',

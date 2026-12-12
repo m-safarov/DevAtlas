@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Download, Globe2, Palette, Database, ListChecks } from 'lucide-react';
-import { useLearningStore } from '@/stores/learning-store';
+import { useLearningStore, useSavedLearning } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { ACCOUNT_COPY } from '@/lib/account-copy';
 import { PageHeading } from '@/components/learning/page-heading';
@@ -23,12 +23,15 @@ export function SettingsHeading() {
 }
 
 export function SettingsPreferences() {
-  const state = useLearningStore();
+  const state = useSavedLearning();
+  const language = useLearningStore((value) => value.language);
   const account = useAccount();
-  const copy = COPY[state.language];
+  const copy = COPY[language];
   const [error, setError] = useState('');
   async function exportProgress() {
     try {
+      // Capture the same profile as accountId before an asynchronous guest database read.
+      const progress = progressSnapshot(state);
       const legacy: Record<string, unknown> = {};
       // Legacy IndexedDB belongs to the original guest, never another account.
       if (!account.user) {
@@ -42,7 +45,7 @@ export function SettingsPreferences() {
               version: 3,
               exportedAt: new Date().toISOString(),
               accountId: account.user?.id || null,
-              progress: progressSnapshot(state),
+              progress,
               legacy,
             },
             null,
@@ -63,7 +66,7 @@ export function SettingsPreferences() {
           ru: 'Не удалось экспортировать. Данные не удалены.',
           en: 'Export failed. Your data has not been deleted.',
           tg: 'Экспорт нашуд. Маълумоти шумо нест нашудааст.',
-        }[state.language],
+        }[language],
       );
     }
   }
@@ -158,7 +161,7 @@ export function SettingsPreferences() {
                     ru: 'Прогресс вашего аккаунта сохраняется в браузере и синхронизируется с облаком.',
                     en: 'Your account progress is cached in this browser and synchronized to the cloud.',
                     tg: 'Пешрафти аккаунт дар браузер нигоҳ дошта шуда, бо абр ҳамоҳанг мешавад.',
-                  }[state.language]
+                  }[language]
                 : copy.storageHint}
             </p>
           </div>

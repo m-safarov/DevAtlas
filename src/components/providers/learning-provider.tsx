@@ -1,8 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useLearningStore } from '@/stores/learning-store';
-import { persistManualLocale, type ActiveInterfaceLocale } from '@/lib/locale';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { learningView, LearningViewContext, useLearningStore } from '@/stores/learning-store';
+import { localeFromLink, persistManualLocale, type ActiveInterfaceLocale } from '@/lib/locale';
+
+// Isolate the query reader so the public pages can still be prerendered.
+function LinkLanguage({ onChange }: { onChange: (locale: ActiveInterfaceLocale | null) => void }) {
+  const lang = localeFromLink(useSearchParams());
+  useLayoutEffect(() => {
+    onChange(lang);
+  }, [lang, onChange]);
+  return null;
+}
 
 /** Shown when saved progress in this browser could not be read. */
 const STORAGE_ERROR: Record<ActiveInterfaceLocale, string> = {
@@ -23,8 +33,11 @@ export function LearningProvider({
   const chosenAt = useLearningStore((state) => state.preferenceClock.language);
   const theme = useLearningStore((state) => state.theme);
   const storageError = useLearningStore((state) => state.storageError);
+  const [linkLanguage, setLinkLanguage] = useState<ActiveInterfaceLocale | null>(null);
+  const view = useMemo(() => learningView(linkLanguage), [linkLanguage]);
+  const displayLanguage = linkLanguage ?? (ready ? language : initialLocale);
   useEffect(() => {
-    document.documentElement.lang = ready ? language : initialLocale;
+    document.documentElement.lang = displayLanguage;
     if (ready) {
       document.documentElement.dataset.theme = theme;
       try {
@@ -33,20 +46,23 @@ export function LearningProvider({
         /* Presentation can still follow the in-memory preference. */
       }
     }
-  }, [language, theme, ready, initialLocale]);
+  }, [displayLanguage, theme, ready]);
   // Older account caches may predate the manual-choice cookie. Sync only an
   // explicit stored choice; automatic geo defaults must never become a lock.
   useEffect(() => {
     if (ready && chosenAt) persistManualLocale(language);
   }, [language, ready, chosenAt]);
   return (
-    <>
+    <LearningViewContext.Provider value={view}>
+      <Suspense fallback={null}>
+        <LinkLanguage onChange={setLinkLanguage} />
+      </Suspense>
       {storageError && (
         <div role="alert" className="storage-alert">
-          {STORAGE_ERROR[language]}
+          {STORAGE_ERROR[displayLanguage]}
         </div>
       )}
       {children}
-    </>
+    </LearningViewContext.Provider>
   );
 }

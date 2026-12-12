@@ -2,7 +2,7 @@
 // about DevAtlas itself; lesson questions go to the course answer library.
 import type { InterfaceLocale } from '@/lib/locale';
 
-/** Languages the guide is written in: all four interface languages. */
+/** The guide is written in every supported interface language. */
 export type GuideLanguage = import('@/lib/locale').InterfaceLocale;
 
 export type IntentKey =

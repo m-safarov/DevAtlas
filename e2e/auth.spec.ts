@@ -143,6 +143,40 @@ test('signup explains a temporary email quota and allows retry (mock backend)',a
   await expect(page.locator('.account-form').getByRole('button',{name:'Создать аккаунт',exact:true})).toBeEnabled();
 });
 
+test('only a deliberate language choice reaches account sync from a localized link', async ({ page }) => {
+  const backend = await mockBackend(page);
+  const name = 'Профиль для проверки языка';
+  backend.profiles.set(ids.a, { display_name: name, avatar_path: null });
+  backend.progress.set(ids.a, {
+    revision: 1,
+    data: {
+      language: 'ru', contentLanguage: 'en', dailyLimit: 5, studied: ['intro'],
+      preferenceClock: { language: 42, contentLanguage: 43 },
+    },
+  });
+  await page.goto('/home');
+  await login(page);
+  await expect(page.locator('.header-tools .avatar')).toHaveAttribute('aria-label', name);
+  await page.goto('/settings?lang=tg');
+  await expect(page.locator('.language-link')).toHaveText('TG');
+  const choices = page.locator('.settings-panel select');
+  await expect(choices.nth(0)).toHaveValue('ru');
+  await expect(choices.nth(1)).toHaveValue('en');
+  await choices.nth(2).selectOption('15');
+  await expect.poll(() => backend.progress.get(ids.a)?.data).toMatchObject({
+    language: 'ru', contentLanguage: 'en', dailyLimit: 15, studied: ['intro'],
+    preferenceClock: { language: 42, contentLanguage: 43 },
+  });
+  await expect(page).toHaveURL('/settings?lang=tg');
+  await choices.nth(0).selectOption('tg');
+  await expect(page).toHaveURL('/settings');
+  await expect.poll(() => backend.progress.get(ids.a)?.data).toMatchObject({
+    language: 'tg', contentLanguage: 'en', dailyLimit: 15, studied: ['intro'],
+  });
+  await page.reload();
+  await expect(choices.nth(0)).toHaveValue('tg');
+});
+
 test('first name, private notes and profile survive login, account switching and reload (mock backend)',async ({page})=>{
   // Long multi-page regression; CI runners exceed the 30s default test cap.
   test.setTimeout(90000);

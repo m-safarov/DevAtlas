@@ -1,4 +1,6 @@
-/** Short labels for the progress report in the four interface languages. Others fall back to English. */
+import { DEFAULT_LOCALE, isInterfaceLocale, type Locale } from '@/lib/locale';
+
+/** Short labels for the progress report in the supported interface languages. Others use the default locale. */
 
 export interface ProgressCopy {
   dateLocale: string;
@@ -54,7 +56,7 @@ function pluralRu(count: number, one: string, few: string, many: string) {
   return many;
 }
 
-const COPY: Record<import('@/lib/locale').InterfaceLocale, ProgressCopy> = {
+const COPY: Record<Locale, ProgressCopy> = {
   en: {
     dateLocale: 'en-US',
     title: 'Progress',
@@ -199,8 +201,7 @@ const COPY: Record<import('@/lib/locale').InterfaceLocale, ProgressCopy> = {
 };
 
 export function progressCopy(locale: string): ProgressCopy {
-  if (locale === 'ru' || locale === 'tg') return COPY[locale];
-  return COPY.en;
+  return COPY[isInterfaceLocale(locale) ? locale : DEFAULT_LOCALE];
 }
 
 /** Day key (YYYY-MM-DD) as a short date, read in UTC so it never shifts. */

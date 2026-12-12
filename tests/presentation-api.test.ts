@@ -8,6 +8,7 @@ import { courseDayDelivery, courseIndex } from '@/lib/courses/delivery';
 import { reactMonthDays } from '@/lib/react-plan';
 import type { LessonSlide } from '@/lib/learning/presentation';
 import type { ContentLanguage } from '@/lib/translate';
+import { LOCALES } from '@/lib/locale';
 
 vi.mock('@/lib/courses/course-storage', () => ({ getCourseRelease: async () => null }));
 vi.mock('@/lib/supabase/server', () => ({
@@ -150,14 +151,13 @@ describe('lesson presentation API', () => {
   });
 
   it('opens every published scheduled, reference and React topic deck in RU/TG/EN', async () => {
-    const languages = ['ru', 'tg', 'en'] as const;
     const reactDays = [1, 2].flatMap(reactMonthDays);
     const reactTopics = new Set([...reactDays.flatMap(({ topics }) => topics), ...LEARNING_TOPICS]);
     let days = reactDays.length;
     let references = 0;
     let responses = 0;
     for (const topic of reactTopics) {
-      for (const language of languages) {
+      for (const language of LOCALES) {
         assertComplete(await slidesFor('react', topic.id, language), `react/${topic.id}`, language);
         responses++;
       }
@@ -173,7 +173,7 @@ describe('lesson presentation API', () => {
         expect(courseDayDelivery(content, plan[0].day, false, lessonId)?.lesson.id).toBe(lessonId);
       }
       for (const lessonId of [...plan.map(({ lesson }) => lesson.id), ...referenceIds]) {
-        for (const language of languages) {
+        for (const language of LOCALES) {
           assertComplete(await slidesFor(id, lessonId, language), `${id}/${lessonId}`, language);
           responses++;
         }

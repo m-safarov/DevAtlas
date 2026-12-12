@@ -81,8 +81,7 @@ const COPY = {
 
 type GameSection = { code?: string; title?: Partial<Record<Locale, string>> };
 export function CodeOrderGame({ sections, seed }: { sections: GameSection[]; seed: string }) {
-  const language = useLearningStore((state) => state.contentLanguage);
-  const locale = language === 'tg' || language === 'en' ? language : 'ru';
+  const locale = useLearningStore((state) => state.contentLanguage);
   const copy = COPY[locale];
   const puzzle = useMemo(
     () =>

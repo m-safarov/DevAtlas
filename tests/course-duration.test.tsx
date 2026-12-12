@@ -21,6 +21,14 @@ const days = {
   'english-foundations': 42, 'personal-productivity': 22,
 };
 
+it.each(LOCALES)('includes each introductory duration only once in %s descriptions', (locale) => {
+  for (const course of COURSE_CATALOG) {
+    if (!course.introductoryDays) continue;
+    const duration = courseDayCount(course.introductoryDays, locale);
+    expect(courseDescription(course.id, locale).split(duration), course.id).toHaveLength(2);
+  }
+});
+
 it.each(LOCALES)('shows each nonstandard duration once on cards and in %s metadata', (locale) => {
   state.language = locale;
   for (const [id, count] of Object.entries(days)) {

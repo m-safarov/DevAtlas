@@ -1,7 +1,7 @@
 import type { CourseId } from '@/lib/courses/ids';
 import { text, type LocalizedText } from './localized-text';
 
-/** One-line description of every course in the catalog, in six languages. */
+/** One-line description of every course in the catalog, in all supported interface languages. */
 export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
   'javascript-pro': text(
     'Event loop, промисы, отмена запросов, retry, генераторы, память, кэш, безопасность, наблюдаемость и планировщик задач. Нужен Node.js.',
@@ -179,9 +179,9 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     '30 рӯз: дархостҳои равшан, бозхӯрд, шунидани фаъол, муколомаи расмӣ, ҷаласаҳо, далелҳо, гуфтушунид ва ҳалли муноқишаҳо бо портфолио.',
   ),
   'content-creation': text(
-    '30 дней от идеи до публикации: аудитория и цель, проверка источников, бриф, план и черновик, редактура и факты, текст с изображением, доступность и права, канал и метрика, итоговый материал в портфолио.',
-    '30 days from idea to publication: audience and purpose, source checks, a brief, outline and draft, editing and fact-checking, text with images, accessibility and rights, channel and metrics, and a final portfolio piece.',
-    '30 рӯз аз ғоя то нашр: аудитория ва ҳадаф, санҷиши манбаъҳо, бриф, нақша ва сиёҳнавис, таҳрир ва далелҳо, матн бо тасвир, дастрасӣ ва ҳуқуқ, канал ва метрика, маводи ниҳоӣ барои портфолио.',
+    'От идеи до публикации. Определите аудиторию и цель, составьте бриф, план и черновик. Отредактируйте текст, проверьте источники, факты, права на изображения и доступность. Выберите канал и метрику для проекта в портфолио.',
+    'Take an idea to publication. Define your audience and goal, then write a brief, outline and draft. Edit the text and check sources, facts, image rights and accessibility. Choose a channel and a metric for your portfolio project.',
+    'Аз ғоя то нашр. Аудитория ва ҳадафро муайян кунед, бриф, нақша ва сиёҳнавис тартиб диҳед. Матнро таҳрир кунед, манбаъҳо, далелҳо, ҳуқуқи истифодаи тасвирҳо ва дастрасиро санҷед. Барои лоиҳаи портфолио канал ва нишондиҳанда интихоб кунед.',
   ),
   'english-foundations': text(
     'От букв и звуков до коротких писем и диалогов. Изучите глагол be, артикли, множественное число, there is/are, Present Simple, can, предлоги и Present Continuous.',
@@ -189,9 +189,9 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     'Аз ҳарфу овоз то мактубу гуфтугӯҳои кӯтоҳ. Феъли be, артиклҳо, шакли ҷамъ, there is/are, Present Simple, can, пешояндҳо ва Present Continuous-ро омӯзед.',
   ),
   'digital-literacy': text(
-    '30 дней: устройства и файлы, проверка источников, документы и таблицы, защита аккаунта, права доступа и план восстановления.',
-    '30 days: devices and files, source checks, documents and spreadsheets, account protection, sharing permissions and a recovery plan.',
-    '30 рӯз: дастгоҳу файлҳо, санҷиши манбаъҳо, документу ҷадвалҳо, ҳифзи аккаунт, ҳуқуқи дастрасӣ ва нақшаи барқароркунӣ.',
+    'Научитесь работать с устройствами, файлами, документами и таблицами. Проверьте источники, защитите аккаунт, настройте права доступа и составьте план восстановления.',
+    'Learn to manage devices and files, create documents and spreadsheets, and check sources. Protect your account, set sharing permissions and prepare a recovery plan.',
+    'Кор бо дастгоҳҳо, файлҳо, ҳуҷҷатҳо ва ҷадвалҳоро омӯзед. Манбаъҳоро санҷед, ҳисобро ҳифз кунед, ҳуқуқи дастрасиро танзим кунед ва нақшаи барқароркунӣ тартиб диҳед.',
   ),
   'personal-productivity': text(
     'Цели, приоритеты, план недели и работа с отвлечениями. Соберите выполнимый личный план.',
@@ -199,9 +199,9 @@ export const DESCRIPTIONS: Record<CourseId, LocalizedText> = {
     'Ҳадаф, авлавият, нақшаи ҳафта ва кор бо чизҳои парешонкунанда. Барои худ нақшаи иҷрошаванда созед.',
   ),
   'management-foundations': text(
-    '30 дней: цель и план команды, делегирование, обратная связь, риски, решения, рабочие конфликты и доступное участие.',
-    '30 days: team goals and planning, delegation, feedback, risks, decisions, disagreements and inclusive participation.',
-    '30 рӯз: ҳадафу нақшаи даста, супоридани вазифа, feedback, хавф, қарор, норозигии корӣ ва иштироки дастрас.',
+    'Поставьте командную цель и составьте план. Учитесь делегировать, давать обратную связь и оценивать риски. Вовлекайте всю команду в принятие решений и разрешение конфликтов.',
+    'Set a team goal and make a plan. Practice delegating, giving feedback, assessing risks, making decisions and involving everyone in resolving disagreements.',
+    'Барои даста ҳадаф гузоред ва нақша тартиб диҳед. Супоридани вазифаҳо, пешниҳоди фикру мулоҳизаҳо, арзёбии хатарҳо, қабули қарорҳо ва ҳалли ихтилофҳоро бо иштироки тамоми даста омӯзед.',
   ),
   'ai-fundamentals': text(
     '30 бесплатных дней: LLM, токены, промпты, эмбеддинги, RAG, tool calling, guardrails, evals и итоговый ИИ-ассистент.',

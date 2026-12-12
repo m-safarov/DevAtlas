@@ -1,4 +1,4 @@
-import { LOCALES, migrateSavedLocale } from '@/lib/locale';
+import { DEFAULT_LOCALE, isInterfaceLocale, LOCALES, migrateSavedLocale } from '@/lib/locale';
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -80,10 +80,8 @@ function isHttpsOrigin(origin: string): boolean {
 }
 
 export function resolveBotLang(languageCode?: string | null): BotLang {
-  const code = languageCode?.toLowerCase() ?? '';
-  if (code.startsWith('en')) return 'en';
-  if (code.startsWith('tg')) return 'tg';
-  return 'ru';
+  const code = languageCode?.toLowerCase().split('-')[0];
+  return isInterfaceLocale(code) ? code : DEFAULT_LOCALE;
 }
 
 export function buildLanguagePicker(params: { firstName?: string; refCode?: string }): {
@@ -581,7 +579,7 @@ export function buildTelegramReply(
   origin: string,
   firstName: string,
   remindersEnabled = true,
-  lang: BotLang = 'ru',
+  lang: BotLang = DEFAULT_LOCALE,
 ) {
   const parts = textInput.trim().split(/\s+/);
   const cmd = (parts[0]?.split('@')[0] ?? '/start').toLowerCase();
@@ -682,6 +680,17 @@ export async function POST(request: Request) {
   const origin = resolveSiteOrigin();
   const admin = getSupabaseAdminClient();
 
+  async function chatLanguage(chatId: number, fallback: BotLang): Promise<BotLang> {
+    if (!admin) return fallback;
+    const { data, error } = await admin
+      .from('devatlas_telegram_users')
+      .select('language_code')
+      .eq('chat_id', chatId)
+      .maybeSingle();
+    if (error) return fallback;
+    return migrateSavedLocale(data?.language_code, [fallback]) ?? fallback;
+  }
+
   // 1. Interactive Inline Button navigation & 3-language selection (callback_query)
   const cb = body.callback_query;
   if (cb?.id && cb.message?.chat.id) {
@@ -690,14 +699,16 @@ export async function POST(request: Request) {
     const isPhotoMessage = Boolean(cb.message.photo?.length);
     const data = cb.data?.trim() || '';
 
-    const langPick = /^lang:(ru|tg|en)(?::([a-zA-Z0-9_-]{2,32}))?$/.exec(data);
-    const viewSwitch = /^view:(lang|home|courses|workshops|career|arena|plans|daily|visualizers|sandbox|programs|certificates|help):(ru|tg|en)$/.exec(
+    const langPick = /^lang:([^:]+)(?::([a-zA-Z0-9_-]{2,32}))?$/.exec(data);
+    const viewSwitch = /^view:(lang|home|courses|workshops|career|arena|plans|daily|visualizers|sandbox|programs|certificates|help):([^:]+)$/.exec(
       data,
     );
 
-    if ((langPick || viewSwitch) && messageId) {
-      const targetView: BotView = langPick ? 'home' : (viewSwitch![1] as BotView);
-      const targetLang: BotLang = (langPick ? langPick[1] : viewSwitch![2]) as BotLang;
+    const buttonLang = langPick?.[1] ?? viewSwitch?.[2];
+    if (isInterfaceLocale(buttonLang) && messageId) {
+      // An old navigation button can predate the chat's latest language choice.
+      const targetLang = langPick ? buttonLang : await chatLanguage(chatId, buttonLang);
+      const targetView: BotView = viewSwitch ? (viewSwitch[1] as BotView) : 'home';
       const refCode = langPick?.[2];
 
       if (admin) {
@@ -706,7 +717,7 @@ export async function POST(request: Request) {
             chat_id: chatId,
             username: cb.from?.username?.trim() || null,
             first_name: cb.from?.first_name?.trim() || null,
-            language_code: targetLang,
+            ...(langPick ? { language_code: targetLang } : {}),
             ...(refCode ? { referral_code: refCode } : {}),
             last_seen_at: new Date().toISOString(),
           },
@@ -752,7 +763,7 @@ export async function POST(request: Request) {
 
   const firstName = body.message?.from?.first_name?.trim() || '';
   const username = body.message?.from?.username?.trim() || null;
-  let lang: BotLang = resolveBotLang(body.message?.from?.language_code);
+  const senderLang = resolveBotLang(body.message?.from?.language_code);
   const parts = text.split(/\s+/);
   const cmd = (parts[0]?.split('@')[0] ?? '').toLowerCase();
   if (cmd === '/start' && parts[1]?.startsWith('link_')) {
@@ -760,28 +771,23 @@ export async function POST(request: Request) {
     const sender = body.message?.from?.id;
     if (!challenge || !sender || chatId !== sender || body.message?.chat.type !== 'private')
       return NextResponse.json({ ok: true, ignored: true });
+    const lang = await chatLanguage(chatId, senderLang);
     const delivered = await claimTelegramLink(admin, challenge, sender, lang);
     return delivered === 'delivered'
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'link_unavailable' }, { status: 503 });
   }
   const refMatch = cmd === '/start' ? /^ref_([a-zA-Z0-9_-]{2,32})$/.exec(parts[1] ?? '') : null;
+  const lang = await chatLanguage(chatId, senderLang);
 
   if (admin) {
-    const existing = await admin
-      .from('devatlas_telegram_users')
-      .select('language_code')
-      .eq('chat_id', chatId)
-      .maybeSingle();
-
-    lang = migrateSavedLocale(existing.data?.language_code, [lang]) ?? lang;
-
+    // Only the language picker writes a preference. A fallback or a stale read
+    // must never replace a choice made while this command was in flight.
     await admin.from('devatlas_telegram_users').upsert(
       {
         chat_id: chatId,
         username,
         first_name: firstName || null,
-        language_code: lang,
         ...(refMatch ? { referral_code: refMatch[1] } : {}),
         last_seen_at: new Date().toISOString(),
       },
