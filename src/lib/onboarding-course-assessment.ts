@@ -78,11 +78,14 @@ function toQuestion(
 
 async function availableQuestions(courseId: CourseId): Promise<CourseQuestion[][]> {
   if (courseId === 'react') {
-    const [{ QUIZ_QUESTIONS }, { orderedOptions }, { tr }] = await Promise.all([
+    const [{ QUIZ_QUESTIONS }, { orderedOptions }, { tr }, { reactFieldEdits }, { publishedRevisions }] = await Promise.all([
       import('@/content/course'),
       import('@/lib/learning'),
       import('@/lib/translate'),
+      import('@/lib/courses/react-revisions'),
+      import('@/lib/courses/published-revisions'),
     ]);
+    const edits = reactFieldEdits(await publishedRevisions('react'), 'quiz');
     const text = (value: string) => ({ tg: value, ru: tr(value, 'ru'), en: tr(value, 'en') });
     const byTopic = new Map<string, CourseQuestion[]>();
     for (const item of [...QUIZ_QUESTIONS].sort((a, b) => a.month - b.month)) {
@@ -90,8 +93,8 @@ async function availableQuestions(courseId: CourseId): Promise<CourseQuestion[][
       const options = orderedOptions(item);
       const question = toQuestion({
         id: item.id,
-        question: text(item.question),
-        answer: text(item.explanation),
+        question: edits[item.id + '.question'] ?? text(item.question),
+        answer: edits[item.id + '.explanation'] ?? text(item.explanation),
         options: options.map(text),
         correctIndex: options.indexOf(item.answer),
       });

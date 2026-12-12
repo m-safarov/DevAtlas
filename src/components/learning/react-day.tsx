@@ -14,6 +14,7 @@ import { DAY_COPY } from '@/components/courses/course-day-copy';
 import { PracticeLock, PRACTICE_LOCK_COPY } from '@/components/courses/practice-lock';
 import { usePracticeAccess } from '@/components/courses/use-practice-access';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
+import { OwnerEditLink } from '@/components/courses/owner-edit-link';
 import { isInterviewDay } from '@/lib/courses/strict-attempt';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useAccount } from '@/components/account/account-provider';
@@ -95,7 +96,7 @@ export function ReactDay({
     copy = COPY[state.language],
     labels = DAY_UI[state.language as keyof typeof DAY_UI] || DAY_UI.en;
   const account = useAccount();
-  const { active: presentationAllowed } = useMembershipStatus();
+  const { active: presentationAllowed, isOwner } = useMembershipStatus();
   const [tab, setTab] = useState<'learn' | 'practice'>(initialPractice ? 'practice' : 'learn');
   const practiceTab = useRef<HTMLButtonElement>(null);
   const practiceAccess = usePracticeAccess();
@@ -128,9 +129,10 @@ export function ReactDay({
     month === 2
       ? plan[0].find((item) => !state.confirmedDays.includes(`1:${item.day}`))
       : undefined;
-  const blocker =
+  const prerequisite =
     monthOneBlocker ??
     days.find((item) => item.day < day && !state.confirmedDays.includes(`${month}:${item.day}`));
+  const blocker = isOwner ? undefined : prerequisite;
   const learned = REACT_TOPICS.filter((topic) => state.completedTopics.includes(topic.id)).length;
   const requestKey = `${month}:${day}`;
   const [loaded, setLoaded] = useState<{ key: string; content: ReactDayContent } | null>(null);
@@ -140,7 +142,7 @@ export function ReactDay({
   const topics = content?.topics;
   const translations = content?.translations;
   const topicTitle = (topic: LearningTopic) => localizedReactLessonTitle(translations, topic, state.language);
-  const translate = (text: string) => translateReactLesson(translations, text, state.contentLanguage);
+  const translate = (text: string, field?: string) => translateReactLesson(translations, text, state.contentLanguage, field);
   const shouldLoad = state.ready && Boolean(entry) && !blocker && !content;
   useEffect(() => {
     if (!shouldLoad) return;
@@ -163,10 +165,10 @@ export function ReactDay({
     setPreferences = state.setPreferences;
   useEffect(() => {
     if (!state.ready) return;
-    if (!blocker && day !== undefined && state.drafts['react-selected-day'] !== `${month}:${day}`)
+    if (!prerequisite && day !== undefined && state.drafts['react-selected-day'] !== `${month}:${day}`)
       saveDraft('react-selected-day', `${month}:${day}`);
     if (state.activeMonth !== month) setPreferences({ activeMonth: month });
-  }, [blocker, day, month, state.ready, state.drafts, state.activeMonth, saveDraft, setPreferences]);
+  }, [prerequisite, day, month, state.ready, state.drafts, state.activeMonth, saveDraft, setPreferences]);
   function selectTab(next: 'learn' | 'practice') {
     setTab(next);
     const url = new URL(window.location.href);
@@ -180,6 +182,9 @@ export function ReactDay({
         <ArrowLeft size={16} aria-hidden="true" />
         {copy.plan}
       </Link>
+      {isOwner && topics?.[0] && (
+        <OwnerEditLink courseId="react" record={`${tab === 'practice' ? 'practice' : 'lesson'}/${topics[0].id}`} />
+      )}
       <div className="dashboard-heading">
         <div>
           <span className="eyebrow">
@@ -244,11 +249,11 @@ export function ReactDay({
           <>
             <div className="section-heading flex-wrap">
               <h2>
-                {labels.day} {day} · {entry.practiceOnly ? entry.title : topics.map(topicTitle).join(' · ')}
+                {labels.day} {day} · {entry.practiceOnly ? entry.titles?.[state.language] ?? entry.title : topics.map(topicTitle).join(' · ')}
               </h2>
               <div className="flex items-center gap-2">
                 <span className="badge">{entry.practiceOnly ? labels.apply : labels.study}</span>
-                <BookmarkButton target={{ courseId: 'react', month, day }} title={entry.title} />
+                <BookmarkButton target={{ courseId: 'react', month, day }} title={entry.titles?.[state.language] ?? entry.title} />
               </div>
             </div>
             {isInterviewDay(day) && !state.confirmedDays.includes(`${month}:${day}`) && (
@@ -316,8 +321,8 @@ export function ReactDay({
                   >
                     {topic.explanation.map((part, index) => (
                       <section className="day-explanation" key={index}>
-                        <h3>{translate(part.title)}</h3>
-                        <p className="preserve-lines">{translate(part.text)}</p>
+                        <h3>{translate(part.title, topic.id + '.section.' + index + '.title')}</h3>
+                        <p className="preserve-lines">{translate(part.text, topic.id + '.section.' + index + '.text')}</p>
                       </section>
                     ))}
                     {topic.code[0] && (

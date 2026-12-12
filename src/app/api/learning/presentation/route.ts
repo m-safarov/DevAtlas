@@ -5,6 +5,7 @@ import { serverMembership } from '@/lib/billing/entitlements';
 import { FEATURE_PLAN, planForTier, planIncludes, type PlanId } from '@/lib/billing/plans';
 import { courseAccessTier, hasCourseAccess } from '@/lib/courses/access';
 import { loadCourseContent } from '@/lib/courses/content';
+import { publishedRevisions } from '@/lib/courses/published-revisions';
 import { courseDayDelivery } from '@/lib/courses/delivery';
 import { isCourseId } from '@/lib/courses/ids';
 import { courseMonthPlan } from '@/lib/courses/plan';
@@ -49,7 +50,8 @@ export async function GET(request: Request) {
     if (course === 'react') {
       const topic = getTopic(lesson);
       if (!topic) return error('lesson_not_found', 404);
-      return Response.json({ slides: reactLessonSlides(topic, lang, questionsForTopic(topic.id)) }, { headers });
+      const rows = await publishedRevisions('react');
+      return Response.json({ slides: reactLessonSlides(topic, lang, questionsForTopic(topic.id), rows) }, { headers });
     }
     const content = await loadCourseContent(course);
     const plan = courseMonthPlan(content.lessons);

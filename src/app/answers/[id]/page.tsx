@@ -4,7 +4,7 @@ import { AnswerReader } from '@/components/learning/answer-reader';
 import { getAnswerTopic } from '@/content/answers';
 import { pageTitle } from '@/lib/page-titles';
 import { getRequestLocale } from '@/lib/request-locale';
-import { reactSessionContent } from '@/lib/react-session-content';
+import { publishedSessionContent } from '@/lib/react-session-content';
 import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
 
 function* answerTexts(value: unknown): Generator<string> {
@@ -33,7 +33,7 @@ export default async function AnswerPage({ params, searchParams }: PageProps<'/a
       <AnswerReader
         topic={topic}
         libraryQuery={filters.toString()}
-        session={topic.lessonId ? reactSessionContent({ mode: 'interview', topic: topic.lessonId }) : undefined}
+        session={topic.lessonId ? await publishedSessionContent({ mode: 'interview', topic: topic.lessonId }) : undefined}
         translations={buildReactLessonTranslations([], [], answerTexts(topic))}
       />
     </PageTransition>

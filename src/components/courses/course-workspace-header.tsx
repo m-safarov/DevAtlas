@@ -16,6 +16,7 @@ import { CourseCover } from './course-card-cover';
  */
 export function CourseWorkspaceHeader({
   courseId,
+  courseText,
   title,
   compact = false,
   backLink,
@@ -23,6 +24,7 @@ export function CourseWorkspaceHeader({
   doneDays,
 }: {
   courseId: ImportedCourseId;
+  courseText?: Record<string, string>;
   title: string;
   compact?: boolean;
   backLink: { href: string; label: string };
@@ -30,6 +32,7 @@ export function CourseWorkspaceHeader({
   doneDays: number;
 }) {
   const language = useLearningStore((state) => state.language);
+  const name = courseText?.['title.' + language] ?? courseDisplayName(courseId, language);
   const ui = LEARNING_UI_COPY[language];
   const percent = totalDays ? Math.round((doneDays / totalDays) * 100) : 0;
 
@@ -53,11 +56,11 @@ export function CourseWorkspaceHeader({
       <div className={compact ? 'workspace-chip' : 'glass-panel flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:p-4'}>
         {!compact && <CourseCover courseId={courseId} className="workspace-cover" />}
         <strong className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere] sm:text-lg">
-          {courseDisplayName(courseId, language)}
+          {name}
         </strong>
         <BookmarkButton
           target={courseBookmarkTarget(courseId)}
-          title={courseDisplayName(courseId, language)}
+          title={name}
         />
         {totalDays > 0 && (
           <div className={compact ? 'workspace-score' : 'grid w-full gap-1.5 sm:w-44'}>

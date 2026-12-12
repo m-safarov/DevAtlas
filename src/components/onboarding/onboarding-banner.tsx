@@ -1,18 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useSyncExternalStore } from 'react';
 import { CalendarDays, Sparkles } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
 import { courseName } from '@/content/courses/catalog';
-import {
-  ONBOARDING_STORAGE_KEY,
-  courseRoute,
-  onboardingLocale,
-  pickText,
-  readOnboarding,
-} from '@/lib/onboarding';
+import { courseRoute, onboardingLocale, pickText } from '@/lib/onboarding';
 import { LEVEL_LABEL } from '@/lib/placement';
+import { useSavedOnboarding } from './use-saved-onboarding';
 
 const COPY = {
   tg: {
@@ -44,26 +38,12 @@ const COPY = {
   },
 };
 
-function subscribe(callback: () => void) {
-  window.addEventListener('storage', callback);
-  return () => window.removeEventListener('storage', callback);
-}
-function readRaw() {
-  try {
-    return localStorage.getItem(ONBOARDING_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 export function OnboardingBanner() {
   const locale = onboardingLocale(useLearningStore((state) => state.language));
   const copy = COPY[locale];
-  // undefined on the server; the saved plan string in the browser.
-  const raw = useSyncExternalStore(subscribe, readRaw, () => undefined);
-  const stored = useMemo(() => (raw === undefined ? undefined : readOnboarding()), [raw]);
-  if (stored === undefined) return null;
-  if (!stored)
+  const plan = useSavedOnboarding();
+  if (plan === undefined) return null;
+  if (!plan)
     return (
       <div className="panel onboarding-banner">
         <Sparkles size={20} />
@@ -78,7 +58,6 @@ export function OnboardingBanner() {
         </div>
       </div>
     );
-  const { plan } = stored;
   return (
     <div className="panel onboarding-banner">
       <CalendarDays size={20} />

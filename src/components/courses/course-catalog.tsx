@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LabCards } from '@/components/labs/lab-cards';
 import type { LabListing } from '@/lib/labs/market-copy';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Search } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
@@ -35,10 +35,11 @@ function normalizeSearch(value: string) {
 }
 
 /** Search matches course names, descriptions and directions in any available language. */
-function matchesSearch(course: CourseCatalogEntry, query: string) {
+function matchesSearch(course: CourseCatalogEntry, query: string, courseText?: CourseStatus['courseText']) {
   const searchable = [
     course.id,
     course.name,
+    ...Object.values(courseText ?? {}),
     course.ru,
     course.en,
     ...LOCALES.flatMap((locale) => [
@@ -163,14 +164,38 @@ function subscribeToCatalogFilters(notify: () => void) {
 
 /** The canonical catalog, including the existing category URLs. */
 export function CourseCatalog({
-  statuses,
+  statuses: initialStatuses,
   labs = [],
   categoryId,
+  refreshPublished = false,
 }: {
   statuses: readonly CourseStatus[];
   labs?: readonly LabListing[];
   categoryId?: CourseCategoryId;
+  refreshPublished?: boolean;
 }) {
+  // Localized catalog routes are static. Keep them usable offline and load only public text.
+  const [published, setPublished] = useState<Map<CourseId, CourseStatus['courseText']>>();
+  useEffect(() => {
+    if (!refreshPublished) return;
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const response = await fetch('/api/courses', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) return;
+        const rows: CourseStatus[] = await response.json();
+        if (!controller.signal.aborted && Array.isArray(rows))
+          setPublished(new Map(rows.map(({ id, courseText }) => [id, courseText])));
+      } catch {
+        // Continue showing the bundled catalog when the optional editor is unavailable.
+      }
+    }
+    void refresh();
+    return () => controller.abort();
+  }, [refreshPublished]);
+  const statuses = refreshPublished && published
+    ? initialStatuses.map((status) => ({ ...status, courseText: published.get(status.id) }))
+    : initialStatuses;
   const language = useLearningStore((state) => state.language);
   const router = useRouter();
   const serverSearch = useSearchParams().toString();
@@ -213,7 +238,9 @@ export function CourseCatalog({
   const reset = () => updateFilters({ category: '', track: '', q: '' });
   const searchTerm = normalizeSearch(query.trim());
   const searching = searchTerm !== '';
-  const candidates = CATALOG_COURSES.filter((course) => !searching || matchesSearch(course, query));
+  const candidates = CATALOG_COURSES.filter((course) =>
+    !searching || matchesSearch(course, query, statuses.find(({ id }) => id === course.id)?.courseText),
+  );
   const found = candidates.filter(
     (course) =>
       (!category || course.category === category) &&

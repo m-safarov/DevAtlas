@@ -41,6 +41,22 @@ export async function createBillingDb() {
   return db;
 }
 
+/** Upgrade the historical billing fixture to the dependencies of the grant migration. */
+export async function installGrantPrerequisites(db: PGlite) {
+  await db.exec(await readFile(new URL('./fixtures/plan-grant-accounts.sql', import.meta.url), 'utf8'));
+  await db.exec(await migration('20261026000000_assessment_evidence.sql'));
+  await db.exec(await migration('20261206063000_referral_rewards.sql'));
+}
+
+/** Both checkout providers and the plan API operate on the same migrated database. */
+export async function createPlanDb() {
+  const db = await createBillingDb();
+  await db.exec(await migration('../optional/20261130000000_billing_smartpay.sql'));
+  await installGrantPrerequisites(db);
+  await db.exec(await migration('20261212010000_plan_grants.sql'));
+  return db;
+}
+
 export async function resetBillingDb(db: PGlite) {
   await db.exec(`reset role; truncate auth.users cascade; truncate storage.objects;
   truncate public.react_mentor_webhook_events;

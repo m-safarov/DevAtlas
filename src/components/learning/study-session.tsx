@@ -7,7 +7,7 @@ import type { ReactSessionContent } from '@/lib/react-session-content';
 import { orderedOptions, dateKey, type StudyMode } from '@/lib/learning';
 import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
-import { translateReactLesson } from '@/lib/react-lesson-translations';
+import { localizedReactLessonTitle, translateReactLesson } from '@/lib/react-lesson-translations';
 import { PageHeading } from './page-heading';
 import { QuestionAnswer } from './question-answer';
 import { WrittenAnswer } from './written-answer';
@@ -184,13 +184,15 @@ export function StudySession({
         <div className="progress-track">
           <span style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
         </div>
-        <span>{content.titles[question.topicId]?.[state.language === 'ru' ? 'titleRu' : 'title']}</span>
+        <span>{content.titles[question.topicId] && localizedReactLessonTitle(
+          content.translations, { ...content.titles[question.topicId], id: question.topicId }, state.language,
+        )}</span>
       </div>
       <section className="panel question-panel">
         <span className="eyebrow">
           {copy.question} {String(index + 1).padStart(2, '0')}
         </span>
-        <h2 lang={state.contentLanguage}>{translate(question.question)}</h2>
+        <h2 lang={state.contentLanguage}>{translateReactLesson(content.translations, question.question, state.contentLanguage, question.id + '.question')}</h2>
         {(config.mode === 'test' || config.mode === 'revision') && (
           <div className="answer-options">
             {orderedOptions(question).map((option, optionIndex) => {

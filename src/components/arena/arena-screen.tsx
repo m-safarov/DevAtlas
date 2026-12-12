@@ -2,7 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Copy, Flame, Play, RotateCcw, Share2, Sparkles, Swords, Trophy, Zap } from 'lucide-react';
+import {
+  Award,
+  Copy,
+  Flame,
+  Play,
+  RotateCcw,
+  Share2,
+  Sparkles,
+  Swords,
+  Trophy,
+  Zap,
+} from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { PageHeading } from '@/components/learning/page-heading';
 import {
@@ -20,14 +31,7 @@ import {
 } from '@/lib/arena/weekly-challenges';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
-
-type LeaderboardRow = {
-  id: string;
-  displayName: string;
-  track: string;
-  score: number;
-  correctCount: number;
-};
+import { useArenaLeaderboard } from './use-arena-leaderboard';
 
 const ARENA_COPY: Record<
   InterfaceLocale,
@@ -61,7 +65,8 @@ const ARENA_COPY: Record<
       'Дар 2 дақиқа ба 6 саволи техникӣ ҷавоб диҳед, хол ҷамъ кунед ва линки дуэлро ба дӯстонатон дар Telegram фиристед!',
     startDuel: 'Оғози мусобиқаи 2-дақиқаӣ',
     trackMixed: 'Омехта (Ҳама)',
-    challengeBanner: (name, score) => `⚔️ Даъвати дуэл аз ${name}: метавонӣ аз ${score} хол зиёд гирӣ?`,
+    challengeBanner: (name, score) =>
+      `⚔️ Даъвати дуэл аз ${name}: метавонӣ аз ${score} хол зиёд гирӣ?`,
     timeLeft: 'Вақт',
     questionOf: (cur, total) => `Саволи ${cur} аз ${total}`,
     yourScore: 'Холи ниҳоии шумо',
@@ -73,7 +78,7 @@ const ARENA_COPY: Record<
     playAgain: 'Бозии нав',
     leaderboardTitle: 'Рейтинги ҳафтаина (Топ-25)',
     leaderboardEmpty: 'Ҳоло ягон натиҷа дар рейтинги ҳафта нест — аввалин шавед!',
-    leaderboardOffline: 'Рейтинги умумӣ пас аз пайвасти Supabase фаъол мешавад. Натиҷаи шумо дар ҳамин браузер нигоҳ дошта мешавад.',
+    leaderboardOffline: 'Рейтинг ҳоло дастнорас аст. Натиҷаи ин даврро дар ҳамин саҳифа мебинед.',
     badgesTitle: 'Нишонҳои шумо (Badges)',
     badgeDuelist: 'Ҷанговари Арена',
     badgeSharp: 'Дақиқияти баланд (5+/6)',
@@ -97,7 +102,7 @@ const ARENA_COPY: Record<
     playAgain: 'Сыграть снова',
     leaderboardTitle: 'Недельный рейтинг (Топ-25)',
     leaderboardEmpty: 'На этой неделе результатов ещё нет — станьте первым!',
-    leaderboardOffline: 'Глобальный рейтинг включается после подключения Supabase. Ваш лучший счёт сохранён локально.',
+    leaderboardOffline: 'Рейтинг временно недоступен. Результат раунда появится на этой странице.',
     badgesTitle: 'Ваши достижения (Badges)',
     badgeDuelist: 'Участник Арены',
     badgeSharp: 'Точный удар (5+/6)',
@@ -121,7 +126,8 @@ const ARENA_COPY: Record<
     playAgain: 'Play Again',
     leaderboardTitle: 'Weekly Leaderboard (Top 25)',
     leaderboardEmpty: 'No weekly scores yet — claim #1 right now!',
-    leaderboardOffline: 'Global leaderboard syncs once Supabase is configured. Your personal best stays saved locally.',
+    leaderboardOffline:
+      'The leaderboard is unavailable. You can still see your score on this page.',
     badgesTitle: 'Your Badges',
     badgeDuelist: 'Arena Challenger',
     badgeSharp: 'Sharpshooter (5+/6)',
@@ -130,8 +136,18 @@ const ARENA_COPY: Record<
 };
 
 export function ArenaScreen() {
+  const { user, profile } = useAccount();
+  return (
+    <ArenaSession
+      key={user?.id ?? 'guest'}
+      userId={user?.id ?? null}
+      playerName={profile?.displayName?.trim().slice(0, 50).trimEnd() || 'DevAtlas Player'}
+    />
+  );
+}
+
+function ArenaSession({ userId, playerName }: { userId: string | null; playerName: string }) {
   const locale = useLearningStore((s) => s.language);
-  const account = useAccount();
   const copy = ARENA_COPY[locale];
 
   const [incomingChallenge, setIncomingChallenge] = useState<ArenaChallenge | null>(null);
@@ -142,25 +158,10 @@ export function ArenaScreen() {
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
-  const [rankedScore, setRankedScore] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
-  const [challengeChecks, setChallengeChecks] = useState<Record<string, boolean>>(() =>
-    loadCompletedChallengeSteps(),
-  );
-
-  function toggleChallengeStep(key: string) {
-    setChallengeChecks((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      saveCompletedChallengeSteps(next);
-      return next;
-    });
-  }
-  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
-  const [boardConfigured, setBoardConfigured] = useState<boolean | null>(null);
-  const round = useRef<Promise<string | null> | null>(null);
+  const { boardConfigured, leaderboard, rankedScore, beginRound, submitScore } =
+    useArenaLeaderboard(userId, playerName);
   const answers = useRef<number[]>([]);
-
-  const playerName = account.profile?.displayName?.trim() || 'DevAtlas Player';
 
   const questions = useMemo(() => selectArenaQuestions(track, 6), [track]);
 
@@ -177,14 +178,6 @@ export function ArenaScreen() {
     } catch {
       // Ignore query parse failures.
     }
-
-    fetch('/api/arena/leaderboard')
-      .then((res) => res.json())
-      .then((data: { configured?: boolean; entries?: LeaderboardRow[] }) => {
-        setBoardConfigured(Boolean(data.configured));
-        setLeaderboard(Array.isArray(data.entries) ? data.entries : []);
-      })
-      .catch(() => setBoardConfigured(false));
   }, []);
 
   useEffect(() => {
@@ -204,43 +197,14 @@ export function ArenaScreen() {
   const finalScore = rankedScore ?? computeArenaScore({ correctCount, secondsLeft, bestStreak });
 
   function startDuel() {
-    setRankedScore(null);
     answers.current = [];
-    round.current = fetch('/api/arena/leaderboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'start', track }),
-    }).then(async (res) => {
-      if (!res.ok) return null;
-      const data = await res.json();
-      return typeof data.token === 'string' ? data.token : null;
-    }).catch(() => null);
+    beginRound(track);
     setIndex(0);
     setSecondsLeft(120);
     setCorrectCount(0);
     setStreak(0);
     setBestStreak(0);
     setPhase('playing');
-  }
-
-  async function submitScore(picks: number[]) {
-    const started = round.current;
-    const token = await started;
-    if (!token) return;
-    try {
-      const response = await fetch('/api/arena/leaderboard', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'finish', displayName: playerName, track, token, answers: picks }),
-      });
-      if (!response.ok) return;
-      const result = await response.json();
-      if (round.current === started && typeof result.score === 'number') setRankedScore(result.score);
-      const board = await fetch('/api/arena/leaderboard').then((res) => res.json());
-      if (Array.isArray(board.entries)) setLeaderboard(board.entries);
-    } catch {
-      // The practice result remains available while the leaderboard is offline.
-    }
   }
 
   function chooseOption(optionIdx: number) {
@@ -291,7 +255,9 @@ export function ArenaScreen() {
 
       {incomingChallenge && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm font-semibold text-foreground">
-          <span>{copy.challengeBanner(incomingChallenge.challenger, incomingChallenge.targetScore)}</span>
+          <span>
+            {copy.challengeBanner(incomingChallenge.challenger, incomingChallenge.targetScore)}
+          </span>
           <Swords size={20} className="text-amber-500" aria-hidden="true" />
         </div>
       )}
@@ -394,7 +360,9 @@ export function ArenaScreen() {
               )}
 
               <div className="space-y-2">
-                <p className="m-0 text-xs font-semibold text-muted-foreground">{copy.badgesTitle}</p>
+                <p className="m-0 text-xs font-semibold text-muted-foreground">
+                  {copy.badgesTitle}
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-brand">
                     <Award size={13} aria-hidden="true" /> {copy.badgeDuelist}
@@ -452,7 +420,10 @@ export function ArenaScreen() {
               <Trophy size={18} className="text-amber-500" aria-hidden="true" />
               {copy.leaderboardTitle}
             </h2>
-            <Link href="/courses" className="text-xs font-medium text-brand no-underline hover:underline">
+            <Link
+              href="/courses"
+              className="text-xs font-medium text-brand no-underline hover:underline"
+            >
               DevAtlas
             </Link>
           </div>
@@ -486,88 +457,117 @@ export function ArenaScreen() {
       </div>
 
       {/* Weekly Practical Challenges */}
-      <div className="glass-panel space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-foreground">
-              <Flame size={18} className="text-amber-500" aria-hidden="true" />
-              {({
-                tg: 'Чалленҷҳои ҳафтаинаи амалӣ',
-                ru: 'Еженедельные практические челленджи',
-                en: 'Weekly Practical Challenges',
-              } as Record<InterfaceLocale, string>)[locale]}
-            </h2>
-            <p className="m-0 mt-1 text-xs text-muted-foreground">
-              {({
-                tg: 'Лоиҳаҳои хурди 7-рӯзаро анҷом диҳед, қадамҳоро қайд кунед ва ба Showcase гузоред.',
-                ru: 'Выполняйте 7-дневные практические спринты и публикуйте результаты в Showcase.',
-                en: 'Complete 7-day build sprints, check off milestones, and share in Community Showcase.',
-              } as Record<InterfaceLocale, string>)[locale]}
-            </p>
-          </div>
-          <Link href="/community" className="text-xs font-semibold text-brand no-underline hover:underline">
-            Showcase →
-          </Link>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {WEEKLY_CHALLENGES.map((challenge) => {
-            const doneCount = challenge.steps[locale].filter(
-              (_, idx) => challengeChecks[`${challenge.id}:${idx}`],
-            ).length;
-            return (
-              <article
-                key={challenge.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                    <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-primary">
-                      {challenge.weekBadge}
-                    </span>
-                    <span className="text-amber-600 dark:text-amber-400">+{challenge.xpReward} XP</span>
-                  </div>
-                  <h3 className="m-0 text-sm font-bold text-foreground">{challenge.title[locale]}</h3>
-                  <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-                    {challenge.brief[locale]}
-                  </p>
-                  <ul className="m-0 list-none space-y-1.5 p-0 pt-1">
-                    {challenge.steps[locale].map((stepText, idx) => {
-                      const key = `${challenge.id}:${idx}`;
-                      const checked = Boolean(challengeChecks[key]);
-                      return (
-                        <li key={key}>
-                          <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleChallengeStep(key)}
-                              className="mt-0.5"
-                            />
-                            <span className={checked ? 'line-through opacity-60' : ''}>{stepText}</span>
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-border/60 pt-2.5 text-xs">
-                  <span className="font-semibold text-muted-foreground">
-                    {doneCount}/{challenge.steps[locale].length}
-                  </span>
-                  <Link
-                    href={challenge.practiceHref}
-                    className="font-semibold text-brand no-underline hover:underline"
-                  >
-                    {locale === 'tg' ? 'Оғоз →' : locale === 'ru' ? 'Открыть →' : 'Open →'}
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
+      <WeeklyChallenges userId={userId} locale={locale} />
     </section>
+  );
+}
+
+function WeeklyChallenges({ userId, locale }: { userId: string | null; locale: InterfaceLocale }) {
+  const [challengeChecks, setChallengeChecks] = useState(() => loadCompletedChallengeSteps(userId));
+
+  function toggleChallengeStep(key: string) {
+    const next = { ...challengeChecks, [key]: !challengeChecks[key] };
+    setChallengeChecks(next);
+    saveCompletedChallengeSteps(userId, next);
+  }
+
+  return (
+    <div className="glass-panel space-y-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-foreground">
+            <Flame size={18} className="text-amber-500" aria-hidden="true" />
+            {
+              (
+                {
+                  tg: 'Чалленҷҳои ҳафтаинаи амалӣ',
+                  ru: 'Еженедельные практические челленджи',
+                  en: 'Weekly Practical Challenges',
+                } as Record<InterfaceLocale, string>
+              )[locale]
+            }
+          </h2>
+          <p className="m-0 mt-1 text-xs text-muted-foreground">
+            {
+              (
+                {
+                  tg: 'Лоиҳаҳои хурди 7-рӯзаро анҷом диҳед, қадамҳоро қайд кунед ва ба Showcase гузоред.',
+                  ru: 'Выполняйте 7-дневные практические спринты и публикуйте результаты в Showcase.',
+                  en: 'Complete 7-day build sprints, check off milestones, and share in Community Showcase.',
+                } as Record<InterfaceLocale, string>
+              )[locale]
+            }
+          </p>
+        </div>
+        <Link
+          href="/community"
+          className="text-xs font-semibold text-brand no-underline hover:underline"
+        >
+          Showcase →
+        </Link>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {WEEKLY_CHALLENGES.map((challenge) => {
+          const doneCount = challenge.steps[locale].filter(
+            (_, idx) => challengeChecks[`${challenge.id}:${idx}`],
+          ).length;
+          return (
+            <article
+              key={challenge.id}
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-primary">
+                    {challenge.weekBadge}
+                  </span>
+                  <span className="text-amber-600 dark:text-amber-400">
+                    +{challenge.xpReward} XP
+                  </span>
+                </div>
+                <h3 className="m-0 text-sm font-bold text-foreground">{challenge.title[locale]}</h3>
+                <p className="m-0 text-xs leading-relaxed text-muted-foreground">
+                  {challenge.brief[locale]}
+                </p>
+                <ul className="m-0 list-none space-y-1.5 p-0 pt-1">
+                  {challenge.steps[locale].map((stepText, idx) => {
+                    const key = `${challenge.id}:${idx}`;
+                    const checked = Boolean(challengeChecks[key]);
+                    return (
+                      <li key={key}>
+                        <label className="flex cursor-pointer items-start gap-2 text-xs text-foreground">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleChallengeStep(key)}
+                            className="mt-0.5"
+                          />
+                          <span className={checked ? 'line-through opacity-60' : ''}>
+                            {stepText}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-border/60 pt-2.5 text-xs">
+                <span className="font-semibold text-muted-foreground">
+                  {doneCount}/{challenge.steps[locale].length}
+                </span>
+                <Link
+                  href={challenge.practiceHref}
+                  className="font-semibold text-brand no-underline hover:underline"
+                >
+                  {locale === 'tg' ? 'Оғоз →' : locale === 'ru' ? 'Открыть →' : 'Open →'}
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
   );
 }

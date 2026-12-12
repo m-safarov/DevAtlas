@@ -1,12 +1,11 @@
 // @vitest-environment node
 import type { PGlite } from '@electric-sql/pglite';
 import { createHmac, randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { resetProviderCalls } from '@/lib/billing/billing-server';
 import { POST as checkout } from '@/app/api/billing/local-checkout/route';
 import { POST as webhook } from '@/app/api/billing/smartpay-webhook/route';
-import { applyEvent, createBillingDb, resetBillingDb } from './billing-db';
+import { applyEvent, createPlanDb, resetBillingDb } from './billing-db';
 import { DAY, USER_A } from './billing-helpers';
 
 const WEBHOOK_TOKEN = 'c'.repeat(64);
@@ -62,13 +61,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 beforeAll(async () => {
-  db = await createBillingDb();
-  await db.exec(
-    await readFile(
-      new URL('../supabase/optional/20261130000000_billing_smartpay.sql', import.meta.url),
-      'utf8',
-    ),
-  );
+  db = await createPlanDb();
 }, 30_000);
 
 beforeEach(async () => {

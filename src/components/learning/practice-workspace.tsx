@@ -1,4 +1,6 @@
 'use client';
+import { useAccount } from '@/components/account/account-provider';
+import { isOwnerUser } from '@/lib/account/roles';
 import { useState } from 'react';
 import { HintGate } from '@/components/courses/hint-gate';
 import { CheckCircle2, RotateCcw, Play, FileCode2 } from 'lucide-react';
@@ -12,6 +14,7 @@ export function PracticeWorkspace({ exercise, translations }: {
   exercise: PracticeExercise;
   translations?: ReactLessonTranslations;
 }) {
+  const { user } = useAccount();
   const state = useLearningStore();
   const copy = COPY[state.language];
   const lang = state.contentLanguage;
@@ -70,7 +73,7 @@ export function PracticeWorkspace({ exercise, translations }: {
                 </li>
               ))}
             </ul>
-            <HintGate taskId={'react:' + exercise.id} label={copy.hint}>
+            <HintGate userId={user?.id} immediate={isOwnerUser(user)} taskId={'react:' + exercise.id} label={copy.hint}>
               <p className="preserve-lines" lang={lang}>
                 {translate(exercise.hint)}
               </p>

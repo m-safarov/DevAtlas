@@ -1,4 +1,5 @@
 import { authenticatedUser } from '@/lib/account/require-user';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { serverMembership } from '@/lib/billing/entitlements';
 import { courseAccessTier, hasCourseAccess } from './access';
@@ -33,6 +34,7 @@ export async function authorizeCourseContent(
   try {
     const user = await authenticatedUser(request);
     if (!user) return deny('authentication_required', 401);
+    if (isPrivilegedUser(user)) return { allowed: true };
     const client = getSupabaseServerClient(authorization);
     if (!client) return deny('service_unavailable', 503);
     const membership = await serverMembership(client, user.id);

@@ -99,7 +99,7 @@ it('requires a verified session and overlooks any client-supplied plan', async (
 });
 
 it('rejects an unconfirmed MFA session and a banned privileged account', async () => {
-  const privileged = { id: userId, app_metadata: { app_role: 'admin' } };
+  const privileged = { id: userId, app_metadata: { app_role: 'admin' }, email_confirmed_at: '2026-10-02T00:00:00Z' };
   mocks.user.mockResolvedValue({ data: { user: privileged }, error: null });
   mocks.rpc.mockResolvedValueOnce({ data: false, error: null });
   expect((await labRequest(ultra.slug, '', authorization)).status).toBe(401);
@@ -139,12 +139,12 @@ it('enforces active plan rank and includes Pro inside Ultra', async () => {
   expect(ultraData.title).toBe(ultra.title.en);
   expectNoSolutions(ultraData.lessons);
   expect(mocks.server).toHaveBeenCalledWith('Bearer learner-token');
-  expect(mocks.from).toHaveBeenCalledWith('react_mentor_memberships');
+  expect(mocks.from).toHaveBeenCalledWith('react_mentor_effective_memberships');
 });
 
 it('admits a verified owner without a membership record', async () => {
   mocks.user.mockResolvedValueOnce({
-    data: { user: { id: userId, app_metadata: { app_owner: true } } },
+    data: { user: { id: userId, app_metadata: { app_owner: true }, email_confirmed_at: '2026-10-02T00:00:00Z' } },
     error: null,
   });
   expect((await labRequest(ultra.slug, '', authorization)).status).toBe(200);

@@ -1,3 +1,5 @@
+import { publishedCourseText } from '@/lib/courses/course-revision';
+import { publishedRevisions } from '@/lib/courses/published-revisions';
 import { PageTransition } from '@/components/layout/page-transition';
 import { ReactCourseEntry } from '@/components/learning/react-course-entry';
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
@@ -6,17 +8,18 @@ import { publicPageMetadata } from '@/lib/seo';
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
+  const text = publishedCourseText('react', await publishedRevisions('react'));
   return publicPageMetadata(
     locale,
-    courseDisplayName('react', locale),
-    courseDescription('react', locale),
+    text['title.' + locale] ?? courseDisplayName('react', locale),
+    text['description.' + locale] ?? courseDescription('react', locale),
     '/courses/react',
   );
 }
-export default function ReactEntryPage() {
+export default async function ReactEntryPage() {
   return (
     <PageTransition>
-      <ReactCourseEntry />
+      <ReactCourseEntry courseText={publishedCourseText('react',await publishedRevisions('react'))} />
     </PageTransition>
   );
 }

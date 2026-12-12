@@ -1,4 +1,5 @@
 import type { InterfaceLocale } from '@/lib/locale';
+import { activityStorageKey, readActivityJson, saveActivity } from '@/lib/account/activity-storage';
 
 export type WeeklyChallenge = {
   id: string;
@@ -122,25 +123,16 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
   },
 ];
 
-const CHALLENGE_STORAGE_KEY = 'devatlas-weekly-challenges-v1';
-
-export function loadCompletedChallengeSteps(): Record<string, boolean> {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = window.localStorage.getItem(CHALLENGE_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, boolean>) : {};
-  } catch {
-    return {};
-  }
+function challengeStorageKey(userId: string | null) {
+  return activityStorageKey('devatlas-weekly-challenges-v1', userId);
 }
 
-export function saveCompletedChallengeSteps(map: Record<string, boolean>): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(CHALLENGE_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    /* ignore quota errors */
-  }
+export function loadCompletedChallengeSteps(userId: string | null): Record<string, boolean> {
+  const saved = readActivityJson(challengeStorageKey(userId));
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  return Object.fromEntries(Object.entries(saved).filter(([, checked]) => checked === true));
+}
+
+export function saveCompletedChallengeSteps(userId: string | null, map: Record<string, boolean>) {
+  saveActivity(challengeStorageKey(userId), map);
 }

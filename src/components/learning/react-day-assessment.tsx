@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { OwnerEditLink } from '@/components/courses/owner-edit-link';
+import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { ArrowLeft } from 'lucide-react';
 import { DayExam } from '@/components/courses/day-exam';
 import { DAY_COPY } from '@/components/courses/course-day-copy';
@@ -27,14 +29,16 @@ export function ReactDayAssessment({
     month === 2
       ? plan.find((item) => !state.confirmedDays.includes(`1:${item.day}`))
       : undefined;
-  const blocker =
-    firstMonth ??
+  const { isOwner } = useMembershipStatus();
+  const prerequisite = firstMonth ??
     plan.find(
       (item) => item.day < day && !state.confirmedDays.includes(`${month}:${item.day}`),
     );
+  const blocker = isOwner ? undefined : prerequisite;
   const ui = LEARNING_UI_COPY[state.language];
   const item = plan.find((candidate) => candidate.day === day);
   if (!item) return null;
+  const quizTopic = topicIds[item.lesson.questions[0]?.id ?? item.lesson.interview?.id ?? ''];
   return (
     <section className="grid gap-4">
       <Link
@@ -46,6 +50,9 @@ export function ReactDayAssessment({
         <ArrowLeft size={16} aria-hidden="true" />
         {ui.day} {day}
       </Link>
+      {isOwner && (quizTopic
+        ? <OwnerEditLink courseId="react" record={'quiz/' + quizTopic} />
+        : <OwnerEditLink courseId="react" day={day} month={month} />)}
       <h1>
         {ui.answersInterview} · {ui.day} {day}
       </h1>
@@ -59,6 +66,7 @@ export function ReactDayAssessment({
         </Link>
       ) : (
         <DayExam
+          ownerReview={isOwner && (Boolean(prerequisite) || !studied.every((id) => state.completedTopics.includes(id)))}
           courseId="react"
           item={item}
           plan={plan}

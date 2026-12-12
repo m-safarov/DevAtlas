@@ -52,7 +52,7 @@ export function detectExplainStyle(text: string): TutorExplainStyle {
     return 'another_example';
   }
   if (
-    /(?:аз\s+(?:нол|сифр)|ай\s+(?:нол|сифр)|с\s+нуля|from\s+(?:zero|scratch)|desde\s+cero)/iu.test(
+    /(?:аз\s+(?:нол|сифр|аввал)|ай\s+(?:нол|сифр)|с\s+нуля|from\s+(?:zero|scratch)|desde\s+cero)/iu.test(
       value,
     )
   ) {
@@ -61,12 +61,17 @@ export function detectExplainStyle(text: string): TutorExplainStyle {
   return 'default';
 }
 
+// Short valid follow-ups ONLY when there is already a verified on-topic previous question.
+const FOLLOW_UP_CLARIFICATION =
+  /^(?:а\s+|ва\s+|и\s+)?(?:почему|зачем|как\s+это|как\s+работает|как\s+исправить|что\s+значит|в\s+ч[её]м\s+разница|приведи\s+пример|дай\s+пример|другой\s+пример|ещ[её]\s+пример|покажи\s+пример|покажи\s+код|пример|с\s+примером|проще|с\s+нуля|не\s+понял\w*|ещ[её]\s+раз|объясни\s+(?:проще|ещ[её]|с\s+нуля|на\s+(?:другом\s+)?примере)|чаро|чиба|чӣ\s+хел|чи\s+хел|фарқаш\s+чист|фаркаш\s+чист|аз\s+аввал|сода\s*(?:кн|кун|тар)|аз\s+(?:нол|сифр)|ай\s+(?:нол|сифр)|дигар\s+мисол|мисоли\s+дигар|бо\s+дигар\s+мисол|мисол\s+(?:биор|деҳ|бте|нишон\s+деҳ|кати)|бо\s+мисол|нафаҳмидам|нафахмидам|боз\s+содатар|содатар\s+фаҳмон|кодашро\s+нишон\s+деҳ|why|how\s+does\s+(?:it|that)\s+work|give\s+(?:me\s+)?an?\s+example|(?:another|different)\s+example|eli5|from\s+(?:zero|scratch)|show\s+(?:an?\s+)?example|show\s+code|simpler|explain\s+simply|i\s+don'?t\s+understand|what'?s\s+the\s+difference|por\s+qu[eé]|dame\s+un\s+ejemplo|otro\s+ejemplo|desde\s+cero|m[aá]s\s+sencillo|no\s+entend[ií])[\s?!.,]*$/iu;
+
+export function isClarification(text: string): boolean {
+  return FOLLOW_UP_CLARIFICATION.test(text.trim());
+}
+
 export function isStyleFollowUp(text: string): boolean {
-  return (
-    detectExplainStyle(text) !== 'default' &&
-    text.trim().length <= 45 &&
-    text.trim().split(/\s+/).length <= 5
-  );
+  // “From scratch” refers to the last subject. “Explain CSS from scratch” has its own.
+  return isClarification(text) && detectExplainStyle(text) !== 'default';
 }
 
 export function isDeepFollowUp(text: string): boolean {

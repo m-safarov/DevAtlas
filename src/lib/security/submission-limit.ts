@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { supabaseSigningKey } from '@/lib/supabase/secret';
 
 const limits = {
   program: { client: 3, global: 30 },
@@ -26,7 +27,7 @@ export async function checkSubmissionLimit(
   let allowed: boolean;
   if (admin) {
     const ip = process.env.VERCEL === '1' ? request.headers.get('x-vercel-forwarded-for') : null;
-    const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const secret = supabaseSigningKey();
     const subject = accountId || (ip && isIP(ip) ? ip : null);
     const bucket =
       subject && secret

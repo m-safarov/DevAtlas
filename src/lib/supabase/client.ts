@@ -1,14 +1,13 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from './config';
+import { getPublicSupabaseConfig } from './config';
 
 let browserClient: SupabaseClient | null = null;
 
 export function getSupabaseBrowserClient(): SupabaseClient | null {
-  if (!isSupabaseConfigured) {
-    return null;
-  }
   if (!browserClient) {
-    browserClient = createClient(supabaseUrl!, supabaseAnonKey!, {
+    const config = getPublicSupabaseConfig();
+    if (!config) return null;
+    browserClient = createClient(config.url, config.key, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,

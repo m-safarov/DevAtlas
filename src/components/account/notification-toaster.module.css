@@ -6,6 +6,11 @@
   display: grid;
   gap: 10px;
   width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+}
+.stack:empty {
+  display: none;
 }
 .toast {
   background: var(--card);

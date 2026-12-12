@@ -80,6 +80,13 @@
   background: var(--glass-inset);
   align-self: flex-start;
 }
+.tutor-origin {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
 .tutor-message p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -194,6 +201,9 @@
 .tutor-composer {
   padding: 16px 20px;
   border-top: 1px solid var(--border);
+  max-height: 65%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .tutor-signin {
   padding: 10px;
@@ -201,10 +211,11 @@
   background: var(--primary-soft);
   margin-bottom: 12px;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .tutor-signin p {
+  flex-basis: 100%;
   font-size: 12px;
 }
 .tutor-signin .button {

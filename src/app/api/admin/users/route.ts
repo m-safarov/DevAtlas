@@ -9,14 +9,15 @@ import {
   isAdminUser,
   isOwnerUser,
   json,
-  MEMBERSHIP_COLUMNS,
-  MEMBERSHIPS,
   parseBody,
+  requireAdminTarget,
   toAdminUser,
   type AdminModeration,
   type MembershipRow,
 } from '@/lib/account/admin-users';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { membershipsFor } from '../membership-rows';
+import { moderationsFor } from './moderation';
 
 const PER_PAGE = 50;
 // Filters and search read whole pages of accounts from Supabase Auth. The cap keeps a
@@ -30,77 +31,6 @@ const DeleteBody = z.object({
   userId: z.string().uuid(),
   confirmEmail: z.string().trim().min(3).max(320),
 });
-
-type StrikeRow = {
-  user_id: string;
-  strikes?: number | null;
-  blocked_until?: string | null;
-  profanity_strikes?: number | null;
-  profanity_blocked_until?: string | null;
-};
-
-function toAdminModeration(row: StrikeRow | undefined, now = Date.now()): AdminModeration | null {
-  if (!row) return null;
-  const otEnd = row.blocked_until ? Date.parse(row.blocked_until) : NaN;
-  const otBlocked = Number.isFinite(otEnd) && otEnd > now;
-  const otStrikes = otBlocked
-    ? 3
-    : row.blocked_until
-      ? 0
-      : Math.max(0, Math.min(3, Number(row.strikes ?? 0)));
-
-  const prEnd = row.profanity_blocked_until ? Date.parse(row.profanity_blocked_until) : NaN;
-  const prBlocked = Number.isFinite(prEnd) && prEnd > now;
-  const prStrikes = prBlocked
-    ? 5
-    : row.profanity_blocked_until
-      ? 0
-      : Math.max(0, Math.min(5, Number(row.profanity_strikes ?? 0)));
-
-  if (otStrikes === 0 && !otBlocked && prStrikes === 0 && !prBlocked) return null;
-  return {
-    offTopicStrikes: otStrikes,
-    offTopicBlocked: otBlocked,
-    offTopicBlockedUntil: otBlocked ? row.blocked_until! : null,
-    profanityStrikes: prStrikes,
-    profanityBlocked: prBlocked,
-    profanityBlockedUntil: prBlocked ? row.profanity_blocked_until! : null,
-  };
-}
-
-async function moderationsFor(
-  admin: NonNullable<ReturnType<typeof getSupabaseAdminClient>>,
-  ids: string[],
-) {
-  const map = new Map<string, AdminModeration>();
-  if (!ids.length) return map;
-  try {
-    let data: StrikeRow[] | null = null;
-    const full = await admin
-      .from('react_mentor_tutor_strikes')
-      .select('user_id,strikes,blocked_until,profanity_strikes,profanity_blocked_until')
-      .in('user_id', ids);
-    if (!full.error && full.data) {
-      data = full.data as StrikeRow[];
-    } else {
-      const legacy = await admin
-        .from('react_mentor_tutor_strikes')
-        .select('user_id,strikes,blocked_until')
-        .in('user_id', ids);
-      if (!legacy.error && legacy.data) {
-        data = legacy.data as StrikeRow[];
-      }
-    }
-    if (!data) return map;
-    for (const row of data) {
-      const mod = toAdminModeration(row);
-      if (mod) map.set(row.user_id, mod);
-    }
-  } catch {
-    // Non-fatal: users table still renders if moderation table is absent in legacy test fixtures.
-  }
-  return map;
-}
 
 /**
  * Admin-only list of accounts with their effective membership & moderation status, fifty per page.
@@ -185,7 +115,7 @@ export async function GET(request: Request) {
     let matched = q
       ? scopePool.filter((user) => (user.email ?? '').toLowerCase().includes(q))
       : scopePool;
-    if (filter === 'admins') matched = everyone.filter(isAdminUser);
+    if (filter === 'admins') matched = matched.filter(isAdminUser);
     if (filter === 'banned') matched = matched.filter((user) => activeBan(user, now) !== null);
     if (filter === 'paid') {
       matched = matched.filter((user) => {
@@ -210,9 +140,6 @@ export async function GET(request: Request) {
     }
 
     const slice = matched.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-    const sliceIds = slice.map((u) => u.id);
-    const sliceRows = filter === 'admins' ? await membershipsFor(admin, sliceIds) : allRows;
-    const sliceMods = filter === 'admins' ? await moderationsFor(admin, sliceIds) : allMods;
     const known = new Map(everyone.map((user) => [user.id, user.email ?? null]));
     return json({
       page,
@@ -230,23 +157,11 @@ export async function GET(request: Request) {
         bannedCount,
         moderatedCount,
       },
-      users: await present(admin, slice, sliceRows, sliceMods, check.user, known),
+      users: await present(admin, slice, allRows, allMods, check.user, known),
     });
   } catch {
     return json({ error: 'unavailable' }, 503);
   }
-}
-
-async function membershipsFor(
-  admin: NonNullable<ReturnType<typeof getSupabaseAdminClient>>,
-  ids: string[],
-) {
-  const rows = new Map<string, MembershipRow>();
-  if (!ids.length) return rows;
-  const found = await admin.from(MEMBERSHIPS).select(MEMBERSHIP_COLUMNS).in('user_id', ids);
-  if (found.error) throw new Error('unavailable');
-  for (const row of (found.data ?? []) as MembershipRow[]) rows.set(row.user_id, row);
-  return rows;
 }
 
 async function present(
@@ -282,9 +197,9 @@ export async function DELETE(request: Request) {
 
   const admin = getSupabaseAdminClient();
   if (!admin) return json({ error: 'unavailable' }, 503);
-  const target = await admin.auth.admin.getUserById(userId);
-  if (target.error || !target.data.user) return json({ error: 'user_not_found' }, 404);
-  const user = target.data.user;
+  const target = await requireAdminTarget(admin, userId);
+  if (!target.ok) return target.response;
+  const { user } = target;
   const reason = forbiddenReason(check.user, user, 'delete_user');
   if (reason) return json({ error: reason }, 403);
   if (!user.email || user.email.toLowerCase() !== confirmEmail.toLowerCase())

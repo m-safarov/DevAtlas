@@ -43,6 +43,43 @@ beforeEach(() => {
 describe('paid feature authorization', () => {
   const tutorAccess = async (incoming = request('/x')) => (await featurePlanAccess(incoming, 'aiTutor')).denial;
 
+  it.each([
+    [{ app_owner: true }, true],
+    [{ app_role: 'admin' }, false],
+  ] as const)('distinguishes a verified owner from a delegated admin (%o)', async (app_metadata, isOwner) => {
+    mocks.user.mockResolvedValue({ id: 'staff', app_metadata, email_confirmed_at: '2026-10-02T00:00:00Z' });
+    for (const feature of ['aiTutor', 'voiceAssistant'] as const) {
+      expect(await featurePlanAccess(request('/x'), feature)).toEqual({
+        denial: null,
+        userId: 'staff',
+        isPrivileged: true,
+        isOwner,
+      });
+    }
+    expect(mocks.membership).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { app_metadata: { app_owner: true } },
+    { app_metadata: { app_role: 'admin' }, email_confirmed_at: null },
+    { app_metadata: { app_owner: true }, email_confirmed_at: '2026-10-02T00:00:00Z', is_anonymous: true },
+  ])('requires a confirmed, non-anonymous staff account (%o)', async (identity) => {
+    mocks.user.mockResolvedValue({ id: 'staff', ...identity });
+    expect((await tutorAccess())?.status).toBe(403);
+    expect(mocks.membership).toHaveBeenCalled();
+  });
+
+  it('never derives owner privileges from a purchased plan, profile metadata or request body', async () => {
+    mocks.user.mockResolvedValue({ id: 'learner', user_metadata: { app_owner: true } });
+    mocks.membership.mockResolvedValue({ tier: 'expert', available: true });
+    expect(await featurePlanAccess(request('/x', { isOwner: true }), 'voiceAssistant')).toEqual({
+      denial: null,
+      userId: 'learner',
+      isPrivileged: false,
+      isOwner: false,
+    });
+  });
+
   it('refuses Start, guests and unknown sessions; lets Pro and Ultra through', async () => {
     expect((await tutorAccess())?.status).toBe(403);
     expect(await (await tutorAccess())!.json()).toEqual({

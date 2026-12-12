@@ -62,12 +62,17 @@ beforeEach(() => {
   }));
   mocks.server.mockReturnValue({
     from: (table: string) => ({
-      select: () => ({
-        eq:
-          table === 'react_mentor_memberships'
-            ? () => ({ maybeSingle: mocks.membership })
-            : mocks.owner,
-      }),
+      select: (columns: string) => {
+        if (table === 'devatlas_helpdesk_evidence') return { eq: mocks.owner };
+        expect(table).toBe('react_mentor_effective_memberships');
+        expect(columns).toBe('tier,expires_at');
+        return {
+          eq: (column: string, value: string) => {
+            expect([column, value]).toEqual(['user_id', userId]);
+            return { maybeSingle: mocks.membership };
+          },
+        };
+      },
     }),
   });
   mocks.saved.mockResolvedValue({ data: stored(), error: null });
@@ -189,4 +194,6 @@ it('keeps missing migrations or a failed database write visibly unavailable', as
   mocks.saved.mockResolvedValue({ data: null, error: {} });
   expect((await GET(new Request(endpoint, { headers: authorization }))).status).toBe(503);
   expect((await submit(draft())).status).toBe(503);
+  expect(mocks.read).toHaveBeenCalledOnce();
+  expect(mocks.saved).toHaveBeenCalledOnce();
 });

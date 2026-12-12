@@ -8,7 +8,7 @@ import {COURSE_CATALOG} from '@/content/courses/catalog';
 import {COURSE_IDS} from '@/lib/courses/ids';
 import {importedAuditLessons,loadAuditData,summarizeCourse,type AuditLesson} from '../scripts/lib/course-audit';
 import type {CourseContent} from '@/lib/courses/schema';
-import * as contentLoader from '@/lib/courses/content';
+import * as contentLoader from '@/lib/courses/base-content';
 
 describe('complete source-backed course audits',()=>{
   it('serves catalog status metadata that agrees with every real course', async () => {
@@ -32,7 +32,7 @@ describe('complete source-backed course audits',()=>{
       };
     }));
 
-    const response = getCatalogStatus();
+    const response = await getCatalogStatus();
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
     expect(await response.json()).toEqual(expected);

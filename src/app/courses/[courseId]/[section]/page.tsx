@@ -10,6 +10,8 @@ import { CourseWorkspace } from '@/components/courses/course-workspace';
 import { preparationLinks, projectFor } from '@/lib/projects/final-registry';
 import { FinalLink } from '@/components/projects/final-link';
 import { loadCourseContent } from '@/lib/courses/content';
+import { publishedCourseText } from '@/lib/courses/course-revision';
+import { publishedRevisions } from '@/lib/courses/published-revisions';
 import { courseWorkspaceDelivery } from '@/lib/courses/delivery';
 import { coursePublishedDays } from '@/content/courses/catalog';
 import { redirect } from 'next/navigation';
@@ -36,10 +38,11 @@ export async function generateMetadata({
   if (!isCourseId(courseId) || courseId === 'react' || !Object.hasOwn(SECTION_TITLES, section))
     return {};
   const locale = await getRequestLocale();
+  const text = publishedCourseText(courseId, await publishedRevisions(courseId));
   return publicPageMetadata(
     locale,
-    `${courseDisplayName(courseId, locale)} · ${pageTitle(SECTION_TITLES[section], locale)}`,
-    courseDescription(courseId, locale),
+    `${text['title.' + locale] ?? courseDisplayName(courseId, locale)} · ${pageTitle(SECTION_TITLES[section], locale)}`,
+    text['description.' + locale] ?? courseDescription(courseId, locale),
     // Day pages differ by ?day=, so only the plan has one canonical address.
     section === 'plan' ? `/courses/${courseId}/plan` : undefined,
   );
@@ -81,8 +84,9 @@ export default async function CoursePage({
   if (section === 'practice') redirect(`/courses/${courseId}/home${dayQuery}#day-practice`);
   if (section === 'weak-topics') redirect(`/courses/${courseId}/revision`);
   const publicCourse = courseAccessTier(courseId) === 'starter';
+  const published = await publishedRevisions(courseId);
   const content = publicCourse
-    ? await loadCourseContent(courseId, { allowBundledFallback: true }).catch(() => undefined)
+    ? await loadCourseContent(courseId, { allowBundledFallback: true, published }).catch(() => undefined)
     : undefined;
   const exercise = APPLIED_CASES[courseId];
   const final = publicCourse && (section === 'plan' || section === 'home') ? projectFor(courseId) : null;
@@ -94,6 +98,7 @@ export default async function CoursePage({
         key={courseId + section + day}
         courseId={courseId}
         section={section}
+        courseText={publishedCourseText(courseId, published)}
         day={day}
         initialWorkspace={content ? courseWorkspaceDelivery(content, section, day) : undefined}
         finalLink={final ? <FinalLink courseId={courseId} title={final.title} preparation={preparationLinks(courseId)} /> : undefined}

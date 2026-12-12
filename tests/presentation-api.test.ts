@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { GET } from '@/app/api/learning/presentation/route';
-import { LEARNING_TOPICS } from '@/content/course';
+import { LEARNING_TOPICS, questionsForTopic } from '@/content/course';
+import { makeSnapshot } from '@/lib/courses/editor-fields';
+import * as revisions from '@/lib/courses/published-revisions';
+import { reactTopicRecord } from '@/lib/courses/react-revisions';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { loadCourseContent } from '@/lib/courses/content';
 import { courseDayDelivery, courseIndex } from '@/lib/courses/delivery';
@@ -33,7 +36,7 @@ vi.mock('@/lib/supabase/server', () => ({
         select: () => ({
           eq: (column: string, id: string) => ({
             maybeSingle: async () => {
-              if (id !== account || column !== 'user_id' || table !== 'react_mentor_memberships')
+              if (id !== account || column !== 'user_id' || table !== 'react_mentor_effective_memberships')
                 throw new Error('Unexpected membership lookup');
               if (account === 'unavailable') return { error: { message: 'Fixture unavailable' } };
               if (account === 'start') return { data: null, error: null };
@@ -105,6 +108,41 @@ function assertComplete(slides: LessonSlide[], label: string, lang: ContentLangu
 }
 
 describe('lesson presentation API', () => {
+  it('uses published React text in slides without mutating the original checks or practice', async () => {
+    const topic = LEARNING_TOPICS[0];
+    const questions = questionsForTopic(topic.id);
+    const lesson = reactTopicRecord(topic, [], 'lesson');
+    const quiz = reactTopicRecord(topic, questions, 'quiz');
+    const practice = reactTopicRecord(topic, [], 'practice');
+    const question = questions.find((item) => item.explanation.trim() && item.options.length > 1)!;
+    const before = await slidesFor('react', topic.id, 'en');
+    const read = vi.spyOn(revisions, 'publishedRevisions').mockResolvedValue([
+      { record_id: lesson.id, published: makeSnapshot(lesson.fields, {
+        'title.en': 'Edited heading', 'section.0.text.en': 'Updated paragraph.',
+      }) },
+      { record_id: quiz.id, published: makeSnapshot(quiz.fields, {
+        [question.id + '.question.en']: 'Revised check?', [question.id + '.explanation.en']: 'Revised notes',
+      }) },
+      { record_id: practice.id, published: makeSnapshot(practice.fields, {
+        [practice.exercises[2][0].id + '.task.en']: 'Edited practice',
+      }) },
+    ]);
+    try {
+      const slides = await slidesFor('react', topic.id, 'en');
+      expect(slides[0]).toMatchObject({ kind: 'goals', steps: ['Edited heading'] });
+      expect(slides[1]).toMatchObject({ kind: 'explanation', paragraphs: ['Updated paragraph.'] });
+      expect(slides.find((item) => item.kind === 'check')).toEqual({
+        ...before.find((item) => item.kind === 'check'), question: 'Revised check?', feedback: 'Revised notes',
+      });
+      expect(slides.find((item) => item.kind === 'practice')).toMatchObject({
+        steps: expect.arrayContaining(['Edited practice']),
+      });
+      expect(read).toHaveBeenCalledTimes(1);
+    } finally {
+      read.mockRestore();
+    }
+    expect(await slidesFor('react', topic.id, 'en')).toEqual(before);
+  });
   it.each([
     [undefined, 401, 'authentication_required'],
     ['unknown', 401, 'authentication_required'],

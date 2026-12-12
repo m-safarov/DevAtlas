@@ -4,23 +4,27 @@ import { reactMonthDays } from '@/lib/react-plan';
 import { tr } from '@/lib/translate';
 import { orderedOptions } from '@/lib/learning';
 import type { CoursePlanDay } from './plan';
+import type { PublishedRow } from './editor-fields';
+import { editedDayTitle, reactFieldEdits } from './react-revisions';
 
 const text = (value: string) => ({ tg: value, ru: tr(value, 'ru'), en: tr(value, 'en') });
 
-export function reactAssessmentPlan(month: number, selectedDay?: number): {
+export function reactAssessmentPlan(month: number, selectedDay?: number, rows: PublishedRow[] = []): {
   plan: CoursePlanDay[];
   topicIds: Record<string, string>;
 } {
   const topicIds: Record<string, string> = {};
+  const edits = reactFieldEdits(rows);
   const keepTopic = (question: LearningQuestion) => {
     topicIds[question.id] = question.topicId;
     return question;
   };
   const plan = reactMonthDays(month).map((entry): CoursePlanDay => {
+    const title = editedDayTitle(entry, edits) ?? text(entry.title);
     const base = {
       id: `react-month-${month}-day-${entry.day}`,
-      title: text(entry.title),
-      summary: text(entry.title),
+      title,
+      summary: title,
       level: 'beginner' as const,
       sourceIds: ['react'],
       sections: [],
@@ -52,8 +56,8 @@ export function reactAssessmentPlan(month: number, selectedDay?: number): {
           const options = orderedOptions(question);
           return {
             id: question.id,
-            question: text(question.question),
-            answer: reactQuizFeedback.get(question.sourceId) ?? text(question.explanation || question.answer),
+            question: edits[question.id + '.question'] ?? text(question.question),
+            answer: edits[question.id + '.explanation'] ?? reactQuizFeedback.get(question.sourceId) ?? text(question.explanation || question.answer),
             options: options.map(text),
             correctIndex: options.indexOf(question.answer),
           };
@@ -61,7 +65,7 @@ export function reactAssessmentPlan(month: number, selectedDay?: number): {
         interview: written
           ? {
               id: keepTopic(written).id,
-              question: text(written.question),
+              question: edits[written.id + '.question'] ?? text(written.question),
               answer: text(written.answer),
               acceptedAnswers: written.acceptedAnswers,
               caseSensitive: written.caseSensitive,

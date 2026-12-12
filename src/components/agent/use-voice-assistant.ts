@@ -8,10 +8,10 @@ import { guideLanguage } from '@/lib/agent/guide-text';
 import { matchVoiceCommand } from '@/lib/agent/voice-commands';
 import { spokenText } from '@/lib/agent/voice-answer';
 import type { InterfaceLocale } from '@/lib/locale';
-import type { TutorStrikeNotice } from '@/lib/tutor/shared';
+import { useTutorModeration } from './use-tutor-moderation';
 import { smalltalkKind, smalltalkLanguage, smalltalkReply } from '@/lib/tutor/smalltalk';
 import { useAppStore } from '@/stores/app-store';
-import { askTutor, tutorLanguage, type SpokenTurn } from './ask-tutor';
+import { askTutor, tutorPrompt, type SpokenTurn } from './ask-tutor';
 import { AGENT_COPY } from './site-agent-copy';
 import {
   SPEECH_LOCALE,
@@ -60,7 +60,7 @@ export function extractCodeExamples(raw: string): string[] {
 /**
  * The voice assistant's brain: listens once per tap, decides what was asked
  * (a command, a question about the site, a greeting or a course question),
- * auto-navigates directly to matched course lessons, speaks with human studio voice
+ * opens a lesson on request, speaks verified answers with the selected studio voice
  * while streaming live audio level for the 3D avatar, and displays typed explanations + code.
  */
 export function useVoiceAssistant({
@@ -68,7 +68,11 @@ export function useVoiceAssistant({
   owner,
   courseId,
   progress,
+  open,
+  connected,
 }: {
+  open: boolean;
+  connected: boolean;
   language: InterfaceLocale;
   owner: string | null;
   courseId: string;
@@ -87,7 +91,8 @@ export function useVoiceAssistant({
   const [codeExamples, setCodeExamples] = useState<string[]>([]);
   const [links, setLinks] = useState<AgentLink[]>([]);
   const [notice, setNotice] = useState<VoiceNotice>('');
-  const [warning, setWarning] = useState<TutorStrikeNotice | null>(null);
+  const [warning, setWarning] = useTutorModeration(owner, open && connected);
+  const canListen = open && !warning?.blocked;
   const [audioLevel, setAudioLevel] = useState(0);
   const [navigatedHref, setNavigatedHref] = useState<string | null>(null);
 
@@ -96,6 +101,7 @@ export function useVoiceAssistant({
   const failed = useRef(false);
   const pending = useRef<AbortController | null>(null);
   const turns = useRef<SpokenTurn[]>([]);
+  const lastSubject = useRef<string | undefined>(undefined);
   // Every spoken answer gets a number so a cancelled answer cannot end a newer one.
   const speechId = useRef(0);
   const latest = useRef<(text: string) => Promise<void>>(async () => undefined);
@@ -105,13 +111,17 @@ export function useVoiceAssistant({
       text: string,
       nextLinks: AgentLink[] = [],
       textLanguage: InterfaceLocale = language,
-      options: { rawText?: string; preferServer?: boolean } = {},
+      options: { rawText?: string; preferServer?: boolean; eventId?: string } = {},
     ) => {
       const spoken = spokenText(text);
       const id = ++speechId.current;
       setCaption(spoken);
       setCodeExamples(options.rawText ? extractCodeExamples(options.rawText) : []);
       setLinks(nextLinks.slice(0, 2));
+      if (connected && options.preferServer === false) {
+        setPhase('idle');
+        return;
+      }
       setPhase('speaking');
       const started = speak(
         spoken,
@@ -123,7 +133,12 @@ export function useVoiceAssistant({
           }
         },
         {
-          preferServer: options.preferServer,
+          preferServer: connected && options.preferServer !== false,
+          owner,
+          eventId: options.eventId,
+          onUnavailable: () => {
+            if (speechId.current === id) setNotice('noVoiceOutput');
+          },
           onLevel: (lvl) => {
             if (speechId.current === id) setAudioLevel(lvl);
           },
@@ -134,7 +149,7 @@ export function useVoiceAssistant({
         setPhase('idle');
       }
     },
-    [language],
+    [language, owner, connected],
   );
 
   /** Stops listening, speaking and any answer that is still on its way. */
@@ -163,41 +178,46 @@ export function useVoiceAssistant({
       cancelAll();
       return;
     }
-    if (command?.type === 'help') return say(copy.help, [], language, { preferServer: false });
+    if (command?.type === 'help') return say(copy.help, [], language);
     if (command?.type === 'tutor') {
-      say(copy.tutorOpened, [], language, { preferServer: false });
+      say(copy.tutorOpened, [], language);
       useAppStore.getState().setTutorDrawerOpen(true);
       return;
     }
     if (command?.type === 'navigate') {
-      say(copy.nav[command.target], [], language, { preferServer: false });
+      say(copy.nav[command.target], [], language);
       setNavigatedHref(command.href);
       router.push(command.href);
       return;
     }
-    const talk = smalltalkKind(text);
-    if (talk === 'greeting') return say(copy.greeting, [], language, { preferServer: false });
-    if (talk === 'capabilities') return say(copy.help, [], language, { preferServer: false });
+    const talk = connected ? null : smalltalkKind(text);
+    if (talk === 'greeting') return say(copy.greeting, [], language);
+    if (talk === 'capabilities') return say(copy.help, [], language);
     if (talk) {
-      const spokenIn = smalltalkLanguage(text, tutorLanguage(language));
-      return say(smalltalkReply(talk, spokenIn, text), [], spokenIn, { preferServer: false });
+      const spokenIn = smalltalkLanguage(text, language);
+      return say(smalltalkReply(talk, spokenIn, text), [], spokenIn);
     }
 
     // Questions about the platform are answered by the guide, without a network request.
-    const guide = siteGuideAnswer(
-      text,
-      guideContext({ language, selectedCourse: courseId, progress: progress ?? NO_PROGRESS }),
-    );
-    if (guide)
-      return say(guide.reply, guide.links, guideLanguage(language), { preferServer: false });
+    const guide = connected
+      ? null
+      : siteGuideAnswer(
+          text,
+          guideContext({ language, selectedCourse: courseId, progress: progress ?? NO_PROGRESS }),
+        );
+    if (guide) return say(guide.reply, guide.links, guideLanguage(language));
 
     // Questions about a topic go to the tutor, which keeps its own sign-in, moderation & budget gates.
     setPhase('thinking');
     const request = new AbortController();
     pending.current = request;
+    const { query, followUp, isDeep, style } = tutorPrompt(text, lastSubject.current);
     try {
       const reply = await askTutor({
-        text,
+        channel: 'voice',
+        text: query,
+        isDeep,
+        style,
         courseId,
         owner,
         history: turns.current,
@@ -207,20 +227,18 @@ export function useVoiceAssistant({
       if (request.signal.aborted) return;
       if (reply.warning) setWarning(reply.warning);
       if (reply.kind !== 'error' && !reply.warning) {
+        if (!followUp) lastSubject.current = query;
         turns.current = [
           ...turns.current,
-          { role: 'user' as const, content: text },
+          { role: 'user' as const, content: query },
           { role: 'assistant' as const, content: reply.text },
         ].slice(-4);
       }
-      // Auto-navigate directly to the matched lesson page when a DevAtlas course topic is found.
-      if (reply.primaryHref && !reply.warning) {
-        setNavigatedHref(reply.primaryHref);
-        router.push(reply.primaryHref);
-      }
-      say(reply.text, reply.links, reply.kind === 'error' ? language : tutorLanguage(language), {
+      // Only explicit navigation commands can move the learner away from the current exercise.
+      say(reply.text, reply.links, language, {
         rawText: reply.text,
-        preferServer: true,
+        eventId: reply.eventId,
+        preferServer: reply.kind !== 'error' && !reply.warning,
       });
     } catch {
       if (!request.signal.aborted) say(copy.unavailable, [], language, { preferServer: false });
@@ -245,6 +263,7 @@ export function useVoiceAssistant({
     next.continuous = false;
     let languageMissing = false;
     next.onresult = (event) => {
+      if (recognition.current !== next) return;
       const text = Array.from(event.results)
         .map((result) => result[0]?.transcript ?? '')
         .join(' ')
@@ -254,6 +273,7 @@ export function useVoiceAssistant({
       setHeard(text);
     };
     next.onerror = (event) => {
+      if (recognition.current !== next) return;
       failed.current = true;
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed')
         setNotice('micDenied');
@@ -263,9 +283,12 @@ export function useVoiceAssistant({
       } else if (event.error !== 'aborted') setNotice('noSpeech');
     };
     next.onend = () => {
-      if (recognition.current === next) recognition.current = null;
+      if (recognition.current !== next) return;
+      recognition.current = null;
       if (languageMissing && canFallBack) {
         failed.current = false;
+        transcript.current = '';
+        setHeard('');
         run('ru-RU', false);
         return;
       }
@@ -291,6 +314,7 @@ export function useVoiceAssistant({
   }, []);
 
   const start = useCallback(() => {
+    if (!canListen) return;
     if (recognition.current) {
       // A second tap while listening finishes the recording.
       recognition.current.stop();
@@ -307,10 +331,13 @@ export function useVoiceAssistant({
     setNotice('');
     setNavigatedHref(null);
     listen(SPEECH_LOCALE[language], language === 'tg');
-  }, [cancelAll, language, listen]);
+  }, [canListen, cancelAll, language, listen]);
 
   // Leaving the page stops listening, speaking and any pending answer.
-  useEffect(() => cancelAll, [cancelAll]);
+  // Opening chat or losing access can hide this mounted panel without leaving the page.
+  useEffect(() => {
+    if (canListen) return cancelAll;
+  }, [canListen, cancelAll]);
 
   return {
     supported,

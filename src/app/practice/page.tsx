@@ -4,7 +4,9 @@ import { coursePublishedDays } from '@/content/courses/catalog';
 import { PracticeHub } from '@/components/learning/practice-hub';
 import { PracticeEntry } from '@/components/learning/practice-entry';
 import { getTopic, LEARNING_TOPICS } from '@/content/course';
-import { exercisesForTopic, FUNCTION_LABS } from '@/content/practice';
+import { publishedRevisions } from '@/lib/courses/published-revisions';
+import { reactPractice, reactTitleIndex } from '@/lib/courses/react-revisions';
+import { FUNCTION_LABS } from '@/content/practice';
 import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
 import { redirect } from 'next/navigation';
 import { isCourseId } from '@/lib/courses/ids';
@@ -54,17 +56,15 @@ export default async function PracticePage({
       notFound();
     redirect(`/courses/nextjs/home${day !== undefined ? `?day=${day}` : ''}#day-practice`);
   }
-  const exercises = topic ? {
-    tg: exercisesForTopic(topic, 'tg'),
-    ru: exercisesForTopic(topic, 'ru'),
-    en: exercisesForTopic(topic, 'en'),
-  } : undefined;
+  const rows = await publishedRevisions('react');
+  const { index: topicIndex, edits } = reactTitleIndex(REACT_TOPIC_INDEX, rows);
+  const exercises = topic ? reactPractice(topic, rows) : undefined;
   const translations = buildReactLessonTranslations([], [], [
     ...REACT_TOPIC_INDEX.map((item) => item.title),
     ...[...FUNCTION_LABS, ...Object.values(exercises ?? {}).flat()].flatMap((exercise) =>
       [exercise.title, exercise.task, exercise.hint, ...exercise.criteria]),
   ]);
-  const practice = { topicIndex: REACT_TOPIC_INDEX, translations, functionLabs: FUNCTION_LABS };
+  const practice = { topicIndex, translations: { ...translations, edits }, functionLabs: FUNCTION_LABS };
   if (!params.course && !params.month && !params.topic && !params.day)
     return (
       <PageTransition>
@@ -76,7 +76,7 @@ export default async function PracticePage({
       <PracticeHub
         key={`${month}:${topic?.id ?? ''}:${params.day ?? ''}:${params.reviewDay ?? ''}`}
         initialMonth={[1, 2, 3].includes(month) ? month : undefined}
-        topic={topic && { id: topic.id, month: topic.month, title: topic.title, titleRu: topic.titleRu }}
+        topic={topicIndex.find((entry) => entry.id === topic?.id)}
         exercises={exercises}
         {...practice}
         initialDay={Number.isInteger(day) && day >= 1 && day <= 30 ? day : undefined}

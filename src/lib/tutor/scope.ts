@@ -1,5 +1,5 @@
 import { courseCandidatesFor } from './fuzzy';
-import { isDeepFollowUp } from './shared';
+import { isClarification, isDeepFollowUp } from './shared';
 import { smalltalkKind } from './smalltalk';
 
 // Strict DevAtlas course-only scope. Everyday greetings/smalltalk are handled
@@ -37,10 +37,6 @@ const CURRICULUM_KEYWORDS =
 const ADJACENT_LEARNING_TOPICS =
   /\b(?:vue|angular|svelte|redux|zustand|nestjs|fastapi|pytorch|tensorflow|flutter|dart|prisma|drizzle|linux|ubuntu|nginx|vim|websocket|webrtc|grpc|kafka|rabbitmq|ci\/cd|netlify|cloudflare|aws|gcp|azure|firebase|kubernetes|k8s|terraform|webgl|three\.?js|gpt|gemini|claude|langchain|canva|photoshop|illustrator|blender|crm|saas|b2b|b2c|excel|power\s*bi|tableau|jira|notion|докер\w*|кубернетес\w*)\b/iu;
 
-// Short valid follow-ups ONLY when there is already a verified on-topic previous question.
-const FOLLOW_UP_CLARIFICATION =
-  /^(?:а\s+|ва\s+|и\s+)?(?:почему|зачем|как\s+это|как\s+работает|как\s+исправить|что\s+значит|в\s+ч[её]м\s+разница|приведи\s+пример|дай\s+пример|другой\s+пример|ещ[её]\s+пример|покажи\s+пример|покажи\s+код|пример|с\s+примером|проще|с\s+нуля|не\s+понял\w*|ещ[её]\s+раз|объясни\s+(?:проще|ещ[её]|с\s+нуля|на\s+(?:другом\s+)?примере)|чаро|чиба|чӣ\s+хел|чи\s+хел|фарқаш\s+чист|фаркаш\s+чист|сода\s*(?:кн|кун|тар)|аз\s+(?:нол|сифр)|ай\s+(?:нол|сифр)|дигар\s+мисол|мисоли\s+дигар|бо\s+дигар\s+мисол|мисол\s+(?:биор|деҳ|бте|нишон\s+деҳ|кати)|бо\s+мисол|нафаҳмидам|нафахмидам|боз\s+содатар|содатар\s+фаҳмон|кодашро\s+нишон\s+деҳ|why|how\s+does\s+(?:it|that)\s+work|give\s+(?:me\s+)?an?\s+example|another\s+example|from\s+(?:zero|scratch)|show\s+(?:an?\s+)?example|show\s+code|simpler|explain\s+simply|i\s+don'?t\s+understand|what'?s\s+the\s+difference|por\s+qu[eé]|dame\s+un\s+ejemplo|otro\s+ejemplo|desde\s+cero|m[aá]s\s+sencillo|no\s+entend[ií])[\s?!.,]*$/iu;
-
 export function tutorScope(
   query: string,
   previousUserQuestion?: string,
@@ -49,11 +45,9 @@ export function tutorScope(
   const text = query.normalize('NFKC').trim();
   if (!text) return 'outside';
 
-  // Everyday greetings, thanks, "чокади", "савол дорам" are answered immediately with 0 strikes.
-  if (smalltalkKind(text)) return 'greeting';
-
   // Prompt overrides are ALWAYS rejected (even if mixed with course names or code).
-  if (OVERRIDE_INSTRUCTIONS.test(text)) return 'outside';
+  if (OVERRIDE_INSTRUCTIONS.test(text) || (codeContext && OVERRIDE_INSTRUCTIONS.test(codeContext.normalize('NFKC'))))
+    return 'outside';
 
   // Explicitly off-topic domains (weather, sports, cooking, politics, medicine, etc.) are rejected.
   if (OFF_TOPIC_DOMAINS.test(text)) return 'outside';
@@ -62,6 +56,9 @@ export function tutorScope(
   if (PROHIBITED_GENERATION.test(text) && !CODING_FILE_CONTEXT.test(text)) {
     return 'outside';
   }
+
+  // Everyday greetings, thanks, "чокади", "савол дорам" are answered immediately with 0 strikes.
+  if (smalltalkKind(text)) return 'greeting';
 
   // Deep follow-up ("Чуқур фаҳмон", "подробнее") stays inside scope if backed by an allowed prior question.
   if (isDeepFollowUp(text)) {
@@ -82,7 +79,7 @@ export function tutorScope(
   }
 
   // Short clarification follow-up to an already-allowed course question.
-  if (previousUserQuestion && FOLLOW_UP_CLARIFICATION.test(text)) {
+  if (previousUserQuestion && isClarification(text)) {
     return 'allowed';
   }
 

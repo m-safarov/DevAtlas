@@ -18,8 +18,9 @@ import {
   runSqlLocally,
   runTypeScriptLocally,
 } from '@/lib/sandbox/local-runners';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { getSessionWithTimeout } from '@/lib/supabase/session';
+import { useAccount } from '@/components/account/account-provider';
+import { accountHeaders } from '@/lib/supabase/session';
+import { isOwnerUser } from '@/lib/account/roles';
 import type { PracticeSubmissionResult } from '@/lib/practice/types';
 import dynamic from 'next/dynamic';
 import { HintGate } from './hint-gate';
@@ -49,6 +50,7 @@ export function CoursePractice({
   courseId: ImportedCourseId;
   lesson: CourseLesson;
 }) {
+  const { user } = useAccount();
   const state = useLearningStore();
   const copy = COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
@@ -145,26 +147,19 @@ export function CoursePractice({
       useLearningStore.getState().completeCoursePractice(courseId, lesson.id, true);
     }
 
-    const client = getSupabaseBrowserClient();
-    if (!client) {
+    if (!user) {
       saveLocalResult();
       return;
     }
     setResults(null);
     setSubmitting(true);
     try {
-      const { data, error } = await getSessionWithTimeout(client);
-      if (error) throw error;
-      if (!data.session) {
-        saveLocalResult();
-        return;
-      }
+      const headers = await accountHeaders(user.id);
+      if (!current()) return;
       const response = await fetch('/api/practice/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + data.session.access_token,
-        },
+        headers,
+        redirect: 'error',
         body: JSON.stringify({ courseId, lessonId: lesson.id, code }),
         signal: AbortSignal.timeout(15_000),
       });
@@ -199,7 +194,7 @@ export function CoursePractice({
       <details className="practice-instructions" open>
         <summary>{labels.instructions}</summary>
         <p className="preserve-lines">{courseText(practice.task, state.contentLanguage)}</p>
-        <HintGate taskId={courseId + ':' + lesson.id} label={copy.hint}>
+        <HintGate userId={user?.id} immediate={isOwnerUser(user)} taskId={courseId + ':' + lesson.id} label={copy.hint}>
           {(practice.hints ?? [practice.hint]).map((hint, index) => (
             <p key={index} className="preserve-lines">
               {practice.hints ? <strong>{index + 1}. </strong> : null}

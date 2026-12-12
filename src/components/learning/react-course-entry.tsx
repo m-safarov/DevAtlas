@@ -1,10 +1,13 @@
 'use client';
 import Link from 'next/link';
+import { OwnerEditLink } from '@/components/courses/owner-edit-link';
+import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Code2, Layers } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
 import { REACT_TOPICS } from '@/lib/react-day-index';
 import { useAccount } from '@/components/account/account-provider';
+import { activityStorageKey, readActivityJson, saveActivity } from '@/lib/account/activity-storage';
 import { PracticeLock } from '@/components/courses/practice-lock';
 import { FinalLink } from '@/components/projects/final-link';
 import { REACT_TITLE } from '@/lib/projects/react-title';
@@ -79,24 +82,18 @@ const labels = {
   },
 } as const;
 
-const practiceStorageKey = 'react-mentor-state-practice-v1';
-function restorePracticeFrame(frame: HTMLIFrameElement | null) {
-  let saved: unknown = null;
-  try {
-    const value = localStorage.getItem(practiceStorageKey);
-    if (value) saved = JSON.parse(value);
-  } catch {
-    /* Browsers can disable local storage. */
-  }
+function restorePracticeFrame(frame: HTMLIFrameElement | null, storageKey: string) {
+  const saved = readActivityJson(storageKey);
   frame?.contentWindow?.postMessage({ type: 'reactmentor-practice-restore', state: saved }, '*');
 }
 
 export function ReactPracticeLibrary({ full = false }: { full?: boolean }) {
   const { user } = useAccount();
-  return <ReactPracticeFrame key={user?.id ?? 'local'} full={full} />;
+  const storageKey = activityStorageKey('react-mentor-state-practice-v1', user?.id ?? null);
+  return <ReactPracticeFrame key={storageKey} full={full} storageKey={storageKey} />;
 }
 
-function ReactPracticeFrame({ full }: { full: boolean }) {
+function ReactPracticeFrame({ full, storageKey }: { full: boolean; storageKey: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const language = useLearningStore((state) => state.language);
   const month = useLearningStore((state) => state.activeMonth) === 2 ? 2 : 1;
@@ -131,7 +128,7 @@ function ReactPracticeFrame({ full }: { full: boolean }) {
     function onPracticeMessage(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === 'reactmentor-practice-ready') {
-        restorePracticeFrame(frame.current);
+        restorePracticeFrame(frame.current, storageKey);
         return;
       }
       if (event.data?.type !== 'reactmentor-practice-save') return;
@@ -154,16 +151,12 @@ function ReactPracticeFrame({ full }: { full: boolean }) {
         ].includes(saved.op)
       )
         return;
-      try {
-        const json = JSON.stringify(saved);
-        if (json.length < 4000) localStorage.setItem(practiceStorageKey, json);
-      } catch {
-        /* Saving preferences must not prevent practice. */
-      }
+      const { mode, manager, op, practice, hint, hidden } = saved;
+      saveActivity(storageKey, { mode, manager, op, practice, hint, hidden }, 4_000);
     }
     window.addEventListener('message', onPracticeMessage);
     return () => window.removeEventListener('message', onPracticeMessage);
-  }, []);
+  }, [storageKey]);
   const ui = labels[language];
   if (!practiceHtml) return <PracticeLock access="loading" />;
   if (practiceHtml === 'unavailable')
@@ -211,7 +204,7 @@ function ReactPracticeFrame({ full }: { full: boolean }) {
         className="state-practice-frame"
         style={full ? { minHeight: '100dvh' } : undefined}
         ref={frame}
-        onLoad={() => restorePracticeFrame(frame.current)}
+        onLoad={() => restorePracticeFrame(frame.current, storageKey)}
         title="Practice Local / Global · Redux, Zustand, Jotai"
         srcDoc={practiceHtml}
         loading="eager"
@@ -222,7 +215,8 @@ function ReactPracticeFrame({ full }: { full: boolean }) {
   );
 }
 
-export function ReactCourseEntry() {
+export function ReactCourseEntry({ courseText = {} }: { courseText?: Record<string, string> }) {
+  const { isOwner } = useMembershipStatus();
   const language = useLearningStore((state) => state.language),
     ui = labels[language];
   const completed = useLearningStore((state) => state.completedTopics);
@@ -237,13 +231,14 @@ export function ReactCourseEntry() {
         <ArrowLeft size={16} />
         {ui.back}
       </Link>
+      {isOwner && <OwnerEditLink courseId="react" />}
       <div className="page-heading">
         <div>
           <span className="eyebrow">React · {ui.duration}</span>
-          <h1>{ui.title}</h1>
-          <p>{ui.intro}</p>
+          <h1>{courseText['title.' + language] ?? ui.title}</h1>
+          <p>{courseText['description.' + language] ?? ui.intro}</p>
         </div>
-        <BookmarkButton target={{ courseId: 'react' }} title="React" />
+        <BookmarkButton target={{ courseId: 'react' }} title={courseText['title.' + language] ?? 'React'} />
       </div>
       <h2 className="react-entry-title">
         <BookOpen size={21} />

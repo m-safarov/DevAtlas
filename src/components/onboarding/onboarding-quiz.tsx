@@ -1,6 +1,7 @@
 'use client';
 
 import { PublicToolbar } from '@/components/layout/public-toolbar';
+import { useAccount } from '@/components/account/account-provider';
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
@@ -43,11 +44,17 @@ function OnboardingShell({ children }: { children: ReactNode }) {
 const directionQuestion = ONBOARDING_QUESTIONS.find(({ id }) => id === 'direction')!;
 const levelQuestion = ONBOARDING_QUESTIONS.find(({ id }) => id === 'claimedLevel')!;
 const preferenceQuestions = ONBOARDING_QUESTIONS.filter(
-  ({ id }) => id === 'minutes' || id === 'days' || id === 'device' || id === 'deadline' || id === 'interview',
+  ({ id }) =>
+    id === 'minutes' || id === 'days' || id === 'device' || id === 'deadline' || id === 'interview',
 );
 
 /** Pick a direction and course before the check. Scheduling is optional after the result. */
 export function OnboardingQuiz() {
+  const { user } = useAccount();
+  return <OnboardingSession key={user?.id ?? 'guest'} userId={user?.id ?? null} />;
+}
+
+function OnboardingSession({ userId }: { userId: string | null }) {
   const language = useLearningStore((state) => state.language);
   const chooseCourse = useLearningStore((state) => state.chooseCourse);
   const locale = onboardingLocale(language);
@@ -72,12 +79,8 @@ export function OnboardingQuiz() {
   const bank = courseQuestions ?? onboardingAssessmentQuestions(direction, assessmentLevel);
 
   function savePlan(currentAnswers: OnboardingAnswers, assessment: OnboardingAssessment | null) {
-    const plan = buildPlan(
-      { ...currentAnswers, direction },
-      assessment ?? undefined,
-      course?.id,
-    );
-    saveOnboarding(currentAnswers, plan);
+    const plan = buildPlan({ ...currentAnswers, direction }, assessment ?? undefined, course?.id);
+    saveOnboarding(userId, plan);
     setResult({ plan, assessment });
   }
 
@@ -132,7 +135,13 @@ export function OnboardingQuiz() {
     }
     finish(
       course && courseQuestions
-        ? scoreCourseAssessment(course.id, course.prerequisite, assessmentLevel, courseQuestions, nextAnswers)
+        ? scoreCourseAssessment(
+            course.id,
+            course.prerequisite,
+            assessmentLevel,
+            courseQuestions,
+            nextAnswers,
+          )
         : scoreOnboardingAssessment(answers, nextAnswers),
     );
   }
@@ -175,7 +184,9 @@ export function OnboardingQuiz() {
                     >
                       <option value="">{ui.useDefault}</option>
                       {options.map(({ value, label }) => (
-                        <option key={value} value={value}>{pickText(label, locale)}</option>
+                        <option key={value} value={value}>
+                          {pickText(label, locale)}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -209,7 +220,9 @@ export function OnboardingQuiz() {
             >
               <option value="">{testUi.directionOnly}</option>
               {COURSE_CATALOG.map(({ id }) => (
-                <option key={id} value={id}>{courseDisplayName(id, locale)}</option>
+                <option key={id} value={id}>
+                  {courseDisplayName(id, locale)}
+                </option>
               ))}
             </select>
           </label>
@@ -225,7 +238,9 @@ export function OnboardingQuiz() {
               }}
             >
               {levelQuestion.options.map(({ value, label }) => (
-                <option key={value} value={value}>{pickText(label, locale)}</option>
+                <option key={value} value={value}>
+                  {pickText(label, locale)}
+                </option>
               ))}
             </select>
           </label>

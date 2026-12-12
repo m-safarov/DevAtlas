@@ -33,6 +33,8 @@ beforeEach(() => {
   vi.stubEnv('CODE_RUNNER_API_URL', 'https://runner.example.test/execute');
   vi.stubEnv('CODE_RUNNER_API_KEY', 'test-runner-key');
   vi.stubEnv('GEMINI_VOICE_API_KEY', 'test-voice-key');
+  vi.stubEnv('AI_VOICE_PRIMARY_KEY', '');
+  vi.stubEnv('AI_VOICE_SECONDARY_KEY', '');
   mocks.user.mockResolvedValue({ id: 'learner' });
   mocks.plan.mockResolvedValue({ denial: null, userId: 'learner', isPrivileged: false });
   mocks.moderate.mockResolvedValue({ blocked: false });

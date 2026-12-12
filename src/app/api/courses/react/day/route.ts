@@ -1,6 +1,5 @@
 import { authorizeCourseContent } from '@/lib/courses/access-server';
-import { reactDayTopics } from '@/lib/react-plan';
-import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
+import { publishedReactDay } from '@/lib/courses/react-day-revisions';
 
 export async function GET(request: Request) {
   const access = await authorizeCourseContent(request, 'react');
@@ -13,9 +12,9 @@ export async function GET(request: Request) {
       days.length !== 1 || !/^(?:[1-9]|[12]\d|30)$/.test(days[0])) {
     return Response.json({ error: 'invalid_course_day' }, { status: 400 });
   }
-  const topics = reactDayTopics(Number(months[0]), Number(days[0]));
-  if (!topics) return Response.json({ error: 'course_day_not_found' }, { status: 404 });
-  return Response.json({ topics, translations: buildReactLessonTranslations(topics) }, {
+  const payload = await publishedReactDay(Number(months[0]), Number(days[0]));
+  if (!payload) return Response.json({ error: 'course_day_not_found' }, { status: 404 });
+  return Response.json(payload, {
     headers: { 'Cache-Control': 'private, no-store' },
   });
 }

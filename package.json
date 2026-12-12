@@ -11,6 +11,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "check:secrets": "node scripts/check-secrets.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:journeys": "playwright test --config playwright.config.journeys.ts",

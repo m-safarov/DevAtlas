@@ -60,7 +60,7 @@ export function MonthPlan({ month, plan }: { month: number; plan: ReactDayIndex[
               </span>
               {day.status === 'done' ? <CheckCircle2 size={18} aria-hidden="true" /> : null}
             </div>
-            <h2>{day.title}</h2>
+            <h2>{day.titles?.[state.language] ?? day.title}</h2>
             <span className="text-link">
               {copy.open} <ArrowRight size={15} aria-hidden="true" />
             </span>

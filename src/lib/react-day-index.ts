@@ -1,10 +1,12 @@
 import learningIndex from '@/content/learning-index.json';
+import type { Locale } from './locale';
 
 export const REACT_TOPICS = learningIndex.topics.filter((topic) => topic.month <= 2);
 
 export interface ReactDayIndex {
   day: number;
   title: string;
+  titles?: Record<Locale, string>;
   topics: { id: string }[];
   practiceOnly: boolean;
 }

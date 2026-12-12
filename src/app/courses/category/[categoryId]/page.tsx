@@ -9,7 +9,7 @@ import {
 } from '@/content/course-categories';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
-import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
+import { publishedCatalog } from '@/lib/courses/published-catalog';
 import { PUBLIC_COPY } from '@/lib/public-copy';
 import { getRequestLocale } from '@/lib/request-locale';
 import { publicPageMetadata } from '@/lib/seo';
@@ -47,7 +47,7 @@ export default async function CourseCategoryPage({
   return (
     <PageTransition>
       <Suspense>
-        <CategoryCatalog categoryId={categoryId} statuses={catalogCourseStatuses(courses)} />
+        <CategoryCatalog categoryId={categoryId} statuses={await publishedCatalog(courses)} />
       </Suspense>
     </PageTransition>
   );

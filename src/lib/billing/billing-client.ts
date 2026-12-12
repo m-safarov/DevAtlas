@@ -12,12 +12,12 @@ export class BillingRequestError extends Error {
   }
 }
 
-async function accessToken(): Promise<string | null> {
+async function billingSession(signal?: AbortSignal) {
   try {
     const client = await loadSupabaseBrowserClient();
     if (!client) return null;
-    const { data, error } = await getSessionWithTimeout(client);
-    return error || !data.session ? null : data.session.access_token;
+    const { data, error } = await getSessionWithTimeout(client, signal);
+    return error ? null : data.session;
   } catch {
     return null;
   }
@@ -35,9 +35,21 @@ export async function billingFetch<T>(
     | '/api/billing/portal'
     | '/api/referrals'
     | `/api/learning/presentation?${string}`,
-  options: { method?: 'GET' | 'POST'; body?: unknown; login?: boolean; signal?: AbortSignal } = {},
+  options: {
+    method?: 'GET' | 'POST';
+    body?: unknown;
+    login?: boolean;
+    signal?: AbortSignal;
+    expectedUserId: string | null;
+  },
 ): Promise<T> {
-  const token = await accessToken();
+  if (!path.startsWith('/api/')) throw new BillingRequestError('invalid_request', 400);
+  const session = await billingSession(options.signal);
+  options.signal?.throwIfAborted();
+  const expected = options.expectedUserId;
+  if ((session?.user.id ?? null) !== expected)
+    throw new BillingRequestError('account_changed', 409);
+  const token = session?.access_token;
   if (!token && options.login !== false)
     throw new BillingRequestError('authentication_required', 401);
   let response: Response;
@@ -51,6 +63,7 @@ export async function billingFetch<T>(
       },
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       cache: 'no-store',
+      redirect: 'error',
       signal: options.signal ? AbortSignal.any([timeout, options.signal]) : timeout,
     });
   } catch {
@@ -68,6 +81,11 @@ export async function billingFetch<T>(
         ? data.error
         : 'generic';
     throw new BillingRequestError(code, response.status);
+  }
+  if (path === '/api/billing/status') {
+    const status = data as { signedIn?: boolean; userId?: string } | null;
+    if (status?.signedIn !== (expected !== null) || (status.userId ?? null) !== expected)
+      throw new BillingRequestError('account_changed', 409);
   }
   return data as T;
 }

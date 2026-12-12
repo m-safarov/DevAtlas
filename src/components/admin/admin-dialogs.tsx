@@ -1,10 +1,15 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
   banLabel,
   day,
+  hasModeration,
+  managedPayment,
   PAYMENT_EXTEND_NOTE,
   PAYMENT_WARNING,
+  planActions,
+  rolePlan,
   TIER_NAME,
   type AdminUser,
   type Membership,
@@ -43,6 +48,7 @@ export function PlanDialog({
   const daysId = useId();
   const count = Number(days);
   const valid = Number.isInteger(count) && count >= 1 && count <= 3660;
+  const writable = !busy && valid && !managedPayment(current);
   // Date.now() is read during render only for a preview; the server computes the real date.
   const [now] = useState(() => Date.now());
   const end = current ? new Date(current.expiresAt).getTime() : now;
@@ -60,7 +66,7 @@ export function PlanDialog({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (valid && !busy) onConfirm(tier, count);
+          if (writable) onConfirm(tier, count);
         }}
       >
         <p className={styles.dialogText}>
@@ -68,11 +74,11 @@ export function PlanDialog({
           <br />
           {current
             ? current.active
-              ? `Ҳозир: ${TIER_NAME[current.tier]}, ${current.daysLeft} рӯз монд, то ${day(current.expiresAt)}`
-              : `Ҳозир: Start (бе подписка) · қаблан ${TIER_NAME[current.tier]} тамом шуд ${day(current.expiresAt)}`
-            : 'Ҳозир: Start (бе подписка).'}
+              ? `Дастрасии дастии ${TIER_NAME[current.tier]} то ${day(current.expiresAt)}. ${current.daysLeft} рӯз монд.`
+              : `Муҳлати дастрасии дастии ${TIER_NAME[current.tier]} ${day(current.expiresAt)} гузашт.`
+            : 'Ҳоло дастрасии дастӣ надорад.'}
         </p>
-        {current?.source === 'payment' && mode !== 'grant' && (
+        {managedPayment(current) && mode !== 'grant' && (
           <p className={styles.dialogText} role="note">
             {mode === 'shorten' ? PAYMENT_WARNING : PAYMENT_EXTEND_NOTE}
           </p>
@@ -120,7 +126,9 @@ export function PlanDialog({
           </div>
         </div>
         <p className={styles.preview} aria-live="polite">
-          {newEnd === null
+          {managedPayment(current)
+            ? 'Муҳлати обунаро провайдер идора мекунад.'
+            : newEnd === null
             ? 'Аз 1 то 3660 рӯз нависед.'
             : newEnd <= now
               ? 'Подписка имрӯз тамом мешавад.'
@@ -130,7 +138,7 @@ export function PlanDialog({
           <button type="button" className="button subtle" disabled={busy} onClick={onClose}>
             Бекор
           </button>
-          <button type="submit" className="button primary" disabled={!valid || busy}>
+          <button type="submit" className="button primary" disabled={!writable}>
             {busy ? 'Иҷро мешавад…' : text.confirm}
           </button>
         </div>
@@ -497,6 +505,8 @@ export function BroadcastDialog({
 export function UserDetailDialog({
   user,
   busy,
+  showProfileLink = true,
+  viewerIsOwner = false,
   onQuickGrant,
   onRevoke,
   onResetModeration,
@@ -504,6 +514,8 @@ export function UserDetailDialog({
 }: {
   user: AdminUser;
   busy: boolean;
+  showProfileLink?: boolean;
+  viewerIsOwner?: boolean;
   onQuickGrant: (tier: Tier, days: number) => void;
   onRevoke: () => void;
   onResetModeration: () => void;
@@ -511,34 +523,38 @@ export function UserDetailDialog({
 }) {
   const m = user.membership;
   const mod = user.moderation;
-  const hasMod = Boolean(
-    mod &&
-    (mod.offTopicStrikes > 0 ||
-      mod.offTopicBlocked ||
-      mod.profanityStrikes > 0 ||
-      mod.profanityBlocked),
-  );
+  const role = rolePlan(user);
+  const plan = planActions(user, viewerIsOwner);
   return (
     <Dialog title="Тафсилоти корбар" busy={busy} onClose={onClose}>
       <div className="grid gap-3 text-sm">
         <div>
           <strong>{user.email ?? 'Бе email'}</strong>
+          {showProfileLink && !busy && (
+            <Link className="text-link block w-fit" prefetch={false} href={'/admin/users/' + user.id}>
+              Кушодани саҳифаи корбар
+            </Link>
+          )}
           <div className={styles.subtle}>
             ID: {user.id.slice(0, 8)}… · {user.providers.join(', ') || '—'} · сабт{' '}
             {day(user.createdAt)}
           </div>
         </div>
         <div className="rounded-xl border border-border bg-muted/40 p-3 grid gap-1.5 text-xs">
+          {role && <div><strong>{role}</strong> · Дастрасии бемӯҳлат</div>}
           <div>
-            Тарифи фаъол:{' '}
+            {role ? 'Обуна' : 'Тарифи фаъол'}:{' '}
             <strong>
               {m?.active
                 ? `${TIER_NAME[m.tier]} (${m.daysLeft} рӯз, то ${day(m.expiresAt)})`
-                : user.isOwner
-                  ? 'Ultra (Соҳиб)'
+                : role
+                  ? 'Надорад'
                   : 'Start (бе подписка)'}
             </strong>
           </div>
+          {user.grant && <div>Дастрасии дастӣ · {TIER_NAME[user.grant.tier]} · {day(user.grant.expiresAt)}</div>}
+          {user.paid && <div>Пардохт · {TIER_NAME[user.paid.tier]} · {day(user.paid.expiresAt)}</div>}
+          {managedPayment(user.paid ?? m) && <div role="note">{PAYMENT_WARNING}</div>}
           {m && !m.active && (
             <div className={styles.warn}>
               Қаблан: {TIER_NAME[m.tier]} · тамом шуд {day(m.expiresAt)}
@@ -554,28 +570,23 @@ export function UserDetailDialog({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="button primary"
-            disabled={busy}
-            onClick={() => onQuickGrant('pro', 30)}
-          >
-            Pro · 30 рӯз
-          </button>
-          <button
-            type="button"
-            className="button primary"
-            disabled={busy}
-            onClick={() => onQuickGrant('expert', 30)}
-          >
-            Ultra · 30 рӯз
-          </button>
-          {m?.active && !user.isOwner && (
+          {plan.grant && (['pro', 'expert'] as const).map((tier) => (
+            <button
+              key={tier}
+              type="button"
+              className="button primary"
+              disabled={busy}
+              onClick={() => onQuickGrant(tier, 30)}
+            >
+              {TIER_NAME[tier]} · 30 рӯз
+            </button>
+          ))}
+          {plan.revoke && (
             <button type="button" className="button subtle" disabled={busy} onClick={onRevoke}>
-              Бекор ба Start
+              Бекор кардани обуна
             </button>
           )}
-          {hasMod && (
+          {hasModeration(user) && (
             <button
               type="button"
               className="button subtle"

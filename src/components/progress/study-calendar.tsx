@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Flame, TrendingUp } from 'lucide-react';
 import type { InterfaceLocale } from '@/lib/locale';
 import { addDays, type ProgressSource } from '@/lib/progress/weekly-report';
-import { readOnboarding } from '@/lib/onboarding';
+import { useSavedOnboarding } from '@/components/onboarding/use-saved-onboarding';
 import { STUDY_DAYS, WEEKDAYS } from '@/components/onboarding/onboarding-copy';
 
 const COPY: Record<
@@ -130,11 +130,11 @@ export function StudyCalendar({
   const [viewMonth, setViewMonth] = useState(todayDate.getUTCMonth());
 
   // Determine learner's scheduled weekdays from onboarding plan (defaults to Mon-Fri if none).
-  const scheduledWeekdays = useMemo(() => {
-    const saved = readOnboarding();
-    const dpw = saved?.plan?.daysPerWeek ?? 5;
-    return new Set(STUDY_DAYS[dpw] ?? STUDY_DAYS[5]);
-  }, []);
+  const daysPerWeek = useSavedOnboarding()?.daysPerWeek ?? 5;
+  const scheduledWeekdays = useMemo(
+    () => new Set(STUDY_DAYS[daysPerWeek] ?? STUDY_DAYS[5]),
+    [daysPerWeek],
+  );
 
   // Aggregate per-day activity across all courses (seconds + answers).
   const dayStats = useMemo(() => {

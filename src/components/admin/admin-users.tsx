@@ -1,12 +1,12 @@
 'use client';
-import type { AdminSection } from '@/lib/account/admin-sections';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Megaphone } from 'lucide-react';
 import { broadcastMembershipRefresh } from '@/components/courses/use-membership-status';
 import {
-  adminCall,
+  useAdminCall,
+  manualGrant,
   day,
   ERRORS,
   errorText,
@@ -42,10 +42,17 @@ const UserDetailDialog = dynamic(() => import('./admin-dialogs').then((m) => m.U
 const PlanDialog = dynamic(() => import('./admin-dialogs').then((m) => m.PlanDialog), {
   ssr: false,
 });
-const AuditLog = dynamic(() => import('./audit-log'), {
-  ssr: false,
-  loading: () => <p className={styles.muted}>Журнал бор мешавад…</p>,
-});
+const AuditLog = dynamic(() => import('./audit-log'), { ssr: false });
+
+type Section = 'overview' | 'users' | 'plans' | 'notifications' | 'moderation' | 'detail';
+const TITLES: Record<Section, string> = {
+  overview: 'Шарҳи умумӣ',
+  users: 'Корбарон',
+  plans: 'Тарифҳо ва дастрасӣ',
+  notifications: 'Паёмҳо',
+  moderation: 'Модератсия',
+  detail: 'Карточкаи корбар',
+};
 
 // Filters for the users table. Admins always have their own table above it.
 const FILTERS: { value: Filter; label: string }[] = [
@@ -110,7 +117,7 @@ function plan(intent: Intent, extra: Extra): Planned {
         path: '/api/admin/memberships',
         method: 'POST',
         body: { action: 'revoke', userId },
-        done: `Подпискаи ${who} бекор шуд (акнун Start).`,
+        done: `Дастрасии дастии ${who} бекор шуд.`,
       };
     case 'reset_moderation':
       return {
@@ -218,11 +225,26 @@ function Table({
   );
 }
 
-export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSection, 'audit'> }) {
-  const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<Filter>(section === 'plans' ? 'paid' : section === 'moderation' ? 'strikes' : 'all');
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+function readListQuery(section: Section) {
+  const query = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
+  const filter =
+    query.get('filter') ??
+    (section === 'moderation' ? 'strikes' : section === 'plans' ? 'paid' : 'all');
+  return {
+    page: Math.max(1, Math.min(9999, Number.parseInt(query.get('page') || '1', 10) || 1)),
+    filter: FILTERS.some((f) => f.value === filter) ? (filter as Filter) : ('all' as Filter),
+    q: (query.get('q') || '').slice(0, 120),
+  };
+}
+export function AdminUsers({ section = 'users', userId }: { section?: Section; userId?: string }) {
+  const adminCall = useAdminCall();
+  const pendingGrants = useRef(new Map<string, string>());
+  const [initial] = useState(() => readListQuery(section));
+  const [page, setPage] = useState(initial.page);
+  const [filter, setFilter] = useState<Filter>(initial.filter);
+  const [search, setSearch] = useState(initial.q);
+  const [q, setQ] = useState(initial.q);
+  const [auditVersion, setAuditVersion] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [listing, setListing] = useState<Listing | null>(null);
   const [admins, setAdmins] = useState<Listing | null>(null);
@@ -233,9 +255,23 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [broadcastBusy, setBroadcastBusy] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [auditVersion, setAuditVersion] = useState(0);
+
   const toastId = useRef(0);
 
+  useEffect(() => {
+    if (section === 'detail' || section === 'overview') return;
+    const url = new URL(window.location.href);
+    const defaultFilter =
+      section === 'moderation' ? 'strikes' : section === 'plans' ? 'paid' : 'all';
+    if (page === 1) url.searchParams.delete('page');
+    else url.searchParams.set('page', String(page));
+    if (filter === defaultFilter) url.searchParams.delete('filter');
+    else url.searchParams.set('filter', filter);
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href)
+      window.history.replaceState(window.history.state, '', url);
+  }, [page, filter, q, section]);
   // Server-side search, sent after the admin stops typing.
   useEffect(() => {
     const next = search.trim().toLowerCase();
@@ -249,15 +285,15 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
 
   // Admins: their own small table, never mixed with ordinary users.
   useEffect(() => {
-    if (section !== 'users' && section !== 'overview') return;
     const controller = new AbortController();
+    if (section !== 'users' && section !== 'overview') return;
     adminCall<Listing>('/api/admin/users?filter=admins', undefined, controller.signal)
-      .then(setAdmins)
+      .then((data) => { if (!controller.signal.aborted) setAdmins(data); })
       .catch(() => {
         if (!controller.signal.aborted) setAdmins(null);
       });
     return () => controller.abort();
-  }, [reloadKey, section]);
+  }, [adminCall, reloadKey, section]);
 
   const requestKey = `${page}|${filter}|${q}|${reloadKey}`;
   const loading = loadedKey !== requestKey;
@@ -266,8 +302,28 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
     const params = new URLSearchParams({ page: String(page), filter, scope: 'users' });
     if (q) params.set('q', q);
     const key = `${page}|${filter}|${q}|${reloadKey}`;
-    adminCall<Listing>(`/api/admin/users?${params}`, undefined, controller.signal)
+    const detail = section === 'detail' && userId;
+    const read = detail
+      ? adminCall<{ user: AdminUser; viewer: Listing['viewer'] }>(
+          '/api/admin/users/' + userId,
+          undefined,
+          controller.signal,
+        ).then((payload) => {
+          return {
+            users: [payload.user],
+            viewer: payload.viewer,
+            total: 1,
+            page: 1,
+            perPage: 1,
+            q: '',
+            filter: 'all' as const,
+            truncated: false,
+          };
+        })
+      : adminCall<Listing>(`/api/admin/users?${params}`, undefined, controller.signal);
+    read
       .then((next) => {
+        if (controller.signal.aborted) return;
         setError('');
         setListing(next);
         setLoadedKey(key);
@@ -279,7 +335,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
         setLoadedKey(key);
       });
     return () => controller.abort();
-  }, [page, filter, q, reloadKey]);
+  }, [adminCall, page, filter, q, reloadKey, section, userId]);
 
   const notify = useCallback((text: string, tone: Toast['tone']) => {
     const id = ++toastId.current;
@@ -302,15 +358,25 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
       const step = plan(intent, extra);
       setBusy(intent.user.id, true);
       try {
+        const grant = step.path === '/api/admin/memberships';
+        const fingerprint = JSON.stringify([step.body, intent.user.grant?.revision ?? null]);
+        const requestId = grant
+          ? (pendingGrants.current.get(fingerprint) ?? crypto.randomUUID())
+          : undefined;
+        if (requestId) pendingGrants.current.set(fingerprint, requestId);
         const result = await adminCall<{ user?: AdminUser | null; deleted?: boolean }>(step.path, {
           method: step.method,
-          body: step.body,
+          body: grant
+            ? { ...(step.body as object), expectedRevision: intent.user.grant?.revision ?? null }
+            : step.body,
+          requestId,
         });
+        pendingGrants.current.delete(fingerprint);
         if (intent.kind === 'delete') {
           setListing((old) => dropUser(old, intent.user.id));
           setAdmins((old) => dropUser(old, intent.user.id));
         } else if (intent.kind === 'role' || !result.user) {
-          if (intent.kind !== 'notify') setReloadKey((value) => value + 1);
+          if (!grant && intent.kind !== 'notify') setReloadKey((value) => value + 1);
         } else {
           const updated = result.user;
           setListing((old) => replaceUser(old, updated));
@@ -325,16 +391,18 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
           broadcastMembershipRefresh();
           setReloadKey((value) => value + 1);
         }
-        notify(step.done, 'ok');
         setAuditVersion((value) => value + 1);
+        notify(step.done, 'ok');
       } catch (cause) {
+        if (cause instanceof Error && ['stale_grant', 'request_conflict', 'membership_expired', 'no_membership'].includes(cause.message))
+          setReloadKey((value) => value + 1);
         notify(errorText(cause), 'error');
       } finally {
         setBusy(intent.user.id, false);
         setDialog(null);
       }
     },
-    [notify, setBusy],
+    [adminCall, notify, setBusy],
   );
 
   const sendBroadcast = useCallback(
@@ -346,7 +414,8 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
           body: { broadcast: true, audience, message },
         });
         notify(`Паёми умумӣ ба ${res.count} корбар фиристода шуд.`, 'ok');
-        setAuditVersion((v) => v + 1);
+
+        setAuditVersion((value) => value + 1);
         setBroadcastOpen(false);
       } catch (cause) {
         notify(errorText(cause), 'error');
@@ -354,7 +423,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
         setBroadcastBusy(false);
       }
     },
-    [notify],
+    [adminCall, notify],
   );
 
   const exportCsv = useCallback(() => {
@@ -417,16 +486,13 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
     ? summary.activePro + summary.activeUltra
     : users.filter((user) => user.membership?.active).length;
   const dialogBusy = dialog ? busyIds.has(dialog.user.id) : false;
+  const selected = section === 'detail' ? users[0] : undefined;
   const dialogEmail = dialog?.user.email ?? dialog?.user.id ?? '';
 
   return (
     <div className={styles.wrap}>
       <div className={styles.head}>
-        <h1>{{ overview: 'Админ-панел', users: 'Корбарон', plans: 'Обунаҳо', moderation: 'Модератсия', notifications: 'Паёмҳо' }[section]}</h1>
-        <p className={styles.muted}>
-          Корбарон, подпискаҳо, нақшҳо, модератсия, блок ва паёмҳо. Ҳар амал дар server санҷида ва
-          дар журнал навишта мешавад.
-        </p>
+        <h1>{selected?.email ?? TITLES[section]}</h1>
       </div>
 
       {error && (
@@ -447,7 +513,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
         </div>
       )}
 
-      {section === 'overview' && !listing && !error && <p role="status">??? ????????</p>}
+      {section === 'overview' && !listing && !error && <p role="status">Бор мешавад…</p>}
       {section === 'overview' && listing && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className={styles.stat}>
@@ -474,7 +540,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
             <span>Блокшудаҳо</span>
           </div>
           <div className={styles.stat}>
-            <strong>{admins?.users.length ?? '—'}</strong>
+            <strong>{admins?.total ?? '—'}</strong>
             <span>Админҳо</span>
           </div>
         </div>
@@ -495,119 +561,164 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
         </section>
       )}
 
-      {section !== 'overview' && <section className={styles.section} aria-labelledby="users-title">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="users-title" className={`${styles.sectionTitle} !m-0`}>
-            Корбарон
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {section === 'notifications' && <button type="button" className="button subtle" onClick={() => setBroadcastOpen(true)}>
-              <Megaphone size={15} aria-hidden="true" />
-              Паёми умумӣ
-            </button>}
-            <button
-              type="button"
-              className="button subtle"
-              disabled={!users.length}
-              onClick={exportCsv}
-            >
-              <Download size={15} aria-hidden="true" />
-              Экспорт CSV
-            </button>
-          </div>
-        </div>
-        <div className={styles.toolbar}>
-          <input
-            className={styles.search}
-            type="search"
-            placeholder="Ҷустуҷӯ бо email"
-            aria-label="Ҷустуҷӯ бо email"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <select
-            className={styles.select}
-            aria-label="Филтр"
-            value={filter}
-            onChange={(event) => {
-              setFilter(event.target.value as Filter);
-              setPage(1);
-            }}
-          >
-            {FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+      {selected && (
+        <section className={styles.section}>
+          <h2>Дастрасӣ</h2>
+          <dl>
+            {[
+              [
+                'Тарифи фаъол',
+                selected.isOwner || selected.isAdmin
+                  ? 'Ultra'
+                  : selected.membership?.active
+                    ? TIER_NAME[selected.membership.tier]
+                    : 'Start',
+              ],
+              [
+                'Пардохт',
+                selected.paid
+                  ? TIER_NAME[selected.paid.tier] + ' · ' + day(selected.paid.expiresAt)
+                  : '—',
+              ],
+              [
+                'Дастрасии дастӣ',
+                selected.grant
+                  ? TIER_NAME[selected.grant.tier] + ' · ' + day(selected.grant.expiresAt)
+                  : '—',
+              ],
+            ].map(([key, value]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </select>
-        </div>
-
-        {listing?.truncated && (
-          <p className={styles.notice}>
-            Ҷустуҷӯ танҳо дар 5000 корбари аввал гузаронида шуд. Email-ро дақиқтар нависед.
-          </p>
-        )}
-
-        {loading && !listing && !error && (
-          <div className={`${styles.empty} ${styles.skeleton}`} aria-busy="true">
-            Бор мешавад…
-          </div>
-        )}
-
-        {listing &&
-          (users.length === 0 ? (
-            <div className={styles.empty}>
-              {q || filter !== 'all'
-                ? 'Бо ин филтр ё ҷустуҷӯ корбар ёфт нашуд.'
-                : 'Ҳоло корбар нест.'}
+          </dl>
+        </section>
+      )}
+      {section !== 'overview' && (
+        <section className={styles.section} aria-labelledby="users-title">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="users-title" className={`${styles.sectionTitle} !m-0`}>
+              {section === 'detail' ? 'Амалҳо' : 'Корбарон'}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {section === 'notifications' && (
+                <button
+                  type="button"
+                  className="button subtle"
+                  onClick={() => setBroadcastOpen(true)}
+                >
+                  <Megaphone size={15} aria-hidden="true" />
+                  Паёми умумӣ
+                </button>
+              )}
+              <button
+                type="button"
+                className="button subtle"
+                disabled={!users.length}
+                onClick={exportCsv}
+              >
+                <Download size={15} aria-hidden="true" />
+                Экспорт CSV
+              </button>
             </div>
-          ) : (
-            <Table
-              caption="Корбарон"
-              users={users}
-              viewer={viewer}
-              busyIds={busyIds}
-              onIntent={onIntent}
-              stale={loading}
-            />
-          ))}
-
-        {listing && lastPage > 1 && (
-          <div className={styles.pager}>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage(page - 1)}
-            >
-              Пештар
-            </button>
-            <span>
-              {page} / {lastPage}
-            </span>
-            <button
-              type="button"
-              className="button subtle"
-              disabled={page >= lastPage || loading}
-              onClick={() => setPage(page + 1)}
-            >
-              Баъдӣ
-            </button>
           </div>
-        )}
-      </section>}
+          {section !== 'detail' && (
+            <div className={styles.toolbar}>
+              <input
+                className={styles.search}
+                type="search"
+                placeholder="Ҷустуҷӯ бо email"
+                aria-label="Ҷустуҷӯ бо email"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <select
+                className={styles.select}
+                aria-label="Филтр"
+                value={filter}
+                onChange={(event) => {
+                  setFilter(event.target.value as Filter);
+                  setPage(1);
+                }}
+              >
+                {FILTERS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {listing?.truncated && (
+            <p className={styles.notice}>
+              Ҷустуҷӯ танҳо дар 5000 корбари аввал гузаронида шуд. Email-ро дақиқтар нависед.
+            </p>
+          )}
+
+          {loading && !listing && !error && (
+            <div className={`${styles.empty} ${styles.skeleton}`} aria-busy="true">
+              Бор мешавад…
+            </div>
+          )}
+
+          {listing &&
+            (users.length === 0 ? (
+              <div className={styles.empty}>
+                {q || filter !== 'all'
+                  ? 'Бо ин филтр ё ҷустуҷӯ корбар ёфт нашуд.'
+                  : 'Ҳоло корбар нест.'}
+              </div>
+            ) : (
+              <Table
+                caption="Корбарон"
+                users={users}
+                viewer={viewer}
+                busyIds={busyIds}
+                onIntent={onIntent}
+                stale={loading}
+              />
+            ))}
+
+          {listing && lastPage > 1 && (
+            <div className={styles.pager}>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage(page - 1)}
+              >
+                Пештар
+              </button>
+              <span>
+                {page} / {lastPage}
+              </span>
+              <button
+                type="button"
+                className="button subtle"
+                disabled={page >= lastPage || loading}
+                onClick={() => setPage(page + 1)}
+              >
+                Баъдӣ
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       {section === 'users' && listing && <AuditLog version={auditVersion} />}
-
       {dialog?.kind === 'details' && (
         <UserDetailDialog
           user={dialog.user}
+          showProfileLink={section !== 'detail'}
+          viewerIsOwner={viewer.isOwner}
           busy={dialogBusy}
           onClose={closeDialog}
           onQuickGrant={(tier, days) =>
             void execute({ kind: 'grant', user: dialog.user, tier, days })
           }
-          onRevoke={() => void execute({ kind: 'revoke', user: dialog.user })}
+          onRevoke={() => setDialog({ kind: 'revoke', user: dialog.user })}
           onResetModeration={() => void execute({ kind: 'reset_moderation', user: dialog.user })}
         />
       )}
@@ -615,7 +726,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
         <PlanDialog
           mode={dialog.mode}
           email={dialogEmail}
-          current={dialog.user.membership}
+          current={manualGrant(dialog.user)}
           busy={dialogBusy}
           onClose={closeDialog}
           onConfirm={(tier, days) => {
@@ -655,7 +766,7 @@ export function AdminUsers({ section = 'users' }: { section?: Exclude<AdminSecti
       {dialog?.kind === 'revoke' && (
         <ConfirmDialog
           title="Бекор кардани подписка"
-          message={revokeMessage(dialogEmail, dialog.user.membership)}
+          message={revokeMessage(dialogEmail, manualGrant(dialog.user))}
           confirmLabel="Бекор кардани подписка"
           danger
           busy={dialogBusy}

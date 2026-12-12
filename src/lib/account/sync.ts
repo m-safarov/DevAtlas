@@ -1,6 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { mergeProgress, progressSnapshot, updateBookmark } from './progress';
+import {
+  accountStorageKey,
+  mergeProgress,
+  progressSnapshot,
+  updateBookmark,
+  type Progress,
+} from './progress';
 import { bookmarkKey, type BookmarkEdit } from '@/lib/bookmarks';
+import { getSessionWithTimeout } from '@/lib/supabase/session';
 import { useLearningStore } from '@/stores/learning-store';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
@@ -11,8 +18,10 @@ export function startAccountSync(
   userId: string,
   status: (value: SyncStatus) => void,
 ) {
-  let stopped = false,
-    busy = false,
+  const storageKey = accountStorageKey(userId);
+  const lifetime = new AbortController();
+  const requestSignal = () => AbortSignal.any([lifetime.signal, AbortSignal.timeout(15_000)]);
+  let busy = false,
     queued = false,
     applying = false,
     revision = 0,
@@ -25,6 +34,19 @@ export function startAccountSync(
     { edit: BookmarkEdit; saved: boolean; resolve: (confirmed: boolean) => void }
   >();
   let bookmarkConflicts = 0;
+
+  function current() {
+    return !lifetime.signal.aborted && useLearningStore.persist.getOptions().name === storageKey;
+  }
+
+  function applyProgress(progress: Partial<Progress>) {
+    applying = true;
+    try {
+      useLearningStore.setState(progress);
+    } finally {
+      applying = false;
+    }
+  }
 
   function failBookmarks() {
     for (const change of bookmarkChanges.values()) change.resolve(false);
@@ -41,7 +63,7 @@ export function startAccountSync(
   }
 
   async function sync() {
-    if (stopped) return;
+    if (!current()) return;
     if (busy) {
       // An edit's debounce may expire before the previous request has finished.
       queued = true;
@@ -63,36 +85,44 @@ export function startAccountSync(
         .from('react_mentor_progress')
         .select('data,revision')
         .eq('user_id', userId)
+        .abortSignal(requestSignal())
         .maybeSingle();
-      if (stopped) return;
+      if (!current()) return;
       if (error) throw error;
       if (!initialized || (data?.revision ?? 0) !== revision) {
         const remote = progressSnapshot(data?.data || {});
         const local = progressSnapshot(useLearningStore.getState());
-        const merged = data ? mergeProgress(remote, local) : local;
-        applying = true;
-        try {
-          useLearningStore.setState(merged);
-        } finally {
-          applying = false;
-        }
+        applyProgress(data ? mergeProgress(remote, local) : local);
         revision = data?.revision || 0;
         lastSaved = JSON.stringify(remote);
         initialized = true;
       }
-      const localSnapshot = progressSnapshot(useLearningStore.getState());
+      if (!current()) return;
+      const snapshot = progressSnapshot(useLearningStore.getState());
       const edits = [...bookmarkChanges.entries()];
-      const snapshot = { ...localSnapshot };
       for (const [, { edit, saved }] of edits) {
         Object.assign(snapshot, updateBookmark(snapshot, edit, saved));
       }
       const serialized = JSON.stringify(snapshot);
       if (serialized !== lastSaved) {
-        const { data: saved, error: writeError } = await client.rpc('react_mentor_save_progress', {
-          expected_revision: revision,
-          progress_data: snapshot,
-        });
-        if (stopped) return;
+        // The RPC chooses its recipient from auth.uid(). Pin this save to the intended
+        // learner even if a different tab changes the shared session before dispatch.
+        const { data: auth, error: sessionError } = await getSessionWithTimeout(
+          client,
+          lifetime.signal,
+        );
+        if (!current()) return;
+        if (sessionError || auth.session?.user.id !== userId || !auth.session.access_token) {
+          throw new Error('Progress session changed');
+        }
+        const { data: saved, error: writeError } = await client
+          .rpc('react_mentor_save_progress', {
+            expected_revision: revision,
+            progress_data: snapshot,
+          })
+          .setHeader('Authorization', 'Bearer ' + auth.session.access_token)
+          .abortSignal(requestSignal());
+        if (!current()) return;
         if (writeError?.code === 'PT409' || writeError?.code === '40001') {
           if (edits.length && ++bookmarkConflicts >= 3) failBookmarks();
           schedule(200);
@@ -107,30 +137,36 @@ export function startAccountSync(
           snapshot,
           progressSnapshot(useLearningStore.getState()),
         );
-        applying = true;
-        try {
-          useLearningStore.setState({ bookmarks, deletedBookmarks });
-        } finally {
-          applying = false;
-        }
+        applyProgress({ bookmarks, deletedBookmarks });
         for (const [key, change] of edits) {
           bookmarkChanges.delete(key);
           change.resolve(true);
         }
         bookmarkConflicts = 0;
       }
-      if (!queued && timer === undefined) status('synced');
+      if (current() && !queued && timer === undefined) status('synced');
     } catch {
       failBookmarks();
-      if (!stopped) status(navigator.onLine ? 'error' : 'offline');
+      if (current()) status(navigator.onLine ? 'error' : 'offline');
     } finally {
       busy = false;
-      if (!stopped && queued && timer === undefined) schedule(0);
+      if (current() && queued && timer === undefined) schedule(0);
     }
   }
+
+  function stop() {
+    lifetime.abort();
+    failBookmarks();
+    clearTimeout(timer);
+    clearInterval(interval);
+    unsubscribe();
+    window.removeEventListener('online', sync);
+    document.removeEventListener('visibilitychange', visible);
+  }
+
   const unsubscribe = useLearningStore.subscribe(() => {
-    if (stopped || applying) return;
-    schedule(1500);
+    if (!current()) return stop();
+    if (!applying) schedule(1500);
   });
   const interval = setInterval(sync, 30000);
   const visible = () => {
@@ -143,20 +179,12 @@ export function startAccountSync(
     sync,
     saveBookmark(edit: BookmarkEdit, saved: boolean) {
       const key = bookmarkKey(edit);
-      if (stopped || bookmarkChanges.has(key)) return Promise.resolve(false);
+      if (!current() || bookmarkChanges.has(key)) return Promise.resolve(false);
       return new Promise<boolean>((resolve) => {
         bookmarkChanges.set(key, { edit, saved, resolve });
         void sync();
       });
     },
-    stop() {
-      stopped = true;
-      failBookmarks();
-      clearTimeout(timer);
-      clearInterval(interval);
-      unsubscribe();
-      window.removeEventListener('online', sync);
-      document.removeEventListener('visibilitychange', visible);
-    },
+    stop,
   };
 }

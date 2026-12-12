@@ -3,6 +3,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {existsSync} from 'node:fs';
+import { createServer } from 'node:http';
 
 const ids={a:'11111111-1111-4111-8111-111111111111',b:'22222222-2222-4222-8222-222222222222'};
 const errors=new WeakMap<Page,string[]>();
@@ -22,7 +23,7 @@ interface MockServerState {
   progress:Map<string,{data:Record<string,unknown>;revision:number}>;
   factors:Map<string,{id:string;friendly_name:string;factor_type:string;status:string}[]>;
 }
-async function mockBackend(page:Page,signupFailure=false,previous?:MockServerState) {
+async function mockBackend(page:Page,signupFailure=false,previous?:MockServerState,owner=false) {
   const profiles=previous?.profiles || new Map<string,{display_name:string;avatar_path:string|null}>();
   const progress=previous?.progress || new Map<string,{data:Record<string,unknown>;revision:number}>();
   const factors=previous?.factors || new Map<string,{id:string;friendly_name:string;factor_type:string;status:string}[]>();
@@ -30,7 +31,7 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
   const avatarPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jD1sAAAAASUVORK5CYII=', 'base64');
   const tokenGrants:string[]=[];
   const uploads:string[]=[];const signups:{email:string;data:{full_name:string};redirect:string|null}[]=[];let oauth='';
-  const user=(id:string)=>({id,aud:'authenticated',role:'authenticated',email:id===ids.a ? 'a@example.com':'b@example.com',created_at:new Date().toISOString(),app_metadata:{provider:'email',providers:['email']},user_metadata:{},factors:factors.get(id) || []});
+  const user=(id:string)=>({id,aud:'authenticated',role:'authenticated',email:id===ids.a ? 'a@example.com':'b@example.com',created_at:new Date().toISOString(),email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'email',providers:['email'],app_owner:owner && id===ids.a},user_metadata:{},factors:factors.get(id) || []});
   const token=(id:string,aal='aal1')=>[Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),Buffer.from(JSON.stringify({sub:id,exp:Math.floor(Date.now()/1000)+3600,aal,amr:[]})).toString('base64url'),'test-signature'].join('.');
   const session=(id:string,aal='aal1')=>({access_token:token(id,aal),refresh_token:'test-refresh:'+id+':'+aal,token_type:'bearer',expires_in:3600,user:user(id)});
   // These account settings use server routes, so the browser-only Auth
@@ -41,7 +42,17 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
   await page.route('**/api/integrations/telegram/link', (route) => route.fulfill({
     json: { state: 'disconnected' },
   }));
-  await page.route('https://auth-test.supabase.co/**',async route=>{
+  await page.route('**/api/billing/status', (route) => {
+    const token = route.request().headers().authorization?.split('.')[1];
+    const userId = token ? JSON.parse(Buffer.from(token, 'base64url').toString()).sub : undefined;
+    const isOwner = owner && userId === ids.a;
+    return route.fulfill({ json: {
+      userId, signedIn: Boolean(userId), isOwner, isPrivileged: isOwner, configured: false, membership: null,
+    } });
+  });
+  // No live realtime service in these fixtures. The database poll remains active.
+  await page.routeWebSocket('ws://127.0.0.1:3104/realtime/**', () => {});
+  await page.route('http://127.0.0.1:3104/**',async route=>{
     const req=route.request(),url=new URL(req.url());const method=req.method();
     const bearer=req.headers().authorization?.split(' ')[1];
     let id='';try {id=JSON.parse(Buffer.from(bearer!.split('.')[1],'base64url').toString()).sub;} catch {}
@@ -55,7 +66,8 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
     if (url.pathname==='/auth/v1/token') {
       const body=req.postDataJSON(),grant=url.searchParams.get('grant_type') || '';tokenGrants.push(grant);
       if (grant==='refresh_token') {const [,account,aal]=body.refresh_token.split(':');expect([ids.a,ids.b]).toContain(account);return json(session(account,aal));}
-      return json(session(body.email==='b@example.com' ? ids.b:ids.a));
+      const account = body.email==='b@example.com' ? ids.b:ids.a;
+      return json(session(account, owner && account === ids.a ? 'aal2' : 'aal1'));
     }
     if (url.pathname==='/auth/v1/user') return json(user(id));
     if (url.pathname==='/auth/v1/logout') return json({});
@@ -85,7 +97,10 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
       const saved={data:body.progress_data,revision:(current?.revision || 0)+1};progress.set(id,saved);return json([saved]);
     }
     // Admin messages: this account has none; the toaster polls and marks nothing.
-    if (url.pathname==='/rest/v1/react_mentor_notifications' && method==='GET') return json([]);
+    if (['/rest/v1/react_mentor_notifications', '/rest/v1/react_mentor_plan_events'].includes(url.pathname) && method==='GET') {
+      expect(url.searchParams.get('user_id')).toBe('eq.' + id);
+      return json([]);
+    }
     if (url.pathname==='/rest/v1/rpc/react_mentor_mark_notification_read') return json(null);
     if (url.pathname.startsWith('/storage/v1/object/sign/')) {
       if (method==='GET') return route.fulfill({contentType:'image/png',body:avatarPng});
@@ -94,7 +109,7 @@ async function mockBackend(page:Page,signupFailure=false,previous?:MockServerSta
     if (url.pathname.startsWith('/storage/v1/object/') && method==='POST') {expect(url.pathname).toContain(id);uploads.push(url.pathname);return json({Key:url.pathname});}
     throw new Error('Unexpected backend request: '+method+' '+url.pathname);
   });
-  return {profiles,progress,factors,uploads,signups,tokenGrants,profileFailures,oauth:()=>oauth};
+  return {profiles,progress,factors,uploads,signups,tokenGrants,profileFailures,oauth:()=>oauth,user};
 }
 async function login(page:Page,email='a@example.com') {
   await page.getByLabel('Электронная почта',{exact:true}).fill(email);await page.getByLabel('Пароль',{exact:true}).fill('test-password-123');await page.getByRole('button',{name:'Войти с email',exact:true}).click();
@@ -112,6 +127,178 @@ async function firstName(page:Page,name:string) {
   }
   await page.goto('/courses/category/programming');await page.getByRole('button',{name:'Выбрать React',exact:true}).click();
 }
+
+async function withOwnerConsole(page: Page, check: () => Promise<void>) {
+  const backend = await mockBackend(page, false, undefined, true);
+  backend.profiles.set(ids.a, { display_name: 'Профиль владельца', avatar_path: null });
+  // The real Next page-session route and the server layout both verify the owner via Auth.
+  const auth = createServer((request, response) => {
+    if (request.url !== '/auth/v1/user' || !request.headers.authorization?.endsWith('.test-signature')) {
+      response.writeHead(401).end();
+      return;
+    }
+    const payload = request.headers.authorization.split('.')[1];
+    const { sub } = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(backend.user(sub)));
+  });
+  await new Promise<void>((resolve, reject) => {
+    auth.once('error', reject);
+    auth.listen(3104, '127.0.0.1', resolve);
+  });
+  try {
+    await page.route('**/api/admin/users?*', (route) => route.fulfill({ json: {
+      viewer: { id: ids.a, isOwner: true }, users: [], total: 0, page: 1, perPage: 20,
+    } }));
+    await page.goto('/home');
+    await login(page);
+    await expect(page.locator('.header-tools .avatar')).toHaveAttribute('aria-label', 'Профиль владельца');
+    await page.goto('/settings');
+    const [sessionResponse, overviewResponse] = await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/admin/page-session') && response.request().method() === 'POST'),
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.pathname === '/api/admin/users' && url.searchParams.get('filter') !== 'admins';
+      }),
+      page.waitForURL('/admin', { waitUntil: 'commit' }),
+      page.getByRole('button', { name: 'Открыть админ-панель' }).click(),
+    ]);
+    expect(sessionResponse.status()).toBe(204);
+    expect(overviewResponse.status()).toBe(200);
+    await expect(page).toHaveURL('/admin');
+    await expect(page.getByText('Start (бе подписка)')).toBeVisible();
+    await check();
+  } finally {
+    auth.closeAllConnections();
+    await new Promise<void>((resolve) => auth.close(() => resolve()));
+  }
+}
+
+async function openConsoleSection(page: Page, path: string) {
+  const mobile = page.getByRole('combobox', { name: 'DevAtlas Admin' });
+  if (await mobile.isVisible()) await mobile.selectOption(path);
+  else await page.locator(`nav a[href="${path}"]`).click();
+}
+
+test('owner without the admin flag opens the protected console and previews a course', async ({ page }, info) => {
+  await withOwnerConsole(page, async () => {
+    await page.route('**/api/admin/content/html*', (route) => {
+      const req = route.request();
+      if (req.method() === 'POST') {
+        const body = req.postDataJSON();
+        expect(body.action).toBe('preview');
+        expect(body.record).toBe('course');
+        return route.fulfill({ json: { fields: body.fields } });
+      }
+      return route.fulfill({ json: {
+        records: [{ id: 'course', title: 'HTML' }], id: 'course', title: 'HTML', canEdit: true,
+        fields: { 'title.ru': 'HTML' }, base: 'fixture', expected: 0, history: [], overrides: {},
+      } });
+    });
+    await openConsoleSection(page, '/admin/courses');
+    await page.locator('a[href="/admin/courses/html"]').click();
+    const title = page.getByRole('textbox', { name: 'Унвон · RU' });
+    await expect(title).toHaveValue('HTML');
+    await title.fill('Основы HTML');
+    await page.getByRole('button', { name: 'Пешнамоиш' }).click();
+    await expect(page.getByRole('article', { name: 'Пешнамоиш' })).toContainText('Основы HTML');
+    await expect(page.getByRole('button', { name: 'Нашр кардан' })).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath('owner-preview.png'), fullPage: true });
+  });
+});
+
+test('owner opens a learner from the directory and grants Ultra once on the detail page', async ({ page }) => {
+  await withOwnerConsole(page, async () => {
+    const learner = {
+      id: ids.b, email: 'b@example.com', providers: ['email'], createdAt: '2026-01-01T00:00:00Z',
+      isAdmin: false, isOwner: false, membership: null, grant: null, paid: null,
+    };
+    const viewer = { id: ids.a, isOwner: true };
+    const grant = {
+      tier: 'expert', active: true, source: 'admin', daysLeft: 14,
+      expiresAt: '2099-01-01T00:00:00Z', revision: '33333333-3333-4333-8333-333333333333',
+    };
+    let grants = 0;
+    const current = () => grants ? { ...learner, membership: grant, grant } : learner;
+    await page.route('**/api/admin/users?*', (route) => {
+      const users = route.request().url().includes('filter=admins') ? [] : [current()];
+      return route.fulfill({ json: { viewer, users, page: 1, total: users.length, perPage: 20 } });
+    });
+    await page.route('**/api/admin/audit?*', (route) => route.fulfill({ json: { entries: [] } }));
+    await page.route('**/api/admin/users/' + ids.b, (route) => route.fulfill({ json: { viewer, user: current() } }));
+    await page.route('**/api/admin/memberships', (route) => {
+      const request = route.request();
+      expect(request.headers()['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/);
+      expect(request.postDataJSON()).toEqual({
+        action: 'grant', tier: 'expert', days: 14, userId: ids.b, expectedRevision: null,
+      });
+      grants++;
+      return route.fulfill({ json: { user: current() } });
+    });
+    await openConsoleSection(page, '/admin/users');
+    await page.getByRole('button', { name: learner.email }).click();
+    await page.getByRole('link', { name: 'Кушодани саҳифаи корбар' }).click();
+    await expect(page).toHaveURL('/admin/users/' + ids.b);
+    await expect(page.getByRole('heading', { name: learner.email })).toBeVisible();
+    await page.getByRole('button', { name: 'Амалҳо', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Додани подписка…' }).click();
+    await page.getByLabel('Тариф', { exact: true }).selectOption('expert');
+    await page.getByLabel('Шумораи рӯз').fill('14');
+    await page.getByRole('button', { name: 'Додан', exact: true }).click();
+    await expect(page.locator('dl dd').first()).toHaveText('Ultra');
+    await expect(page.locator('dl dd').nth(1)).toHaveText('—');
+    await expect(page.locator('dl dd').last()).toContainText('Ultra');
+    expect(grants).toBe(1);
+  });
+});
+
+test('an Ultra notification opens voice only for the recipient and leaves the microphone off', async ({ page }) => {
+  const backend = await mockBackend(page);
+  backend.profiles.set(ids.a, { display_name: 'Получатель', avatar_path: null });
+  backend.profiles.set(ids.b, { display_name: 'Второй профиль', avatar_path: null });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'SpeechRecognition', { value: class {
+      start() { throw new Error('Recording must require a separate click'); }
+    } });
+  });
+  const grant = {
+    id: '33333333-3333-4333-8333-333333333333', user_id: ids.a, old_tier: 'starter', new_tier: 'expert',
+    action: 'grant', seen_at: null as string | null,
+  };
+  let claims = 0;
+  await page.route('**/api/billing/status', (route) => {
+    const token = route.request().headers().authorization?.split('.')[1];
+    const userId = token ? JSON.parse(Buffer.from(token, 'base64url').toString()).sub : undefined;
+    return route.fulfill({ json: {
+      signedIn: Boolean(userId), configured: false, userId,
+      membership: userId === ids.a ? { tier: 'expert', active: true, source: 'admin', expiresAt: '2099-01-01T00:00:00Z' } : null,
+    } });
+  });
+  await page.route('**/rest/v1/react_mentor_plan_events?*', (route) => {
+    const filter = new URL(route.request().url()).searchParams.get('user_id');
+    return route.fulfill({ json: filter === 'eq.' + ids.a ? [grant] : [] });
+  });
+  await page.route('**/rest/v1/rpc/devatlas_claim_plan_event', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ p_id: grant.id });
+    grant.seen_at = new Date().toISOString();
+    return route.fulfill({ json: ++claims === 1 });
+  });
+  await page.goto('/home');
+  await login(page);
+  const open = page.getByRole('button', { name: 'Открыть голосового помощника' });
+  await expect(open).toBeVisible();
+  await expect(page.locator('.voice-dock')).toHaveCount(0);
+  await open.click();
+  await expect(page.getByRole('button', { name: 'Говорить', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('.voice-dock').getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await signOut(page);
+  await login(page, 'b@example.com');
+  await expect(page.locator('.header-tools .avatar')).toHaveAttribute('aria-label', 'Второй профиль');
+  await expect(open).toHaveCount(0);
+  await expect(page.locator('.voice-dock')).toHaveCount(0);
+  await expect(page.locator('.header-tools').getByText('Ultra', { exact: true })).toHaveCount(0);
+  expect(claims).toBe(1);
+});
 
 test('Google sign-in is offered first and starts a PKCE OAuth redirect (mock backend)',async ({page},info)=>{
   const backend=await mockBackend(page);await page.goto('/home');await expect(page.getByRole('button',{name:/Продолжить с Google/})).toBeVisible();

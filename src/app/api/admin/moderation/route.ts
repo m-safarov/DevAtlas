@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/account/require-admin';
-import { audit, json, loadAdminUser, parseBody } from '@/lib/account/admin-users';
+import {
+  audit,
+  json,
+  loadAdminUser,
+  parseBody,
+  requireAdminTarget,
+} from '@/lib/account/admin-users';
 import { resetUserModeration } from '@/lib/tutor/strikes';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
@@ -19,14 +25,14 @@ export async function POST(request: Request) {
 
   const admin = getSupabaseAdminClient();
   if (!admin) return json({ error: 'unavailable' }, 503);
-  const target = await admin.auth.admin.getUserById(userId);
-  if (target.error || !target.data.user) return json({ error: 'user_not_found' }, 404);
+  const target = await requireAdminTarget(admin, userId);
+  if (!target.ok) return target.response;
 
   const ok = await resetUserModeration(userId);
   if (!ok) return json({ error: 'unavailable' }, 503);
   await audit(admin, check.user, 'moderation_reset', {
     id: userId,
-    email: target.data.user.email,
+    email: target.user.email,
   });
 
   try {

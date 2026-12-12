@@ -21,6 +21,7 @@ import { PaidLessonFormat } from '@/components/learning/paid-lesson-presentation
 import { LessonAudioPlayer } from './lesson-audio-player';
 import { usePracticeAccess } from './use-practice-access';
 import { useMembershipStatus } from './use-membership-status';
+import { OwnerEditLink } from './owner-edit-link';
 import type { PracticeAccess } from '@/lib/billing/practice-access';
 import { LoadingState } from '@/components/learning/loading-state';
 import { DAY_COPY } from './course-day-copy';
@@ -39,12 +40,14 @@ const DayExam = dynamic(() => import('./day-exam').then((module) => module.DayEx
 
 function DayStrip({
   courseId,
+  isOwner,
   section,
   days,
   selectedDay,
   confirmed,
 }: {
   courseId: ImportedCourseId;
+  isOwner: boolean;
   section: string;
   days: CourseDayItem<CoursePlanLesson>[];
   selectedDay: number;
@@ -74,7 +77,7 @@ function DayStrip({
         aria-label={ui.chooseDay}
       >
         {days.map((entry) => {
-          const blocker = blockingCourseDay(days, entry.day, confirmed);
+          const blocker = !isOwner && blockingCourseDay(days, entry.day, confirmed);
           if (blocker)
             return (
               <button
@@ -113,7 +116,7 @@ function DayStrip({
           );
         })}
       </nav>
-      {blockedDay !== null && (
+      {!isOwner && blockedDay !== null && (
         <p role="status" className="mb-4 rounded-xl border border-border bg-card p-3 text-sm">
           {DAY_COPY[language].blocked(blockedDay)}
         </p>
@@ -124,6 +127,7 @@ function DayStrip({
 
 export function CourseDay({
   courseId,
+  isOwner = false,
   section,
   plan,
   days,
@@ -134,6 +138,7 @@ export function CourseDay({
   loadingLesson = false,
 }: {
   courseId: ImportedCourseId;
+  isOwner?: boolean;
   section: string;
   plan: CoursePlanDay<CoursePlanLesson>[];
   days: CourseDayItem<CoursePlanLesson>[];
@@ -168,7 +173,8 @@ export function CourseDay({
   const studied = !!lesson && progress.completedTopics.includes(lesson.id);
   const practiced =
     !!lesson && (!lesson.practice || progress.completedPractice.includes(lesson.id));
-  const blocker = blockingCourseDay(days, day, progress.confirmedDays);
+  const prerequisite = blockingCourseDay(days, day, progress.confirmedDays);
+  const blocker = !isOwner && prerequisite;
   const item = plan.find((entry) => entry.day === day);
   const lessonAnchor = !blocker && !loadingLesson && item && lesson && hash === '#' + lesson.id;
   const article = useRef<HTMLElement>(null);
@@ -184,8 +190,8 @@ export function CourseDay({
   const dayIndex = days.findIndex((entry) => entry.day === day);
   const previousDay = days[dayIndex - 1]?.day;
   const nextDay = days[dayIndex + 1]?.day;
-  const previousOpen = previousDay !== undefined && !blockingCourseDay(days, previousDay, progress.confirmedDays);
-  const nextOpen = nextDay !== undefined && !blockingCourseDay(days, nextDay, progress.confirmedDays);
+  const previousOpen = previousDay !== undefined && (isOwner || !blockingCourseDay(days, previousDay, progress.confirmedDays));
+  const nextOpen = nextDay !== undefined && (isOwner || !blockingCourseDay(days, nextDay, progress.confirmedDays));
   const hasPractice = Boolean(lesson?.practice || lesson?.practiceAvailable);
   const copy = COPY[language];
 
@@ -212,12 +218,21 @@ export function CourseDay({
     <>
       <DayStrip
         courseId={courseId}
+        isOwner={isOwner}
         section={stripSection}
         days={days}
         selectedDay={day}
         confirmed={progress.confirmedDays}
       />
-      <p className="badge mb-4 w-fit">{ui.day} {day}</p>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="badge w-fit">{ui.day} {day}</p>
+        {isOwner && lesson && (
+          <OwnerEditLink
+            courseId={courseId}
+            record={`${testsPage && (lesson.questions.length || lesson.interview) ? 'quiz' : tab === 'practice' && hasPractice ? 'practice' : 'lesson'}/${lesson.id}`}
+          />
+        )}
+      </div>
 
       {blocker ? (
         <div className="grid justify-items-start gap-3 rounded-2xl border border-border bg-card p-5">
@@ -274,6 +289,7 @@ export function CourseDay({
           {testsPage ? (
             <DayExam
               courseId={courseId}
+              ownerReview={isOwner && (!studied || Boolean(prerequisite))}
               item={{ ...item, lesson: 'sections' in item.lesson ? item.lesson : lesson }}
               plan={plan}
             />

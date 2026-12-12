@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { MEMBERSHIP_COPY } from '@/lib/billing/copy';
 import {
   FEATURE_PLAN,
@@ -80,8 +80,10 @@ describe('plans page', () => {
   beforeEach(() => useLearningStore.setState({ language: 'en' }));
   afterEach(cleanup);
 
-  it('shows Start, Pro and Ultra with their own features, prices and honest payment state', () => {
-    render(<PlansScreen />);
+  it('shows Start, Pro and Ultra with their own features, prices and honest payment state', async () => {
+    await act(async () => {
+      render(<PlansScreen />);
+    });
     const copy = MEMBERSHIP_COPY.en;
     const cards = screen.getAllByRole('article');
     expect(cards.map((card) => within(card).getByRole('heading').textContent)).toEqual([

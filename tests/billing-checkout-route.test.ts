@@ -141,6 +141,7 @@ describe('checkout', () => {
   it('rejects unknown plans, oversized and broken bodies', async () => {
     expect((await buy('admin')).status).toBe(400);
     expect((await buy('starter')).status).toBe(400);
+    expect((await checkout(request('/api/billing/checkout', { tier: ['expert'] }))).status).toBe(400);
     expect(
       (await checkout(request('/api/billing/checkout', { tier: 'pro', pad: 'x'.repeat(2000) })))
         .status,
@@ -252,6 +253,25 @@ describe('checkout', () => {
     });
   });
 
+  it('keeps checkout returns on the configured site even for a different HTTPS request host', async () => {
+    vi.stubEnv('REACT_MENTOR_SITE_URL', 'https://devatlas.app/courses');
+    expect((await buy('pro')).status).toBe(200);
+    expect(calls[0].body).toMatchObject({
+      return_url: 'https://devatlas.app/plans?checkout=return&plan=pro',
+      cancel_url: 'https://devatlas.app/plans?checkout=cancelled',
+    });
+  });
+
+  it('does not start a second checkout when the provider is still renewing a lapsed subscription', async () => {
+    for (const provider_status of ['active', 'paused']) {
+      mocks.row = paidRow({ provider_status, expires_at: days(-1) });
+      const response = await buy('pro');
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: 'manage_in_portal' });
+    }
+    expect(calls).toHaveLength(0);
+  });
+
   it('sends a subscription that needs attention to the customer portal, never to a second checkout', async () => {
     for (const row of [
       paidRow({ provider_status: 'on_hold' }),
@@ -339,11 +359,13 @@ describe('customer portal', () => {
     expect((await open()).status).toBe(404);
     mocks.row = { provider: null, provider_customer_id: null };
     expect((await open()).status).toBe(404);
+    mocks.row = { source: 'admin', provider: 'dodo', provider_customer_id: 'cus_stale' };
+    expect((await open()).status).toBe(404);
     expect(calls).toHaveLength(0);
   });
 
   it('opens the portal for the customer stored on the account, never one from the request', async () => {
-    mocks.row = { provider: 'dodo', provider_customer_id: 'cus_1' };
+    mocks.row = { source: 'payment', provider: 'dodo', provider_customer_id: 'cus_1' };
     const response = await portal(request('/api/billing/portal', { customer_id: 'cus_other' }));
     expect(await response.json()).toEqual({
       url: 'https://test.customer.dodopayments.com/session/portal_1',
@@ -356,7 +378,7 @@ describe('customer portal', () => {
   });
 
   it('turns a provider failure into 502', async () => {
-    mocks.row = { provider: 'dodo', provider_customer_id: 'cus_1' };
+    mocks.row = { source: 'payment', provider: 'dodo', provider_customer_id: 'cus_1' };
     reply = () => ({ status: 500, json: { code: 'INTERNAL' } });
     expect((await open()).status).toBe(502);
   });
@@ -393,6 +415,7 @@ describe('status for the plans page', () => {
     expect((await read()).json).toEqual({
       configured: true,
       signedIn: true,
+      userId: USER_A,
       membership: {
         tier: 'expert',
         expiresAt: expires,
@@ -407,7 +430,7 @@ describe('status for the plans page', () => {
 
   it('shows no plan before the webhook has written one (a redirect is not proof)', async () => {
     mocks.row = null;
-    expect((await read()).json).toEqual({ configured: true, signedIn: true, membership: null });
+    expect((await read()).json).toEqual({ configured: true, signedIn: true, userId: USER_A, membership: null });
   });
 
   it('still answers before the billing migration is applied', async () => {

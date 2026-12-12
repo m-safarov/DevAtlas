@@ -6,10 +6,11 @@ import {
   audit,
   isAdminUser,
   json,
-  MEMBERSHIPS,
   NOTIFICATIONS,
   parseBody,
+  requireAdminTarget,
 } from '@/lib/account/admin-users';
+import { membershipsFor } from '../membership-rows';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 const MESSAGE_MAX = 500;
@@ -22,12 +23,12 @@ const MessageField = z
   .transform((value) => value.replace(CONTROL, '').trim())
   .pipe(z.string().min(1).max(MESSAGE_MAX));
 
-const DirectBody = z.object({
+const DirectBody = z.strictObject({
   userId: z.string().uuid(),
   message: MessageField,
 });
 
-const BroadcastBody = z.object({
+const BroadcastBody = z.strictObject({
   broadcast: z.literal(true),
   audience: z.enum(['all', 'paid', 'free']).default('all'),
   message: MessageField,
@@ -50,8 +51,8 @@ export async function POST(request: Request) {
 
   if ('userId' in parsed.data) {
     const { userId, message } = parsed.data;
-    const target = await admin.auth.admin.getUserById(userId);
-    if (target.error || !target.data.user) return json({ error: 'user_not_found' }, 404);
+    const target = await requireAdminTarget(admin, userId);
+    if (!target.ok) return target.response;
 
     const saved = await admin
       .from(NOTIFICATIONS)
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
       admin,
       check.user,
       'notify',
-      { id: userId, email: target.data.user.email },
+      { id: userId, email: target.user.email },
       { length: message.length },
     );
     return json({ sent: true, count: 1 });
@@ -79,18 +80,17 @@ export async function POST(request: Request) {
 
   let recipients = users.filter((u) => !isAdminUser(u) && activeBan(u) === null);
   if (audience === 'paid' || audience === 'free') {
-    const nowIso = new Date().toISOString();
-    const activePlans = await admin
-      .from(MEMBERSHIPS)
-      .select('user_id')
-      .gt('expires_at', nowIso)
-      .limit(10_000);
-    if (activePlans.error) return json({ error: 'unavailable' }, 503);
-    const paidIds = new Set((activePlans.data ?? []).map((row) => String(row.user_id)));
-    recipients =
-      audience === 'paid'
-        ? recipients.filter((u) => paidIds.has(u.id))
-        : recipients.filter((u) => !paidIds.has(u.id));
+    const rows = await membershipsFor(
+      admin,
+      recipients.map(({ id }) => id),
+    ).catch(() => null);
+    if (!rows) return json({ error: 'unavailable' }, 503);
+    const now = Date.now();
+    recipients = recipients.filter(({ id }) => {
+      const membership = rows.get(id);
+      const active = Boolean(membership && Date.parse(membership.expires_at) > now);
+      return audience === 'paid' ? active : !active;
+    });
   }
 
   let delivered = 0;

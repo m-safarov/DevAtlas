@@ -48,10 +48,10 @@ export function ReferralSettings({ enabled }: { enabled: boolean }) {
       <p>{COPY[locale].error}</p>
     </section>
   );
-  return <ReferralPanel key={user.id} />;
+  return <ReferralPanel key={user.id} userId={user.id} />;
 }
 
-function ReferralPanel() {
+function ReferralPanel({ userId }: { userId: string }) {
   const locale = useLearningStore((state) => state.language);
   const copy = COPY[locale];
   const [retry, setRetry] = useState(0);
@@ -60,11 +60,11 @@ function ReferralPanel() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    billingFetch<ReferralStatus>('/api/referrals', { signal: controller.signal })
+    billingFetch<ReferralStatus>('/api/referrals', { signal: controller.signal, expectedUserId: userId })
       .then((result) => { if (!controller.signal.aborted) setStatus(result); })
       .catch(() => { if (!controller.signal.aborted) setMessage('error'); });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, userId]);
   const link = status ? new URL('/invite/' + status.code, window.location.origin).href : '';
 
   async function copyLink() {
@@ -81,7 +81,7 @@ function ReferralPanel() {
     setMessage(null);
     try {
       setStatus(await billingFetch<ReferralStatus>('/api/referrals', {
-        method: 'POST', body: { action: 'rotate' },
+        method: 'POST', body: { action: 'rotate' }, expectedUserId: userId,
       }));
       setMessage('revoked');
     } catch {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useLearningStore } from '@/stores/learning-store';
 import type { InterfaceLocale } from '@/lib/locale';
+import { PlanNotification } from './plan-notification';
 import styles from './notification-toaster.module.css';
 
 const POLL_MS = 10_000;
@@ -23,6 +24,15 @@ type Note = { id: string; body: string };
  * when it appears and disappears by itself after 8 seconds. Text is rendered as text.
  */
 export function NotificationToaster({ userId }: { userId: string }) {
+  return (
+    <div key={userId} className={styles.stack} aria-live="polite">
+      <PlanNotification userId={userId} />
+      <AccountMessages userId={userId} />
+    </div>
+  );
+}
+
+function AccountMessages({ userId }: { userId: string }) {
   const [notes, setNotes] = useState<Note[]>([]);
   const seen = useRef(new Set<string>());
   const language = useLearningStore((state) => state.language);
@@ -46,6 +56,7 @@ export function NotificationToaster({ userId }: { userId: string }) {
         const { data, error } = await client
           .from(TABLE)
           .select('id,body')
+          .eq('user_id', userId)
           .is('read_at', null)
           .order('created_at', { ascending: true })
           .limit(3);
@@ -83,7 +94,7 @@ export function NotificationToaster({ userId }: { userId: string }) {
 
   if (!notes.length) return null;
   return (
-    <div className={styles.stack} aria-live="polite">
+    <>
       {notes.map((note) => (
         <NoteToast
           key={note.id}
@@ -93,7 +104,7 @@ export function NotificationToaster({ userId }: { userId: string }) {
           onDone={dismiss}
         />
       ))}
-    </div>
+    </>
   );
 }
 

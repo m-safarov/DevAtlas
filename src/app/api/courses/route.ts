@@ -1,7 +1,8 @@
-import { catalogCourseStatuses } from '@/lib/courses/catalog-status';
+import { revisionsEnabled } from '@/lib/courses/published-revisions';
+import { publishedCatalog } from '@/lib/courses/published-catalog';
 
-export function GET() {
-  return Response.json(catalogCourseStatuses(), {
-    headers: { 'Cache-Control': 'public, max-age=60' },
+export async function GET() {
+  return Response.json(await publishedCatalog(), {
+    headers: { 'Cache-Control': revisionsEnabled() ? 'no-store' : 'public, max-age=60' },
   });
 }

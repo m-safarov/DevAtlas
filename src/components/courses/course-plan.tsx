@@ -25,12 +25,14 @@ const TYPESCRIPT_ADVANCED = {
 /** Course overview: overall progress and one card per day. */
 export function CoursePlan({
   courseId,
+  isOwner = false,
   finalLink,
   days,
   selectedDay,
   progress,
 }: {
   courseId: ImportedCourseId;
+  isOwner?: boolean;
   finalLink?: React.ReactNode;
   days: CourseDayItem<CoursePlanLesson>[];
   selectedDay: number;
@@ -52,7 +54,7 @@ export function CoursePlan({
   );
   const percentDone = (doneDays / Math.max(1, days.length)) * 100;
   const currentDay = days.find((entry) => entry.status === 'current');
-  const nextLesson = currentDay && !blockingCourseDay(days, currentDay.day, progress.confirmedDays)
+  const nextLesson = currentDay && (isOwner || !blockingCourseDay(days, currentDay.day, progress.confirmedDays))
     ? currentDay
     : null;
 
@@ -111,7 +113,7 @@ export function CoursePlan({
           </Link>
         </nav>
       )}
-      {blocked !== null && (
+      {!isOwner && blocked !== null && (
         <p role="status" className="panel mb-4 p-4">
           {labels.blocked(blocked)}
         </p>
@@ -119,7 +121,7 @@ export function CoursePlan({
 
       <div className="day-card-grid">
         {days.map((entry) => {
-          const blocker = blockingCourseDay(days, entry.day, progress.confirmedDays);
+          const blocker = !isOwner && blockingCourseDay(days, entry.day, progress.confirmedDays);
           const questions = entry.lesson.questions;
           const allMastered = questions.length > 0 && questions.every((q) => isMastered(q.id));
           const className =

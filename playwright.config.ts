@@ -6,6 +6,14 @@ import path from 'node:path';
 const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
   || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 
+export const isolatedServerEnv = {
+  AI_TUTOR_ENABLED: 'false',
+  DEVATLAS_COURSE_RELEASE: '',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
+  SUPABASE_SECRET_KEY: '',
+  SUPABASE_SERVICE_ROLE_KEY: '',
+};
+
 export default defineConfig({
   testDir: './e2e',
   testIgnore:'auth.spec.ts',
@@ -42,11 +50,9 @@ export default defineConfig({
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === 'true',
     timeout: 120000,
     env: {
-      AI_TUTOR_ENABLED: 'false',
-      DEVATLAS_COURSE_RELEASE: '',
+      ...isolatedServerEnv,
       NEXT_PUBLIC_SUPABASE_URL: '',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: '',
-      SUPABASE_SERVICE_ROLE_KEY: '',
     },
   },
 });

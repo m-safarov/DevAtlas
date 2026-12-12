@@ -36,7 +36,7 @@ export async function loadLocalCourses() {
     write: false, logLevel: 'silent',
     stdin: { resolveDir: root, sourcefile: 'course-storage-release-entry.ts', contents: `
       import { COURSE_IDS } from './src/lib/courses/ids';
-      import { loadLocalCourseContent } from './src/lib/courses/content';
+      import { loadLocalCourseContent } from './src/lib/courses/base-content';
       export const ids = COURSE_IDS.filter(id => id !== 'react');
       export async function courses() {
         return Promise.all(ids.map(id => loadLocalCourseContent(id)));

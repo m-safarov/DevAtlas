@@ -5,8 +5,10 @@ import {
   type LearningQuestion,
   type LearningTopic,
 } from '@/content/course';
+import { publishedRevisions } from './courses/published-revisions';
+import { reactFieldEdits } from './courses/react-revisions';
 import type { SessionConfig } from '@/components/learning/study-session';
-import type { ReactLessonTranslations } from './react-lesson-translations';
+import type { ReactFieldEdits, ReactLessonTranslations } from './react-lesson-translations';
 import { buildReactLessonTranslations } from './react-lesson-translations.server';
 
 export type ReactSessionContent = {
@@ -35,7 +37,7 @@ export function reactSessionContent(config: SessionConfig): ReactSessionContent 
       { title, titleRu },
     ]),
   );
-  return { choices, written, titles, translations: buildReactLessonTranslations([], [...choices, ...written]) };
+  return { choices, written, titles, translations: buildReactLessonTranslations([], [...choices, ...written], Object.values(titles).map(({title}) => title)) };
 }
 
 function counts(bank: LearningQuestion[]): ReactSessionCounts {
@@ -49,3 +51,30 @@ export const REACT_SESSION_COUNTS = {
   test: counts(QUIZ_QUESTIONS),
   interview: counts([...INTERVIEW_QUESTIONS, ...QUIZ_QUESTIONS]),
 };
+
+export async function publishedSessionContent(config: SessionConfig) {
+  const content = reactSessionContent(config);
+  const rows = await publishedRevisions('react');
+  if (!rows.length) return content;
+  const all = reactFieldEdits(rows);
+  const edits: ReactFieldEdits = {};
+  for (const id of Object.keys(content.titles)) {
+    const key = id + '.title';
+    if (!all[key]) continue;
+    edits[key] = all[key];
+    content.titles[id] = { title: all[key].tg, titleRu: all[key].ru };
+  }
+  function revised(item: LearningQuestion) {
+    const question = item.id + '.question';
+    const explanation = item.id + '.explanation';
+    if (all[question]) edits[question] = all[question];
+    if (all[explanation]) edits[explanation] = all[explanation];
+    return {
+      ...item,
+      question: all[question]?.tg ?? item.question,
+      explanation: all[explanation]?.tg ?? item.explanation,
+    };
+  }
+  return { ...content, choices: content.choices.map(revised), written: content.written.map(revised),
+    translations: { ...content.translations, edits } };
+}

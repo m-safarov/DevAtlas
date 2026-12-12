@@ -33,7 +33,7 @@ type Membership = {
   tier: 'pro' | 'expert';
   expiresAt: string;
   active: boolean;
-  source: 'admin' | 'payment';
+  source: 'admin' | 'payment' | 'referral';
   provider?: 'smartpay';
   status: string | null;
   cancelAtPeriodEnd: boolean;
@@ -53,6 +53,8 @@ let current: {
   configured: boolean;
   signedIn: boolean;
   membership: Membership | null;
+  paidMembership?: Membership | null;
+  isPrivileged?: boolean;
   localPrices?: { pro: number; expert: number };
 };
 const assign = vi.fn();
@@ -132,6 +134,7 @@ describe('plans page with payments', () => {
       expect(assign).toHaveBeenCalledWith('https://test.checkout.dodopayments.com/session/cks_1'),
     );
     expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/checkout', {
+      expectedUserId: 'user-1',
       method: 'POST',
       body: { tier: 'expert' },
     });
@@ -214,7 +217,7 @@ describe('plans page with payments', () => {
         'https://test.customer.dodopayments.com/session/portal_1',
       ),
     );
-    expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/portal', { method: 'POST' });
+    expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/portal', { method: 'POST', expectedUserId: 'user-1' });
   });
 
   it('refuses to navigate to non-Dodo or javascript: checkout and portal URLs', async () => {
@@ -278,6 +281,7 @@ describe('one-time SmartPay checkout', () => {
     fireEvent.click(within(card('ultra')).getByRole('button', { name: ultraPrice }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(url));
     expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/local-checkout', {
+      expectedUserId: 'user-1',
       method: 'POST',
       body: { tier: 'expert' },
     });
@@ -345,6 +349,51 @@ describe('one-time SmartPay checkout', () => {
     expect(panel).not.toHaveTextContent(copy.renewsOn.replace(' {date}', ''));
     expect(within(panel).queryByRole('button', { name: copy.manage })).not.toBeInTheDocument();
     expect(within(card('ultra')).queryByRole('button', { name: ultraPrice })).not.toBeInTheDocument();
+  });
+});
+
+describe('account and plan changes', () => {
+  it('shows staff Ultra even with checkout disabled and no purchase', async () => {
+    current = { ...current, configured: false, isPrivileged: true };
+    await ready();
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('Ultra');
+    expect(within(card('ultra')).getByRole('button', { name: copy.currentPlan })).toBeDisabled();
+    expect(within(card('pro')).getByRole('button', { name: copy.includedInPlan })).toBeDisabled();
+  });
+
+  it('updates an open page on a grant and keeps a paid subscription manageable', async () => {
+    current = { ...current, membership: paid() };
+    await ready();
+    current = { ...current, membership: paid({ source: 'admin', tier: 'expert' }), paidMembership: paid() };
+    await act(async () => { window.dispatchEvent(new Event('devatlas:membership-refresh')); });
+    const panel = screen.getByTestId('current-plan');
+    expect(panel).toHaveTextContent('Ultra');
+    expect(panel).toHaveTextContent('Pro');
+    expect(within(panel).getByRole('button', { name: copy.manage })).toBeEnabled();
+  });
+
+  it('removes prior plan and ignores an outstanding checkout link when the account changes', async () => {
+    current = { ...current, membership: paid() };
+    const view = render(<PlansScreen />);
+    const plan = await screen.findByTestId('current-plan');
+    let resolve!: (payload: unknown) => void;
+    mocks.billingFetch.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    fireEvent.click(within(plan).getByRole('button', { name: copy.manage }));
+    mocks.user = { id: 'user-2' };
+    current = { ...current, membership: null };
+    view.rerender(<PlansScreen />);
+    expect(screen.queryByTestId('current-plan')).toBeNull();
+    await act(async () => { resolve({ url: 'https://test.customer.dodopayments.com/portal/1' }); });
+    expect(assign).not.toHaveBeenCalled();
+    expect(mocks.billingFetch).toHaveBeenCalledWith('/api/billing/status', expect.objectContaining({ expectedUserId: 'user-2' }));
+  });
+
+  it('uses the paid tier in a checkout receipt when a higher grant is also active', async () => {
+    setLocation('?checkout=return&plan=pro');
+    current = { ...current, membership: paid({ source: 'admin', tier: 'expert' }), paidMembership: paid() };
+    await ready();
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('Ultra');
+    expect(await screen.findByText(/Payment confirmed\. Pro is active until/)).toBeVisible();
   });
 });
 

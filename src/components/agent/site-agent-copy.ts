@@ -44,7 +44,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
     languageUnsupported:
       'Браузер не распознаёт этот язык. Переключите язык интерфейса на русский или английский.',
     unsupported: 'Этот браузер не умеет слушать голос. Откройте AI Tutor и напишите вопрос там.',
-    noVoiceOutput: 'В этом браузере нет озвучивания, поэтому ответ показан текстом.',
+    noVoiceOutput: 'Озвучивание недоступно. Ответ можно прочитать ниже.',
     openTutor: 'Открыть AI Tutor',
     tutorOpened: 'Открываю AI Tutor.',
     greeting: 'Привет! Скажите, например, «открой курсы» или задайте вопрос по теме.',
@@ -82,7 +82,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
       'Браузер ин забонро намешиносад. Забони интерфейсро ба русӣ ё англисӣ иваз кунед.',
     unsupported:
       'Ин браузер овозро гӯш карда наметавонад. AI Tutor-ро кушоед ва саволро дар он нависед.',
-    noVoiceOutput: 'Дар ин браузер овоздиҳӣ нест, барои ҳамин ҷавоб бо матн нишон дода шуд.',
+    noVoiceOutput: 'Ҳоло садо дастрас нест. Ҷавобро дар поён хонед.',
     openTutor: 'Кушодани AI Tutor',
     tutorOpened: 'AI Tutor-ро мекушоям.',
     greeting: 'Салом! Масалан гӯед «курсҳоро кушо» ё дар бораи мавзӯъ савол диҳед.',
@@ -120,7 +120,7 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
       'Your browser cannot recognise this language. Switch the interface to English or Russian.',
     unsupported:
       'This browser cannot listen to your voice. Open AI Tutor and type your question there.',
-    noVoiceOutput: 'This browser cannot speak aloud, so the answer is shown as text.',
+    noVoiceOutput: 'Audio is unavailable. The written answer is below.',
     openTutor: 'Open AI Tutor',
     tutorOpened: 'Opening AI Tutor.',
     greeting: 'Hi! Say, for example, “open courses”, or ask a question about a topic.',

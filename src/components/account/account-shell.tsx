@@ -59,6 +59,9 @@ function AccountGateLoading() {
   );
 }
 
+const AuthScreen = dynamic(() => import('./auth-screen').then((module) => module.AuthScreen), {
+  loading: AccountGateLoading,
+});
 const FirstProfileScreen = dynamic(
   () => import('./account-gates').then((module) => module.FirstProfileScreen),
   {
@@ -226,7 +229,7 @@ export function AccountShell({
         <LoadingState label={copy.opening} size="lg" />
       </div>
     );
-  const { ActivityTracker, AuthScreen, Header, MobileTabBar, Sidebar, SiteAgent } = parts;
+  const { ActivityTracker, Header, MobileTabBar, Sidebar, SiteAgent } = parts;
   if (!account.user && (!account.guest || pathname === '/login' || pathname === '/auth/callback'))
     return (
       <PageTransition>

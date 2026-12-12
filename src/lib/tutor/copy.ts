@@ -5,6 +5,8 @@ export const TUTOR_COPY: Record<
   InterfaceLocale,
   {
     welcome: string;
+    online: string;
+    local: string;
     resize: string;
     sendHint: string;
     openLesson: string;
@@ -15,36 +17,39 @@ export const TUTOR_COPY: Record<
   }
 > = {
   ru: {
-    welcome:
-      'Здравствуйте! Я AI Tutor DevAtlas. Задавайте вопросы по любому из 43 курсов своими словами — сразу найду нужный урок с прямой ссылкой или объясню с примером. Пожалуйста, оставайтесь в рамках курсов (3 предупреждения = блок на 3 дня).',
+    online: 'Ответ AI',
+    local: 'Материалы DevAtlas',
+    welcome: 'Какой вопрос разберём? Пришлите тему урока или фрагмент кода.',
     resize: 'Изменить ширину чата',
     sendHint: 'Enter — отправить · Shift+Enter — новая строка',
     openLesson: 'Открыть урок',
     openAnswers: 'Ответы и разбор',
     warningBadge: 'Предупреждение',
-    blockedBanner: 'AI Tutor временно заблокирован на 3 дня (3/3 предупреждения).',
+    blockedBanner: 'AI Tutor временно заблокирован на 3 дня.',
     webSources: 'Источники из сети:',
   },
   tg: {
-    welcome:
-      'Салом! Ман AI Tutor-и DevAtlas ҳастам. Дар бораи ҳар яке аз 43 курс бо суханони худ савол диҳед — фавран аз дарс бо ссылкаи мустақим меёбам ё бо мисол мефаҳмонам. Танҳо дар доираи курсҳо нависед (3 огоҳӣ = басташавӣ барои 3 рӯз).',
+    online: 'Ҷавоби зеҳни сунъӣ',
+    local: 'Маводи DevAtlas',
+    welcome: 'Кадом саволро дида мебароем? Мавзӯи дарс ё порчаи кодро фиристед.',
     resize: 'Тағйир додани паҳнои чат',
     sendHint: 'Enter — фиристодан · Shift+Enter — сатри нав',
     openLesson: 'Кушодани дарс',
     openAnswers: 'Ҷавобҳо ва таҳлил',
     warningBadge: 'Огоҳӣ',
-    blockedBanner: 'AI Tutor барои 3 рӯз баста шудааст (3/3 огоҳӣ).',
+    blockedBanner: 'AI Tutor барои 3 рӯз баста шудааст.',
     webSources: 'Манбаъҳои интернет:',
   },
   en: {
-    welcome:
-      'Hello! I am AI Tutor for DevAtlas. Ask about any of our 43 courses in your own words — I will link straight to the lesson or explain with clear examples. Please stay within course topics (3 warnings = 3-day block).',
+    online: 'AI answer',
+    local: 'DevAtlas material',
+    welcome: 'Hello! I am AI Tutor. What would you like to understand? Send a lesson topic or a piece of code.',
     resize: 'Resize chat panel',
     sendHint: 'Enter to send · Shift+Enter for a new line',
     openLesson: 'Open lesson',
     openAnswers: 'Q&A & breakdown',
     warningBadge: 'Warning',
-    blockedBanner: 'AI Tutor is blocked for 3 days (3/3 warnings).',
+    blockedBanner: 'AI Tutor is blocked for 3 days.',
     webSources: 'Web references:',
   },
 };

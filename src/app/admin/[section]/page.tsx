@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { AdminUsers } from '@/components/admin/admin-users';
 import { CommunityReports } from '@/components/admin/community-reports';
-import AuditLog from '@/components/admin/audit-log';
+import { AdminAudit, AdminCourses } from '@/components/admin/admin-pages';
 import { getAdminPageSession } from '@/lib/account/admin-page-session';
 import { adminSections } from '@/lib/account/admin-sections';
 
@@ -12,10 +12,11 @@ export default async function AdminSectionPage({ params }: {
   const { section } = await params;
   const selected = adminSections.find((name) => name === section && name !== 'overview');
   if (!selected) notFound();
-  if (selected === 'audit') return <AuditLog version={0} />;
+  if (selected === 'audit') return <AdminAudit />;
+  if (selected === 'courses') return <AdminCourses />;
   return (
     <>
-      <AdminUsers section={selected} />
+      <AdminUsers key={selected} section={selected} />
       {selected === 'moderation' && <CommunityReports />}
     </>
   );

@@ -55,7 +55,8 @@ function plain(text: string): string[] {
 
 /** What kind of everyday message this is, or null for a real question. */
 export function smalltalkKind(text: string): SmalltalkKind | null {
-  const words = plain(text.slice(0, 120));
+  if (text.length > 120) return null;
+  const words = plain(text);
   if (!words.length || words.length > 7) return null;
   let start = 0;
   let greeted = false;

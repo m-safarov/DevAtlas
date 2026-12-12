@@ -4,13 +4,14 @@ import type { PaidTier } from './dodo-config';
 
 export const MEMBERSHIPS = 'react_mentor_memberships';
 
-const RANK: Record<string, number> = { starter: 0, pro: 1, expert: 2 };
-export const tierRank = (tier: unknown) => RANK[String(tier)] ?? 0;
+export const tierRank = (tier: unknown) => (tier === 'expert' ? 2 : tier === 'pro' ? 1 : 0);
 
 export type MembershipRow = {
   tier: string;
   expires_at: string;
   source?: string | null;
+  paid_tier?: string | null;
+  paid_expires_at?: string | null;
   provider?: string | null;
   provider_customer_id?: string | null;
   provider_subscription_id?: string | null;
@@ -18,9 +19,28 @@ export type MembershipRow = {
   cancel_at_period_end?: boolean | null;
 };
 
+/** A stronger grant may hide a renewing payment in the effective access fields. */
+export function paymentRow(row: MembershipRow | null): MembershipRow | null {
+  if (row?.source === 'payment') return row;
+  if (!row?.paid_expires_at || (row.paid_tier !== 'pro' && row.paid_tier !== 'expert')) return null;
+  return { ...row, tier: row.paid_tier, expires_at: row.paid_expires_at, source: 'payment' };
+}
+
+/** Keep renewing subscriptions attached to their provider, even during a payment hold. */
+export function paymentManaged(row: MembershipRow, now = Date.now()) {
+  if (row.source !== 'payment') return false;
+  const end = Date.parse(row.expires_at);
+  if (!Number.isFinite(end) || end > now) return true;
+  if (row.provider === 'smartpay') return false;
+  return row.provider_status !== 'cancelled' && row.provider_status !== 'expired';
+}
+
 export type BillingStatus = {
   configured: boolean;
   signedIn: boolean;
+  userId?: string;
+  isPrivileged?: boolean;
+  isOwner?: boolean;
   localPrices?: Record<PaidTier, number>;
   paidMembership?: BillingStatus['membership'];
   membership: null | {
@@ -69,27 +89,16 @@ export function siteOrigin(
   request: Request,
   env: Record<string, string | undefined> = process.env,
 ): string {
-  const requestOrigin = new URL(request.url).origin;
   const configured = env.REACT_MENTOR_SITE_URL?.trim();
   if (configured) {
     try {
       const parsed = new URL(configured);
-      if (parsed.protocol === 'https:') {
-        const reqUrl = new URL(request.url);
-        if (
-          reqUrl.protocol !== 'https:' ||
-          reqUrl.hostname === 'localhost' ||
-          reqUrl.hostname === '127.0.0.1' ||
-          reqUrl.hostname === '0.0.0.0'
-        ) {
-          return parsed.origin;
-        }
-      }
+      if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) return parsed.origin;
     } catch {
       // Ignore malformed env value and fall back to request origin.
     }
   }
-  return requestOrigin;
+  return new URL(request.url).origin;
 }
 
 const attempts = new Map<string, number[]>();

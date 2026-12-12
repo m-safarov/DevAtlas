@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { adminCall } from './admin-api';
+import { useAdminCall } from './admin-api';
 import { useLearningStore } from '@/stores/learning-store';
 
 type Report = { message_id: string; reason: 'spam' | 'abuse' | 'other'; created_at: string };
@@ -12,6 +12,7 @@ const copy = {
 };
 
 export function CommunityReports() {
+  const adminCall = useAdminCall();
   const locale = useLearningStore((state) => state.language);
   const text = copy[locale];
   const [reports, setReports] = useState<Report[] | null>(null);
@@ -22,7 +23,7 @@ export function CommunityReports() {
       .then(({ reports }) => { if (!controller.signal.aborted) setReports(reports); })
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, []);
+  }, [adminCall]);
   return (
     <section className="panel" aria-labelledby="community-reports-heading">
       <h2 id="community-reports-heading">{text.heading}</h2>

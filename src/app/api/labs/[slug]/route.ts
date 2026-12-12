@@ -1,10 +1,10 @@
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale';
 import { z } from 'zod';
 import { MARKET_LABS } from '@/content/labs/marketplace';
-import { activeBan, isPrivilegedUser } from '@/lib/account/admin-users';
+import { authenticatedSession } from '@/lib/account/require-user';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { serverMembership } from '@/lib/billing/entitlements';
 import { PLAN_IDS, planForTier, type PlanId } from '@/lib/billing/plans';
-import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 const localeSchema = z.enum(LOCALES);
 
@@ -13,29 +13,17 @@ function respond(body: unknown, status = 200) {
 }
 
 async function requirePlan(request: Request, requiredPlan: Exclude<PlanId, 'start'>) {
-  const authorization = request.headers.get('authorization');
-  const token = authorization?.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
-  if (!token) return respond({ error: 'authentication_required' }, 401);
-
-  const client = getSupabaseServerClient('Bearer ' + token);
-  if (!client) return respond({ error: 'service_unavailable' }, 503);
-
   // Keep the account ban and MFA checks used by authenticatedUser. This endpoint
   // distinguishes an invalid session from an unavailable authentication service.
-  const { data, error } = await client.auth.getUser(token);
-  if (error) {
-    if (error.status && [400, 401, 403, 404].includes(error.status))
-      return respond({ error: 'authentication_required' }, 401);
-    return respond({ error: 'service_unavailable' }, 503);
+  const session = await authenticatedSession(request);
+  if (!session.ok) {
+    return session.status === 503
+      ? respond({ error: 'service_unavailable' }, 503)
+      : respond({ error: 'authentication_required' }, 401);
   }
-  if (!data.user || activeBan(data.user)) return respond({ error: 'authentication_required' }, 401);
+  if (isPrivilegedUser(session.user)) return null;
 
-  const allowed = await client.rpc('react_mentor_session_allowed');
-  if (allowed.error) return respond({ error: 'service_unavailable' }, 503);
-  if (allowed.data !== true) return respond({ error: 'authentication_required' }, 401);
-  if (isPrivilegedUser(data.user)) return null;
-
-  const membership = await serverMembership(client, data.user.id);
+  const membership = await serverMembership(session.client, session.user.id);
   if (!membership.available) return respond({ error: 'service_unavailable' }, 503);
   const actualPlan = planForTier(membership.tier);
   if (PLAN_IDS.indexOf(actualPlan) < PLAN_IDS.indexOf(requiredPlan))

@@ -48,7 +48,9 @@ export function CourseCard({
     (isJavaScript
       ? (COURSE_CATALOG.find(({ id }) => id === 'javascript-2')?.publishedDays ?? 0)
       : 0);
-  const name = isJavaScript ? 'JavaScript' : courseDisplayName(course.id, language);
+  const revised = parts.find((part) => part.id === course.id)?.courseText;
+  const name = revised?.['title.' + language] ??
+    (isJavaScript ? 'JavaScript' : courseDisplayName(course.id, language));
   const isSelected =
     selectedCourse === course.id || (isJavaScript && selectedCourse === 'javascript-2');
   const tier = course.accessTier ?? 'starter';
@@ -93,7 +95,8 @@ export function CourseCard({
             : labels.fromZero}
           <ChevronDown size={13} aria-hidden="true" />
         </summary>
-        <p>{isJavaScript ? labels.jsDescription : DESCRIPTIONS[course.id][language]}</p>
+        <p>{revised?.['description.' + language] ??
+          (isJavaScript ? labels.jsDescription : DESCRIPTIONS[course.id][language])}</p>
       </details>
       <div className="course-actions">
         <span className={cn('course-status', status?.ready && 'course-ready')}>{statusText}</span>

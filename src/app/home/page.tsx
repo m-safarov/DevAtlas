@@ -2,8 +2,7 @@ import { PageTransition } from '@/components/layout/page-transition';
 import { titleMetadata } from '@/lib/page-titles';
 import { notFound, redirect } from 'next/navigation';
 import { ReactDay } from '@/components/learning/react-day';
-import { reactDayTopics, reactMonthDayIndex } from '@/lib/react-plan';
-import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
+import { publishedReactDay, publishedReactPlan } from '@/lib/courses/react-day-revisions';
 export function generateMetadata() {
   return titleMetadata('home');
 }
@@ -22,7 +21,11 @@ export default async function HomePage({
   )
     notFound();
   if (month === 3) redirect(`/courses/nextjs/${day === undefined ? 'plan' : `home?day=${day}`}`);
-  const topics = month && day ? reactDayTopics(month, day) : undefined;
+  const [initial, first, second] = await Promise.all([
+    month && day ? publishedReactDay(month, day) : undefined,
+    publishedReactPlan(1),
+    publishedReactPlan(2),
+  ]);
   const initialPractice = query.view === 'practice';
   return (
     <PageTransition>
@@ -31,8 +34,8 @@ export default async function HomePage({
         requestedDay={day}
         requestedMonth={month}
         initialPractice={initialPractice}
-        plan={[reactMonthDayIndex(1), reactMonthDayIndex(2)]}
-        initial={topics ? { topics, translations: buildReactLessonTranslations(topics) } : undefined}
+        plan={[first, second]}
+        initial={initial}
       />
     </PageTransition>
   );

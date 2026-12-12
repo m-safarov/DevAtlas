@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { authenticatedUser } from '@/lib/account/require-user';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { allowProviderCall, siteOrigin } from '@/lib/billing/billing-server';
 import { communityResponse } from '@/lib/billing/community-server';
 import {
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   const user = await authenticatedUser(request);
   if (!user || user.is_anonymous)
     return communityResponse({ error: 'authentication_required' }, 401);
+  if (isPrivilegedUser(user)) return communityResponse({ error: 'already_subscribed' }, 409);
   const config = getSmartPayConfig();
   if (!config) return communityResponse({ error: 'billing_not_configured' }, 503);
   const admin = getSupabaseAdminClient();
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
   if (!allowProviderCall(user.id)) return communityResponse({ error: 'too_many_requests' }, 429);
   const { tier } = parsed.data;
 
-  const { data, error } = await admin.rpc('devatlas_start_smartpay_order', {
+  const { data, error } = await admin.rpc('devatlas_start_smartpay_plan_order', {
     p_user_id: user.id,
     p_tier: tier,
     p_amount_diram: config.amounts[tier],

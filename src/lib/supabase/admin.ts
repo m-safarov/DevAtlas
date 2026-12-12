@@ -1,27 +1,12 @@
+import 'server-only';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { supabaseOrigin } from './credentials';
 import { boundedSupabaseFetch } from './request';
+import { supabaseAdminKey } from './secret';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-
-function isValidSupabaseUrl(value: string): boolean {
-  if (!/^https?:\/\//i.test(value)) {
-    return false;
-  }
-  try {
-    new URL(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const isSupabaseAdminConfigured = Boolean(
-  supabaseUrl &&
-    serviceRoleKey &&
-    isValidSupabaseUrl(supabaseUrl) &&
-    serviceRoleKey.length > 10,
-);
+const supabaseUrl = supabaseOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const serviceRoleKey = supabaseAdminKey();
+export const isSupabaseAdminConfigured = Boolean(supabaseUrl && serviceRoleKey);
 
 let adminClient: SupabaseClient | null = null;
 
@@ -31,11 +16,9 @@ export function getSupabaseAdminClient(): SupabaseClient | null {
       'SECURITY VIOLATION: Supabase Admin Client must never be called in the browser!',
     );
   }
-  if (!isSupabaseAdminConfigured) {
-    return null;
-  }
+  if (!supabaseUrl || !serviceRoleKey) return null;
   if (!adminClient) {
-    adminClient = createClient(supabaseUrl!, serviceRoleKey!, {
+    adminClient = createClient(supabaseUrl, serviceRoleKey, {
       global: { fetch: boundedSupabaseFetch },
       auth: {
         autoRefreshToken: false,

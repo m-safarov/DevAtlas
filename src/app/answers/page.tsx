@@ -3,6 +3,7 @@ import { AnswersLibrary } from '@/components/learning/answers-library';
 import { titleMetadata } from '@/lib/page-titles';
 import { ReactDayAssessment } from '@/components/learning/react-day-assessment';
 import { reactAssessmentPlan } from '@/lib/courses/react-assessment-day';
+import { publishedRevisions } from '@/lib/courses/published-revisions';
 import { reactMonthDays } from '@/lib/react-plan';
 import { buildReactLessonTranslations } from '@/lib/react-lesson-translations.server';
 import {
@@ -26,7 +27,7 @@ export default async function AnswersPage({
   if (typeof params.day === 'string' && Number.isInteger(day) && day >= 1 && day <= 30) {
     const month = Number(params.month) === 2 ? 2 : 1;
     const entry = reactMonthDays(month).find((candidate) => candidate.day === day);
-    const { plan, topicIds } = reactAssessmentPlan(month, day);
+    const { plan, topicIds } = reactAssessmentPlan(month, day, await publishedRevisions('react'));
     return (
       <PageTransition>
         <ReactDayAssessment

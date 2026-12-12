@@ -1,7 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, X } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { billingFetch } from '@/lib/billing/billing-client';
@@ -21,6 +21,35 @@ const INSTALL_COPY: Record<InterfaceLocale, { label: string; dismiss: string }> 
 
 const REF_STORAGE_KEY = 'devatlas-captured-ref-v1';
 const DISMISS_KEY = 'devatlas-pwa-dismissed-v1';
+
+// The browser supplies a single-use event for the document. Route changes may
+// unmount both the floating prompt and the sidebar before the new host exists.
+let pendingInstall: BeforeInstallPromptEvent | null = null;
+const installListeners = new Set<() => void>();
+function subscribeInstall(listener: () => void) {
+  installListeners.add(listener);
+  return () => {
+    installListeners.delete(listener);
+  };
+}
+function setInstallEvent(event: BeforeInstallPromptEvent | null) {
+  pendingInstall = event;
+  installListeners.forEach((listener) => listener());
+}
+if (typeof window !== 'undefined') {
+  // Listen for PWA Install prompt
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    try {
+      if (window.sessionStorage.getItem(DISMISS_KEY) === '1') return;
+    } catch {
+      // Ignore sessionStorage errors.
+    }
+    setInstallEvent(event as BeforeInstallPromptEvent);
+  });
+  window.addEventListener('appinstalled', () => setInstallEvent(null));
+}
+
 const INVITE_COPY = {
   en: {
     attributed: 'Your invitation has been recorded.',
@@ -46,8 +75,11 @@ export function GrowthBootstrap({ installHost }: { installHost?: HTMLDivElement 
   const locale = useLearningStore((s) => s.language);
   const { user, loading, needsMfa } = useAccount();
   const userId = user && !user.is_anonymous ? user.id : null;
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const installEvent = useSyncExternalStore(
+    subscribeInstall,
+    () => pendingInstall,
+    () => null,
+  );
   const [invite, setInvite] = useState<{
     userId: string;
     result: 'attributed' | 'rejected' | 'failed';
@@ -64,6 +96,7 @@ export function GrowthBootstrap({ installHost }: { installHost?: HTMLDivElement 
       return;
     const controller = new AbortController();
     billingFetch<{ attribution: string }>('/api/referrals', {
+      expectedUserId: userId,
       method: 'POST',
       body: { action: 'claim' },
       signal: controller.signal,
@@ -109,37 +142,21 @@ export function GrowthBootstrap({ installHost }: { installHost?: HTMLDivElement 
     if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
       navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
-
-    // Listen for PWA Install prompt
-    try {
-      if (window.sessionStorage.getItem(DISMISS_KEY) === '1') {
-        queueMicrotask(() => setDismissed(true));
-      }
-    } catch {
-      // Ignore sessionStorage errors.
-    }
-
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setInstallEvent(event as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
 
   const visibleInvite = invite?.userId === userId ? invite : null;
-  if (!visibleInvite && (!installEvent || dismissed)) return null;
+  if (!visibleInvite && !installEvent) return null;
   const copy = INSTALL_COPY[locale];
   const inviteCopy = INVITE_COPY[locale];
 
   async function handleInstall() {
-    if (!installEvent) return;
-    await installEvent.prompt().catch(() => undefined);
+    if (!installEvent || installEvent !== pendingInstall) return;
     setInstallEvent(null);
+    await installEvent.prompt().catch(() => undefined);
   }
 
   function handleDismiss() {
-    setDismissed(true);
+    setInstallEvent(null);
     try {
       window.sessionStorage.setItem(DISMISS_KEY, '1');
     } catch {
@@ -191,9 +208,7 @@ export function GrowthBootstrap({ installHost }: { installHost?: HTMLDivElement 
           </button>
         </div>
       )}
-      {installEvent &&
-        !dismissed &&
-        (installHost ? createPortal(installPrompt, installHost) : installPrompt)}
+      {installEvent && (installHost ? createPortal(installPrompt, installHost) : installPrompt)}
     </>
   );
 }

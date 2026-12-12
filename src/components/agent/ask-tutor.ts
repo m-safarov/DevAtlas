@@ -1,9 +1,17 @@
 import { agentMaterialLink, type AgentLink, type AgentReply } from '@/lib/agent/agent-reply';
-import { LEARNING_UI_COPY, tutorErrorKey } from '@/lib/learning-ui-copy';
+import { LEARNING_UI_COPY, tutorErrorKey, type TutorErrorKey } from '@/lib/learning-ui-copy';
 import type { InterfaceLocale } from '@/lib/locale';
-import type { TutorStrikeNotice } from '@/lib/tutor/shared';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { getSessionWithTimeout } from '@/lib/supabase/session';
+import {
+  detectExplainStyle,
+  isClarification,
+  isDeepFollowUp,
+  isStyleFollowUp,
+  type TutorExplainStyle,
+  type TutorSource,
+  type TutorStrikeNotice,
+  type TutorWebSource,
+} from '@/lib/tutor/shared';
+import { accountHeaders } from '@/lib/supabase/session';
 
 const TUTOR_TIMEOUT_MS = 50_000;
 const HISTORY_MESSAGES = 4;
@@ -14,90 +22,114 @@ export interface SpokenTurn {
   content: string;
 }
 
-export type VoiceTutorReply = AgentReply & {
-  warning?: TutorStrikeNotice;
-  primaryHref?: string | null;
-};
-
-/** The tutor answers in the interface language: Russian, Tajik or English. */
-export function tutorLanguage(language: InterfaceLocale): InterfaceLocale {
-  return language;
+/** Keep the original subject across brief follow-ups, even after it leaves the four-turn window. */
+export function tutorPrompt(
+  text: string,
+  subject?: string,
+  deep = false,
+  style: TutorExplainStyle = 'default',
+) {
+  const isDeep = deep || isDeepFollowUp(text);
+  const styled = isStyleFollowUp(text);
+  const repeat = isDeep || style !== 'default' || styled;
+  return {
+    query: repeat && subject ? subject : text,
+    followUp: repeat || isClarification(text),
+    isDeep,
+    style: style !== 'default' ? style : styled ? detectExplainStyle(text) : undefined,
+  };
 }
 
-/**
- * Sends a spoken question to /api/tutor and returns the reply to speak, full text with code
- * examples, links, and any strike/block warning metadata.
- */
-export async function askTutor({
-  text,
-  courseId,
-  owner,
-  history,
-  language,
-  signal,
-}: {
+export type TutorReply = AgentReply & {
+  warning?: TutorStrikeNotice;
+  source?: TutorSource;
+  webSources?: TutorWebSource[];
+  errorKey?: TutorErrorKey;
+  mode?: 'online' | 'local';
+  eventId: string;
+};
+
+type TutorInput = {
   text: string;
   courseId: string;
   owner: string | null;
   history: SpokenTurn[];
   language: InterfaceLocale;
   signal: AbortSignal;
-}): Promise<VoiceTutorReply> {
-  const client = getSupabaseBrowserClient();
-  const session = client ? (await getSessionWithTimeout(client)).data.session : null;
-  if (signal.aborted) throw new Error('Cancelled');
-  if ((session?.user?.id ?? null) !== owner) throw new Error('Account changed');
+  channel: 'voice' | 'chat';
+  questionId?: string;
+  topicId?: string;
+  isDeep?: boolean;
+  style?: TutorExplainStyle;
+};
 
+function sourceLinks(source?: TutorSource): AgentLink[] {
+  const links: AgentLink[] = [];
+  const lesson = agentMaterialLink({ href: source?.lessonHref, title: source?.title });
+  const answers = agentMaterialLink(source);
+  if (lesson) links.push(lesson);
+  if (answers && answers.href !== lesson?.href) links.push(answers);
+  return links;
+}
+
+function safeWebSource(item: unknown): item is TutorWebSource {
+  if (!item || typeof item !== 'object' || !('url' in item) || !('title' in item)) return false;
+  if (typeof item.title !== 'string' || typeof item.url !== 'string') return false;
+  try {
+    const url = new URL(item.url);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sends a spoken question to /api/tutor and returns the reply to speak, full text with code
+ * examples, links, and any strike/block warning metadata. Text chat uses the same transport.
+ */
+export async function askTutor(input: TutorInput): Promise<TutorReply> {
+  const { owner, text, history, signal, ...context } = input;
+  const eventId = crypto.randomUUID();
+  const headers = await accountHeaders(owner, signal);
   const response = await fetch('/api/tutor', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}),
-    },
+    headers,
+    cache: 'no-store',
+    redirect: 'error',
     body: JSON.stringify({
+      ...context,
+      eventId,
       action: 'ask',
-      channel: 'voice',
-      courseId,
+      interaction: 'conversation',
       userText: text,
-      isDeep: false,
       history: history.slice(-HISTORY_MESSAGES).map((turn) => ({
         role: turn.role,
         content: turn.content.slice(0, HISTORY_CHARACTERS),
       })),
-      language: tutorLanguage(language),
     }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(TUTOR_TIMEOUT_MS)]),
   });
   const data = await response.json();
-  const copy = LEARNING_UI_COPY[language];
-  const warning =
-    data?.warning && typeof data.warning === 'object'
-      ? (data.warning as TutorStrikeNotice)
-      : undefined;
-
-  if (!response.ok) {
-    if (
-      (data?.error === 'tutor_blocked' || data?.error === 'profanity_blocked') &&
-      typeof data.reply === 'string' &&
-      data.reply.trim()
-    ) {
-      return { kind: 'error', text: data.reply, links: [], warning };
-    }
-    return { kind: 'error', text: copy[tutorErrorKey(response.status, data.error)], links: [] };
+  signal.throwIfAborted();
+  const warning = data?.warning && typeof data.warning === 'object' ? data.warning : undefined;
+  const reply = typeof data?.reply === 'string' ? data.reply.trim() : '';
+  if (!response.ok || !reply) {
+    const blocked = data?.error === 'tutor_blocked' || data?.error === 'profanity_blocked';
+    if (blocked && reply) return { kind: 'error', text: reply, links: [], warning, eventId };
+    const errorKey = response.ok ? 'tutorEmpty' : tutorErrorKey(response.status, data?.error);
+    return {
+      kind: 'error',
+      text: LEARNING_UI_COPY[input.language][errorKey],
+      errorKey,
+      links: [],
+      eventId,
+    };
   }
-  if (typeof data.reply !== 'string' || !data.reply.trim())
-    return { kind: 'error', text: copy.tutorEmpty, links: [] };
-
-  const links: AgentLink[] = [];
-  const lessonLink =
-    data.source && typeof data.source === 'object' && 'lessonHref' in data.source
-      ? agentMaterialLink({ href: data.source.lessonHref, title: data.source.title })
-      : null;
-  const sourceLink = agentMaterialLink(data.source);
-  if (lessonLink) links.push(lessonLink);
-  if (sourceLink && !links.some((item) => item.href === sourceLink.href)) links.push(sourceLink);
-
+  const source = typeof data.source?.title === 'string' ? data.source : undefined;
+  const links = sourceLinks(source);
   return {
+    eventId,
+    mode: data.mode === 'online' ? 'online' : 'local',
     kind: warning
       ? 'notice'
       : data.mode === 'online'
@@ -105,9 +137,12 @@ export async function askTutor({
         : links.length
           ? 'materials'
           : 'notice',
-    text: data.reply,
+    text: reply,
+    source,
     links,
     warning,
-    primaryHref: links[0]?.href ?? null,
+    webSources: Array.isArray(data.webSources)
+      ? data.webSources.filter(safeWebSource).slice(0, 5)
+      : undefined,
   };
 }

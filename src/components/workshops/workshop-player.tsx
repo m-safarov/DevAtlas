@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Copy, Terminal } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
+import { useAccount } from '@/components/account/account-provider';
+import { activityStorageKey, readActivityJson, saveActivity } from '@/lib/account/activity-storage';
 import type { WorkshopCourse } from '@/content/workshops/workshops-data';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
@@ -78,30 +80,34 @@ const PLAYER_COPY: Record<
 };
 
 export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
+  const { user } = useAccount();
+  const storageKey = activityStorageKey(
+    `devatlas-workshop-done-v1:${workshop.slug}`,
+    user?.id ?? null,
+  );
+  return <WorkshopSession key={storageKey} workshop={workshop} storageKey={storageKey} />;
+}
+
+function WorkshopSession({
+  workshop,
+  storageKey,
+}: {
+  workshop: WorkshopCourse;
+  storageKey: string;
+}) {
   const locale = useLearningStore((s) => s.language);
   const copy = PLAYER_COPY[locale];
-  const storageKey = `devatlas-workshop-done-v1:${workshop.slug}`;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [completedIds, setCompletedIds] = useState(() => {
+    const saved = readActivityJson(storageKey);
+    if (!Array.isArray(saved)) return [];
+    return workshop.lessons.map(({ id }) => id).filter((id) => saved.includes(id));
+  });
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const lessonHeading = useRef<HTMLHeadingElement>(null);
   const focusLesson = useRef(false);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          queueMicrotask(() => setCompletedIds(parsed.filter((v): v is string => typeof v === 'string')));
-        }
-      }
-    } catch {
-      // Ignore storage errors.
-    }
-  }, [storageKey]);
 
   const lesson = workshop.lessons[activeIndex] ?? workshop.lessons[0];
   const isAllDone = workshop.lessons.every((item) => completedIds.includes(item.id));
@@ -125,11 +131,7 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
     if (optionIdx === lesson.quiz.correctIndex && !completedIds.includes(lesson.id)) {
       const next = [...completedIds, lesson.id];
       setCompletedIds(next);
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors.
-      }
+      saveActivity(storageKey, next);
     }
   }
 
@@ -177,7 +179,13 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
                 }
               >
                 <span className="leading-5">{item.title[locale]}</span>
-                {done && <CheckCircle2 size={16} className="shrink-0 text-emerald-500" aria-hidden="true" />}
+                {done && (
+                  <CheckCircle2
+                    size={16}
+                    className="shrink-0 text-emerald-500"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
@@ -185,7 +193,11 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
 
         <div className="min-w-0 space-y-5 rounded-3xl border border-border bg-card p-4 shadow-[var(--depth-1)] sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 ref={lessonHeading} tabIndex={-1} className="m-0 scroll-mt-24 text-xl font-bold text-foreground">
+            <h2
+              ref={lessonHeading}
+              tabIndex={-1}
+              className="m-0 scroll-mt-24 text-xl font-bold text-foreground"
+            >
               {lesson.title[locale]}
             </h2>
             {completedIds.includes(lesson.id) && (
@@ -263,13 +275,21 @@ export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {
 
           <div className="flex flex-wrap gap-2">
             {activeIndex > 0 && (
-              <button type="button" onClick={() => openLesson(activeIndex - 1)} className="button subtle text-xs">
+              <button
+                type="button"
+                onClick={() => openLesson(activeIndex - 1)}
+                className="button subtle text-xs"
+              >
                 <ArrowLeft size={16} aria-hidden="true" />
                 {copy.previousLesson}
               </button>
             )}
             {activeIndex + 1 < workshop.lessons.length ? (
-              <button type="button" onClick={() => openLesson(activeIndex + 1)} className="button primary text-xs">
+              <button
+                type="button"
+                onClick={() => openLesson(activeIndex + 1)}
+                className="button primary text-xs"
+              >
                 {copy.nextLesson}
                 <ArrowRight size={16} aria-hidden="true" />
               </button>

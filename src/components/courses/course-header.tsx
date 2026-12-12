@@ -18,12 +18,14 @@ import { CourseIcon } from './course-icon';
  */
 export function CourseHeader({
   courseId,
+  courseText,
   section,
   title,
   totalDays,
   doneDays,
 }: {
   courseId: ImportedCourseId;
+  courseText?: Record<string, string>;
   section: string;
   title: string;
   day: number;
@@ -31,6 +33,7 @@ export function CourseHeader({
   doneDays: number;
 }) {
   const language = useLearningStore((state) => state.language);
+  const name = courseText?.['title.' + language] ?? courseDisplayName(courseId, language);
   const ui = LEARNING_UI_COPY[language];
   const percent = totalDays ? Math.round((doneDays / totalDays) * 100) : 0;
 
@@ -48,17 +51,17 @@ export function CourseHeader({
       <div className="flex flex-wrap items-center gap-2">
           <CourseIcon courseId={courseId} size={26} className="rounded-lg" shared />
           <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--gold)]">
-            {courseDisplayName(courseId, language)} · {courseDayCount(totalDays, language)}
+            {name} · {courseDayCount(totalDays, language)}
           </span>
         <BookmarkButton
           target={courseBookmarkTarget(courseId)}
-          title={courseDisplayName(courseId, language)}
+          title={name}
         />
       </div>
       <h1>{title}</h1>
       <div className="grid gap-4 lg:grid-cols-2">
         <p className="text-[15px] leading-6 text-muted-foreground">
-          {section === 'plan' ? ui.planIntro : ui.dayIntro}
+          {section === 'plan' ? courseText?.['description.' + language] ?? ui.planIntro : ui.dayIntro}
         </p>
         {totalDays > 0 && (
           <div className="grid w-full gap-2">

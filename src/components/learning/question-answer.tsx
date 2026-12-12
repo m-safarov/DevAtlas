@@ -29,13 +29,13 @@ export function QuestionAnswer({
   const setTutorQuestion = useAppStore((state) => state.setTutorQuestion);
   const setTutorDrawerOpen = useAppStore((state) => state.setTutorDrawerOpen);
   const sourceUrl = safeHttpsUrl(question.source);
-  const translate = (text: string) =>
-    translateReactLesson(translations, text, contentLanguage);
+  const translate = (text: string, field?: string) =>
+    translateReactLesson(translations, text, contentLanguage, field);
   return (
     <div className="answer-content" lang={contentLanguage}>
       <p>{translate(question.answer)}</p>
       {question.explanation && question.explanation !== question.answer && (
-        <p className="muted">{translate(question.explanation)}</p>
+        <p className="muted">{translate(question.explanation, question.id + '.explanation')}</p>
       )}
       {question.code.map((code, index) => (
         <details className="code-detail" key={index}>
@@ -60,7 +60,7 @@ export function QuestionAnswer({
         className="button subtle"
         lang={language}
         onClick={() => {
-          setTutorQuestion({ id: question.id, text: translate(question.question) });
+          setTutorQuestion({ id: question.id, text: translate(question.question, question.id + '.question') });
           setTutorDrawerOpen(true);
         }}
       >

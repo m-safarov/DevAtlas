@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { supabaseSigningKey } from '@/lib/supabase/secret';
 import { checkSubmissionLimit } from '@/lib/security/submission-limit';
 import { gradeArenaRound, startArenaRound } from '@/lib/arena/server-round';
 import { authenticatedUser } from '@/lib/account/require-user';
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
   }
 
   const admin = getSupabaseAdminClient();
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const secret = supabaseSigningKey();
   if (!admin || !secret) {
     return NextResponse.json({ ok: true, persisted: false });
   }

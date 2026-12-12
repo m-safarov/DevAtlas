@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
+import { activityStorageKey } from '@/lib/account/activity-storage';
 import { Lightbulb, Lock } from 'lucide-react';
 import type { InterfaceLocale } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
@@ -41,28 +42,40 @@ const block = (event: React.SyntheticEvent) => event.preventDefault();
 export function HintGate({
   taskId,
   label,
+  userId,
+  immediate = false,
   children,
 }: {
   taskId: string;
   label?: string;
+  userId?: string;
+  immediate?: boolean;
   children: ReactNode;
 }) {
   const copy = COPY[useLearningStore((state) => state.language)];
-  const [remaining, setRemaining] = useState(HINT_DELAY_MS);
+  const task = activityStorageKey(taskId, userId ?? null);
+  const [countdown, setCountdown] = useState({ task, remaining: HINT_DELAY_MS });
+  const remaining = countdown.task === task ? countdown.remaining : HINT_DELAY_MS;
 
   useEffect(() => {
-    const startedAt = taskStartedAt(taskId);
-    const tick = () => setRemaining(startedAt + HINT_DELAY_MS - Date.now());
+    if (immediate) return;
+    const startedAt = taskStartedAt(task);
+    const tick = () => {
+      const ms = startedAt + HINT_DELAY_MS - Date.now();
+      setCountdown({task, remaining: ms});
+      if (ms <= 0) clearInterval(timer);
+    };
     const first = setTimeout(tick, 0);
     const timer = setInterval(tick, 1000);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
     };
-  }, [taskId]);
+  }, [task, immediate]);
 
   const title = label ?? copy.hint;
 
+  if (immediate) return <details className="practice-hint"><summary>{title}</summary>{children}</details>;
   if (remaining > 0)
     return (
       <p

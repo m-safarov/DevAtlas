@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import base from './playwright.config';
+import base, { isolatedServerEnv } from './playwright.config';
 
 export default defineConfig({
   ...base,
@@ -12,9 +12,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
-      AI_TUTOR_ENABLED: 'false',
-      DEVATLAS_COURSE_RELEASE: '',
-      SUPABASE_SERVICE_ROLE_KEY: '',
+      ...isolatedServerEnv,
       E2E_EMAIL: '',
       E2E_PASSWORD: '',
     },

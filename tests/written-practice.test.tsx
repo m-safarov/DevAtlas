@@ -6,6 +6,9 @@ import type { CourseLesson } from '@/lib/courses/schema';
 import { COPY } from '@/lib/i18n';
 import { useLearningStore } from '@/stores/learning-store';
 
+vi.mock('@/components/account/account-provider', () => ({
+  useAccount: () => ({ configured: false, loading: false, user: null }),
+}));
 vi.mock('@/components/learning/code-editor',()=>({CodeEditor:()=>{throw new Error('Written assignments must not mount a code editor');}}));
 const text=(ru:string)=>({ru,tg:ru,en:ru});
 const lesson:CourseLesson={id:'communication-day-01',day:1,title:text('Понятное сообщение'),summary:text('Напишите сообщение по учебному сценарию.'),level:'beginner',sourceIds:['source'],sections:[{title:text('Контекст'),body:text('Используйте вымышленные имена.')}],questions:[],practice:{kind:'written',task:text('Объясните проблему и предложите следующий шаг.'),hint:text('Факт, вопрос, действие.'),solution:'Пример ответа',referenceAnswer:text('Пример без личных данных'),criteria:[text('Есть конкретный следующий шаг')]}};

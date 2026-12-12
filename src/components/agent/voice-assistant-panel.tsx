@@ -17,10 +17,8 @@ import { AtlasLoader3D } from '@/components/learning/atlas-loader-3d';
 import { RulesModal, RULES_COPY } from '@/components/layout/rules-modal';
 import { BlockCountdown } from '@/components/ui/block-countdown';
 import { MEMBERSHIP_COPY } from '@/lib/billing/copy';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { getSessionWithTimeout } from '@/lib/supabase/session';
+import { useAccount } from '@/components/account/account-provider';
 import type { InterfaceLocale } from '@/lib/locale';
-import type { TutorStrikeNotice } from '@/lib/tutor/shared';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { AssistantPet } from './assistant-pet';
@@ -48,11 +46,7 @@ const EXTRA_COPY: Record<
   },
 };
 
-function isJsdomEnvironment() {
-  return typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent ?? '');
-}
-
-/** Smooth typewriter reveal in real browsers; instant full text under reduced-motion or jsdom tests. */
+/** Respect reduced motion and show full text if the device cannot report its preference. */
 function useTypewriter(text: string): string {
   const [reveal, setReveal] = useState<{ source: string; count: number }>({
     source: text,
@@ -61,10 +55,9 @@ function useTypewriter(text: string): string {
 
   const instant =
     !text ||
-    isJsdomEnvironment() ||
-    (typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     if (instant) return;
@@ -111,10 +104,18 @@ export function VoiceAssistantPanel({
   const copy = AGENT_COPY[language];
   const extra = EXTRA_COPY[language];
   const rulesCopy = RULES_COPY[language];
-  const voice = useVoiceAssistant({ language, owner, courseId, progress });
+  const { configured } = useAccount();
+  const voiceAccess = usePlanAccess('voiceAssistant', open);
+  const voice = useVoiceAssistant({
+    language,
+    owner,
+    courseId,
+    progress,
+    open: open && voiceAccess === 'open',
+    connected: Boolean(configured && owner),
+  });
 
   const [rulesOpen, setRulesOpen] = useState(false);
-  const voiceAccess = usePlanAccess('voiceAssistant', open);
   const mic = useRef<HTMLButtonElement>(null);
   const typedCaption = useTypewriter(voice.caption);
 
@@ -124,46 +125,6 @@ export function VoiceAssistantPanel({
     onPreviewChange({ phase, audioLevel });
   }, [onPreviewChange, phase, audioLevel]);
 
-  // Check active moderation block when the panel opens in real browsers.
-  const { setWarning } = voice;
-  useEffect(() => {
-    if (!open || !owner || isJsdomEnvironment()) return;
-    let alive = true;
-    void (async () => {
-      try {
-        const client = getSupabaseBrowserClient();
-        const session = client ? (await getSessionWithTimeout(client)).data.session : null;
-        if (!session?.access_token || !alive) return;
-        const res = await fetch('/api/tutor', {
-          method: 'GET',
-          headers: { Authorization: 'Bearer ' + session.access_token },
-          cache: 'no-store',
-          signal: AbortSignal.timeout(8_000),
-        });
-        if (!res.ok || !alive) return;
-        const data = (await res.json()) as {
-          moderation?: {
-            blocked?: boolean;
-            blockReason?: 'profanity' | 'off_topic' | null;
-            offTopic?: TutorStrikeNotice;
-            profanity?: TutorStrikeNotice;
-          };
-        };
-        if (data.moderation?.blocked) {
-          const active =
-            data.moderation.blockReason === 'profanity'
-              ? data.moderation.profanity
-              : data.moderation.offTopic;
-          if (active) setWarning(active);
-        }
-      } catch {
-        // Ignore transient status fetch issues.
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [open, owner, setWarning]);
 
   // Escape closes the panel; the microphone gets focus when it opens.
   useEffect(() => {
@@ -227,7 +188,9 @@ export function VoiceAssistantPanel({
           <div className="flex min-h-0 flex-col items-center gap-3 overflow-y-auto px-4 pt-4 pb-5 text-center">
             <div className="relative flex flex-col items-center justify-center rounded-2xl border border-border/70 bg-gradient-to-b from-primary-soft/45 to-background/60 px-6 py-3 w-full">
               <AssistantPet phase={voice.phase} audioLevel={voice.audioLevel} />
-              {voiceAccess !== 'open' ? (
+              {voiceAccess === 'loading' ? (
+                <p role="status" className="m-0 text-sm">{MEMBERSHIP_COPY[language].loading}</p>
+              ) : voiceAccess === 'locked' ? (
                 <div className="mt-2 grid justify-items-center gap-2">
                   <p role="status" className="m-0 text-sm">
                     {MEMBERSHIP_COPY[language].features.voiceAssistant} · Ultra

@@ -1,7 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { MembershipTier } from './entitlements';
 import { authenticatedUser } from '@/lib/account/require-user';
-import { isPrivilegedUser } from '@/lib/account/admin-users';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { serverMembership } from './entitlements';
 import { planForTier, planIncludes } from './plans';

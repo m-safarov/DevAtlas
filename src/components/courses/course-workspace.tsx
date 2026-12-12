@@ -29,6 +29,8 @@ import { MATERIALS_TITLE } from './course-workspace-copy';
 import { CourseWorkspaceHeader } from './course-workspace-header';
 import { useAccount } from '@/components/account/account-provider';
 import { usePracticeAccess } from './use-practice-access';
+import { useMembershipStatus } from './use-membership-status';
+import { OwnerEditLink } from './owner-edit-link';
 import type { CourseDayDelivery, CourseIndex } from '@/lib/courses/schema';
 
 const CourseReview = dynamic(() => import('./course-review').then((module) => module.CourseReview));
@@ -135,6 +137,7 @@ function CourseAccessGate({
  */
 export function CourseWorkspace({
   courseId,
+  courseText,
   section,
   initialWorkspace,
   day: requestedDay,
@@ -143,6 +146,7 @@ export function CourseWorkspace({
 }: {
   courseId: ImportedCourseId;
   section: string;
+  courseText?: Record<string, string>;
   initialWorkspace?: CourseWorkspaceDelivery;
   practiceExtras?: React.ReactNode;
   finalLink?: React.ReactNode;
@@ -155,6 +159,7 @@ export function CourseWorkspace({
   const lessonFragment = useSyncExternalStore(subscribeHash, readHash, () => '');
   const requiredTier = courseAccessTier(courseId);
   const account = useAccount();
+  const { isOwner } = useMembershipStatus();
   const practiceAccess = usePracticeAccess();
   const publicCourse = requiredTier === 'starter';
   const userId = publicCourse ? null : account.user?.id ?? null;
@@ -219,7 +224,8 @@ export function CourseWorkspace({
     ?? plan.find((entry) => entry.lesson.id === fragmentLessonId)?.day;
   const day = requestedDay ?? legacyDay ?? remembered?.day ?? statuses.current?.day ?? plan.at(-1)?.day ?? 1;
   const saveCourseDraft = state.saveCourseDraft;
-  const lockedDay = Boolean(blockingCourseDay(plan, day, progress.confirmedDays));
+  const prerequisiteMissing = Boolean(blockingCourseDay(plan, day, progress.confirmedDays));
+  const lockedDay = !isOwner && prerequisiteMissing;
   const references = index?.referenceIds;
   const referenceId = references?.includes(lessonFragment) ? lessonFragment
     : references?.includes(fragmentLessonId) ? fragmentLessonId : undefined;
@@ -269,9 +275,10 @@ export function CourseWorkspace({
   useEffect(() => {
     const isValidDay = day >= 0 && day <= coursePublishedDays(courseId);
     if (!index || !state.ready) return;
-    if (!lockedDay && isValidDay && progress.drafts[SELECTED_DAY_KEY] !== String(day))
+    // Previewing a locked day must not replace the learner's place in the course.
+    if (!prerequisiteMissing && isValidDay && progress.drafts[SELECTED_DAY_KEY] !== String(day))
       saveCourseDraft(courseId, SELECTED_DAY_KEY, String(day));
-  }, [courseId, day, index, lockedDay, progress.drafts, saveCourseDraft, state.ready]);
+  }, [courseId, day, index, prerequisiteMissing, progress.drafts, saveCourseDraft, state.ready]);
 
   const fallbackLanguage = lesson
     ? courseFallbackLanguage([lesson], state.contentLanguage)
@@ -320,6 +327,7 @@ export function CourseWorkspace({
         <Suspense fallback={<LoadingState label={copy.loading} />}>
           <CoursePlan
             courseId={courseId}
+            isOwner={isOwner}
             finalLink={finalLink}
             days={statuses.days}
             selectedDay={day}
@@ -331,6 +339,7 @@ export function CourseWorkspace({
     return (
       <CourseDay
         courseId={courseId}
+        isOwner={isOwner}
         section={section}
         plan={plan}
         days={statuses.days}
@@ -349,6 +358,7 @@ export function CourseWorkspace({
         <>
           <CourseHeader
             courseId={courseId}
+            courseText={courseText}
             section={section}
             title={titles[section]}
             day={day}
@@ -360,6 +370,7 @@ export function CourseWorkspace({
       ) : (
         <CourseWorkspaceHeader
           courseId={courseId}
+          courseText={courseText}
           compact={reviewPage || ['answers', 'interview', 'tests'].includes(section)}
           title={titles[section]}
           backLink={backLink}
@@ -367,6 +378,7 @@ export function CourseWorkspace({
           doneDays={doneDays}
         />
       )}
+      {isOwner && (section === 'plan' || reviewPage) && <OwnerEditLink courseId={courseId} />}
       {translationNotice && (
         <p role="note" className="mb-4 text-sm text-muted-foreground">
           {translationNotice}

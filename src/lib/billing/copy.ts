@@ -60,6 +60,9 @@ const en = {
   renewsOn: 'Renews on {date}',
   endsOn: 'Cancelled. Access stays until {date}',
   giftUntil: 'Given by an administrator. Active until {date}',
+  referralUntil: 'Referral reward. Active until {date}',
+  adminAccess: 'Your role includes Ultra access with no expiry date.',
+  paidPlan: 'Paid subscription',
   onHold: 'The last payment failed. Open subscription management to update your card.',
   returnWaiting:
     'Thank you! We are waiting for the payment confirmation. Access usually turns on within a few seconds.',
@@ -165,6 +168,9 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
     renewsOn: 'Следующее списание {date}',
     endsOn: 'Подписка отменена. Доступ до {date}',
     giftUntil: 'Выдан администратором. Активен до {date}',
+    referralUntil: 'Награда за приглашение. Активна до {date}',
+    adminAccess: 'Ваша роль даёт бессрочный доступ к Ultra.',
+    paidPlan: 'Оплаченная подписка',
     onHold: 'Последний платёж не прошёл. Откройте управление подпиской и обновите карту.',
     returnWaiting:
       'Спасибо! Ждём подтверждение оплаты. Доступ обычно включается за несколько секунд.',
@@ -267,6 +273,9 @@ export const MEMBERSHIP_COPY: Record<InterfaceLocale, MembershipCopy> = {
     renewsOn: 'Пардохти навбатӣ {date}',
     endsOn: 'Обуна бекор шуд. Дастрасӣ то {date}',
     giftUntil: 'Админ додааст. Фаъол то {date}',
+    referralUntil: 'Мукофоти даъват то {date} фаъол аст.',
+    adminAccess: 'Нақши шумо ба Ultra дастрасии бемӯҳлат медиҳад.',
+    paidPlan: 'Обунаи пардохтшуда',
     onHold: 'Пардохти охирин нагузашт. Идоракунии обунаро кушоед ва кортро нав кунед.',
     returnWaiting:
       'Ташаккур! Тасдиқи пардохтро интизорем. Дастрасӣ одатан дар чанд сония фаъол мешавад.',

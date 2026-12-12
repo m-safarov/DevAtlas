@@ -23,6 +23,7 @@ export function SiteAgent() {
 
 function OwnedSiteAgent({ owner }: { owner: string | null }) {
   const language = useLearningStore((state) => state.language);
+  const courseId = useLearningStore((state) => state.selectedCourse);
   const label = AGENT_COPY[language].assistant;
   const captions = {
     ru: ['ИИ-чат', 'ИИ-наставник'],
@@ -57,6 +58,18 @@ function OwnedSiteAgent({ owner }: { owner: string | null }) {
       // Blocked storage has nothing to clean.
     }
   }, [owner]);
+
+  // An Ultra grant can open the panel for its recipient. Recording always needs a mic tap.
+  useEffect(() => {
+    if (!owner) return;
+    function openVoice(event: Event) {
+      if (!(event instanceof CustomEvent) || event.detail?.userId !== owner) return;
+      setTutorOpen(false);
+      setPanel('open');
+    }
+    window.addEventListener('devatlas:open-voice', openVoice);
+    return () => window.removeEventListener('devatlas:open-voice', openVoice);
+  }, [owner, setTutorOpen]);
 
   return (
     <>
@@ -101,6 +114,7 @@ function OwnedSiteAgent({ owner }: { owner: string | null }) {
       )}
       {panel !== 'idle' && (
         <VoiceAssistantPanel
+          key={courseId}
           owner={owner}
           open={open && !tutorOpen}
           stopRef={stopVoice}

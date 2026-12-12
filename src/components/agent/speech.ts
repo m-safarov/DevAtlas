@@ -1,6 +1,5 @@
 import type { InterfaceLocale } from '@/lib/locale';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { getSessionWithTimeout } from '@/lib/supabase/session';
+import { accountHeaders } from '@/lib/supabase/session';
 
 /** Browser language codes for speaking and listening. */
 export const SPEECH_LOCALE: Record<InterfaceLocale, string> = {
@@ -21,10 +20,9 @@ function speechOutputAvailable() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-/** True in real browsers (not jsdom unit tests) where studio Audio playback + AnalyserNode work. */
+/** Check the playback features needed by studio audio without inspecting the user agent. */
 function canUseStudioVoice(): boolean {
   if (typeof window === 'undefined') return false;
-  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent ?? '')) return false;
   return (
     typeof Audio === 'function' &&
     typeof URL !== 'undefined' &&
@@ -42,6 +40,7 @@ function cleanupAudioPlayback() {
     activeFetch = null;
   }
   if (activeAudio) {
+    activeAudio.onplay = null;
     activeAudio.onended = null;
     activeAudio.onerror = null;
     try {
@@ -102,13 +101,14 @@ export type SpeakOptions = {
   onLevel?: (level: number) => void;
   /** Disable server TTS for offline/local-only commands if desired. */
   preferServer?: boolean;
+  owner?: string | null;
+  eventId?: string;
+  onUnavailable?: () => void;
 };
 
 /**
- * Reads an answer aloud. In real browsers, first calls `/api/voice/speak` (powered by Gemini
- * studio human voices with authentic Tajik/Russian/English pronunciation and live
- * Web Audio amplitude metering for the 3D avatar), falling back seamlessly to browser speech
- * synthesis if offline or unauthenticated.
+ * Reads an answer aloud. A connected session uses server audio. Local commands and offline
+ * reading may use browser synthesis. Failed provider requests leave the written answer visible.
  */
 export function speak(
   text: string,
@@ -125,31 +125,26 @@ export function speak(
   cleanupAudioPlayback();
   if (speechOutputAvailable()) window.speechSynthesis.cancel();
 
-  const useServer = options.preferServer !== false && canUseStudioVoice();
-  if (!useServer) {
-    return speakWithBrowserSynthesis(cleaned, language, onEnd);
-  }
+  if (!options.preferServer) return speakWithBrowserSynthesis(cleaned, language, onEnd);
+  if (!canUseStudioVoice() || !options.owner) return false;
 
   const controller = new AbortController();
   activeFetch = controller;
 
   void (async () => {
     try {
-      const client = getSupabaseBrowserClient();
-      const session = client ? (await getSessionWithTimeout(client)).data.session : null;
+      const headers = await accountHeaders(options.owner ?? null, controller.signal);
       if (gen !== speakGeneration || controller.signal.aborted) return;
-
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (session?.access_token) headers.Authorization = 'Bearer ' + session.access_token;
-
       const res = await fetch('/api/voice/speak', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ text: cleaned, language }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(22_000)]),
+        cache: 'no-store',
+        redirect: 'error',
+        body: JSON.stringify({ text: cleaned, language, eventId: options.eventId }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(31_000)]),
       });
       if (gen !== speakGeneration || controller.signal.aborted) return;
-      if (!res.ok) throw new Error('tts_fallback');
+      if (!res.ok || !res.headers.get('content-type')?.startsWith('audio/')) throw new Error('tts_unavailable');
 
       const blob = await res.blob();
       if (gen !== speakGeneration || controller.signal.aborted || blob.size < 100)
@@ -198,28 +193,21 @@ export function speak(
         // Analyser is purely visual; audio still plays cleanly without it.
       }
 
-      const finish = () => {
-        if (gen !== speakGeneration) return;
-        options.onLevel?.(0);
-        cleanupAudioPlayback();
-        onEnd?.();
-      };
-      audio.onended = finish;
-      audio.onerror = () => {
-        if (gen !== speakGeneration) return;
-        options.onLevel?.(0);
-        cleanupAudioPlayback();
-        if (!speakWithBrowserSynthesis(cleaned, language, onEnd)) onEnd?.();
-      };
+      audio.onended = () => finish(false);
+      audio.onerror = () => finish(true);
       await audio.play();
     } catch {
-      if (gen !== speakGeneration || controller.signal.aborted) return;
-      options.onLevel?.(0);
-      cleanupAudioPlayback();
-      const started = speakWithBrowserSynthesis(cleaned, language, onEnd);
-      if (!started) onEnd?.();
+      finish(true);
     }
   })();
+
+  function finish(unavailable: boolean) {
+    if (gen !== speakGeneration || controller.signal.aborted) return;
+    options.onLevel?.(0);
+    cleanupAudioPlayback();
+    if (unavailable) options.onUnavailable?.();
+    onEnd?.();
+  }
 
   return true;
 }

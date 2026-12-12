@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { Cloud, Crown, RefreshCw, Smartphone } from 'lucide-react';
 import { accountStorageKey, mergeProgress, progressSnapshot } from '@/lib/account/progress';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
+import { useOpenAdminPage } from '@/components/admin/use-open-admin-page';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAccount } from './account-provider';
 import { AccountAvatar } from './account-avatar';
 import { PROFILE_COPY } from './profile-copy';
 import { ACCOUNT_COPY, type AccountCopyKey } from '@/lib/account-copy';
 import { CommunityProfileSettings } from '@/components/community/community-profile';
-import { adminCall } from '@/components/admin/admin-api';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { SecuritySettings } from './security-settings';
 import { SessionsSettings } from './sessions-settings';
 import { TelegramLinkSettings } from './telegram-link-settings';
@@ -22,21 +23,12 @@ export function AccountSettings() {
   const language = useLearningStore((state) => state.language);
   const copy = ACCOUNT_COPY[language];
 
-  const [adminState, setAdminState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const { state: adminState, open: openAdmin } = useOpenAdminPage(account.user?.id, '/admin');
   const adminCopy = {
     ru: ['Открыть админ-панель', 'Не удалось открыть панель. Проверьте вход с 2FA.'],
     tg: ['Кушодани админ-панел', 'Панел кушода нашуд. Воридшавиро бо 2FA санҷед.'],
     en: ['Open admin console', 'Could not open the console. Check your sign-in with 2FA.'],
   }[language];
-  async function openAdmin() {
-    setAdminState('loading');
-    try {
-      await adminCall('/api/admin/page-session', { method: 'POST', body: {} });
-      window.location.assign('/admin');
-    } catch {
-      setAdminState('error');
-    }
-  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountCopyKey | ''>('');
   const [message, setMessage] = useState<AccountCopyKey | ''>('');
@@ -157,7 +149,7 @@ export function AccountSettings() {
         <TelegramLinkSettings key={'telegram:' + account.user.id} userId={account.user.id} language={language} />
       )}
       <SecuritySettings />
-      {account.user.app_metadata?.app_role === 'admin' && (
+      {isPrivilegedUser(account.user) && (
         <section className="panel account-panel">
           <button type="button" className="button subtle" onClick={openAdmin}
             disabled={adminState === 'loading'}>

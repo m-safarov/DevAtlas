@@ -521,3 +521,250 @@
     padding: 10px;
   }
 }
+
+.console {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+  max-width: 96rem;
+  margin: auto;
+  padding: clamp(0.75rem, 2vw, 2rem);
+}
+.consoleNav {
+  display: grid;
+  gap: 0.25rem;
+  position: sticky;
+  top: 5rem;
+  border-inline-end: 1px solid var(--border);
+  padding-inline-end: 0.75rem;
+}
+.consoleNav a {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.consoleNav a[aria-current='page'] {
+  color: var(--text);
+  background: var(--card);
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--brand);
+}
+.consolePage {
+  min-width: 0;
+}
+.consolePage h1 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 650;
+  margin: 0 0 1rem;
+}
+.consolePage h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+.consolePage dl > div {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  margin: 0.5rem 0;
+}
+.consolePage dt {
+  min-width: 9rem;
+  color: var(--text-muted);
+}
+.editor,
+.editorPanel,
+.editorSelectors,
+.editorBody,
+.editorDraft,
+.editorFields,
+.editorPreview,
+.editorHistory,
+.editorRestore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.editor {
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.editor > a {
+  justify-self: start;
+}
+.editor h1,
+.editor h2,
+.editor p {
+  margin: 0;
+}
+.editorPanel {
+  gap: 1.25rem;
+  padding: clamp(0.875rem, 2.5cqi, 1.5rem);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--glass-strong);
+  box-shadow: var(--glass-shadow);
+}
+.editorBody {
+  align-items: start;
+  gap: 1.5rem;
+}
+.editorSelectors,
+.editorRestore {
+  align-items: end;
+}
+.editor select,
+.editor textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.editor select {
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.editor label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+.editor label,
+.editorPreview small {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.editorFields textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+.editorActions {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+.editor button {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  padding: 0.55rem 0.875rem;
+  line-height: 1.3;
+}
+.editorPreview {
+  padding: 1rem 1.25rem;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+.editorPreview h2 {
+  color: var(--gold);
+}
+.editorPreview p {
+  margin-top: 0.25rem;
+  line-height: 1.65;
+}
+.editorHistory {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  gap: 0.75rem;
+}
+.editorHistory p,
+.editorHistory li {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+@container (min-width: 32rem) {
+  .editorSelectors {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 25%);
+  }
+  .editorRestore {
+    grid-template-columns: 12rem auto;
+    justify-content: start;
+  }
+}
+@container (min-width: 50rem) {
+  .editorBody:has(.editorPreview) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .editorPreview {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+}
+@container (max-width: 29rem) {
+  .editorActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .editorActions button:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 19rem) {
+  .editorActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.courseLinks {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 1rem 0;
+  padding: 0;
+}
+.courseLinks li {
+  list-style: none;
+  break-inside: avoid;
+}
+.courseLinks a {
+  display: block;
+  padding: 0.65rem 0;
+}
+@media (max-width: 800px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consoleNav {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 0.65rem;
+  }
+  .courseLinks {
+    columns: 1;
+  }
+}
+
+.mobileAdminNav {
+  display: none;
+}
+@media (max-width: 800px) {
+  .consoleNav {
+    display: none;
+  }
+  .mobileAdminNav {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .mobileAdminNav select {
+    min-height: 44px;
+    background: var(--card);
+    color: inherit;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+}

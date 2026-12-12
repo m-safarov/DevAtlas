@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyEvent, createPlanDb } from './billing-db';
+import { attachPlanApi, REVISION } from './fake-plan-api';
 import { fakeAdmin, type FakeUser } from './fake-supabase-admin';
 
 const mocks = vi.hoisted(() => ({ server: vi.fn(), admin: vi.fn() }));
@@ -7,17 +9,23 @@ vi.mock('@/lib/supabase/server', () => ({ getSupabaseServerClient: mocks.server 
 vi.mock('@/lib/supabase/admin', () => ({ getSupabaseAdminClient: mocks.admin }));
 
 import { requireAdmin } from '@/lib/account/require-admin';
-import { POST as openAdminPage, DELETE as clearAdminPage } from '@/app/api/admin/page-session/route';
+import {
+  POST as openAdminPage,
+  DELETE as clearAdminPage,
+} from '@/app/api/admin/page-session/route';
 import { proxy } from '@/proxy';
 import { NextRequest } from 'next/server';
 import { authenticatedUser } from '@/lib/account/require-user';
 import { DELETE as deleteUser, GET as listUsers } from '@/app/api/admin/users/route';
+import { GET as getUser } from '@/app/api/admin/users/[userId]/route';
 import { POST as changeMembership } from '@/app/api/admin/memberships/route';
+import { POST as resetModeration } from '@/app/api/admin/moderation/route';
 import { POST as changeRole } from '@/app/api/admin/roles/route';
 import { POST as changeBan } from '@/app/api/admin/bans/route';
 import { POST as sendNotification } from '@/app/api/admin/notifications/route';
 import { GET as readCommunityReports } from '@/app/api/admin/community-reports/route';
 import { GET as readAudit } from '@/app/api/admin/audit/route';
+import { GET as integrationStatus } from '@/app/api/admin/integrations/route';
 
 const OWNER_ID = '00000000-0000-4000-8000-000000000001';
 const ADMIN_ID = '11111111-1111-4111-8111-111111111111';
@@ -94,6 +102,25 @@ function backend(users: FakeUser[] = [owner, helper, learner, other], tables = {
   return fake;
 }
 
+let db: Awaited<ReturnType<typeof createPlanDb>>;
+beforeAll(async () => {
+  db = await createPlanDb();
+}, 30_000);
+afterAll(async () => db?.close());
+
+const planBackend = (seed?: Parameters<typeof attachPlanApi>[2]) =>
+  attachPlanApi(db, backend(), seed);
+
+function planRequest(
+  fields: object,
+  expectedRevision: string | null = null,
+  requestId: string = crypto.randomUUID(),
+) {
+  const req = request({ ...fields, expectedRevision });
+  req.headers.set('Idempotency-Key', requestId);
+  return req;
+}
+
 const body = async (response: Response) => response.json();
 
 beforeEach(() => {
@@ -142,6 +169,33 @@ describe('requireAdmin', () => {
     signIn(helper);
     expect(await requireAdmin(request())).toMatchObject({ ok: true });
   });
+
+  it('recognizes the server owner flag independently of the admin role, with MFA', async () => {
+    const siteOwner = { ...owner, app_metadata: { app_owner: true } };
+    signIn(siteOwner, { level: 'aal1' });
+    expect(await requireAdmin(request())).toMatchObject({ error: 'mfa_required' });
+    signIn(siteOwner);
+    backend([siteOwner, learner]);
+    const response = await listUsers(
+      request(undefined, { url: 'https://example.test/api/admin/users?filter=admins' }),
+    );
+    expect(await body(response)).toMatchObject({
+      viewer: { id: OWNER_ID, isOwner: true },
+      users: [{ id: OWNER_ID, isAdmin: true, isOwner: true }],
+    });
+    expect((await changeRole(request({ action: 'grant', userId: TARGET_ID }))).status).toBe(200);
+  });
+
+  it('rejects client metadata and string flags, even with an MFA session', async () => {
+    const forged = {
+      ...learner,
+      app_metadata: { app_owner: 'true' },
+      user_metadata: { app_owner: true, app_role: 'admin' },
+    };
+    const client = signIn(forged);
+    expect(await requireAdmin(request())).toMatchObject({ error: 'admin_required' });
+    expect(client.auth.mfa.getAuthenticatorAssuranceLevel).not.toHaveBeenCalled();
+  });
 });
 
 describe('authenticatedUser', () => {
@@ -157,13 +211,15 @@ describe('authenticatedUser', () => {
 describe('every admin route checks the caller before touching data', () => {
   const calls: [string, () => Promise<Response>][] = [
     ['list users', () => listUsers(request())],
+    ['user detail', () => getUser(request(), { params: Promise.resolve({ userId: TARGET_ID }) })],
     [
       'delete user',
       () => deleteUser(request({ userId: TARGET_ID, confirmEmail: 'a@b.c' }, { method: 'DELETE' })),
     ],
-    ['membership', () => changeMembership(request({ action: 'revoke', userId: TARGET_ID }))],
+    ['membership', () => changeMembership(planRequest({ action: 'revoke', userId: TARGET_ID }))],
     ['role', () => changeRole(request({ action: 'grant', userId: TARGET_ID }))],
     ['ban', () => changeBan(request({ action: 'ban', userId: TARGET_ID, days: 1 }))],
+    ['moderation', () => resetModeration(request({ action: 'reset', userId: TARGET_ID }))],
     ['notify', () => sendNotification(request({ userId: TARGET_ID, message: 'hi' }))],
     ['audit', () => readAudit(request())],
   ];
@@ -208,7 +264,9 @@ describe('request validation', () => {
       [changeRole, '{not json'],
     ];
     for (const [route, payload] of cases) {
-      const response = await route(request(payload));
+      const response = await route(
+        route === changeMembership ? planRequest(payload as object) : request(payload),
+      );
       expect(response.status).toBe(400);
     }
     const huge = await sendNotification(request({ userId: TARGET_ID, message: 'x'.repeat(5000) }));
@@ -220,15 +278,13 @@ describe('request validation', () => {
 describe('owner protection', () => {
   it('blocks every destructive action against the owner, even by another admin', async () => {
     signIn(helper);
-    const fake = backend([owner, helper], {
-      react_mentor_memberships: [
-        { user_id: OWNER_ID, tier: 'expert', expires_at: '2099-01-01T00:00:00.000Z' },
-      ],
+    const fake = await planBackend({
+      grant: { user_id: OWNER_ID, tier: 'expert', expires_at: '2099-01-01T00:00:00.000Z' },
     });
     const attempts = [
       changeRole(request({ action: 'revoke', userId: OWNER_ID })),
       changeBan(request({ action: 'ban', userId: OWNER_ID, days: null })),
-      changeMembership(request({ action: 'revoke', userId: OWNER_ID })),
+      changeMembership(planRequest({ action: 'revoke', userId: OWNER_ID }, REVISION)),
       deleteUser(
         request({ userId: OWNER_ID, confirmEmail: 'owner@example.test' }, { method: 'DELETE' }),
       ),
@@ -239,33 +295,57 @@ describe('owner protection', () => {
     }
     expect(fake.spies.updateUserById).not.toHaveBeenCalled();
     expect(fake.spies.deleteUser).not.toHaveBeenCalled();
-    expect(fake.data.react_mentor_memberships).toHaveLength(1);
+    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(fake.data.react_mentor_plan_grants).toHaveLength(1);
     expect(fake.data.react_mentor_admin_audit).toHaveLength(0);
   });
 
   it('still lets an admin extend the owner membership', async () => {
     signIn(helper);
     const end = new Date(Date.now() + 5 * DAY).toISOString();
-    backend([owner, helper], {
-      react_mentor_memberships: [{ user_id: OWNER_ID, tier: 'pro', expires_at: end }],
+    await planBackend({
+      grant: { user_id: OWNER_ID, tier: 'pro', expires_at: end },
     });
     const response = await changeMembership(
-      request({ action: 'extend', userId: OWNER_ID, days: 3 }),
+      planRequest({ action: 'extend', userId: OWNER_ID, days: 3 }, REVISION),
     );
     expect(response.status).toBe(200);
+  });
+
+  it('prevents a delegated admin replacing the owner plan with a shorter grant', async () => {
+    const original = { user_id: OWNER_ID, tier: 'expert', expires_at: '2099-01-01T00:00:00Z' };
+    const fake = await planBackend({ grant: original });
+    const before = fake.data.react_mentor_plan_grants;
+    const grant = { action: 'grant', userId: OWNER_ID, tier: 'pro', days: 1 };
+    signIn(helper);
+    const denied = await changeMembership(planRequest(grant, REVISION));
+    expect(denied.status).toBe(403);
+    expect(await body(denied)).toEqual({ error: 'owner_protected' });
+    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(fake.data.react_mentor_plan_grants).toEqual(before);
+    expect(fake.data.react_mentor_admin_audit).toHaveLength(0);
+    signIn(owner);
+    expect((await changeMembership(planRequest(grant, REVISION))).status).toBe(200);
+    expect(fake.data.react_mentor_plan_grants[0]).toMatchObject({
+      tier: 'pro',
+      granted_by: OWNER_ID,
+    });
   });
 
   it('does not let an admin take days off the owner membership', async () => {
     signIn(helper);
     const end = new Date(Date.now() + 5 * DAY).toISOString();
-    const fake = backend([owner, helper], {
-      react_mentor_memberships: [{ user_id: OWNER_ID, tier: 'pro', expires_at: end }],
+    const fake = await planBackend({
+      grant: { user_id: OWNER_ID, tier: 'pro', expires_at: end },
     });
     const response = await changeMembership(
-      request({ action: 'shorten', userId: OWNER_ID, days: 3 }),
+      planRequest({ action: 'shorten', userId: OWNER_ID, days: 3 }, REVISION),
     );
     expect(response.status).toBe(403);
-    expect(fake.data.react_mentor_memberships[0].expires_at).toBe(end);
+    expect(fake.rpc).not.toHaveBeenCalled();
+    expect(new Date(String(fake.data.react_mentor_plan_grants[0].expires_at)).toISOString()).toBe(
+      end,
+    );
   });
 });
 
@@ -273,14 +353,14 @@ describe('taking days off a membership', () => {
   it('moves the end date back, keeps the tier and logs negative days', async () => {
     signIn(helper);
     const end = new Date(Date.now() + 20 * DAY).toISOString();
-    const fake = backend(undefined, {
-      react_mentor_memberships: [{ user_id: TARGET_ID, tier: 'expert', expires_at: end }],
+    const fake = await planBackend({
+      grant: { user_id: TARGET_ID, tier: 'expert', expires_at: end },
     });
     const response = await changeMembership(
-      request({ action: 'shorten', userId: TARGET_ID, days: 5 }),
+      planRequest({ action: 'shorten', userId: TARGET_ID, days: 5 }, REVISION),
     );
     expect(response.status).toBe(200);
-    const saved = fake.data.react_mentor_memberships[0];
+    const saved = fake.data.react_mentor_plan_grants[0];
     expect(saved.tier).toBe('expert');
     expect(new Date(end).getTime() - new Date(String(saved.expires_at)).getTime()).toBe(5 * DAY);
     expect(fake.data.react_mentor_admin_audit[0]).toMatchObject({
@@ -292,36 +372,47 @@ describe('taking days off a membership', () => {
   it('never goes below today: too many days end the plan now', async () => {
     signIn(helper);
     const end = new Date(Date.now() + 2 * DAY).toISOString();
-    const fake = backend(undefined, {
-      react_mentor_memberships: [{ user_id: TARGET_ID, tier: 'pro', expires_at: end }],
+    const fake = await planBackend({
+      grant: { user_id: TARGET_ID, tier: 'pro', expires_at: end },
     });
     const before = Date.now();
     const response = await changeMembership(
-      request({ action: 'shorten', userId: TARGET_ID, days: 30 }),
+      planRequest({ action: 'shorten', userId: TARGET_ID, days: 30 }, REVISION),
     );
     expect(response.status).toBe(200);
-    const saved = new Date(String(fake.data.react_mentor_memberships[0].expires_at)).getTime();
+    const saved = new Date(String(fake.data.react_mentor_plan_grants[0].expires_at)).getTime();
     expect(saved).toBeGreaterThanOrEqual(before);
     expect(saved).toBeLessThanOrEqual(Date.now());
   });
 
   it('refuses an expired or missing plan and bad day counts', async () => {
     signIn(helper);
-    const fake = backend(undefined, {
-      react_mentor_memberships: [
-        { user_id: TARGET_ID, tier: 'pro', expires_at: new Date(Date.now() - DAY).toISOString() },
-      ],
+    await planBackend({
+      grant: {
+        user_id: TARGET_ID,
+        tier: 'pro',
+        expires_at: new Date(Date.now() - DAY).toISOString(),
+      },
     });
     expect(
-      (await changeMembership(request({ action: 'shorten', userId: TARGET_ID, days: 1 }))).status,
+      (
+        await changeMembership(
+          planRequest({ action: 'shorten', userId: TARGET_ID, days: 1 }, REVISION),
+        )
+      ).status,
     ).toBe(409);
     for (const days of [0, -3, 4000, 1.5])
       expect(
-        (await changeMembership(request({ action: 'shorten', userId: TARGET_ID, days }))).status,
+        (
+          await changeMembership(
+            planRequest({ action: 'shorten', userId: TARGET_ID, days }, REVISION),
+          )
+        ).status,
       ).toBe(400);
-    fake.data.react_mentor_memberships.length = 0;
+    await planBackend();
     expect(
-      (await changeMembership(request({ action: 'shorten', userId: TARGET_ID, days: 1 }))).status,
+      (await changeMembership(planRequest({ action: 'shorten', userId: TARGET_ID, days: 1 })))
+        .status,
     ).toBe(404);
   });
 });
@@ -475,18 +566,225 @@ describe('notifications', () => {
 });
 
 describe('memberships', () => {
-  it('grants a plan and records who gave it', async () => {
+  it('requires a valid revision and idempotency key before touching service data', async () => {
     signIn(helper);
-    const fake = backend();
+    const fields = { action: 'grant', userId: TARGET_ID, tier: 'pro', days: 1 };
+    for (const req of [
+      request({ ...fields, expectedRevision: null }),
+      planRequest(fields, null, 'invalid'),
+      planRequest(fields, 'invalid'),
+      planRequest({ ...fields, actor: OWNER_ID }),
+      planRequest({ ...fields, action: 'revoke' }),
+    ]) {
+      expect((await changeMembership(req)).status).toBe(400);
+    }
+    const missing = request(fields);
+    missing.headers.set('Idempotency-Key', crypto.randomUUID());
+    expect((await changeMembership(missing)).status).toBe(400);
+    expect(mocks.admin).not.toHaveBeenCalled();
+  });
+
+  it('applies one request once and rejects stale edits or reuse against another user', async () => {
+    signIn(helper);
+    const fake = await planBackend();
+    const grant = { action: 'grant', userId: TARGET_ID, tier: 'expert', days: 30 };
+    const id = crypto.randomUUID();
+    for (let i = 0; i < 2; i += 1) {
+      const response = await changeMembership(planRequest(grant, null, id));
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(await body(response)).toMatchObject({
+        requestId: id,
+        user: { id: TARGET_ID, grant: { tier: 'expert', revision: id, grantedById: ADMIN_ID } },
+      });
+    }
+    const conflicts = [
+      [planRequest(grant), 'stale_grant'],
+      [planRequest(grant, id, id), 'request_conflict'],
+      [planRequest({ ...grant, userId: OTHER_ID }, null, id), 'request_conflict'],
+      [planRequest({ ...grant, days: 31 }, null, id), 'request_conflict'],
+    ] as const;
+    for (const [req, error] of conflicts) {
+      const response = await changeMembership(req);
+      expect(response.status).toBe(409);
+      expect(await body(response)).toEqual({ error });
+    }
+    expect(fake.data.react_mentor_admin_audit).toMatchObject([{ id, actor_id: ADMIN_ID }]);
+    expect(fake.data.react_mentor_plan_events).toMatchObject([
+      {
+        id,
+        user_id: TARGET_ID,
+        old_tier: 'starter',
+        new_tier: 'expert',
+        seen_at: null,
+      },
+    ]);
+  });
+
+  it('renews an expired manual grant from now and keeps the original granter', async () => {
+    signIn(helper);
+    const fake = await planBackend({
+      grant: {
+        user_id: TARGET_ID,
+        tier: 'pro',
+        granted_by: OWNER_ID,
+        expires_at: '2001-01-01T00:00:00Z',
+      },
+    });
+    const start = Date.now();
     const response = await changeMembership(
-      request({ action: 'grant', userId: TARGET_ID, tier: 'expert', days: 10 }),
+      planRequest({ action: 'extend', userId: TARGET_ID, days: 4 }, REVISION),
     );
     expect(response.status).toBe(200);
-    const saved = fake.data.react_mentor_memberships[0];
+    const result = await body(response);
+    expect(result.user.grant).toMatchObject({
+      tier: 'pro',
+      active: true,
+      daysLeft: 4,
+      grantedById: OWNER_ID,
+      revision: result.requestId,
+    });
+    const end = Date.parse(result.user.grant.expiresAt);
+    expect(end).toBeGreaterThanOrEqual(start + 4 * DAY);
+    expect(end).toBeLessThanOrEqual(Date.now() + 4 * DAY);
+    expect(fake.data.react_mentor_plan_events).toMatchObject([
+      {
+        id: result.requestId,
+        old_tier: 'starter',
+        new_tier: 'pro',
+      },
+    ]);
+  });
+
+  it('rechecks the actor inside the transaction after role removal', async () => {
+    signIn(helper);
+    const fake = await planBackend();
+    await db.query("update auth.users set raw_app_meta_data = '{}' where id = $1", [ADMIN_ID]);
+    const response = await changeMembership(
+      planRequest({ action: 'grant', userId: TARGET_ID, tier: 'expert', days: 1 }),
+    );
+    expect(response.status).toBe(403);
+    expect(await body(response)).toEqual({ error: 'admin_required' });
+    expect(fake.data.react_mentor_plan_grants).toHaveLength(0);
+    expect(fake.data.react_mentor_admin_audit).toHaveLength(0);
+    expect(fake.data.react_mentor_plan_events).toHaveLength(0);
+  });
+
+  it('distinguishes a committed grant followed by a reload failure from an unavailable RPC', async () => {
+    signIn(helper);
+    const fake = await planBackend();
+    const grant = { action: 'grant', userId: TARGET_ID, tier: 'expert', days: 3 };
+    const requestId = crypto.randomUUID();
+    fake.rpc.mockRejectedValueOnce(new Error('private transport failure'));
+    const failure = await changeMembership(planRequest(grant, null, requestId));
+    expect(failure.status).toBe(503);
+    expect(await body(failure)).toEqual({ error: 'unavailable' });
+    fake.failing.add('react_mentor_effective_memberships');
+    const success = await changeMembership(planRequest(grant, null, requestId));
+    expect(success.status).toBe(200);
+    expect(await body(success)).toEqual({ requestId, user: null });
+    expect(fake.data.react_mentor_plan_events).toHaveLength(1);
+  });
+
+  it.each([
+    ['dodo', 'active', 5],
+    ['dodo', 'cancelled', 5],
+    ['dodo', 'on_hold', -2],
+    ['smartpay', 'paid', 30],
+  ] as const)(
+    'preserves provider-managed subscriptions (%s %s %d days)',
+    async (provider, status, days) => {
+      signIn(owner);
+      const original = {
+        user_id: TARGET_ID,
+        tier: 'pro',
+        source: 'payment',
+        expires_at: new Date(Date.now() + days * DAY).toISOString(),
+        provider,
+        provider_subscription_id: 'test-subscription',
+        provider_status: status,
+      };
+      const fake = await planBackend({ payment: original });
+      const before = fake.data.react_mentor_memberships;
+      let revision: string | null = null;
+      for (const change of [
+        { action: 'grant', tier: 'expert', days: 90 },
+        { action: 'extend', days: 5 },
+        { action: 'shorten', days: 5 },
+        { action: 'revoke' },
+      ]) {
+        const response = await changeMembership(
+          planRequest({ ...change, userId: TARGET_ID }, revision),
+        );
+        expect(response.status).toBe(200);
+        const { user, requestId } = await body(response);
+        expect(user.paid).toMatchObject({ source: 'payment', tier: 'pro', paymentManaged: true });
+        if (change.action === 'revoke') {
+          expect(user.grant).toBeNull();
+          expect(user.membership).toEqual(user.paid);
+        } else {
+          expect(user.grant).toMatchObject({ tier: 'expert', revision: requestId });
+          expect(user.membership).toMatchObject({ source: 'admin', tier: 'expert', active: true });
+        }
+        revision = requestId;
+        expect(fake.data.react_mentor_memberships).toEqual(before);
+      }
+      expect(fake.data.react_mentor_plan_grants).toHaveLength(0);
+      expect(fake.data.react_mentor_admin_audit).toHaveLength(4);
+      expect(fake.data.react_mentor_plan_events).toHaveLength(4);
+    },
+  );
+
+  it.each([true, false])(
+    'does not overwrite a payment arriving during a grant (existing row: %s)',
+    async (existing) => {
+      signIn(helper);
+      const previous = {
+        user_id: TARGET_ID,
+        tier: 'pro',
+        source: 'admin',
+        expires_at: '2025-01-01T00:00:00Z',
+      };
+      const fake = await planBackend({ grant: existing ? previous : undefined });
+      const run = fake.rpc.getMockImplementation()!;
+      fake.rpc.mockImplementationOnce(async (name, args) => {
+        expect(await applyEvent(db, { user: TARGET_ID, id: crypto.randomUUID() })).toBe('applied');
+        return run(name, args);
+      });
+      const response = await changeMembership(
+        planRequest(
+          { userId: TARGET_ID, action: 'grant', tier: 'expert', days: 90 },
+          existing ? REVISION : null,
+        ),
+      );
+      expect(response.status).toBe(200);
+      expect((await body(response)).user).toMatchObject({
+        grant: { tier: 'expert', source: 'admin' },
+        paid: { tier: 'pro', source: 'payment', active: true },
+      });
+      expect(fake.data.react_mentor_memberships).toMatchObject([
+        {
+          user_id: TARGET_ID,
+          source: 'payment',
+          provider: 'dodo',
+          provider_subscription_id: 'sub_1',
+        },
+      ]);
+      expect(fake.data.react_mentor_admin_audit).toHaveLength(1);
+    },
+  );
+
+  it('grants a plan and records who gave it', async () => {
+    signIn(helper);
+    const fake = await planBackend();
+    const response = await changeMembership(
+      planRequest({ action: 'grant', userId: TARGET_ID, tier: 'expert', days: 10 }),
+    );
+    expect(response.status).toBe(200);
+    const saved = fake.data.react_mentor_plan_grants[0];
     expect(saved).toMatchObject({
       user_id: TARGET_ID,
       tier: 'expert',
-      source: 'admin',
       granted_by: ADMIN_ID,
     });
     const days = (new Date(String(saved.expires_at)).getTime() - Date.now()) / DAY;
@@ -501,62 +799,68 @@ describe('memberships', () => {
     });
   });
 
-  it('clears stale Dodo provider columns when granting an admin membership over a paid row', async () => {
+  it('keeps stale Dodo provider columns on the paid row and out of the independent grant', async () => {
     signIn(helper);
-    const fake = backend(undefined, {
-      react_mentor_memberships: [
-        {
-          user_id: TARGET_ID,
-          tier: 'pro',
-          expires_at: new Date(Date.now() - DAY).toISOString(),
-          source: 'payment',
-          provider: 'dodo',
-          provider_customer_id: 'cus_old',
-          provider_subscription_id: 'sub_old',
-          provider_status: 'cancelled',
-          cancel_at_period_end: true,
-          provider_event_at: '2026-11-01T00:00:00.000Z',
-        },
-      ],
+    const fake = await planBackend({
+      payment: {
+        user_id: TARGET_ID,
+        tier: 'pro',
+        expires_at: new Date(Date.now() - DAY).toISOString(),
+        source: 'payment',
+        provider: 'dodo',
+        provider_customer_id: 'cus_old',
+        provider_subscription_id: 'sub_old',
+        provider_status: 'cancelled',
+        cancel_at_period_end: true,
+        provider_event_at: '2026-11-01T00:00:00.000Z',
+      },
     });
+    const original = fake.data.react_mentor_memberships;
     const response = await changeMembership(
-      request({ action: 'grant', userId: TARGET_ID, tier: 'pro', days: 30 }),
+      planRequest({ action: 'grant', userId: TARGET_ID, tier: 'pro', days: 30 }),
     );
     expect(response.status).toBe(200);
-    expect(fake.data.react_mentor_memberships[0]).toMatchObject({
+    expect(fake.data.react_mentor_memberships).toEqual(original);
+    const saved = fake.data.react_mentor_plan_grants[0];
+    expect(saved).toMatchObject({
       user_id: TARGET_ID,
       tier: 'pro',
-      source: 'admin',
       granted_by: ADMIN_ID,
-      provider: null,
-      provider_customer_id: null,
-      provider_subscription_id: null,
-      provider_status: null,
-      cancel_at_period_end: false,
-      provider_event_at: null,
+    });
+    for (const field of [
+      'provider',
+      'provider_customer_id',
+      'provider_subscription_id',
+      'provider_status',
+      'cancel_at_period_end',
+      'provider_event_at',
+    ]) {
+      expect(saved).not.toHaveProperty(field);
+    }
+    expect((await body(response)).user).toMatchObject({
+      membership: { source: 'admin', tier: 'pro', active: true },
+      paid: { source: 'payment', active: false, paymentManaged: false },
     });
   });
 
   it('extends from the current end date and keeps tier and granter', async () => {
     signIn(helper);
     const end = new Date(Date.now() + 20 * DAY).toISOString();
-    const fake = backend(undefined, {
-      react_mentor_memberships: [
-        {
-          user_id: TARGET_ID,
-          tier: 'expert',
-          expires_at: end,
-          source: 'admin',
-          granted_by: OWNER_ID,
-          granted_at: '2026-11-01T00:00:00.000Z',
-        },
-      ],
+    const fake = await planBackend({
+      grant: {
+        user_id: TARGET_ID,
+        tier: 'expert',
+        expires_at: end,
+        source: 'admin',
+        granted_by: OWNER_ID,
+        granted_at: '2026-11-01T00:00:00.000Z',
+      },
     });
     const response = await changeMembership(
-      request({ action: 'extend', userId: TARGET_ID, days: 5 }),
+      planRequest({ action: 'extend', userId: TARGET_ID, days: 5 }, REVISION),
     );
     expect(response.status).toBe(200);
-    const saved = fake.data.react_mentor_memberships[0];
+    const saved = fake.data.react_mentor_plan_grants[0];
     expect(saved).toMatchObject({ tier: 'expert', granted_by: OWNER_ID });
     expect(new Date(String(saved.expires_at)).getTime() - new Date(end).getTime()).toBe(5 * DAY);
     expect((await body(response)).user.membership.grantedByEmail).toBe('owner@example.test');
@@ -564,27 +868,30 @@ describe('memberships', () => {
 
   it('refuses to extend or revoke when there is no membership', async () => {
     signIn(helper);
-    const fake = backend();
+    const fake = await planBackend();
     expect(
-      (await changeMembership(request({ action: 'extend', userId: TARGET_ID, days: 5 }))).status,
+      (await changeMembership(planRequest({ action: 'extend', userId: TARGET_ID, days: 5 })))
+        .status,
     ).toBe(404);
-    expect((await changeMembership(request({ action: 'revoke', userId: TARGET_ID }))).status).toBe(
-      404,
-    );
+    expect(
+      (await changeMembership(planRequest({ action: 'revoke', userId: TARGET_ID }))).status,
+    ).toBe(404);
     expect(fake.data.react_mentor_memberships).toHaveLength(0);
+    expect(fake.data.react_mentor_plan_grants).toHaveLength(0);
   });
 
   it('revokes an existing membership and returns the row without it', async () => {
     signIn(helper);
-    const fake = backend(undefined, {
-      react_mentor_memberships: [
-        { user_id: TARGET_ID, tier: 'pro', expires_at: '2099-01-01T00:00:00.000Z' },
-      ],
+    const fake = await planBackend({
+      grant: { user_id: TARGET_ID, tier: 'pro', expires_at: '2099-01-01T00:00:00.000Z' },
     });
-    const response = await changeMembership(request({ action: 'revoke', userId: TARGET_ID }));
+    const response = await changeMembership(
+      planRequest({ action: 'revoke', userId: TARGET_ID }, REVISION),
+    );
     expect(response.status).toBe(200);
     expect((await body(response)).user.membership).toBeNull();
     expect(fake.data.react_mentor_memberships).toHaveLength(0);
+    expect(fake.data.react_mentor_plan_grants).toHaveLength(0);
     expect(fake.data.react_mentor_admin_audit[0]).toMatchObject({ action: 'membership_revoke' });
   });
 });
@@ -601,9 +908,19 @@ describe('user list', () => {
         { ...other, banned_until: new Date(Date.now() + DAY).toISOString() },
       ],
       {
-        react_mentor_memberships: [
-          { user_id: TARGET_ID, tier: 'pro', expires_at: future, granted_by: OWNER_ID },
-          { user_id: OTHER_ID, tier: 'expert', expires_at: past },
+        react_mentor_effective_memberships: [
+          {
+            user_id: TARGET_ID,
+            tier: 'pro',
+            expires_at: future,
+            granted_by: OWNER_ID,
+            source: 'admin',
+            grant_actor: OWNER_ID,
+            grant_tier: 'pro',
+            grant_expires_at: future,
+            grant_revision: REVISION,
+          },
+          { user_id: OTHER_ID, tier: 'expert', expires_at: past, source: 'payment' },
         ],
       },
     );
@@ -612,6 +929,113 @@ describe('user list', () => {
     body(
       await listUsers(request(undefined, { url: 'https://example.test/api/admin/users' + query })),
     );
+  const detail = (userId = TARGET_ID) =>
+    getUser(request(), { params: Promise.resolve({ userId }) });
+
+  it('shows the grant revision, payment and moderation of the requested user only', async () => {
+    signIn(helper);
+    const fake = await planBackend({
+      grant: { user_id: TARGET_ID, tier: 'pro', expires_at: future, granted_by: OWNER_ID },
+      payment: {
+        user_id: TARGET_ID,
+        tier: 'expert',
+        expires_at: future,
+        source: 'payment',
+        provider: 'dodo',
+        provider_customer_id: 'hidden-customer',
+        provider_status: 'active',
+      },
+    });
+    fake.data.react_mentor_tutor_strikes = [
+      { user_id: TARGET_ID, strikes: 2, profanity_strikes: 1 },
+    ];
+    const response = await detail();
+    expect(response.status).toBe(200);
+    const result = await body(response);
+    expect(result).toMatchObject({
+      viewer: { id: ADMIN_ID, isOwner: false },
+      user: {
+        id: TARGET_ID,
+        grant: { tier: 'pro', revision: REVISION, grantedByEmail: 'owner@example.test' },
+        paid: { tier: 'expert', paymentManaged: true },
+        membership: { tier: 'expert', source: 'payment' },
+        moderation: { offTopicStrikes: 2, profanityStrikes: 1 },
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain('hidden-customer');
+    expect((await detail('invalid')).status).toBe(404);
+    expect((await detail(crypto.randomUUID())).status).toBe(404);
+  });
+
+  it.each(['error', 'rejection'])(
+    'returns unavailable instead of claiming a missing user during an Auth outage (%s)',
+    async (failure) => {
+      signIn(owner);
+      const fake = seeded();
+      if (failure === 'rejection') {
+        fake.spies.getUserById.mockRejectedValue(new Error('internal details'));
+      } else {
+        fake.spies.getUserById.mockResolvedValue({
+          data: { user: null },
+          error: { status: 503, message: 'internal details' },
+        });
+      }
+      const requests = [
+        detail(),
+        changeMembership(planRequest({ action: 'grant', userId: TARGET_ID, tier: 'pro', days: 5 })),
+        changeRole(request({ action: 'grant', userId: TARGET_ID })),
+        changeBan(request({ action: 'ban', userId: TARGET_ID, days: 1 })),
+        resetModeration(request({ action: 'reset', userId: TARGET_ID })),
+        sendNotification(request({ userId: TARGET_ID, message: 'hi' })),
+        deleteUser(request({ userId: TARGET_ID, confirmEmail: 'a@b.c' }, { method: 'DELETE' })),
+      ];
+      for (const response of await Promise.all(requests)) {
+        expect(response.status).toBe(503);
+        expect(await body(response)).toEqual({ error: 'unavailable' });
+      }
+      expect(fake.spies.updateUserById).not.toHaveBeenCalled();
+      expect(fake.spies.deleteUser).not.toHaveBeenCalled();
+      expect(fake.data.react_mentor_admin_audit).toHaveLength(0);
+    },
+  );
+
+  it.each(['42P01', 'PGRST205'])(
+    'reads legacy paid memberships only if the new view is absent (%s)',
+    async (code) => {
+      signIn(helper);
+      const fake = backend([learner], {
+        react_mentor_memberships: [
+          { user_id: TARGET_ID, tier: 'pro', expires_at: future, source: 'payment' },
+        ],
+      });
+      const from = vi.fn((name: string) =>
+        name === 'react_mentor_effective_memberships'
+          ? { select: () => ({ in: async () => ({ data: null, error: { code } }) }) }
+          : fake.client.from(name),
+      );
+      mocks.admin.mockReturnValue({ ...fake.client, from });
+      const result = await list('?filter=paid');
+      expect(result.users).toMatchObject([
+        { membership: { tier: 'pro', active: true, source: 'payment' } },
+      ]);
+      expect(from).toHaveBeenCalledWith('react_mentor_effective_memberships');
+      expect(from).toHaveBeenCalledWith('react_mentor_memberships');
+    },
+  );
+
+  it('does not misclassify subscriptions or send a free-tier broadcast after a failed lookup', async () => {
+    signIn(owner);
+    const fake = seeded();
+    fake.failing.add('react_mentor_effective_memberships');
+    expect((await listUsers(request())).status).toBe(503);
+    expect((await detail()).status).toBe(503);
+    const response = await sendNotification(
+      request({ broadcast: true, audience: 'free', message: 'notice' }),
+    );
+    expect(response.status).toBe(503);
+    expect(fake.data.react_mentor_notifications).toHaveLength(0);
+    expect(fake.data.react_mentor_admin_audit).toHaveLength(0);
+  });
 
   it('lists everyone with status, membership details and the viewer', async () => {
     signIn(owner);
@@ -730,16 +1154,45 @@ describe('audit log', () => {
   });
 });
 
+it('limits integration status to verified admins and distinguishes disabled AI from missing budget', async () => {
+  signIn(learner);
+  expect((await integrationStatus(request())).status).toBe(403);
+  expect(mocks.admin).not.toHaveBeenCalled();
+  signIn(owner);
+  mocks.admin.mockReturnValue(null);
+  vi.stubEnv('AI_CHAT_PRIMARY_PROVIDER', 'gemini');
+  vi.stubEnv('AI_CHAT_PRIMARY_KEY', 'chat-fixture');
+  vi.stubEnv('AI_VOICE_PRIMARY_KEY', 'voice-fixture');
+  vi.stubEnv('AI_DAILY_BUDGET_MICROUSD', '');
+  try {
+    vi.stubEnv('AI_TUTOR_ENABLED', 'false');
+    expect(await body(await integrationStatus(request()))).toMatchObject({
+      chat: 'disabled',
+      voice: 'disabled',
+    });
+    vi.stubEnv('AI_TUTOR_ENABLED', 'true');
+    const result = await body(await integrationStatus(request()));
+    expect(result).toMatchObject({ chat: 'budget_missing', voice: 'budget_missing' });
+    expect(JSON.stringify(result)).not.toContain('-fixture');
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 describe('private admin page session', () => {
   const origin = 'https://example.test';
   const path = origin + '/api/admin/page-session';
-  const page = (cookie?: string) => new NextRequest(origin + '/admin/users', {
-    headers: cookie ? { cookie } : {},
-  });
-  const open = (source = origin) => openAdminPage(new Request(path, {
-    method: 'POST',
-    headers: { origin: source, authorization: 'Bearer synthetic-admin-token' },
-  }));
+  const page = (cookie?: string) =>
+    new NextRequest(origin + '/admin/users', {
+      headers: cookie ? { cookie } : {},
+    });
+  const open = (source = origin) =>
+    openAdminPage(
+      new Request(path, {
+        method: 'POST',
+        headers: { origin: source, authorization: 'Bearer synthetic-admin-token' },
+      }),
+    );
 
   it('requires a same-origin MFA admin to open the server-rendered console', async () => {
     signIn(helper);
@@ -751,7 +1204,25 @@ describe('private admin page session', () => {
     signIn(helper);
     const response = await open();
     expect(response.status).toBe(204);
-    expect(response.headers.get('set-cookie')).toMatch(/Path=\/admin.*Max-Age=900.*Secure.*HttpOnly.*SameSite=strict/i);
+    expect(response.headers.get('set-cookie')).toMatch(
+      /Path=\/admin.*Max-Age=900.*Secure.*HttpOnly.*SameSite=strict/i,
+    );
+  });
+
+  it('retains the exact browser origin when Next normalizes a loopback IP to localhost', async () => {
+    signIn(owner);
+    const local = (source: string, host = '127.0.0.1:3101') =>
+      new Request('http://localhost:3101/api/admin/page-session', {
+        method: 'POST',
+        headers: { origin: source, host, authorization: 'Bearer synthetic-admin-token' },
+      });
+    expect((await openAdminPage(local('http://127.0.0.1:3101'))).status).toBe(204);
+    expect((await openAdminPage(local('http://[::1]:3101', '[::1]:3101'))).status).toBe(204);
+    expect((await openAdminPage(local('http://localhost:3101'))).status).toBe(403);
+    expect((await openAdminPage(local('http://127.0.0.1:3102'))).status).toBe(403);
+    expect((await openAdminPage(local('https://127.0.0.1:3101'))).status).toBe(403);
+    expect(clearAdminPage(local('http://127.0.0.1:3101')).status).toBe(204);
+    expect(clearAdminPage(local('http://other.test:3101', 'other.test:3101')).status).toBe(403);
   });
 
   it('rechecks revoked admin roles at the HTTP boundary and clears the page session', async () => {
@@ -769,7 +1240,9 @@ describe('private admin page session', () => {
 });
 
 it('only lists redacted Community reports for a verified MFA administrator', async () => {
-  const data = [{ message_id: 'synthetic-message-id', reason: 'spam', created_at: '2026-12-06T13:00:00Z' }];
+  const data = [
+    { message_id: 'synthetic-message-id', reason: 'spam', created_at: '2026-12-06T13:00:00Z' },
+  ];
   const limit = vi.fn().mockResolvedValue({ data, error: null });
   const order = vi.fn().mockReturnValue({ limit });
   const select = vi.fn().mockReturnValue({ order });

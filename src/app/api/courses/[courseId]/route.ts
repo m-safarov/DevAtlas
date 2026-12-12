@@ -1,3 +1,4 @@
+import { revisionsEnabled } from '@/lib/courses/published-revisions';
 import { isCourseId } from '@/lib/courses/ids';
 import { loadCourseContent } from '@/lib/courses/content';
 import { courseAccessTier } from '@/lib/courses/access';
@@ -33,7 +34,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ cour
     });
   const headers = {
     'Cache-Control':
-      !includePractice && courseAccessTier(courseId) === 'starter' ? 'public, max-age=60' : 'private, no-store',
+      !revisionsEnabled() && !includePractice && courseAccessTier(courseId) === 'starter' ? 'public, max-age=60' : 'private, no-store',
   };
   if (day !== undefined) {
     const selected = courseDayDelivery(content, day, includePractice, referenceId ?? undefined);

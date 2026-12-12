@@ -1,6 +1,6 @@
 import {COURSE_CATALOG, LEARNING_TRACKS, type LearningStage} from '@/content/courses/catalog';
 import {COURSE_IDS} from '@/lib/courses/ids';
-import {loadLocalCourseContent} from '@/lib/courses/content';
+import {loadLocalCourseContent} from '@/lib/courses/base-content';
 import {courseAccessTier} from '@/lib/courses/access';
 import type {CourseContent, CourseLesson} from '@/lib/courses/schema';
 import {reactMonthDays} from '@/lib/react-plan';

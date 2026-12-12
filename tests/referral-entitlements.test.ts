@@ -39,6 +39,42 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+it.each([
+  [{ app_owner: true }, true],
+  [{ app_role: 'admin' }, false],
+] as const)('keeps %o access separate from real payments and referrals', async (app_metadata, isOwner) => {
+  source.user.mockResolvedValue({ id: 'staff', app_metadata, email_confirmed_at: '2026-10-02T00:00:00Z' });
+  const request = new Request('https://example.test/api/billing/status', { headers });
+  const noPlan = fixtureDb(null, null, { code: 'unavailable' });
+  const response = await billing(request);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+  expect(await response.json()).toMatchObject({
+    userId: 'staff', signedIn: true, isPrivileged: true, isOwner, membership: null,
+  });
+  expect(noPlan.referralQuery.maybeSingle).not.toHaveBeenCalled();
+  fixtureDb(paidPro, earnedUltra);
+  expect(await (await billing(request)).json()).toMatchObject({
+    isPrivileged: true, isOwner,
+    membership: { tier: 'pro', source: 'payment', expiresAt: expires, active: true },
+  });
+});
+
+it('keeps authenticated staff access on billing outages and fails closed for ordinary users', async () => {
+  const request = new Request('https://example.test/api/billing/status', { headers });
+  source.client.mockReturnValue(null);
+  source.user.mockResolvedValue({
+    id: 'owner', app_metadata: { app_owner: true }, email_confirmed_at: '2026-10-02T00:00:00Z',
+  });
+  expect(await (await billing(request)).json()).toMatchObject({
+    signedIn: true, isPrivileged: true, isOwner: true, membership: null,
+  });
+  source.user.mockResolvedValue({ id: 'learner', user_metadata: { app_owner: true } });
+  expect((await billing(request)).status).toBe(503);
+  source.user.mockResolvedValue({ id: 'unconfirmed', app_metadata: { app_owner: true }, email_confirmed_at: null });
+  expect((await billing(request)).status).toBe(503);
+});
+
 it('lets an active reward unlock the real lesson presentation endpoint and keeps paid checkout provenance', async () => {
   const database = fixtureDb(paidPro, earnedUltra);
   const response = await billing(new Request('https://example.test/api/billing/status', { headers }));

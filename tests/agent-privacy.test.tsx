@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const actor = vi.hoisted(() => ({ id: 'account-a' as string | null }));
+const actor = vi.hoisted(() => ({ id: 'account-a' as string | null, configured: false }));
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/components/account/account-provider', () => ({
-  useAccount: () => ({ user: actor.id ? { id: actor.id } : null }),
+  useAccount: () => ({ user: actor.id ? { id: actor.id } : null, configured: actor.configured }),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   getSupabaseBrowserClient: () => ({
@@ -78,6 +78,7 @@ function installSpeech(recognition = true) {
 beforeEach(() => {
   localStorage.clear();
   actor.id = 'account-a';
+  actor.configured = false;
   router.push.mockReset();
   useLearningStore.setState({ language: 'en', selectedCourse: 'react' });
   useAppStore.setState({ tutorDrawerOpen: false });
@@ -100,6 +101,37 @@ function say(text: string) {
   act(() => recognizer.onresult?.({ results: [[{ transcript: text }]] }));
   act(() => recognizer.onend?.());
 }
+
+it('opens voice for the active Ultra grant only and waits for an explicit microphone tap', async () => {
+  function openFor(userId: string) {
+    act(() => {
+      window.dispatchEvent(new CustomEvent('devatlas:open-voice', { detail: { userId } }));
+    });
+  }
+  useAppStore.setState({ tutorDrawerOpen: true });
+  const view = render(<SiteAgent />);
+  openFor('account-b');
+  expect(useAppStore.getState().tutorDrawerOpen).toBe(true);
+  openFor('account-a');
+  expect(useAppStore.getState().tutorDrawerOpen).toBe(false);
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+  const dialog = await screen.findByRole('dialog', { name: 'DevAtlas assistant' });
+  expect(within(dialog).getByRole('button', { name: 'Speak' })).toBeEnabled();
+  expect(recognitions).toHaveLength(0);
+  expect(spoken).toHaveLength(0);
+
+  actor.id = 'account-b';
+  view.rerender(<SiteAgent />);
+  openFor('account-a');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  actor.id = null;
+  view.rerender(<SiteAgent />);
+  openFor('account-b');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(recognitions).toHaveLength(0);
+});
 
 it('is voice only: no chat list, quick questions, text field, greeting block or history note', async () => {
   render(<SiteAgent />);
@@ -194,6 +226,176 @@ it('speaks the unavailable message when the tutor cannot be reached', async () =
   await waitFor(() => expect(spoken.at(-1)?.text).toMatch(/answer service is unavailable/));
 });
 
+function ultraStatus() {
+  return Response.json({
+    signedIn: true,
+    userId: actor.id,
+    membership: {
+      active: true,
+      tier: 'expert',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      source: 'admin',
+    },
+  });
+}
+
+it('uses one account-bound turn for a connected voice answer and its cancellable playback', async () => {
+  actor.id = 'voice-learner';
+  actor.configured = true;
+  const requests: { path: string; init: RequestInit }[] = [];
+  const play = vi.fn().mockResolvedValue(undefined);
+  const pause = vi.fn();
+  const revoke = vi.fn();
+  vi.stubGlobal(
+    'Audio',
+    class {
+      play = play;
+      pause = pause;
+    },
+  );
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = () => 'blob:mock-voice';
+      static revokeObjectURL = revoke;
+    },
+  );
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
+    if (path === '/api/billing/status') return ultraStatus();
+    if (path === '/api/tutor' && init.method !== 'POST') return Response.json({ moderation: null });
+    requests.push({ path, init });
+    if (path === '/api/tutor')
+      return Response.json({
+        mode: 'online',
+        reply: 'A short answer.\n\n```js\nconst x = 1;\n```',
+      });
+    return new Response(new Uint8Array(160), { headers: { 'Content-Type': 'audio/wav' } });
+  });
+  render(<SiteAgent />);
+  await openPanel();
+  await screen.findByRole('button', { name: 'Speak' });
+  say('hello');
+  await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+  expect(requests.map(({ path }) => path)).toEqual(['/api/tutor', '/api/voice/speak']);
+  const [question, playback] = requests.map(({ init }) => {
+    expect(init.headers).toMatchObject({ Authorization: 'Bearer unit-test-token' });
+    return JSON.parse(String(init.body));
+  });
+  expect(question).toMatchObject({
+    userText: 'hello',
+    channel: 'voice',
+    interaction: 'conversation',
+    history: [],
+    eventId: expect.any(String),
+  });
+  expect(playback).toEqual({ text: 'A short answer.', language: 'en', eventId: question.eventId });
+  expect(screen.getByText('const x = 1;')).toBeInTheDocument();
+  expect(spoken).toHaveLength(0);
+  fireEvent.click(screen.getByRole('button', { name: 'AI Tutor' }));
+  expect(pause).toHaveBeenCalledTimes(1);
+  expect(revoke).toHaveBeenCalledWith('blob:mock-voice');
+  expect(requests[1].init.signal?.aborted).toBe(true);
+});
+
+it('discards pending studio audio on an account switch, even if the transport ignores abort', async () => {
+  actor.id = 'waiting-for-playback';
+  actor.configured = true;
+  let finish!: (audio: Response) => void;
+  let signal: AbortSignal | undefined;
+  const create = vi.fn(() => 'blob:stale-voice');
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = create;
+    },
+  );
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit) => {
+    if (path === '/api/billing/status') return ultraStatus();
+    if (init.method !== 'POST') return Response.json({ moderation: null });
+    if (path === '/api/tutor') return Response.json({ mode: 'online', reply: 'First account.' });
+    signal = init.signal!;
+    return new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+  });
+  const view = render(<SiteAgent />);
+  await openPanel();
+  await screen.findByRole('button', { name: 'Speak' });
+  say('explain React components');
+  await waitFor(() => expect(signal?.aborted).toBe(false));
+  actor.id = 'next-listener';
+  view.rerender(<SiteAgent />);
+  expect(signal?.aborted).toBe(true);
+  await act(async () =>
+    finish(
+      new Response(new Uint8Array(160), {
+        headers: { 'Content-Type': 'audio/wav' },
+      }),
+    ),
+  );
+  expect(create).not.toHaveBeenCalled();
+  expect(spoken).toHaveLength(0);
+});
+
+it('releases the microphone if the initial moderation check returns a block', async () => {
+  actor.id = 'blocked-listener';
+  actor.configured = true;
+  let check!: (result: Response) => void;
+  vi.stubGlobal('fetch', async (path: string) => {
+    if (path === '/api/billing/status') return ultraStatus();
+    return new Promise<Response>((resolve) => {
+      check = resolve;
+    });
+  });
+  render(<SiteAgent />);
+  await openPanel();
+  await screen.findByRole('button', { name: 'Speak' });
+  tapMic();
+  const mic = recognitions.at(-1)!;
+  await act(async () =>
+    check(
+      Response.json({
+        moderation: {
+          blocked: true,
+          blockReason: 'profanity',
+          profanity: { blocked: true, blockedUntil: new Date(Date.now() + 60_000).toISOString() },
+        },
+      }),
+    ),
+  );
+  expect(screen.queryByRole('button', { name: 'Speak' })).not.toBeInTheDocument();
+  expect(mic.abort).toHaveBeenCalledOnce();
+  expect(mic.onend).toBeNull();
+});
+
+it('keeps the spoken subject through repeated follow-ups beyond the four-message history', async () => {
+  const requests: Record<string, unknown>[] = [];
+  vi.stubGlobal('fetch', async (_path: string, init: RequestInit) => {
+    requests.push(JSON.parse(String(init.body)));
+    return Response.json({ mode: 'online', reply: 'Answer ' + requests.length });
+  });
+  render(<SiteAgent />);
+  await openPanel();
+  for (const [index, question] of [
+    'explain react components',
+    'explain more',
+    'simpler',
+    'another example',
+    'CSS grid from scratch',
+  ].entries()) {
+    say(question);
+    await waitFor(() => expect(spoken.at(-1)?.text).toBe('Answer ' + (index + 1)));
+  }
+  expect(requests[1]).toMatchObject({ userText: 'explain react components', isDeep: true });
+  expect(requests[2]).toMatchObject({ userText: 'explain react components', style: 'simpler' });
+  expect(requests[3]).toMatchObject({
+    userText: 'explain react components',
+    style: 'another_example',
+  });
+  expect(requests[3].history).toHaveLength(4);
+  expect(requests[4]).toMatchObject({ userText: 'CSS grid from scratch' });
+});
+
 it('cannot speak a late reply after the signed-in account changed', async () => {
   let resolve!: (value: Response) => void;
   vi.stubGlobal(
@@ -212,6 +414,57 @@ it('cannot speak a late reply after the signed-in account changed', async () => 
   expect(screen.queryByText(/Late secret/)).not.toBeInTheDocument();
 });
 
+it('ignores recognition callbacks already queued when the account changes', async () => {
+  const view = render(<SiteAgent />);
+  await openPanel();
+  tapMic();
+  const mic = recognitions.at(-1)!;
+  const result = mic.onresult!;
+  const end = mic.onend!;
+  actor.id = 'account-b';
+  view.rerender(<SiteAgent />);
+  expect(mic.abort).toHaveBeenCalledOnce();
+  act(() => {
+    result({ results: [[{ transcript: 'open the courses' }]] });
+    end();
+  });
+  expect(router.push).not.toHaveBeenCalled();
+  expect(spoken).toHaveLength(0);
+});
+
+it('stops an old course request and starts a fresh voice conversation in the new course', async () => {
+  let finish!: (response: Response) => void;
+  const fetcher = vi.fn((_url: string, _init: RequestInit) =>
+    Promise.resolve(Response.json({ reply: 'New course reply.' })),
+  );
+  fetcher.mockResolvedValueOnce(Response.json({ reply: 'React example.' }));
+  fetcher.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  render(<SiteAgent />);
+  await openPanel();
+  say('explain React components');
+  await waitFor(() => expect(spoken.at(-1)?.text).toBe('React example.'));
+  say('explain more');
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  act(() => useLearningStore.setState({ selectedCourse: 'html' }));
+  expect(fetcher.mock.calls[1][1].signal?.aborted).toBe(true);
+  await act(async () => finish(Response.json({ reply: 'Outdated React reply.' })));
+  expect(spoken).toHaveLength(1);
+  await screen.findByRole('button', { name: 'Speak' });
+  say('another example');
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+  expect(JSON.parse(String(fetcher.mock.calls[2][1].body))).toMatchObject({
+    history: [],
+    courseId: 'html',
+    userText: 'another example',
+  });
+});
+
 it('stops listening and speaking when the panel is closed with Escape', async () => {
   render(<SiteAgent />);
   const launcher = screen.getByRole('button', { name: 'DevAtlas assistant' });
@@ -223,6 +476,37 @@ it('stops listening and speaking when the panel is closed with Escape', async ()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(synthesis.cancel).toHaveBeenCalled();
   expect(launcher).toHaveFocus();
+});
+
+it('releases the microphone when switching from voice to the chat bubble', async () => {
+  render(<SiteAgent />);
+  await openPanel();
+  tapMic();
+  const mic = recognitions.at(-1)!;
+  fireEvent.click(screen.getByRole('button', { name: 'AI Tutor' }));
+  expect(mic.abort).toHaveBeenCalledTimes(1);
+  expect(mic.onresult).toBeNull();
+  expect(mic.onend).toBeNull();
+  expect(screen.queryByRole('dialog', { name: 'DevAtlas assistant' })).not.toBeInTheDocument();
+});
+
+it('cancels the in-flight voice question when opening the text tutor', async () => {
+  let finish!: (response: Response) => void;
+  const fetcher = vi.fn(
+    (_url: string, _init: RequestInit) =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  render(<SiteAgent />);
+  await openPanel();
+  say('explain react components');
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole('button', { name: 'AI Tutor' }));
+  expect(fetcher.mock.calls[0][1].signal?.aborted).toBe(true);
+  await act(async () => finish(Response.json({ reply: 'This answer was interrupted.' })));
+  expect(spoken).toHaveLength(0);
 });
 
 it('stops the voice on request and answers "stop" without a reply', async () => {

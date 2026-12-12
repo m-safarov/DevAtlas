@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Maximize2 } from 'lucide-react';
 import type { CourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
-import { dayExamInterview, dayExamQuiz, isInterviewDay } from '@/lib/courses/strict-attempt';
+import type { DaySubmission } from '@/lib/account/progress';
+import { dayExamInterview, dayExamQuiz, gradeCourseDay, isInterviewDay } from '@/lib/courses/strict-attempt';
 import type { CoursePlanDay, CoursePlanLesson } from '@/lib/courses/plan';
 import { courseText } from '@/lib/courses/schema';
 import { useLearningStore } from '@/stores/learning-store';
@@ -72,6 +73,7 @@ type DayExamProps = {
   courseId: CourseId;
   plan: CoursePlanDay<CoursePlanLesson>[];
   item: CoursePlanDay;
+  ownerReview?: boolean;
   react?: { month: number; studied: readonly string[]; topicIds: Record<string, string> };
 };
 
@@ -80,7 +82,7 @@ export function DayExam(props: DayExamProps) {
   // Changing accounts discards the open form, timer and focus trap, not saved account drafts.
   return (
     <DayExamSession
-      key={`${accountScope}:${props.courseId}:${props.item.lesson.id}`}
+      key={`${accountScope}:${props.courseId}:${props.item.lesson.id}:${props.ownerReview ? 'preview' : 'exam'}`}
       {...props}
       accountScope={accountScope}
     />
@@ -91,6 +93,7 @@ function DayExamSession({
   courseId,
   plan,
   item,
+  ownerReview = false,
   react,
   accountScope,
 }: DayExamProps & { accountScope: string }) {
@@ -115,7 +118,9 @@ function DayExamSession({
   const interview = dayExamInterview(lesson, day);
   const quiz = dayExamQuiz(lesson, day);
   const title = checkpoint ? exam : daily;
-  const saved = progress?.daySubmissions?.[lesson.id];
+  const [previewResult, setPreviewResult] = useState<DaySubmission | null>(null);
+  const [previewDraft, setPreviewDraft] = useState<Draft>(EMPTY);
+  const saved = progress?.daySubmissions?.[lesson.id] ?? (ownerReview ? previewResult : null);
   const studied = react
     ? react.studied.every((id) => progress?.completedTopics.includes(id))
     : progress?.completedTopics.includes(lesson.id);
@@ -127,7 +132,7 @@ function DayExamSession({
       : courseSectionHref(courseId, section, targetDay);
   const next = plan.find((entry) => entry.day > day);
   const draftId = `exam:${lesson.id}`;
-  const draft = readDraft(progress?.drafts[draftId]);
+  const draft = ownerReview ? previewDraft : readDraft(progress?.drafts[draftId]);
   const [running, setRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const box = useRef<HTMLElement>(null);
@@ -137,14 +142,20 @@ function DayExamSession({
 
   function store(next: Draft) {
     if (accountScope !== (useLearningStore.persist.getOptions().name ?? '')) return;
+    if (ownerReview) { setPreviewDraft(next); return; }
     if (courseId === 'react') state.saveDraft(draftId, JSON.stringify(next));
     else state.saveCourseDraft(courseId, draftId, JSON.stringify(next));
   }
   function complete() {
     if (accountScope !== (useLearningStore.persist.getOptions().name ?? '')) return;
-    const examPlan = plan.map((entry) => entry.day === day ? item : entry);
-    const result = state.submitCourseDay(courseId, day, examPlan, draft.choices, draft.written, react);
-    if (!result) return;
+    if (ownerReview) {
+      const answers = gradeCourseDay(lesson, day, draft.choices, draft.written);
+      const score = answers.length ? Math.round(100 * answers.filter((answer) => answer.correct).length / answers.length) : 0;
+      setPreviewResult({ day, date: new Date().toISOString(), score, answers });
+    } else {
+      const examPlan = plan.map((entry) => entry.day === day ? item : entry);
+      if (!state.submitCourseDay(courseId, day, examPlan, draft.choices, draft.written, react)) return;
+    }
     setRunning(false);
     if (document.fullscreenElement === box.current) void document.exitFullscreen().catch(() => {});
   }
@@ -314,12 +325,15 @@ function DayExamSession({
           </span>
         )}
       </header>
-      <p className="text-sm text-muted-foreground">{studied ? policy : studyFirst}</p>
+      <p className="text-sm text-muted-foreground">{ownerReview ? {
+        en: 'Owner preview. Results stay in this tab.', ru: 'Предпросмотр владельца. Результат остаётся в этой вкладке.',
+        tg: 'Пешнамоиши соҳиб. Натиҷа дар ҳамин варақ мемонад.',
+      }[state.language] : studied ? policy : studyFirst}</p>
       {!running ? (
         <button
           className="button primary justify-self-start"
           data-strict-start=""
-          disabled={!studied || !state.ready}
+          disabled={(!ownerReview && !studied) || !state.ready}
           onClick={begin}
         >
           {checkpoint && <Maximize2 size={16} aria-hidden="true" />}

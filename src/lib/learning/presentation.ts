@@ -1,5 +1,7 @@
 import type { LearningQuestion, LearningTopic } from '@/content/course';
 import { exercisesForTopic } from '@/content/practice';
+import type { PublishedRow } from '@/lib/courses/editor-fields';
+import { reactFieldEdits, reactPractice } from '@/lib/courses/react-revisions';
 import { reactQuizFeedback } from '@/content/react-quiz-feedback';
 import { REACT_PRESENTATION_CASES, REACT_PRESENTATION_TAJIK_TITLES } from '@/content/react-presentation-cases';
 import { REFERENCE_PRESENTATIONS_EN } from '@/content/reference-presentations-en';
@@ -60,35 +62,40 @@ export function reactLessonSlides(
   topic: LearningTopic,
   language: ContentLanguage,
   questions: LearningQuestion[],
+  rows: PublishedRow[] = [],
 ): LessonSlide[] {
   const authored = REACT_PRESENTATION_CASES[topic.id]?.[language];
+  const records = rows.filter((row) => row.record_id.endsWith('/' + topic.id));
+  const edits = reactFieldEdits(records);
   const translate = (text: string) => tr(text, language);
-  const title = language === 'ru' ? topic.titleRu :
-    language === 'tg' ? REACT_PRESENTATION_TAJIK_TITLES[topic.id] ?? topic.title : translate(topic.title);
+  const title = edits[topic.id + '.title']?.[language] ?? (language === 'ru' ? topic.titleRu :
+    language === 'tg' ? REACT_PRESENTATION_TAJIK_TITLES[topic.id] ?? topic.title : translate(topic.title));
   if (authored) {
     const [explanation, example, mistake, practice] = authored;
     return caseSlides({ title, explanation, example, mistake, practice }, language);
   }
   const slides: LessonSlide[] = [{ kind: 'goals', steps: [title], language }];
-  slides.push(...topic.explanation.map((section): LessonSlide => ({
+  slides.push(...topic.explanation.map((section, index): LessonSlide => ({
     kind: 'explanation',
-    title: translate(section.title),
+    title: edits[topic.id + '.section.' + index + '.title']?.[language] ?? translate(section.title),
     titleLanguage: language,
-    paragraphs: brief(translate(section.text)),
+    paragraphs: brief(edits[topic.id + '.section.' + index + '.text']?.[language] ?? translate(section.text)),
     bodyLanguage: language,
   })));
   for (const code of topic.code) slides.push({ kind: 'example', code });
   const check = questions.find(({ explanation, options }) => explanation.trim() && options.length > 1)
     ?? questions.find(({ options }) => options.length > 1);
   if (check) {
-    const question = translate(check.question);
+    const question = edits[check.id + '.question']?.[language] ?? translate(check.question);
     const answer = translate(check.answer);
-    const feedback = reactQuizFeedback.get(check.sourceId)?.[language] ?? translate(check.explanation).trim();
+    const feedback = edits[check.id + '.explanation']?.[language] ?? reactQuizFeedback.get(check.sourceId)?.[language] ?? translate(check.explanation).trim();
     slides.push({ kind: 'check', question, questionLanguage: language, answer, answerLanguage: language, feedback });
     const wrong = check.options.find((option) => option !== check.answer && translate(option) !== answer);
     if (wrong) slides.push({ kind: 'mistake', prompt: question, text: translate(wrong), correction: answer, language });
   }
-  const practice = exercisesForTopic(topic, language)[0];
+  const practice = records.some((row) => row.record_id === 'practice/' + topic.id)
+    ? reactPractice(topic, records)[language][0]
+    : exercisesForTopic(topic, language)[0];
   if (practice) slides.push({ kind: 'practice', steps: [practice.task, ...practice.criteria], language });
   if (topic.flow.length) slides.push({ kind: 'summary', steps: topic.flow.map(translate), language });
   return slides;

@@ -1,40 +1,39 @@
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/account/require-admin';
 import {
-  audit,
-  DAY_MS,
   forbiddenReason,
   json,
   loadAdminUser,
-  MEMBERSHIPS,
   parseBody,
+  requireAdminTarget,
 } from '@/lib/account/admin-users';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 // "expert" is stored for the Ultra plan.
+const target = { userId: z.uuid(), expectedRevision: z.uuid().nullable() };
+const days = z.number().int().min(1).max(3660);
 const Body = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('grant'),
-    userId: z.string().uuid(),
-    tier: z.enum(['pro', 'expert']),
-    days: z.number().int().min(1).max(3660),
-  }),
-  z.object({
-    action: z.literal('extend'),
-    userId: z.string().uuid(),
-    days: z.number().int().min(1).max(3660),
-  }),
-  z.object({
-    action: z.literal('shorten'),
-    userId: z.string().uuid(),
-    days: z.number().int().min(1).max(3660),
-  }),
-  z.object({ action: z.literal('revoke'), userId: z.string().uuid() }),
+  z.strictObject({ ...target, action: z.literal('grant'), tier: z.enum(['pro', 'expert']), days }),
+  z.strictObject({ ...target, action: z.literal('extend'), days }),
+  z.strictObject({ ...target, action: z.literal('shorten'), days }),
+  z.strictObject({ ...target, action: z.literal('revoke') }),
+]);
+
+const errors = new Map<string, number>([
+  ['no_membership', 404],
+  ['user_not_found', 404],
+  ['membership_expired', 409],
+  ['request_conflict', 409],
+  ['stale_grant', 409],
+  ['owner_protected', 403],
+  ['admin_required', 403],
+  ['invalid_request', 400],
 ]);
 
 /**
  * Admin-only: give, extend or cancel a paid membership. Service role stays on the server.
  * The response carries the updated user so the panel replaces just that row.
+ * Manual grants are independent of any subscription managed by a payment provider.
  */
 export async function POST(request: Request) {
   const check = await requireAdmin(request);
@@ -43,92 +42,45 @@ export async function POST(request: Request) {
   if (!parsed.ok) return parsed.response;
   const body = parsed.data;
 
+  const requestId = z.uuid().safeParse(request.headers.get('Idempotency-Key'));
+  if (!requestId.success) return json({ error: 'idempotency_key_required' }, 400);
+
   const admin = getSupabaseAdminClient();
   if (!admin) return json({ error: 'unavailable' }, 503);
 
-  const target = await admin.auth.admin.getUserById(body.userId);
-  if (target.error || !target.data.user) return json({ error: 'user_not_found' }, 404);
-  const targetUser = target.data.user;
+  const target = await requireAdminTarget(admin, body.userId);
+  if (!target.ok) return target.response;
   // Shortening takes paid time away, so it follows the same owner protection as revoking.
   // The audit log stores it as an extension with negative days (no schema change needed).
   const action =
     body.action === 'shorten' ? 'membership_extend' : (`membership_${body.action}` as const);
   const reason = forbiddenReason(
     check.user,
-    targetUser,
+    target.user,
     body.action === 'shorten' ? 'membership_revoke' : action,
   );
   if (reason) return json({ error: reason }, 403);
 
-  const existing = await admin
-    .from(MEMBERSHIPS)
-    .select('tier,expires_at')
-    .eq('user_id', body.userId)
-    .maybeSingle();
-  if (existing.error) return json({ error: 'unavailable' }, 503);
-
-  const now = Date.now();
-  const stamp = new Date(now).toISOString();
-  let details: Record<string, unknown>;
-  if (body.action === 'revoke') {
-    if (!existing.data) return json({ error: 'no_membership' }, 404);
-    const removed = await admin.from(MEMBERSHIPS).delete().eq('user_id', body.userId);
-    if (removed.error) return json({ error: 'unavailable' }, 503);
-    details = { tier: existing.data.tier, expiresAt: existing.data.expires_at };
-  } else if (body.action === 'extend') {
-    if (!existing.data) return json({ error: 'no_membership' }, 404);
-    // Extending an active plan continues from its end, an expired one restarts from today.
-    const base = Math.max(now, new Date(existing.data.expires_at).getTime());
-    const expiresAt = new Date(base + body.days * DAY_MS).toISOString();
-    const saved = await admin
-      .from(MEMBERSHIPS)
-      .update({ expires_at: expiresAt, updated_at: stamp })
-      .eq('user_id', body.userId);
-    if (saved.error) return json({ error: 'unavailable' }, 503);
-    details = { tier: existing.data.tier, days: body.days, expiresAt };
-  } else if (body.action === 'shorten') {
-    if (!existing.data) return json({ error: 'no_membership' }, 404);
-    // Takes days off the current end date. It never goes below "now": the plan then
-    // simply ends today and stays in the list as expired, ready for a new grant.
-    const end = new Date(existing.data.expires_at).getTime();
-    if (end <= now) return json({ error: 'membership_expired' }, 409);
-    const expiresAt = new Date(Math.max(now, end - body.days * DAY_MS)).toISOString();
-    const saved = await admin
-      .from(MEMBERSHIPS)
-      .update({ expires_at: expiresAt, updated_at: stamp })
-      .eq('user_id', body.userId);
-    if (saved.error) return json({ error: 'unavailable' }, 503);
-    details = { tier: existing.data.tier, days: -body.days, expiresAt };
-  } else {
-    // A new grant replaces any previous plan and records who gave it.
-    const expiresAt = new Date(now + body.days * DAY_MS).toISOString();
-    const saved = await admin.from(MEMBERSHIPS).upsert(
-      {
-        user_id: body.userId,
-        tier: body.tier,
-        expires_at: expiresAt,
-        updated_at: stamp,
-        source: 'admin',
-        granted_by: check.user.id,
-        granted_at: stamp,
-        provider: null,
-        provider_customer_id: null,
-        provider_subscription_id: null,
-        provider_status: null,
-        cancel_at_period_end: false,
-        provider_event_at: null,
-      },
-      { onConflict: 'user_id' },
-    );
-    if (saved.error) return json({ error: 'unavailable' }, 503);
-    details = { tier: body.tier, days: body.days, expiresAt };
-  }
-
-  await audit(admin, check.user, action, { id: targetUser.id, email: targetUser.email }, details);
+  // A payment webhook or another admin may have changed this row since it was read.
+  // Serialize the grant, audit and recipient event together. The payment always survives.
   try {
-    const user = await loadAdminUser(admin, body.userId, check.user);
-    return json({ user });
+    const result = await admin.rpc('devatlas_change_plan_grant', {
+      p_id: requestId.data,
+      p_actor: check.user.id,
+      p_user: body.userId,
+      p_action: body.action,
+      p_tier: body.action === 'grant' ? body.tier : null,
+      p_days: body.action === 'revoke' ? null : body.days,
+      p_expected_revision: body.expectedRevision,
+    });
+    if (result.error) return json({ error: 'unavailable' }, 503);
+    if (result.data !== 'applied') {
+      const status = errors.get(result.data);
+      return status ? json({ error: result.data }, status) : json({ error: 'unavailable' }, 503);
+    }
   } catch {
-    return json({ user: null });
+    return json({ error: 'unavailable' }, 503);
   }
+  const user = await loadAdminUser(admin, body.userId, check.user).catch(() => null);
+  return json({ user, requestId: requestId.data });
 }

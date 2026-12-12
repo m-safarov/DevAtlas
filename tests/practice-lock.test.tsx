@@ -112,10 +112,16 @@ describe('practice access rules', () => {
     account.value = { configured: true, loading: false, user: { id: 'pro-user' } };
     const pro = renderHook(() => usePlanAccess('aiTutor'));
     expect(pro.result.current).toBe('loading');
-    await act(async () => answer({ membership: { tier: 'pro', active: true } }));
+    expect(billing.fetch).toHaveBeenCalledWith('/api/billing/status', expect.objectContaining({
+      expectedUserId: 'pro-user',
+    }));
+    await act(async () => answer({
+      signedIn: true, userId: 'pro-user',
+      membership: { tier: 'pro', active: true, expiresAt: '2099-01-01T00:00:00Z' },
+    }));
     expect(pro.result.current).toBe('open');
 
-    billing.fetch.mockResolvedValue({ membership: null });
+    billing.fetch.mockResolvedValue({ signedIn: true, userId: 'start-user', membership: null });
     account.value = { configured: true, loading: false, user: { id: 'start-user' } };
     const start = renderHook(() => usePlanAccess('aiTutor'));
     await waitFor(() => expect(start.result.current).toBe('locked'));

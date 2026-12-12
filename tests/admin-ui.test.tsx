@@ -1,13 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const mocked = vi.hoisted(() => ({ client: null as SupabaseClient | null }));
+const mocked = vi.hoisted(() => ({ client: null as SupabaseClient | null, actor: 'owner' }));
 vi.mock('@/lib/supabase/client', () => ({ getSupabaseBrowserClient: () => mocked.client }));
+vi.mock('@/components/account/account-provider', () => ({
+  useAccount: () => ({ user: { id: mocked.actor } }),
+}));
 
-import { DeleteDialog, PlanDialog } from '@/components/admin/admin-dialogs';
+import { DeleteDialog, PlanDialog, UserDetailDialog } from '@/components/admin/admin-dialogs';
 import { UserRow } from '@/components/admin/user-row';
 import {
+  adminCall,
+  openAdminPage,
+  useAdminCall,
   PAYMENT_EXTEND_NOTE,
   PAYMENT_WARNING,
   revokeMessage,
@@ -17,7 +23,73 @@ import { NotificationToaster } from '@/components/account/notification-toaster';
 
 afterEach(() => {
   cleanup();
+  mocked.actor = 'owner';
+  mocked.client = null;
   vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('never sends a session to an external or non-admin URL', async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  for (const path of [
+    'https://other.example/api/admin/users',
+    '//other.example/',
+    '/api/community',
+  ]) {
+    await expect(adminCall(path, 'owner')).rejects.toThrow('invalid_request');
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+describe('account-bound console requests', () => {
+  const action = { method: 'POST', body: { action: 'grant' } } as const;
+  const path = '/api/admin/memberships';
+  const session = (id: string) => ({
+    data: { session: { user: { id }, access_token: 'mock-session' } },
+    error: null,
+  });
+
+  it('refuses a different browser session before sending a change', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    mocked.client = {
+      auth: { getSession: async () => session('other') },
+    } as unknown as SupabaseClient;
+    const view = renderHook(useAdminCall);
+    await expect(view.result.current(path, action)).rejects.toThrow('account_changed');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('cancels a queued mutation when its account disappears during session lookup', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    let resolve!: (value: ReturnType<typeof session>) => void;
+    const pending = new Promise<ReturnType<typeof session>>((done) => {
+      resolve = done;
+    });
+    mocked.client = { auth: { getSession: () => pending } } as unknown as SupabaseClient;
+    const view = renderHook(useAdminCall);
+    const request = view.result.current(path, action);
+    mocked.actor = 'other';
+    view.rerender();
+    resolve(session('owner'));
+    await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('checks the browser session again before navigating after the page cookie response', async () => {
+    const getSession = vi
+      .fn()
+      .mockResolvedValueOnce(session('owner'))
+      .mockResolvedValueOnce(session('other'));
+    mocked.client = { auth: { getSession } } as unknown as SupabaseClient;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+    await expect(openAdminPage('/admin', 'owner', new AbortController().signal)).rejects.toThrow(
+      'account_changed',
+    );
+    expect(getSession).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('account deletion dialog', () => {
@@ -79,6 +151,24 @@ describe('account deletion dialog', () => {
 });
 
 describe('user row', () => {
+  const manual = {
+    tier: 'expert',
+    expiresAt: '2099-01-01T00:00:00Z',
+    active: true,
+    daysLeft: 12,
+    source: 'admin',
+    grantedById: 'o1',
+    grantedByEmail: 'owner@example.test',
+    grantedAt: '2026-11-01T00:00:00Z',
+  } as const;
+  const payment = {
+    ...manual,
+    tier: 'pro',
+    source: 'payment',
+    paymentManaged: true,
+    grantedById: null,
+    grantedByEmail: null,
+  } as const;
   const base: AdminUser = {
     id: 'u1',
     email: 'learner@example.test',
@@ -89,16 +179,9 @@ describe('user row', () => {
     isAdmin: false,
     isOwner: false,
     bannedUntil: null,
-    membership: {
-      tier: 'expert',
-      expiresAt: '2099-01-01T00:00:00Z',
-      active: true,
-      daysLeft: 12,
-      source: 'admin',
-      grantedById: 'o1',
-      grantedByEmail: 'owner@example.test',
-      grantedAt: '2026-11-01T00:00:00Z',
-    },
+    membership: manual,
+    grant: { ...manual, revision: 'eef31a93-1449-4668-acc0-85a8ec141de1' },
+    paid: null,
   };
   function row(user: AdminUser, viewerIsOwner: boolean, onIntent = vi.fn()) {
     render(
@@ -139,14 +222,74 @@ describe('user row', () => {
   });
 
   it('marks a plan that was paid for with a «Пардохт» badge and an admin plan without one', () => {
-    row(
-      { ...base, membership: { ...base.membership!, source: 'payment', grantedById: null } },
-      false,
-    );
+    row({ ...base, membership: payment, paid: payment, grant: null }, false);
     expect(screen.getByText('Пардохт')).toBeInTheDocument();
     cleanup();
     row(base, false);
     expect(screen.queryByText('Пардохт')).toBeNull();
+  });
+
+  it.each([
+    [true, 'Ultra (Соҳиб)'],
+    [false, 'Ultra (Админ)'],
+  ] as const)(
+    'shows role access separately from a lower purchased plan (owner %s)',
+    (isOwner, label) => {
+      const user: AdminUser = {
+        ...base,
+        isAdmin: true,
+        isOwner,
+        membership: payment,
+        paid: payment,
+        grant: null,
+      };
+      row(user, true);
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByText('Обунаи Pro')).toBeInTheDocument();
+      openMenu();
+      expect(items().join(' ')).not.toMatch(/Дароз кардан|Кам кардани рӯзҳо|подписка/i);
+      cleanup();
+      render(
+        <UserDetailDialog
+          user={user}
+          busy={false}
+          viewerIsOwner
+          onQuickGrant={vi.fn()}
+          onRevoke={vi.fn()}
+          onResetModeration={vi.fn()}
+          onClose={vi.fn()}
+        />,
+      );
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByRole('note')).toHaveTextContent(PAYMENT_WARNING);
+      expect(screen.getByRole('link', { name: 'Кушодани саҳифаи корбар' })).toHaveAttribute(
+        'href',
+        '/admin/users/' + user.id,
+      );
+      expect(screen.queryByRole('button', { name: /30 рӯз|Бекор кардани обуна/ })).toBeNull();
+    },
+  );
+
+  it('prevents a delegated admin replacing an owner grant from either menu or details', () => {
+    const user = { ...base, isAdmin: true, isOwner: true, membership: null, grant: null };
+    row(user, false);
+    openMenu();
+    expect(items()).toEqual(['Паём фиристодан…']);
+    cleanup();
+    const onQuickGrant = vi.fn();
+    const props = {
+      user,
+      busy: false,
+      onQuickGrant,
+      onRevoke: vi.fn(),
+      onResetModeration: vi.fn(),
+      onClose: vi.fn(),
+    };
+    const dialog = render(<UserDetailDialog {...props} viewerIsOwner={false} />);
+    expect(screen.queryByRole('button', { name: /30 рӯз/ })).toBeNull();
+    dialog.rerender(<UserDetailDialog {...props} viewerIsOwner />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pro · 30 рӯз' }));
+    expect(onQuickGrant).toHaveBeenCalledWith('pro', 30);
   });
 
   it('hides destructive actions for the owner and role actions for non-owners', () => {
@@ -154,10 +297,32 @@ describe('user row', () => {
     openMenu();
     expect(items()).toEqual(['Дароз кардан…', 'Паём фиристодан…']);
     cleanup();
-    row({ ...base, membership: null }, true);
+    row({ ...base, membership: null, grant: null }, true);
     openMenu();
     expect(items()).toContain('Админ кардан');
     expect(items()[0]).toBe('Додани подписка…');
+  });
+
+  it('offers a separate manual award to a paying learner, never direct payment changes', () => {
+    row({ ...base, membership: payment, paid: payment, grant: null }, true);
+    openMenu();
+    expect(items()).toContain('Дастрасии дастӣ додан…');
+    expect(items().join(' ')).not.toMatch(/Дароз кардан|Кам кардани рӯзҳо|Бекор кардани подписка/);
+  });
+
+  it('renews an expired manual award without shortening or cancelling the active payment', () => {
+    row(
+      {
+        ...base,
+        membership: payment,
+        paid: payment,
+        grant: { ...base.grant!, active: false, daysLeft: 0 },
+      },
+      true,
+    );
+    openMenu();
+    expect(items()).toContain('Дароз кардан…');
+    expect(items().join(' ')).not.toMatch(/Кам кардани рӯзҳо|Бекор кардани подписка/);
   });
 
   it('places the menu against the viewport so the table cannot clip it', () => {
@@ -167,6 +332,21 @@ describe('user row', () => {
     expect(menu.style.top).toMatch(/px$/);
     expect(menu.style.right).toMatch(/px$/);
     fireEvent.scroll(window);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('ignores a delayed table scroll until the trigger actually moves', () => {
+    row(base, false);
+    const trigger = screen.getByRole('button', { name: /Амалҳо/ });
+    const rect = vi
+      .spyOn(trigger, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(220, 80, 90, 36));
+    const table = screen.getByRole('table');
+    openMenu();
+    fireEvent.scroll(table);
+    expect(screen.getByRole('menu')).toBeVisible();
+    rect.mockReturnValue(new DOMRect(180, 80, 90, 36));
+    fireEvent.scroll(table);
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
@@ -220,6 +400,7 @@ describe('paid plans changed by an admin', () => {
     expect(PAYMENT_WARNING).toContain('Dodo Payments');
     expect(PAYMENT_WARNING).toContain('Идоракунии обуна');
     expect(revokeMessage('a@b.test', { ...paidPlan, source: 'admin' })).not.toContain('Dodo');
+    expect(revokeMessage('a@b.test', { ...paidPlan, source: 'admin' })).not.toContain('Start');
     expect(revokeMessage('a@b.test', null)).not.toContain('Dodo');
   });
 
@@ -243,6 +424,7 @@ describe('paid plans changed by an admin', () => {
     cleanup();
     open('grant');
     expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Додан' })).toBeDisabled();
     cleanup();
     open('shorten', { ...paidPlan, source: 'admin' as never });
     expect(screen.queryByRole('note')).toBeNull();
@@ -252,9 +434,26 @@ describe('paid plans changed by an admin', () => {
 describe('notification toaster', () => {
   function backend(rows: { id: string; body: string }[]) {
     const limit = vi.fn().mockResolvedValue({ data: rows, error: null });
-    const query = { select: () => query, is: () => query, order: () => query, limit };
+    const query = {
+      select: () => query,
+      eq: () => query,
+      is: () => query,
+      order: () => query,
+      limit,
+    };
     const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
-    mocked.client = { from: vi.fn(() => query), rpc } as unknown as SupabaseClient;
+    mocked.client = {
+      from: vi.fn((table) =>
+        table === 'react_mentor_notifications'
+          ? query
+          : {
+              select: () => ({
+                eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }),
+              }),
+            },
+      ),
+      rpc,
+    } as unknown as SupabaseClient;
     return { limit, rpc };
   }
 

@@ -1,6 +1,15 @@
 'use client';
 import { memo, useEffect, useId, useRef, useState } from 'react';
-import { banLabel, day, TIER_NAME, type AdminUser, type Intent } from './admin-api';
+import {
+  banLabel,
+  day,
+  hasModeration,
+  planActions,
+  rolePlan,
+  TIER_NAME,
+  type AdminUser,
+  type Intent,
+} from './admin-api';
 import styles from './admin.module.css';
 
 type Props = {
@@ -17,32 +26,29 @@ type MenuItem = { label: string; intent: Intent; danger?: boolean; separated?: b
 function menuItems(user: AdminUser, viewerId: string, viewerIsOwner: boolean): MenuItem[] {
   const self = user.id === viewerId;
   const membership = user.membership;
-  const canTakePlan = !user.isOwner;
+  const plan = planActions(user, viewerIsOwner);
   const canChangeRole = viewerIsOwner && !user.isOwner && !self;
   const canBanOrDelete = !user.isOwner && !user.isAdmin && !self;
-  const hasModeration = Boolean(
-    user.moderation &&
-    (user.moderation.offTopicStrikes > 0 ||
-      user.moderation.offTopicBlocked ||
-      user.moderation.profanityStrikes > 0 ||
-      user.moderation.profanityBlocked),
-  );
   const items: MenuItem[] = [];
 
-  if (membership?.active) {
+  if (plan.extend) {
     items.push({ label: 'Дароз кардан…', intent: { kind: 'plan', user, mode: 'extend' } });
-    if (canTakePlan)
+    if (plan.revoke)
       items.push({ label: 'Кам кардани рӯзҳо…', intent: { kind: 'plan', user, mode: 'shorten' } });
-  } else {
+  } else if (plan.grant) {
     items.push({
-      label: membership ? 'Подпискаи нав…' : 'Додани подписка…',
+      label: user.paid
+        ? 'Дастрасии дастӣ додан…'
+        : membership
+          ? 'Подпискаи нав…'
+          : 'Додани подписка…',
       intent: { kind: 'plan', user, mode: 'grant' },
     });
   }
-  if (membership && canTakePlan)
+  if (plan.revoke)
     items.push({ label: 'Бекор кардани подписка', intent: { kind: 'revoke', user } });
 
-  if (hasModeration) {
+  if (hasModeration(user)) {
     items.push({
       label: 'Тоза кардани огоҳӣ / блоки AI-чат',
       intent: { kind: 'reset_moderation', user },
@@ -87,7 +93,7 @@ function ActionsMenu({
   busy: boolean;
   onPick: (intent: Intent) => void;
 }) {
-  const [place, setPlace] = useState<{ top: number; right: number } | null>(null);
+  const [place, setPlace] = useState<{ top: number; right: number; anchor: DOMRect } | null>(null);
   const open = place !== null;
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -99,12 +105,14 @@ function ActionsMenu({
     const height = items.length * 40 + 24;
     const below = rect.bottom + 6;
     setPlace({
+      anchor: rect,
       top: below + height > window.innerHeight ? Math.max(8, rect.top - height - 6) : below,
       right: Math.max(8, window.innerWidth - rect.right),
     });
   }
   useEffect(() => {
-    if (!open) return;
+    if (!place) return;
+    const { anchor } = place;
     function onDown(event: MouseEvent) {
       if (!box.current?.contains(event.target as Node)) setPlace(null);
     }
@@ -112,18 +120,24 @@ function ActionsMenu({
       if (event.key === 'Escape') setPlace(null);
     }
     const hide = () => setPlace(null);
+    function onScroll(event: Event) {
+      // The table can deliver a queued scroll after revealing the trigger on mobile.
+      if (!(event.target instanceof Element)) return hide();
+      const rect = trigger.current?.getBoundingClientRect();
+      if (rect?.top !== anchor.top || rect.right !== anchor.right) hide();
+    }
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', hide, true);
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', hide);
-    box.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    box.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', hide);
     };
-  }, [open]);
+  }, [place]);
 
   return (
     <div className={styles.menuBox} ref={box}>
@@ -185,11 +199,11 @@ export const UserRow = memo(function UserRow({
   const self = user.id === viewerId;
   const membership = user.membership;
   const mod = user.moderation;
-  const grantedBy = membership
-    ? `Манбаъ: ${membership.source === 'payment' ? 'пардохт' : 'админ'}. Дод: ${
-        membership.grantedByEmail ?? (membership.grantedById ? 'админи нестшуда' : 'номаълум')
-      }${membership.grantedAt ? `, ${day(membership.grantedAt)}` : ''}`
-    : undefined;
+  const role = rolePlan(user);
+  const grantedBy =
+    membership?.source === 'admin'
+      ? `Дод: ${membership.grantedByEmail ?? (membership.grantedById ? 'админи нестшуда' : 'номаълум')}${membership.grantedAt ? `, ${day(membership.grantedAt)}` : ''}`
+      : undefined;
 
   return (
     <tr className={busy ? styles.rowBusy : undefined} aria-busy={busy}>
@@ -237,36 +251,34 @@ export const UserRow = memo(function UserRow({
         </div>
       </td>
       <td>
-        {membership && membership.active ? (
+        {role || membership?.active ? (
           <div className={styles.badges}>
             <span className={`${styles.badge} ${styles.badgePaid}`}>
-              {TIER_NAME[membership.tier]}
+              {role ?? (membership && TIER_NAME[membership.tier])}
             </span>
-            {membership.source === 'payment' && (
+            {membership?.active && membership.source === 'payment' && (
               <span className={`${styles.badge} ${styles.badgeAdmin}`}>Пардохт</span>
             )}
           </div>
-        ) : user.isOwner ? (
-          <span className={`${styles.badge} ${styles.badgePaid}`}>Ultra</span>
         ) : (
           <span className={styles.badge}>Start</span>
         )}
       </td>
       <td title={grantedBy}>
-        {membership && membership.active ? (
+        {role && <div className={styles.ok}>Дастрасии бемӯҳлат</div>}
+        {membership?.active ? (
           <>
+            {role && <div className={styles.subtle}>Обунаи {TIER_NAME[membership.tier]}</div>}
             <div className={styles.ok}>{membership.daysLeft} рӯз монд</div>
             <div className={styles.subtle}>то {day(membership.expiresAt)}</div>
           </>
-        ) : membership && !membership.active ? (
+        ) : membership ? (
           <>
             <div className={styles.subtle}>Бе подписка</div>
             <div className={styles.warn}>
               қаблан {TIER_NAME[membership.tier]} · тамом шуд {day(membership.expiresAt)}
             </div>
           </>
-        ) : user.isOwner ? (
-          <span className={styles.ok}>Дастрасии пурра (Соҳиб)</span>
         ) : (
           <span className={styles.subtle}>Бе подписка</span>
         )}

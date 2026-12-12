@@ -7,6 +7,7 @@ import {
   json,
   loadAdminUser,
   parseBody,
+  requireAdminTarget,
 } from '@/lib/account/admin-users';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
@@ -33,9 +34,9 @@ export async function POST(request: Request) {
 
   const admin = getSupabaseAdminClient();
   if (!admin) return json({ error: 'unavailable' }, 503);
-  const target = await admin.auth.admin.getUserById(body.userId);
-  if (target.error || !target.data.user) return json({ error: 'user_not_found' }, 404);
-  const user = target.data.user;
+  const target = await requireAdminTarget(admin, body.userId);
+  if (!target.ok) return target.response;
+  const { user } = target;
   const reason = forbiddenReason(check.user, user, body.action);
   if (reason) return json({ error: reason }, 403);
 

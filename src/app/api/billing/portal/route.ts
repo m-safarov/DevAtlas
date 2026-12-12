@@ -24,11 +24,12 @@ export async function POST(request: Request) {
 
   const found = await admin
     .from(MEMBERSHIPS)
-    .select('provider,provider_customer_id')
+    .select('source,provider,provider_customer_id')
     .eq('user_id', user.id)
     .maybeSingle();
   if (found.error) return communityResponse({ error: 'service_unavailable' }, 503);
-  const customerId = found.data?.provider === 'dodo' ? found.data.provider_customer_id : null;
+  const customerId = found.data?.source === 'payment' && found.data.provider === 'dodo'
+    ? found.data.provider_customer_id : null;
   if (typeof customerId !== 'string' || !customerId)
     return communityResponse({ error: 'no_subscription' }, 404);
 

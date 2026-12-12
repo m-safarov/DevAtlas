@@ -97,6 +97,9 @@ export function fakeAdmin(users: FakeUser[], tables: Record<string, Row[]> = {})
       const rows = (data[table] ??= []);
       const matches = (row: Row) => filters.every((filter) => filter(row));
       if (op === 'insert') {
+        if (table === 'react_mentor_memberships' && rows.some((row) => row.user_id === payload?.user_id)) {
+          return { data: null, error: { code: '23505' } };
+        }
         rows.push({
           id: `row-${++counter}`,
           created_at: new Date(Date.now() + counter).toISOString(),
@@ -110,13 +113,11 @@ export function fakeAdmin(users: FakeUser[], tables: Record<string, Row[]> = {})
         else rows.push({ ...payload });
         return { data: null, error: null };
       }
-      if (op === 'update') {
-        for (const row of rows) if (matches(row)) Object.assign(row, payload);
-        return { data: null, error: null };
-      }
-      if (op === 'delete') {
-        data[table] = rows.filter((row) => !matches(row));
-        return { data: null, error: null };
+      if (op === 'update' || op === 'delete') {
+        const affected = rows.filter(matches);
+        if (op === 'delete') data[table] = rows.filter((row) => !matches(row));
+        else for (const row of affected) Object.assign(row, payload);
+        return { data: single ? (affected[0] ?? null) : null, error: null };
       }
       let found = rows.filter(matches).map((row) => structuredClone(row));
       if (order) {

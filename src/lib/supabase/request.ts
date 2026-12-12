@@ -6,7 +6,7 @@ export function createBoundedSupabaseFetch(timeoutMs = 8000): typeof fetch {
     const callerSignal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout;
-    return fetch(input, { ...init, signal });
+    return fetch(input, { ...init, signal, cache: 'no-store', redirect: 'error' });
   };
 }
 

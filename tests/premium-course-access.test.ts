@@ -105,6 +105,26 @@ describe('premium course API authorization before content loading', () => {
     await expectDenied(await request('javascript-pro', 'Bearer forged-token'), 401, { error: 'authentication_required' });
     expect(mocks.serverClient).not.toHaveBeenCalled();
   });
+  it.each([{ app_owner: true }, { app_role: 'admin' }])(
+    'allows trusted staff access without a paid membership query (%o)',
+    async (app_metadata) => {
+      mocks.authenticatedUser.mockResolvedValue({ id: 'staff', app_metadata, email_confirmed_at: '2026-10-02T00:00:00Z' });
+      const response = await request('architecture-expert', 'Bearer verified-token');
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(mocks.serverClient).not.toHaveBeenCalled();
+    },
+  );
+  it('does not grant staff course access to an unconfirmed account', async () => {
+    mocks.authenticatedUser.mockResolvedValue({
+      id: 'unconfirmed', app_metadata: { app_owner: true }, email_confirmed_at: null,
+    });
+    const db = membership(null);
+    await expectDenied(await request('architecture-expert', 'Bearer verified-token'), 403, {
+      error: 'membership_required', requiredTier: 'expert',
+    });
+    expect(db.eq).toHaveBeenCalledWith('user_id', 'unconfirmed');
+  });
   it('queries own membership with caller JWT and denies nonexistent, expired and invalid memberships', async () => {
     for (const row of [null, { tier: 'pro', expires_at: '2001-01-01' }, { tier: 'expert', expires_at: 'invalid' }, { tier: 'admin', expires_at: '2099-01-01' }]) {
       const db = membership(row);

@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { adminCall, dateTime, errorText, TIER_NAME, type AuditEntry } from './admin-api';
+import { useAdminCall, dateTime, errorText, TIER_NAME, type AuditEntry } from './admin-api';
 import styles from './admin.module.css';
 
 const ACTION_NAME: Record<string, string> = {
   membership_grant: 'подписка дод',
   membership_extend: 'подпискаро дароз кард',
+  membership_shorten: 'муҳлати обунаро кӯтоҳ кард',
   membership_revoke: 'подпискаро бекор кард',
   role_grant: 'админ кард',
   role_revoke: 'нақши админро гирифт',
@@ -29,6 +30,7 @@ function describe(entry: AuditEntry) {
 
 /** Latest admin actions. Loaded lazily and refreshed after every action in the panel. */
 export default function AuditLog({ version }: { version: number }) {
+  const adminCall = useAdminCall();
   const [entries, setEntries] = useState<AuditEntry[] | null>(null);
   const [error, setError] = useState('');
 
@@ -36,6 +38,7 @@ export default function AuditLog({ version }: { version: number }) {
     const controller = new AbortController();
     adminCall<{ entries: AuditEntry[] }>('/api/admin/audit?limit=30', undefined, controller.signal)
       .then((data) => {
+        if (controller.signal.aborted) return;
         setEntries(data.entries);
         setError('');
       })
@@ -44,7 +47,7 @@ export default function AuditLog({ version }: { version: number }) {
         setError(errorText(cause));
       });
     return () => controller.abort();
-  }, [version]);
+  }, [adminCall, version]);
 
   return (
     <section className={styles.audit} aria-labelledby="admin-audit-title">

@@ -1,5 +1,6 @@
 import { COURSE_CATALOG, coursePublishedDays, courseTrack } from '@/content/courses/catalog';
-import type { CourseId } from '@/lib/courses/ids';
+import { activityStorageKey, saveActivity } from '@/lib/account/activity-storage';
+import { isCourseId, type CourseId } from '@/lib/courses/ids';
 import type { PlacementLevel, PlacementResult } from '@/lib/placement';
 
 import type { OnboardingAnswers, Text } from './onboarding-questions';
@@ -239,10 +240,14 @@ function buildLearnerProfile(a: OnboardingAnswers, lessonsPerSession: 1 | 2 | 3)
   };
 }
 
-function buildRoadmap(direction: string | undefined, startCourseId: CourseId, courseSelected: boolean): RoadmapStep[] {
+function buildRoadmap(
+  direction: string | undefined,
+  startCourseId: CourseId,
+  courseSelected: boolean,
+): RoadmapStep[] {
   const key = direction && direction in TRACK_ROADMAPS ? direction : 'frontend';
   const base = courseSelected
-    ? courseTrack(startCourseId)?.courses.map(({ course }) => course) ?? []
+    ? (courseTrack(startCourseId)?.courses.map(({ course }) => course) ?? [])
     : TRACK_ROADMAPS[key].filter((id) => CATALOG_SET.has(id));
   const ids = base.includes(startCourseId) ? base : [startCourseId, ...base];
   return ids.map((courseId, index) => {
@@ -478,50 +483,60 @@ export function buildPlan(
     ...(placement ? { score: { correct: placement.correct, total: placement.total ?? 6 } } : {}),
     selfMismatch: placement ? compareLevels(placement.level, estimated) : null,
     learnerProfile: buildLearnerProfile(a, lessonsPerSession),
-    hardware: !preferredCourse || entry?.category === 'programming' ? buildHardwareSpec(a.direction) : undefined,
+    hardware:
+      !preferredCourse || entry?.category === 'programming'
+        ? buildHardwareSpec(a.direction)
+        : undefined,
     roadmap: buildRoadmap(a.direction, courseId, Boolean(preferredCourse)),
   };
 }
 
-export const ONBOARDING_STORAGE_KEY = 'devatlas-onboarding-v1';
-export interface StoredOnboarding {
-  answers: OnboardingAnswers;
-  plan: OnboardingPlan;
-  completedAt: string;
+export function onboardingStorageKey(userId: string | null) {
+  return activityStorageKey('devatlas-onboarding-v1', userId);
 }
-export function readOnboarding(): StoredOnboarding | null {
+
+type SavedPlan = Pick<
+  OnboardingPlan,
+  'courseId' | 'minutesPerDay' | 'daysPerWeek' | 'level' | 'lessonsPerSession'
+>;
+
+export function parseOnboarding(raw: string | null): SavedPlan | null {
+  if (!raw) return null;
   try {
-    const raw = typeof window === 'undefined' ? null : localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as StoredOnboarding;
-    if (!value || !value.plan || typeof value.plan.courseId !== 'string') return null;
+    const value = JSON.parse(raw) as { plan: SavedPlan; answers?: OnboardingAnswers };
+    const plan = value?.plan;
+    if (
+      !plan ||
+      !isCourseId(plan.courseId) ||
+      !Number.isFinite(plan.minutesPerDay) ||
+      plan.minutesPerDay <= 0 ||
+      !Number.isInteger(plan.daysPerWeek) ||
+      plan.daysPerWeek < 1 ||
+      plan.daysPerWeek > 7 ||
+      (plan.level && !['beginner', 'middle', 'advanced'].includes(plan.level))
+    )
+      return null;
     // Plans saved before newer fields keep backwards compatibility automatically.
-    if (!value.plan.level) {
-      value.plan = {
-        ...value.plan,
-        level: selfLevel(value.answers ?? {}),
-        levelSource: 'self',
-        selfMismatch: null,
-      };
-    }
-    if (!value.plan.lessonsPerSession) {
-      const mins = value.plan.minutesPerDay || 45;
-      value.plan.lessonsPerSession = mins >= 180 ? 3 : mins >= 90 ? 2 : 1;
-    }
-    return value;
+    const { courseId, minutesPerDay, daysPerWeek, lessonsPerSession } = plan;
+    return {
+      courseId,
+      minutesPerDay,
+      daysPerWeek,
+      level: plan.level || selfLevel(value.answers ?? {}),
+      lessonsPerSession:
+        lessonsPerSession || (minutesPerDay >= 180 ? 3 : minutesPerDay >= 90 ? 2 : 1),
+    };
   } catch {
     return null;
   }
 }
-export function saveOnboarding(answers: OnboardingAnswers, plan: OnboardingPlan) {
-  try {
-    localStorage.setItem(
-      ONBOARDING_STORAGE_KEY,
-      JSON.stringify({ answers, plan, completedAt: new Date().toISOString() }),
-    );
-  } catch {
-    /* storage may be blocked */
-  }
+
+/** Only the schedule is needed after onboarding. Keep assessment answers in memory. */
+export function saveOnboarding(userId: string | null, plan: OnboardingPlan) {
+  const { courseId, minutesPerDay, daysPerWeek, level, lessonsPerSession } = plan;
+  saveActivity(onboardingStorageKey(userId), {
+    plan: { courseId, minutesPerDay, daysPerWeek, level, lessonsPerSession },
+  });
 }
 export function courseRoute(id: CourseId) {
   return id === 'react' ? '/courses/react' : `/courses/${id}/plan`;

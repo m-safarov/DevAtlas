@@ -8,6 +8,7 @@ import { useLearningStore } from '@/stores/learning-store';
 import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
+import { OwnerEditLink } from '@/components/courses/owner-edit-link';
 import { PageHeading } from './page-heading';
 import { PaidLessonFormat } from './paid-lesson-presentation';
 import { QuestionAnswer } from './question-answer';
@@ -23,18 +24,20 @@ export function LessonView({
   reviewDay?: number;
 }) {
   const state = useLearningStore();
-  const { active: presentationAllowed } = useMembershipStatus();
+  const { active: presentationAllowed, isOwner } = useMembershipStatus();
   const copy = COPY[state.language];
   const ui = LEARNING_UI_COPY[state.language];
-  const translate = (text: string) => translateReactLesson(translations, text, state.contentLanguage);
+  const translate = (text: string, field?: string) => translateReactLesson(translations, text, state.contentLanguage, field);
   const [tab, setTab] = useState('lesson');
   const [query, setQuery] = useState('');
   const topicId = topic.id;
   const filtered = questions.filter((question) =>
-    question.question.toLowerCase().includes(query.toLowerCase()),
+    translate(question.question, question.id + '.question').toLowerCase().includes(query.toLowerCase()) ||
+      question.question.toLowerCase().includes(query.toLowerCase()),
   );
   return (
     <>
+      {isOwner && <OwnerEditLink courseId="react" record={`${tab === 'questions' && questions.length ? 'quiz' : tab === 'practice' ? 'practice' : 'lesson'}/${topicId}`} />}
       <PageHeading
         title={localizedReactLessonTitle(translations, topic, state.language)}
         subtitle={copy.month + ' ' + topic.month}
@@ -82,8 +85,8 @@ export function LessonView({
             >
               {topic.explanation.map((section, index) => (
                 <section key={index} lang={state.contentLanguage}>
-                  <h2>{translate(section.title)}</h2>
-                  <p className="preserve-lines">{translate(section.text)}</p>
+                  <h2>{translate(section.title, topic.id + '.section.' + index + '.title')}</h2>
+                  <p className="preserve-lines">{translate(section.text, topic.id + '.section.' + index + '.text')}</p>
                 </section>
               ))}
               {topic.code.map((code, index) => (
@@ -155,7 +158,7 @@ export function LessonView({
                 <summary>
                   <span>{index + 1}</span>
                   <span lang={state.contentLanguage}>
-                    {translate(question.question)}
+                    {translate(question.question, question.id + '.question')}
                   </span>
                 </summary>
                 <QuestionAnswer question={question} translations={translations} />

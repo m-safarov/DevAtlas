@@ -126,7 +126,12 @@ export type TutorErrorKey =
 // The current API supplies messages rather than stable codes. Recognize known
 // application failures; never show untrusted provider or browser errors as UI.
 export function tutorErrorKey(status: number, message: unknown): TutorErrorKey {
-  if (message === 'tutor_blocked') return 'tutorBlocked';
+  if (message === 'tutor_blocked' || message === 'profanity_blocked') return 'tutorBlocked';
+  if (message === 'tutor_busy') return 'tutorBusy';
+  if (message === 'tutor_unconfigured') return 'tutorUnconfigured';
+  if (message === 'provider_credentials' || message === 'provider_model') return 'tutorRejected';
+  if (message === 'tutor_auth_unavailable' || message === 'service_unavailable') return 'tutorAuthUnavailable';
+  if (message === 'provider_timeout') return 'tutorConnection';
   if (message === 'ai_budget_not_configured') return 'tutorBudgetConfig';
   if (message === 'ai_budget_unavailable') return 'tutorBudgetUnavailable';
   if (message === 'ai_budget_exhausted') return 'tutorBudgetLimit';

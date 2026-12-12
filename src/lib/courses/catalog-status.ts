@@ -3,6 +3,7 @@ import type { CourseId } from './ids';
 
 export type CourseStatus = {
   id: CourseId;
+  courseText?: Record<string, string>;
   ready: boolean;
   lessons: number;
   files: number;

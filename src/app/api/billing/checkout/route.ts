@@ -1,19 +1,21 @@
 import { authenticatedUser } from '@/lib/account/require-user';
+import { isPrivilegedUser } from '@/lib/account/roles';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { communityResponse } from '@/lib/billing/community-server';
+import { readMembership } from '@/lib/billing/entitlements';
 import {
   allowProviderCall,
-  MEMBERSHIPS,
+  paymentManaged,
+  paymentRow,
   siteOrigin,
   tierRank,
-  type MembershipRow,
 } from '@/lib/billing/billing-server';
 import {
   changeSubscriptionPlan,
   createCheckoutSession,
   DodoApiError,
 } from '@/lib/billing/dodo-client';
-import { getDodoConfig, type PaidTier } from '@/lib/billing/dodo-config';
+import { getDodoConfig } from '@/lib/billing/dodo-config';
 import { getSmartPayConfig } from '@/lib/billing/smartpay';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
@@ -49,11 +51,12 @@ export async function POST(request: Request) {
     !body ||
     typeof body !== 'object' ||
     !('tier' in body) ||
-    !['pro', 'expert'].includes(String(body.tier))
+    (body.tier !== 'pro' && body.tier !== 'expert')
   ) {
     return communityResponse({ error: 'invalid_plan' }, 400);
   }
-  const tier = body.tier as PaidTier;
+  const tier = body.tier;
+  if (isPrivilegedUser(user)) return communityResponse({ error: 'already_subscribed' }, 409);
 
   const config = getDodoConfig();
   if (!config) return communityResponse({ error: 'billing_not_configured' }, 503);
@@ -62,26 +65,25 @@ export async function POST(request: Request) {
   if (!user.email) return communityResponse({ error: 'email_required' }, 400);
   if (!allowProviderCall(user.id)) return communityResponse({ error: 'too_many_requests' }, 429);
 
-  const found = await admin.from(MEMBERSHIPS).select(COLUMNS).eq('user_id', user.id).maybeSingle();
+  const found = await readMembership(admin, user.id, COLUMNS + ',paid_tier,paid_expires_at', COLUMNS);
   if (found.error) return communityResponse({ error: 'service_unavailable' }, 503);
-  const row = (found.data as MembershipRow | null) ?? null;
+  const row = found.data;
 
   if (row) {
-    const active = Date.parse(row.expires_at) > Date.now();
+    const now = Date.now();
+    const active = Date.parse(row.expires_at) > now;
     if (active && tierRank(row.tier) >= tierRank(tier))
       return communityResponse({ error: 'already_subscribed' }, 409);
-    if (active && row.source === 'payment' && row.provider === 'smartpay')
-      return communityResponse({ error: 'local_payment_active' }, 409);
-    const paid =
-      row.source === 'payment' && row.provider === 'dodo' && !!row.provider_subscription_id;
-    if (paid && (row.provider_status === 'on_hold' || row.provider_status === 'past_due'))
-      return communityResponse({ error: 'manage_in_portal' }, 409);
-    if (active && paid) {
+    const paid = paymentRow(row);
+    if (paid && paymentManaged(paid, now)) {
+      if (paid.provider === 'smartpay')
+        return communityResponse({ error: 'local_payment_active' }, 409);
       // Upgrade of a paid subscription: change the plan instead of creating a second one.
-      if (row.provider_status !== 'active' || row.cancel_at_period_end)
+      if (!(Date.parse(paid.expires_at) > now) || paid.provider !== 'dodo' || !paid.provider_subscription_id ||
+        paid.provider_status !== 'active' || paid.cancel_at_period_end)
         return communityResponse({ error: 'manage_in_portal' }, 409);
       try {
-        const changed = await changeSubscriptionPlan(config, row.provider_subscription_id!, tier);
+        const changed = await changeSubscriptionPlan(config, paid.provider_subscription_id, tier);
         if (changed.url) return communityResponse({ url: changed.url });
         return communityResponse({ upgraded: true });
       } catch (error) {

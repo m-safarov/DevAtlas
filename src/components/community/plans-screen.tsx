@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Award, Briefcase, Check, Gift, Sparkles } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
+import { MEMBERSHIP_REFRESH_EVENT } from '@/components/courses/use-membership-status';
 import { useLearningStore } from '@/stores/learning-store';
 import { BillingRequestError, billingFetch } from '@/lib/billing/billing-client';
 import type { BillingStatus } from '@/lib/billing/billing-server';
@@ -116,7 +117,8 @@ function formatDate(iso: string, locale: InterfaceLocale) {
 
 function describeMembership(membership: Membership, copy: MembershipCopy, locale: InterfaceLocale) {
   const date = formatDate(membership.expiresAt, locale);
-  if (membership.source === 'admin' || membership.source === 'referral') return fill(copy.giftUntil, { date });
+  if (membership.source === 'referral') return fill(copy.referralUntil, { date });
+  if (membership.source === 'admin') return fill(copy.giftUntil, { date });
   if (membership.status === 'on_hold' || membership.status === 'past_due') return copy.onHold;
   if (!membership.active) return '';
   if (membership.provider === 'smartpay') return fill(copy.activeUntil, { date });
@@ -127,11 +129,18 @@ function describeMembership(membership: Membership, copy: MembershipCopy, locale
 /** Start, Pro and Ultra. Buying only starts a checkout: the plan itself is switched on by the
  * provider's verified webhook, and this page shows it only after the database says so. */
 export function PlansScreen() {
-  const { user } = useAccount();
+  const { user, loading, needsMfa, recovery, restoreFailed } = useAccount();
+  const userId = !loading && !needsMfa && !recovery && !restoreFailed ? user?.id ?? null : null;
+  return <AccountPlans key={userId ?? 'guest'} userId={userId} />;
+}
+
+function AccountPlans({ userId }: { userId: string | null }) {
   const locale = useLearningStore((state) => state.language);
   const copy = MEMBERSHIP_COPY[locale];
-  const userId = user?.id ?? null;
+  const active = useRef(false);
+  const latest = useRef(0);
   const [status, setStatus] = useState<BillingStatus | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<PaymentAction | null>(null);
   const [error, setError] = useState('');
   const [upgrading, setUpgrading] = useState(false);
@@ -141,27 +150,44 @@ export function PlansScreen() {
   const growth = GROWTH_COPY[locale];
 
   const load = useCallback(async () => {
-    try {
-      const next = await billingFetch<BillingStatus>('/api/billing/status', { login: false });
-      setStatus(next);
-      return next;
-    } catch {
-      return null;
-    }
-  }, []);
+    const request = ++latest.current;
+    const next = await billingFetch<BillingStatus>('/api/billing/status', {
+      login: false,
+      expectedUserId: userId,
+    }).catch(() => null);
+    if (!active.current || latest.current !== request) return null;
+    setLoadFailed(!next);
+    setStatus(next);
+    return next;
+  }, [userId]);
 
   // What the database says now. Runs again when the signed-in account changes.
   useEffect(() => {
-    let active = true;
-    billingFetch<BillingStatus>('/api/billing/status', { login: false })
-      .then((next) => {
-        if (active) setStatus(next);
-      })
-      .catch(() => undefined);
+    active.current = true;
+    const reload = () => { if (!document.hidden) void load(); };
+    void load();
+    window.addEventListener(MEMBERSHIP_REFRESH_EVENT, reload);
+    window.addEventListener('online', reload);
+    window.addEventListener('focus', reload);
+    document.addEventListener('visibilitychange', reload);
     return () => {
-      active = false;
+      active.current = false;
+      window.removeEventListener(MEMBERSHIP_REFRESH_EVENT, reload);
+      window.removeEventListener('online', reload);
+      window.removeEventListener('focus', reload);
+      document.removeEventListener('visibilitychange', reload);
     };
-  }, [userId]);
+  }, [load]);
+
+  useEffect(() => {
+    const expires = Math.min(...[status?.membership, status?.paidMembership]
+      .filter((entry) => entry?.active)
+      .map((entry) => Date.parse(entry!.expiresAt))
+      .filter((time) => time > Date.now()));
+    if (!Number.isFinite(expires)) return;
+    const timer = setTimeout(() => void load(), Math.min(expires - Date.now() + 50, 2_147_483_647));
+    return () => clearTimeout(timer);
+  }, [status, load]);
 
   // Coming back from the provider's checkout: `?checkout=return&plan=pro|ultra`.
   useEffect(() => {
@@ -226,8 +252,9 @@ export function PlansScreen() {
     try {
       const result = await billingFetch<{ url?: string; upgraded?: boolean }>(
         provider === 'smartpay' ? '/api/billing/local-checkout' : '/api/billing/checkout',
-        { method: 'POST', body: { tier: TIER[plan] } },
+        { method: 'POST', body: { tier: TIER[plan] }, expectedUserId: userId },
       );
+      if (!active.current) return;
       if (result.url) {
         const validUrl = provider === 'smartpay' ? isSmartPayUrl(result.url) : isDodoUrl(result.url);
         if (!validUrl) throw new BillingRequestError('provider_error', 502);
@@ -249,7 +276,8 @@ export function PlansScreen() {
     setError('');
     setBusy('portal');
     try {
-      const result = await billingFetch<{ url: string }>('/api/billing/portal', { method: 'POST' });
+      const result = await billingFetch<{ url: string }>('/api/billing/portal', { method: 'POST', expectedUserId: userId });
+      if (!active.current) return;
       if (!isDodoUrl(result.url)) throw new BillingRequestError('provider_error', 502);
       window.location.assign(result.url);
       return;
@@ -260,22 +288,22 @@ export function PlansScreen() {
   }
 
   const membership = status?.membership ?? null;
-  const paidMembership = status?.paidMembership ?? membership;
+  const paidMembership = status?.paidMembership ?? (membership?.source === 'payment' ? membership : null);
   const configured = status?.configured === true;
   const localPrices = status?.localPrices;
   const signedIn = status?.signedIn === true;
-  const myRank = membership?.active ? RANK[membership.tier] : 0;
+  const myRank = status?.isPrivileged ? RANK.expert : membership?.active ? RANK[membership.tier] : 0;
 
   let banner: { tone: 'info' | 'success' | 'error'; text: string } | null = null;
   if (returned?.state === 'cancelled') banner = { tone: 'info', text: copy.returnCancelled };
   else if (returned?.state === 'failed') banner = { tone: 'error', text: copy.returnFailed };
   else if (returned?.state === 'return') {
-    if (reached(status, returned) && membership) {
+    if (reached(status, returned) && paidMembership) {
       banner = {
         tone: 'success',
         text: fill(copy.returnActive, {
-          plan: planName(membership.tier),
-          date: formatDate(membership.expiresAt, locale),
+          plan: planName(paidMembership.tier),
+          date: formatDate(paidMembership.expiresAt, locale),
         }),
       };
     } else if (slow || (status && !status.signedIn)) {
@@ -296,6 +324,13 @@ export function PlansScreen() {
     const priceInDiram = localPrices?.[TIER[plan]];
     const disabled = busy !== null || waitFor !== null;
     const unavailable = !configured && !localPrices;
+    if (myRank >= planRank) {
+      return (
+        <button disabled className={`button subtle mt-auto ${styles.button}`}>
+          {myRank === planRank ? copy.currentPlan : copy.includedInPlan}
+        </button>
+      );
+    }
     if (unavailable) {
       return (
         <>
@@ -304,13 +339,6 @@ export function PlansScreen() {
             {copy.unavailable}
           </button>
         </>
-      );
-    }
-    if (myRank >= planRank) {
-      return (
-        <button disabled className={`button subtle mt-auto ${styles.button}`}>
-          {myRank === planRank ? copy.currentPlan : copy.includedInPlan}
-        </button>
       );
     }
     const hasActivePayment = paidMembership?.active && paidMembership.source === 'payment';
@@ -381,20 +409,26 @@ export function PlansScreen() {
           {error}
         </p>
       )}
-      {membership && (membership.active || membership.canManage) && (
+      {loadFailed && userId && <p role="alert">{copy.errors.generic}</p>}
+      {(status?.isPrivileged || membership?.active || paidMembership?.canManage) && (
         <div
           data-testid="current-plan"
           className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-foreground"
         >
           <div>
             <p className="m-0 font-semibold">
-              {copy.currentPlan}: {planName(membership.tier)}
+              {copy.currentPlan}: {planName(status?.isPrivileged ? 'expert' : membership?.active ? membership.tier : 'starter')}
             </p>
             <p className="m-0 mt-1 text-sm text-muted-foreground">
-              {describeMembership(membership, copy, locale)}
+              {status?.isPrivileged ? copy.adminAccess : membership && describeMembership(membership, copy, locale)}
             </p>
+            {paidMembership && (status?.isPrivileged || membership?.source !== 'payment') && (
+              <p className="m-0 mt-1 text-sm text-muted-foreground">
+                {copy.paidPlan} · {planName(paidMembership.tier)} · {describeMembership(paidMembership, copy, locale)}
+              </p>
+            )}
           </div>
-          {membership.canManage && (
+          {paidMembership?.canManage && (
             <div className="flex flex-col items-start gap-1">
               <button
                 type="button"

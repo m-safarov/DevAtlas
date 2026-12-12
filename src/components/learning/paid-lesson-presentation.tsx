@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, PanelsTopLeft } from 'lucide-react';
+import { useAccount } from '@/components/account/account-provider';
 import type { InterfaceLocale } from '@/lib/locale';
 import type { ContentLanguage } from '@/lib/translate';
 import { billingFetch } from '@/lib/billing/billing-client';
@@ -85,11 +86,13 @@ export function PaidLessonFormat({
   children,
 }: PresentationProps) {
   const labels = LABELS[language];
+  const { user, loading, needsMfa, recovery, restoreFailed } = useAccount();
+  const userId = loading || needsMfa || recovery || restoreFailed ? null : user?.id ?? null;
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState<LessonSlide[] | 'failed' | null>(null);
   const query = new URLSearchParams(source).toString();
-  const selection = query + readingFragment;
+  const selection = JSON.stringify([userId, query, readingFragment]);
   const [previousSelection, setPreviousSelection] = useState(selection);
   const toggle = useRef<HTMLButtonElement>(null);
   const deck = useRef<HTMLElement>(null);
@@ -114,6 +117,7 @@ export function PaidLessonFormat({
     const controller = new AbortController();
     billingFetch<{ slides: LessonSlide[] }>(`/api/learning/presentation?${query}`, {
       signal: controller.signal,
+      expectedUserId: userId,
     }).then(
       (data) => {
         if (!controller.signal.aborted)
@@ -122,7 +126,7 @@ export function PaidLessonFormat({
       () => { if (!controller.signal.aborted) setLoaded('failed'); },
     );
     return () => controller.abort();
-  }, [shouldFetch, query]);
+  }, [shouldFetch, query, userId]);
 
   if (!open && loaded) setLoaded(null);
   const slides = Array.isArray(loaded) ? loaded : [];
