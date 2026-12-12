@@ -71,7 +71,7 @@
 .plan-summary .learning-overview p {
   line-height: 1.5;
   margin: 6px 0;
-  font-size: .875rem;
+  font-size: 0.875rem;
 }
 .track-path.glass-panel {
   border-radius: 14px;
@@ -118,7 +118,7 @@
   .career-finder .career-option {
     padding: 18px 14px;
     min-height: 98px;
-    font-size: .9rem;
+    font-size: 0.9rem;
   }
   .career-option > svg:first-child {
     width: 32px;
@@ -168,8 +168,7 @@
 }
 .workspace-tabs > button:is([aria-pressed='true'], [aria-selected='true']),
 .bookmark-filters button[aria-pressed='true'],
-.workspace-selected,
-.learning-flow-nav a[aria-current='step'] {
+.workspace-selected {
   color: var(--gold);
   border: 1px solid color-mix(in srgb, var(--gold) 56%, transparent);
   background: linear-gradient(125deg, #e5b97333, #f9cf9021), var(--card);
@@ -599,7 +598,7 @@
 .price-grid article ul {
   row-gap: 9px;
 }
-.price-grid article :is(li,p.text-sm) {
+.price-grid article :is(li, p.text-sm) {
   line-height: 1.45;
 }
 .price-grid article[data-plan='pro'] {

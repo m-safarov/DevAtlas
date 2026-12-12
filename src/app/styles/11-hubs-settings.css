@@ -126,17 +126,6 @@
 .setting-label h2 {
   color: var(--text);
 }
-.notes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-.note-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-}
 .notice {
   font-size: 13px;
   color: var(--text-muted);

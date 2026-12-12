@@ -168,16 +168,6 @@
   padding: 2px 8px;
   font-size: 12px;
 }
-.hint-box summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--warning-text);
-}
-.hint-box p {
-  margin-top: 8px;
-  font-size: 13px;
-}
 .checklist {
   display: flex;
   flex-direction: column;

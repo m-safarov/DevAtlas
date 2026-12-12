@@ -94,9 +94,6 @@
   background: white;
   border-radius: 14px;
 }
-.state-practice-frame.in-landing {
-  min-height: 970px;
-}
 @media (max-width: 700px) {
   .react-month-grid {
     grid-template-columns: 1fr;
@@ -104,8 +101,7 @@
   .react-entry-title {
     font-size: 17px;
   }
-  .state-practice-frame,
-  .state-practice-frame.in-landing {
+  .state-practice-frame {
     min-height: 780px;
   }
   .react-library > .button-row {

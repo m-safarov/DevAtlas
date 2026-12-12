@@ -1,36 +1,5 @@
 /* Compact course navigation and answer workspace. */
 /* Compact course navigation and a readable answer workspace. */
-
-.track-stage:not(.is-here):hover {
-  transform: none;
-}
-
-.learning-flow-nav a {
-  gap: 8px;
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.learning-flow-nav a[aria-current='step'] {
-  border-color: var(--accent);
-  background: var(--primary-soft);
-  color: var(--accent);
-}
-.flow-step-number {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--well);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.learning-flow-nav a[aria-current='step'] .flow-step-number {
-  background: var(--accent-solid);
-  color: var(--text-on-accent);
-}
 .course-materials a {
   display: inline-flex;
   align-items: center;
@@ -106,45 +75,10 @@
   gap: 14px;
   color: var(--text-muted);
 }
-.loading-placeholder {
-  width: 100%;
-  display: grid;
-  gap: 10px;
-  padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--card);
-}
-.loading-placeholder span {
-  display: block;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--well);
-}
-.loading-placeholder span:nth-child(1) {
-  width: 42%;
-}
-.loading-placeholder span:nth-child(2) {
-  width: 88%;
-}
-.loading-placeholder span:nth-child(3) {
-  width: 64%;
-}
 @media (max-width: 1100px) {
   .answer-reader-grid .lesson-aside {
     position: static;
     max-height: none;
     overflow: visible;
-  }
-}
-@media (max-width: 650px) {
-  .learning-flow-nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    scrollbar-width: thin;
-  }
-  .learning-flow-nav a {
-    flex: none;
   }
 }

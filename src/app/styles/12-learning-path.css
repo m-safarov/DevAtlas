@@ -62,12 +62,6 @@
   color: var(--gold);
   font-weight: 700;
 }
-
-.day-context {
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
 .learning-overview {
   display: flex;
   gap: 16px;
@@ -107,10 +101,6 @@
 .assessment-block {
   margin-block: 28px;
 }
-.course-search {
-  display: block;
-  margin-bottom: 20px;
-}
 .html-preview {
   width: 100%;
   min-height: 300px;
@@ -140,9 +130,6 @@
   .day-card {
     padding: 18px;
   }
-  .day-context .badge {
-    white-space: normal;
-  }
   .course-lesson .button-row {
     align-items: stretch;
     flex-direction: column;
@@ -161,16 +148,4 @@
   .day-card {
     transition: none;
   }
-}
-
-.course-search input {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
 }

@@ -135,9 +135,6 @@
 }
 
 /* --- Track stage cards hover --- */
-.track-stage:not(.is-here):hover {
-  border-color: var(--border-strong);
-}
 
 /* --- Freeze everything decorative under reduced motion --- */
 @media (prefers-reduced-motion: reduce) {

@@ -6,11 +6,6 @@
   border-color: var(--success-border);
   font-size: 12px;
 }
-.mastery-status {
-  font-size: 13px;
-  color: var(--text-2);
-  margin: 4px 0 10px;
-}
 
 /* ============ Site agent (floating assistant) ============ */
 .agent-bubble {
@@ -211,31 +206,6 @@ input.assessment-text {
   border-left: 3px solid var(--primary);
   background: var(--primary-soft);
   overflow-wrap: anywhere;
-}
-.learning-flow-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 20px;
-}
-.learning-flow-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.lesson-flow-intro h3,
-.lesson-flow-activities h3 {
-  margin-block: 20px 12px;
-}
-.lesson-flow-activities > section {
-  margin-block: 28px;
-  scroll-margin-top: 90px;
-}
-.lesson-flow-activities li {
-  margin-block: 10px;
 }
 .dom-element-tree ul {
   margin-left: 20px;

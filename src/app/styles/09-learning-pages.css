@@ -120,14 +120,6 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.supplemental {
-  margin-top: 16px;
-}
-.supplemental h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 
 /* ============ Lesson ============ */
 .lesson-grid {

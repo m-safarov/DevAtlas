@@ -8,22 +8,6 @@
 .course-intro p {
   font-size: 16px;
 }
-.course-route {
-  display: flex;
-  align-items: flex-start;
-}
-.course-route > svg {
-  flex: none;
-  color: var(--primary);
-}
-.course-route p {
-  margin: 8px 0;
-  line-height: 1.6;
-}
-.course-route span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
 
 .course-question > label {
   display: flex;

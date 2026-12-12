@@ -39,7 +39,17 @@ test('manual story selection stays active when scrolling a short viewport', asyn
   const step = track.getByRole('group').getByRole('button').nth(1);
   await step.click();
   await expect(step).toHaveAttribute('aria-pressed', 'true');
-  const scrollPosition = await page.evaluate(() => scrollY);
+  // Let the fragment and focus scroll finish before measuring the wheel gesture.
+  const scrollPosition = await page.evaluate(async () => {
+    let position = scrollY;
+    let stableFrames = 0;
+    while (stableFrames < 3) {
+      await new Promise(requestAnimationFrame);
+      stableFrames = position === scrollY ? stableFrames + 1 : 0;
+      position = scrollY;
+    }
+    return position;
+  });
   await page.mouse.wheel(0, 144);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrollPosition);
   await expect(step).toHaveAttribute('aria-pressed', 'true');

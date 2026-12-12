@@ -129,15 +129,10 @@
     .auth-links button,
     .header-popover button,
     .header-popover a,
-    .practice-course-tabs a,
     .setting-row select,
     .course-materials a,
-    .track-stage a,
     .public-policy > a,
-    .agent-chips button,
-    .agent-links a,
     .catalog-search input,
-    .public-footer-column a,
     summary,
     .course-options label,
     .assessment-choice,
@@ -150,16 +145,11 @@
   ) {
     min-height: 44px;
   }
-  :is(.track-stage a, .public-policy > a, .agent-links a, .public-footer-column a) {
+  .public-policy > a {
     display: inline-flex;
     align-items: center;
   }
-  :is(
-    .public-menu-close,
-    .password-input .icon-button,
-    .agent-tools .icon-button,
-    .tutor-heading .icon-button
-  ) {
+  :is(.password-input .icon-button, .tutor-heading .icon-button) {
     width: 44px;
     height: 44px;
   }
