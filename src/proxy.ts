@@ -2,7 +2,6 @@ import {
   DEFAULT_LOCALE,
   isInterfaceLocale,
   LOCALE_COOKIE,
-  localeFromAcceptLanguage,
   localeFromLink,
   migrateSavedLocale,
   negotiateLocale,
@@ -18,14 +17,17 @@ export async function proxy(request: NextRequest) {
   const isLegacyPath = /^\/es(?:\/|$)/.test(pathname);
   const oldLanding = pathname === '/localized/es';
   const oldCatalog = pathname === '/localized/courses/es';
-  if (isLegacyPath || oldLanding || oldCatalog || (isPublicPage && /^es(?:-|$)/i.test(searchParams.get('lang') ?? ''))) {
+  // A retired URL has one stable destination regardless of browser or account preferences.
+  const requested = searchParams.getAll('lang');
+  const adminPage = /^\/admin(?:\/|$)/i.test(pathname);
+  const oldLanguage = !adminPage && requested.length === 1 && /^es(?:-|$)/i.test(requested[0]);
+  if (isLegacyPath || oldLanding || oldCatalog || oldLanguage) {
     const target = request.nextUrl.clone();
     if (oldLanding) target.pathname = '/';
     if (oldCatalog) target.pathname = '/courses';
     if (isLegacyPath) target.pathname = pathname.replace(/^\/es(?:\/+|$)/, '/');
-    target.searchParams.set('lang', localeFromAcceptLanguage(acceptLanguage));
+    target.searchParams.set('lang', DEFAULT_LOCALE);
     const response = NextResponse.redirect(target, 308);
-    response.headers.set('Vary', 'Accept-Language');
     response.headers.set('Cache-Control', 'private, no-store');
     return response;
   }
@@ -52,7 +54,7 @@ export async function proxy(request: NextRequest) {
     response.headers.set('Cache-Control', 'private, no-store');
     return response;
   }
-  if (!/^\/admin(?:\/|$)/i.test(pathname)) {
+  if (!adminPage) {
     if (!explicit) return NextResponse.next();
     // Forward the language of a deep link for this request only.
     request.cookies.set(LOCALE_COOKIE, explicit);

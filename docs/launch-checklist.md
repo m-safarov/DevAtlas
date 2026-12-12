@@ -29,7 +29,7 @@ Updated: 8 October 2026 (Asia/Dushanbe). Keep this file free of credentials and 
 | Documentation accuracy | DONE | Removed obsolete claims about six-digit pairing, active Dexie storage, Monaco and weighted mastery. |
 | Study-time tail preservation | DONE | Six regression cases pass: ordinary unmount, unfinished batch, course/account changes, direct cloud selection, hidden/pagehide; 23 targeted tests in five files passed. |
 | Interface localization | DONE | Account/MFA/recovery/profile/session, assessment/course workspace, Tutor and explanation button now follow ru/en/tg/uk UI locale independently from content language. 31 new rendered localization regressions and final integrated browser suites pass. |
-| Mobile settings overflow | DONE | Reproduced 365 px document width on a 320 px viewport. Stacked phone controls now fit 320/360/375/430 px in all four locales; added functional E2E regression. |
+| Mobile settings overflow | DONE | Reproduced 365 px document width on a 320 px viewport. Stacked phone controls now fit 320/360/375/430 px in English, Russian and Tajik. Covered by an E2E regression test. |
 | Final ESLint / TypeScript / Vitest / build | DONE | ESLint and TypeScript pass; 24 files / 147 unit tests pass; final CSS production rebuild passes. |
 | Final production-browser smoke | DONE | All four UI languages: meaningful public page identity, settings controls at 320/360/375/430/1280 px, real local Tutor reply and close. All seven course plans render. No console errors or page exceptions. |
 | Final desktop/mobile E2E / mock auth | DONE | 54 E2E tests and 12 mock-auth tests passed after all source changes. Mock providers remain distinct from live verification. |

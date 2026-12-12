@@ -15,14 +15,14 @@ test.beforeEach(async ({ page, context, baseURL }) => {
   });
 });
 
-test('a legacy link keeps its negotiated language after hydration without replacing saved preferences', async ({
+test('a retired language link keeps the default locale after hydration without replacing saved preferences', async ({
   page, context,
 }) => {
   await page.goto('/es/courses?tag=keep');
-  await expect(page).toHaveURL(/\/courses\?tag=keep&lang=tg$/);
-  await expect(page.getByRole('heading', { name: 'Ҳамаи курсҳо', exact: true })).toBeVisible();
-  await expect(page.locator('.language-link')).toHaveText('TG');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'tg');
+  await expect(page).toHaveURL(/\/courses\?tag=keep&lang=en$/);
+  await expect(page.getByRole('heading', { name: 'All courses', exact: true })).toBeVisible();
+  await expect(page.locator('.language-link')).toHaveText('EN');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect((await context.cookies()).find(cookie => cookie.name === 'react-mentor-locale')?.value).toBe('ru');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state))
     .toMatchObject({ language: 'ru', contentLanguage: 'en', preferenceClock: { language: 42 }, studied: ['intro'] });
@@ -31,29 +31,29 @@ test('a legacy link keeps its negotiated language after hydration without replac
   await expect(page.locator('select').first()).toHaveValue('ru');
   await page.goto('/es/courses?tag=keep');
   await page.locator('.language-link').click();
-  await page.getByRole('menuitemradio', { name: /English/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('menuitemradio', { name: /Тоҷикӣ/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tg');
   await expect(page).toHaveURL(/\/courses\?tag=keep$/);
   await page.reload();
-  await expect(page.locator('.language-link')).toHaveText('EN');
+  await expect(page.locator('.language-link')).toHaveText('TG');
 });
 
 test('a learner can save the language of a temporary link directly from settings', async ({
   page, context,
 }) => {
-  await page.goto('/es/settings?tag=keep#preferences');
-  await expect(page).toHaveURL(/\/settings\?tag=keep&lang=tg#preferences$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'tg');
+  await page.goto('/settings?tag=keep&lang=es#preferences');
+  await expect(page).toHaveURL(/\/settings\?tag=keep&lang=en#preferences$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const preference = page.locator('.settings-panel select').first();
   await expect(preference).toHaveValue('ru');
-  await preference.selectOption('tg');
+  await preference.selectOption('en');
   await expect(page).toHaveURL(/\/settings\?tag=keep#preferences$/);
   await page.reload();
-  await expect(preference).toHaveValue('tg');
+  await expect(preference).toHaveValue('en');
   await expect(page.locator('.settings-panel select').nth(1)).toHaveValue('en');
-  expect((await context.cookies()).find(cookie => cookie.name === 'react-mentor-locale')?.value).toBe('tg');
+  expect((await context.cookies()).find(cookie => cookie.name === 'react-mentor-locale')?.value).toBe('en');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('react-mentor-learning-v2')!).state))
-    .toMatchObject({ language: 'tg', contentLanguage: 'en', studied: ['intro'] });
+    .toMatchObject({ language: 'en', contentLanguage: 'en', studied: ['intro'] });
 });
 
 test('Telegram opens the requested screen in its link language without persisting it', async ({
