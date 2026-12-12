@@ -4,7 +4,7 @@ import { LabCards } from '@/components/labs/lab-cards';
 import type { LabListing } from '@/lib/labs/market-copy';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
-import { ArrowLeft, ChevronDown, Search } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown, Search } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
   PROGRAMMING_SUBTRACKS,
@@ -23,7 +23,6 @@ import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
 import { CatalogCategoryGrid } from './catalog-filters';
 import { CatalogOverview } from './catalog-overview';
-import { CATEGORY_ICONS } from './category-icons';
 import { CourseCard } from './course-card';
 import { MyCourses } from './my-courses';
 import { BROWSE_COPY, CATALOG_UI, FILTER_COPY, courseCountLabel } from './course-catalog-copy';
@@ -112,7 +111,6 @@ export function CourseGroupList({
   return (
     <div className="catalog-groups">
       {groups.map((group) => {
-        const Icon = CATEGORY_ICONS[group.category];
         return (
           <section
             className="catalog-course-group"
@@ -124,27 +122,17 @@ export function CourseGroupList({
             {/* A direction page already names the direction; only specializations need a heading. */}
             {(showCategory || group.subtrack) && (
               <div className="catalog-group-heading">
-                <span className="group-category-icon" data-category={group.category}>
-                  <Icon size={18} />
-                </span>
-                <div>
-                  {group.subtrack && showCategory && (
-                    <span className="group-parent-category">
-                      {categoryLabel(group.category, language)}
-                    </span>
-                  )}
-                  <h2 id={'catalog-group-' + group.key}>
-                    {group.subtrack
-                      ? subtrackLabel(group.subtrack, language)
-                      : categoryLabel(group.category, language)}
-                  </h2>
-                </div>
+                <h2 id={'catalog-group-' + group.key}>
+                  {group.subtrack
+                    ? subtrackLabel(group.subtrack, language)
+                    : categoryLabel(group.category, language)}
+                </h2>
                 <span className="group-course-count">
                   {courseCountLabel(group.courses.length, language)}
                 </span>
               </div>
             )}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="catalog-card-grid">
               {group.courses.map((course) => (
                 <CourseCard
                   key={course.id}
@@ -225,9 +213,7 @@ export function CourseCatalog({
   const reset = () => updateFilters({ category: '', track: '', q: '' });
   const searchTerm = normalizeSearch(query.trim());
   const searching = searchTerm !== '';
-  const candidates = CATALOG_COURSES.filter(
-    (course) => !searching || matchesSearch(course, query),
-  );
+  const candidates = CATALOG_COURSES.filter((course) => !searching || matchesSearch(course, query));
   const found = candidates.filter(
     (course) =>
       (!category || course.category === category) &&
@@ -254,7 +240,7 @@ export function CourseCatalog({
 
   return (
     <section
-      className="course-catalog flex flex-col gap-6 sm:gap-7"
+      className="course-catalog"
       aria-labelledby="all-courses"
       data-category-page={categoryId}
     >
@@ -268,24 +254,23 @@ export function CourseCatalog({
           {browse.back}
         </Link>
       )}
-      <header className="course-intro !mb-0">
-        <h1 id="all-courses" className="!mt-0">
-          {categoryId ? categoryLabel(categoryId, language) : labels.title}
-        </h1>
-        <p>
-          {labels.intro} <Link href="/plans" className="inline-flex min-h-11 items-center">{filter.compare}</Link>
-        </p>
+      <header className="course-intro">
+        <h1 id="all-courses">{categoryId ? categoryLabel(categoryId, language) : labels.title}</h1>
+        <p>{labels.intro}</p>
+        <Link href="/plans">
+          {filter.compare} <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
       </header>
 
       <div className="catalog-filter-panel">
         <div className="catalog-filter-controls">
           <label className="catalog-filter-field">
-            <span>{browse.searchLabel}</span>
+            <span className="sr-only">{browse.searchLabel}</span>
             <span className="catalog-search max-w-none">
               <Search size={17} aria-hidden="true" />
               <input
                 aria-label={browse.searchLabel}
-                placeholder={browse.search}
+                placeholder={browse.searchLabel}
                 value={query}
                 maxLength={160}
                 onChange={(event) => updateFilters({ q: event.target.value }, 'replace')}
@@ -293,7 +278,7 @@ export function CourseCatalog({
             </span>
           </label>
           <label className="catalog-filter-field">
-            <span>{filter.category}</span>
+            <span className="sr-only">{filter.category}</span>
             <span className="catalog-select">
               <select
                 value={category ?? ''}
@@ -314,7 +299,7 @@ export function CourseCatalog({
           </label>
           {(!category || category === 'programming') && (
             <label className="catalog-filter-field">
-              <span>{filter.track}</span>
+              <span className="sr-only">{filter.track}</span>
               <span className="catalog-select">
                 <select
                   value={selectedTrack ?? ''}

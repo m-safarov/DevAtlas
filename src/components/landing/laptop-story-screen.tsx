@@ -5,7 +5,7 @@ import type { LandingDirection } from '@/lib/landing-directions';
 import type { LaptopStoryCopy } from '@/lib/landing-copy';
 import type { InterfaceLocale } from '@/lib/locale';
 
-const WORKFLOW_TONES = ['#818cf8', '#38bdf8', '#34d399', '#a5b4fc'];
+const WORKFLOW_TONES = ['#ebba7b', '#78ccf0', '#42cdab', '#bf94ff'];
 const WORKFLOW_ICONS = [BookOpen, Code2, Check, Flag];
 
 const DIRECTION_TONES: Partial<Record<CourseCategoryId, string>> = {
@@ -67,14 +67,14 @@ export function LaptopStoryScreen({
   return (
     <div
       data-laptop-screen={active + 1}
-      className="flex h-[625px] w-[1000px] flex-col overflow-hidden rounded-[18px] bg-[#060913] text-left text-white select-none"
+      className="sample-screen flex h-[625px] w-[1000px] flex-col overflow-hidden rounded-[18px] text-left select-none"
     >
-      <div className="flex h-[64px] shrink-0 items-center justify-between border-b border-slate-400/15 bg-[#0e1526]/95 px-10">
-        <span className="flex items-center gap-3 text-[24px] font-semibold">
+      <div className="flex h-[64px] shrink-0 items-center justify-between border-b border-(--glass-border) bg-(--glass) px-10">
+        <span className="flex items-center gap-3 text-[30px] [font-family:var(--font-display)] font-bold">
           <span className="size-3 rounded-full" style={{ backgroundColor: tone }} />
           {brand}
         </span>
-        <span className="font-mono text-[22px] text-slate-400">{counter}</span>
+        <span className="font-mono text-[22px] text-subtle-foreground">{counter}</span>
       </div>
 
       <div
@@ -85,22 +85,22 @@ export function LaptopStoryScreen({
           <>
             <span
               className="flex items-center gap-3 text-[24px] font-semibold"
-              style={{ color: tone }}
+              style={{ color: `color-mix(in srgb, ${tone} 54%, var(--text))` }}
             >
               <Icon size={28} strokeWidth={2.2} />
               {hint.eyebrow}
             </span>
-            <p className="mt-4 max-w-[880px] text-[56px] leading-[1.08] font-bold tracking-[-0.035em] text-white">
+            <p className="mt-4 max-w-[880px] text-[56px] leading-[1.08] sample-title">
               {direction.label}
             </p>
-            <p className="mt-3 text-[30px] leading-snug font-medium text-slate-200/85">
+            <p className="mt-3 text-[30px] leading-snug font-medium text-muted-foreground">
               {direction.countLabel}
             </p>
             <div className="mt-auto grid grid-cols-3 gap-4">
               {(DIRECTION_TAGS[direction.id] ?? ['Lessons', 'Practice', 'Quizzes']).map((tag) => (
                 <div
                   key={tag}
-                  className="flex items-center gap-3 rounded-[20px] border border-slate-400/20 bg-[#0e1526]/95 px-5 py-6 text-[26px] font-semibold text-slate-100"
+                  className="flex items-center gap-3 rounded-[20px] border border-slate-400/20 bg-(--glass) px-5 py-6 text-[26px] font-semibold text-foreground"
                 >
                   <span
                     className="size-3 shrink-0 rounded-full"
@@ -110,7 +110,7 @@ export function LaptopStoryScreen({
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex items-center justify-between rounded-[18px] border border-slate-400/15 bg-[#0e1526]/80 px-6 py-4 text-[24px] font-semibold text-sky-300">
+            <div className="mt-5 flex items-center justify-between rounded-[18px] border border-(--glass-border) bg-(--glass) px-6 py-4 text-[24px] font-semibold text-(--gold)">
               <span>{hint.cta}</span>
               <ArrowRight size={26} />
             </div>
@@ -119,26 +119,28 @@ export function LaptopStoryScreen({
           <>
             <span
               className="flex items-center gap-3 text-[24px] font-semibold"
-              style={{ color: tone }}
+              style={{ color: `color-mix(in srgb, ${tone} 54%, var(--text))` }}
             >
               <Icon size={28} strokeWidth={2.2} />
               {step.title}
             </span>
-            <p className="mt-4 max-w-[860px] min-h-[118px] text-[52px] leading-[1.08] font-bold tracking-[-0.035em] text-white">
+            <p className="mt-4 max-w-[860px] min-h-[118px] text-[52px] leading-[1.08] sample-title">
               {step.screenTitle}
             </p>
-            <p className="mb-5 text-[30px] leading-tight text-slate-200/80">{step.screenText}</p>
+            <p className="mb-5 text-[30px] leading-tight text-muted-foreground">
+              {step.screenText}
+            </p>
             {active === 1 ? (
-              <div className="mt-auto rounded-[22px] border border-[#38bdf8]/30 bg-[#0b1326] px-8 py-5 font-mono text-[32px] leading-tight">
+              <div className="mt-auto rounded-[22px] border border-[#38bdf8]/30 bg-code text-code-foreground px-8 py-5 font-mono text-[32px] leading-tight">
                 <div>
-                  <span className="text-[#818cf8]">const</span> pending = tasks.
+                  <span className="text-[#c4b9f9]">const</span> pending = tasks.
                   <span className="text-[#38bdf8]">filter</span>(
                 </div>
                 <div className="pl-8 text-slate-200">task {'=> !task.done'}</div>
                 <div>);</div>
               </div>
             ) : active === 3 ? (
-              <div className="mt-auto flex items-center gap-7 rounded-[22px] border border-[#818cf8]/30 bg-[#101833] px-8 py-6 text-[34px] font-semibold">
+              <div className="mt-auto flex items-center gap-7 rounded-[22px] border border-[#818cf8]/30 bg-code text-code-foreground px-8 py-6 text-[34px] font-semibold">
                 <span className="rounded-[14px] border border-slate-400/20 bg-white/10 px-5 py-2">
                   {story.tasks[1]}
                 </span>
@@ -153,15 +155,17 @@ export function LaptopStoryScreen({
                   return (
                     <div
                       key={task}
-                      className="flex items-center gap-3 rounded-[20px] border border-slate-400/15 bg-[#0e1526]/95 px-5 py-6 text-[30px] font-semibold"
+                      className="flex items-center gap-3 rounded-[20px] border border-(--glass-border) bg-(--glass) px-5 py-6 text-[30px] font-semibold"
                     >
                       <span
                         className="grid size-9 shrink-0 place-items-center rounded-lg border-2"
-                        style={{ color: tone }}
+                        style={{ color: `color-mix(in srgb, ${tone} 54%, var(--text))` }}
                       >
                         {done && <Check size={22} strokeWidth={2.5} />}
                       </span>
-                      <span className={done ? 'text-slate-400 line-through' : ''}>{task}</span>
+                      <span className={done ? 'text-subtle-foreground line-through' : ''}>
+                        {task}
+                      </span>
                     </div>
                   );
                 })}
@@ -177,7 +181,7 @@ export function LaptopStoryScreen({
           {Array.from({ length: totalSteps }).map((_, index) => (
             <span
               key={index}
-              className="h-[5px] rounded-full bg-slate-400/15"
+              className="h-[5px] rounded-full bg-(--border)"
               style={
                 index <= active
                   ? { backgroundColor: tone, opacity: index === active ? 1 : 0.38 }

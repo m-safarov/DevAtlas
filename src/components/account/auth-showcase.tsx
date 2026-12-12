@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
-import { ArrowLeft, ArrowRight, Rotate3d, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Rotate3d, Sparkles } from 'lucide-react';
+import { coursePublishedDays } from '@/content/courses/catalog';
+import { courseDayCount } from '@/lib/course-copy';
+import { courseDisplayName } from '@/lib/catalog-copy';
 import { SHOWCASE_SLIDES, SHOWCASE_UI, showcaseCopy } from '@/lib/auth-showcase-content';
 import { useLearningStore } from '@/stores/learning-store';
 import type { createShowcaseScene } from './auth-showcase-scene';
@@ -53,9 +56,15 @@ function DesktopShowcase() {
       stopOnFocusIn: true,
     }),
   );
-  const [viewportRef, carousel] = useEmblaCarousel({ loop: true, duration: 35, watchDrag: true }, [
-    autoplay,
-  ]);
+  const [viewportRef, carousel] = useEmblaCarousel(
+    {
+      loop: true,
+      duration: 35,
+      watchDrag: true,
+      breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
+    },
+    [autoplay],
+  );
   const sceneHost = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const activeRef = useRef(active);
@@ -133,7 +142,7 @@ function DesktopShowcase() {
 
   return (
     <section
-      className="auth-showcase !bg-[#060913]"
+      className="auth-showcase"
       aria-label={ui.label}
       aria-roledescription="carousel"
       lang={locale}
@@ -159,24 +168,30 @@ function DesktopShowcase() {
                 aria-hidden={active !== index}
                 aria-label={`${index + 1} / ${SHOWCASE_SLIDES.length}`}
               >
-                <Image
-                  className="auth-showcase-photo"
-                  src={`/auth-showcase/${slide.image}.webp`}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 550px, 1px"
-                  loading="eager"
-                />
-                <div
-                  className="auth-showcase-shade"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse at 50% 34%, rgba(79,70,229,0.28), rgba(56,189,248,0.1) 42%, transparent 64%), linear-gradient(180deg, rgba(6,9,19,0.72), rgba(14,21,38,0.28) 32%, rgba(6,9,19,0.88) 60%, #060913 88%)',
-                  }}
-                />
+                <div className="auth-showcase-preview">
+                  <Image
+                    className="auth-showcase-photo"
+                    src={`/auth-showcase/${slide.image}.webp`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 550px, 1px"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                  <div className="auth-showcase-caption">
+                    <Image src={`/course-icons/${slide.icon}.svg`} alt="" width={32} height={32} />
+                    <div>
+                      <strong>{courseDisplayName(slide.icon, language)}</strong>
+                      <span>
+                        <CalendarDays size={13} aria-hidden="true" />
+                        {courseDayCount(coursePublishedDays(slide.icon), language)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
                 <div className="auth-showcase-editorial">
-                  <span className="auth-showcase-number !text-[#38bdf8]">
-                    {String(index + 1).padStart(2, '0')} <span>/ 08</span>
+                  <span className="auth-showcase-number">
+                    {String(index + 1).padStart(2, '0')}{' '}
+                    <span>/ {String(SHOWCASE_SLIDES.length).padStart(2, '0')}</span>
                   </span>
                   <h2>{text.title}</h2>
                   <p>{text.description}</p>
@@ -187,32 +202,27 @@ function DesktopShowcase() {
         </div>
       </div>
       <div className="auth-showcase-stage" aria-hidden="true" ref={sceneHost} />
-      {!sceneReady && (
-        <div className="auth-showcase-fallback" aria-hidden="true">
-          <Image
-            src={`/course-icons/${SHOWCASE_SLIDES[active].icon}.svg`}
-            alt=""
-            width={120}
-            height={120}
-          />
-        </div>
-      )}
-      {sceneReady && motionAllowed && (
+      <div className="auth-showcase-navigation">
         <button
           type="button"
-          className="auth-showcase-rotate !border-slate-400/25 !bg-[#0e1526]/80 !text-[#7dd3fc] hover:!border-[#38bdf8]/60 hover:!bg-[#162240]"
-          aria-label={ui.rotate}
-          title={ui.rotate}
-          onClick={() => scene.current?.spin()}
+          aria-label={ui.previous}
+          onClick={() => {
+            carousel?.scrollPrev();
+            autoplay.reset();
+          }}
         >
-          <Rotate3d size={18} aria-hidden="true" />
+          <ArrowLeft size={19} />
         </button>
-      )}
-      <div className="auth-showcase-topline">
-        <span>{ui.detail}</span>
-        <span className="!text-[#818cf8]">DevAtlas</span>
-      </div>
-      <div className="auth-showcase-navigation">
+        <button
+          type="button"
+          aria-label={ui.next}
+          onClick={() => {
+            carousel?.scrollNext();
+            autoplay.reset();
+          }}
+        >
+          <ArrowRight size={19} />
+        </button>
         <div className="auth-showcase-dots">
           {SHOWCASE_SLIDES.map((slide, index) => (
             <button
@@ -225,37 +235,24 @@ function DesktopShowcase() {
                 autoplay.reset();
               }}
             >
-              <span className={active === index ? '!bg-[#38bdf8]' : undefined} />
+              <span />
             </button>
           ))}
         </div>
-        <div className="auth-showcase-arrows">
+        {sceneReady && motionAllowed && (
           <button
             type="button"
-            aria-label={ui.previous}
-            className="!border-slate-400/30 !bg-[#0e1526]/80 !text-white hover:!border-[#38bdf8]/50 hover:!bg-[#162240]"
-            onClick={() => {
-              carousel?.scrollPrev();
-              autoplay.reset();
-            }}
+            className="auth-showcase-rotate"
+            aria-label={ui.rotate}
+            title={ui.rotate}
+            onClick={() => scene.current?.spin()}
           >
-            <ArrowLeft size={19} />
+            <Rotate3d size={19} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            aria-label={ui.next}
-            className="!border-[#6366f1] !bg-[#4f46e5] !text-white hover:!border-[#818cf8] hover:!bg-[#4338ca]"
-            onClick={() => {
-              carousel?.scrollNext();
-              autoplay.reset();
-            }}
-          >
-            <ArrowRight size={19} />
-          </button>
-        </div>
+        )}
       </div>
-      <div className="auth-showcase-bottom !border-slate-400/15">
-        <span className="!text-[#7dd3fc]">
+      <div className="auth-showcase-bottom">
+        <span>
           <Sparkles size={14} aria-hidden="true" />
           {ui.recommended}
         </span>

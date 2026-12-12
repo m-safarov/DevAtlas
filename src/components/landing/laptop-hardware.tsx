@@ -50,7 +50,7 @@ const KEYS = ROWS.flatMap((row, rowIndex) => {
       z: -0.462 + rowIndex * 0.18,
       width: cellWidth - 0.026,
       depth: rowIndex === 0 ? 0.112 : 0.149,
-      color: label === 'Esc' ? '#4f46e5' : label === '⏻' ? '#1e293b' : '#1f293d',
+      color: label === 'Esc' ? '#e4ac6b' : label === '⏻' ? '#49398c' : '#171826',
     };
     left += cellWidth;
     return keycap;
@@ -72,7 +72,7 @@ function LaptopKeyboard() {
       context.textBaseline = 'middle';
       for (const key of KEYS) {
         context.fillStyle =
-          key.label === '⏻' ? '#38bdf8' : key.label === 'Esc' ? '#f8fafc' : '#e2eaf5';
+          key.label === '⏻' ? '#38bdf8' : key.label === 'Esc' ? '#1b1020' : '#fff5ea';
         context.font = key.label.length > 1 ? '600 12px sans-serif' : '600 18px sans-serif';
         context.fillText(key.label, pixelX(key.x), pixelZ(key.z));
       }
@@ -156,11 +156,11 @@ function LaptopShadow() {
     const context = canvas.getContext('2d');
     if (context) {
       // Soft Cobalt + Sky-Cyan ambient bounce pool around the grounded shadow
-      const pool = context.createRadialGradient(128, 96, 20, 128, 96, 124);
-      pool.addColorStop(0, 'rgba(2,6,23,0.94)');
-      pool.addColorStop(0.5, 'rgba(6,9,19,0.78)');
-      pool.addColorStop(0.76, 'rgba(79,70,229,0.26)');
-      pool.addColorStop(0.9, 'rgba(56,189,248,0.12)');
+      const pool = context.createRadialGradient(128, 96, 12, 128, 96, 96);
+      pool.addColorStop(0, 'rgba(8,6,31,0.62)');
+      pool.addColorStop(0.5, 'rgba(18,8,33,0.32)');
+      pool.addColorStop(0.76, 'rgba(110,78,239,0.14)');
+      pool.addColorStop(0.9, 'rgba(114,198,254,0.04)');
       pool.addColorStop(1, 'rgba(56,189,248,0)');
       context.fillStyle = pool;
       context.fillRect(0, 0, 256, 192);
@@ -177,8 +177,8 @@ function LaptopShadow() {
   }, [shadowTexture]);
 
   return (
-    <mesh position={[0, -1.504, 0.91]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[6.4, 3.9]} />
+    <mesh position={[0, -1.635, 0.95]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[6.8, 3.5]} />
       <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
@@ -200,7 +200,7 @@ export function LaptopHardware({
 }) {
   return (
     <>
-      <group ref={hingeRef} position={[0, -1.265, -0.015]} rotation={[1.5, 0, 0]}>
+      <group ref={hingeRef} position={[0, -1.265, -0.015]} rotation={[0.34, 0, 0]}>
         <group ref={screenRef} position={[0, 1.29, 0]}>
           {/* Brushed anodized space-silver aluminum lid */}
           <RoundedBox
@@ -211,7 +211,7 @@ export function LaptopHardware({
             bevelSegments={3}
           >
             <meshPhysicalMaterial
-              color="#adbdd4"
+              color="#a397ae"
               metalness={0.86}
               roughness={0.2}
               clearcoat={0.62}
@@ -226,7 +226,7 @@ export function LaptopHardware({
             smoothness={3}
             bevelSegments={2}
           >
-            <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.2} />
+            <meshStandardMaterial color="#ffd591" metalness={0.88} roughness={0.2} />
           </RoundedBox>
           {/* Obsidian glass bezel */}
           <RoundedBox
@@ -237,7 +237,7 @@ export function LaptopHardware({
             bevelSegments={2}
           >
             <meshPhysicalMaterial
-              color="#0b1120"
+              color="#121327"
               metalness={0.24}
               roughness={0.18}
               clearcoat={0.85}
@@ -268,10 +268,10 @@ export function LaptopHardware({
             <circleGeometry args={[0.0055, 10]} />
             <meshBasicMaterial color="#38bdf8" toneMapped={false} />
           </mesh>
-          {/* Subtle Atlas Indigo brand accent bar */}
+          {/* Brushed gold brand accent bar */}
           <mesh position={[0, -1.277, 0.0875]}>
             <planeGeometry args={[0.2, 0.013]} />
-            <meshBasicMaterial color="#818cf8" toneMapped={false} />
+            <meshBasicMaterial color="#e7ba7a" toneMapped={false} />
           </mesh>
         </group>
       </group>
@@ -285,26 +285,26 @@ export function LaptopHardware({
         bevelSegments={3}
       >
         <meshPhysicalMaterial
-          color="#b2c2d9"
-          roughness={0.21}
+          color="#656781"
+          roughness={0.29}
           metalness={0.84}
           clearcoat={0.58}
           clearcoatRoughness={0.19}
         />
       </RoundedBox>
-      {/* Subtle front edge cyan/indigo studio light-catch strip */}
+      {/* The front bevel picks up warm light from the keyboard. */}
       <RoundedBox
-        args={[4.12, 0.016, 0.02]}
+        args={[4.2, 0.022, 0.02]}
         position={[0, DECK_TOP - 0.036, 2.138]}
         radius={0.006}
         smoothness={2}
         bevelSegments={1}
       >
         <meshStandardMaterial
-          color="#cbd5e1"
+          color="#ffd591"
           metalness={0.9}
           roughness={0.16}
-          emissive="#38bdf8"
+          emissive="#edc17d"
           emissiveIntensity={0.18}
         />
       </RoundedBox>
@@ -323,7 +323,7 @@ export function LaptopHardware({
       {[-1.45, 1.45].map((x) => (
         <mesh key={x} position={[x, -1.252, -0.004]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.072, 0.072, 0.7, 18]} />
-          <meshStandardMaterial color="#64748b" roughness={0.26} metalness={0.82} />
+          <meshStandardMaterial color="#ddbc92" roughness={0.26} metalness={0.82} />
         </mesh>
       ))}
       {/* Side ports */}
@@ -340,6 +340,19 @@ export function LaptopHardware({
         </RoundedBox>
       ))}
 
+      {/* Two polished rails frame the stereo grilles. */}
+      {[-1.7, 1.7].map((x) => (
+        <RoundedBox
+          key={x}
+          args={[0.014, 0.012, 1.04]}
+          position={[x, DECK_TOP, KEYBOARD_CENTER]}
+          radius={0.005}
+          smoothness={2}
+          bevelSegments={1}
+        >
+          <meshStandardMaterial color="#edbc80" roughness={0.21} metalness={0.8} />
+        </RoundedBox>
+      ))}
       <LaptopKeyboard />
       {/* Chamfered precision glass trackpad */}
       <RoundedBox
@@ -349,7 +362,7 @@ export function LaptopHardware({
         smoothness={3}
         bevelSegments={2}
       >
-        <meshStandardMaterial color="#475569" roughness={0.34} metalness={0.68} />
+        <meshStandardMaterial color="#efbf88" roughness={0.34} metalness={0.68} />
       </RoundedBox>
       <RoundedBox
         args={[1.395, 0.019, 0.553]}
@@ -359,7 +372,7 @@ export function LaptopHardware({
         bevelSegments={1}
       >
         <meshPhysicalMaterial
-          color="#9cb0c9"
+          color="#717794"
           roughness={0.28}
           metalness={0.6}
           clearcoat={0.42}

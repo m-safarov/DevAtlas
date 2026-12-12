@@ -271,7 +271,7 @@ export function StudyCalendar({
   return (
     <section
       aria-labelledby="study-calendar-heading"
-      className="mt-6 grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)] lg:grid-cols-[1.25fr_1fr]"
+      className="study-calendar glass-panel grid min-w-0 grid-cols-1 gap-5 p-3 sm:p-5"
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -285,7 +285,7 @@ export function StudyCalendar({
             </h2>
             <p className="mt-1 mb-0 text-xs text-muted-foreground">{copy.subtitle}</p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full items-center justify-between gap-1.5">
             <button
               type="button"
               className="icon-button !size-11"
@@ -322,6 +322,7 @@ export function StudyCalendar({
             ) : (
               <div
                 key={cell.key}
+                data-day={cell.status}
                 title={
                   cell.status === 'studied'
                     ? `${cell.key}: ${cell.minutes} ${copy.minutesUnit}${cell.answers ? ` · ${cell.answers}✓` : ''}`
@@ -351,7 +352,7 @@ export function StudyCalendar({
 
         <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded bg-success-soft border border-success/50" />
+            <span className="size-3 rounded border" data-day="studied" />
             {copy.studied}
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -359,7 +360,7 @@ export function StudyCalendar({
             {copy.missed}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded bg-primary-soft border border-primary" />
+            <span className="size-3 rounded border" data-day="today" />
             {copy.today}
           </span>
           <span className="inline-flex items-center gap-1.5">

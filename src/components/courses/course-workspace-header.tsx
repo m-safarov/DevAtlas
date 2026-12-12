@@ -8,7 +8,7 @@ import { courseDisplayName } from '@/lib/catalog-copy';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { useLearningStore } from '@/stores/learning-store';
-import { CourseIcon } from './course-icon';
+import { CourseCover } from './course-card-cover';
 
 /**
  * Slim top of the course pages that are used every day (My day, Review, Answers, Tests):
@@ -17,12 +17,14 @@ import { CourseIcon } from './course-icon';
 export function CourseWorkspaceHeader({
   courseId,
   title,
+  compact = false,
   backLink,
   totalDays,
   doneDays,
 }: {
   courseId: ImportedCourseId;
   title: string;
+  compact?: boolean;
   backLink: { href: string; label: string };
   totalDays: number;
   doneDays: number;
@@ -32,12 +34,12 @@ export function CourseWorkspaceHeader({
   const percent = totalDays ? Math.round((doneDays / totalDays) * 100) : 0;
 
   return (
-    <header className="mb-5 grid gap-3">
+    <header className="workspace-heading mb-5 grid min-w-0 gap-4">
       <Link
         href={backLink.href}
         prefetch={false}
         transitionTypes={['nav-back']}
-        className="group inline-flex min-h-11 w-fit items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground no-underline transition-colors hover:bg-muted hover:text-foreground"
+        className="back-link group"
       >
         <ArrowLeft
           size={16}
@@ -46,20 +48,19 @@ export function CourseWorkspaceHeader({
         />
         {backLink.label}
       </Link>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
-        <CourseIcon courseId={courseId} size={48} shared />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <span className="truncate font-mono text-xs font-medium tracking-wider text-brand uppercase">
-            {courseDisplayName(courseId, language)}
-          </span>
-          <h1 className="text-2xl leading-8 font-semibold tracking-tight">{title}</h1>
-        </div>
+      <div className={compact ? 'compact-workspace' : 'grid min-w-0 gap-4'}>
+        <h1>{title}</h1>
+      <div className={compact ? 'workspace-chip' : 'glass-panel flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:p-4'}>
+        {!compact && <CourseCover courseId={courseId} className="workspace-cover" />}
+        <strong className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere] sm:text-lg">
+          {courseDisplayName(courseId, language)}
+        </strong>
         <BookmarkButton
           target={courseBookmarkTarget(courseId)}
           title={courseDisplayName(courseId, language)}
         />
         {totalDays > 0 && (
-          <div className="grid w-full gap-1.5 sm:w-44">
+          <div className={compact ? 'workspace-score' : 'grid w-full gap-1.5 sm:w-44'}>
             <div className="flex items-baseline justify-between text-sm tabular-nums">
               <span className="text-muted-foreground">
                 {doneDays} / {totalDays}
@@ -69,6 +70,7 @@ export function CourseWorkspaceHeader({
             <Progress value={percent} label={`${doneDays} / ${totalDays} ${ui.completedDays}`} />
           </div>
         )}
+      </div>
       </div>
     </header>
   );

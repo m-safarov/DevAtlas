@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Sparkles } from 'lucide-react';
+import { MessageCircleMore, Sparkles } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { removeOldAgentChat } from '@/lib/agent/agent-reply';
 import { useAppStore } from '@/stores/app-store';
@@ -22,7 +22,13 @@ export function SiteAgent() {
 }
 
 function OwnedSiteAgent({ owner }: { owner: string | null }) {
-  const label = useLearningStore((state) => AGENT_COPY[state.language].assistant);
+  const language = useLearningStore((state) => state.language);
+  const label = AGENT_COPY[language].assistant;
+  const captions = {
+    ru: ['ИИ-чат', 'ИИ-наставник'],
+    tg: ['Чати ЗС', 'Мураббии ЗС'],
+    en: ['AI chat', 'AI mentor'],
+  }[language];
   const tutorOpen = useAppStore((state) => state.tutorDrawerOpen);
   const setTutorOpen = useAppStore((state) => state.setTutorDrawerOpen);
   const bubble = useRef<HTMLButtonElement>(null);
@@ -61,7 +67,9 @@ function OwnedSiteAgent({ owner }: { owner: string | null }) {
         title="AI Tutor"
         onClick={() => setTutorOpen(true)}
       >
-        <Sparkles size={22} />
+        <MessageCircleMore size={22} aria-hidden="true" />
+        <span className="agent-caption">{captions[0]}</span>
+        <Sparkles className="agent-flare" size={12} aria-hidden="true" />
       </button>
       {!tutorOpen && (
         <button
@@ -86,9 +94,9 @@ function OwnedSiteAgent({ owner }: { owner: string | null }) {
             aria-hidden="true"
             data-phase={preview.phase}
           >
-            <AssistantPetAvatar phase={preview.phase} size={38} level={preview.audioLevel} />
+            <AssistantPetAvatar phase={preview.phase} size={36} level={preview.audioLevel} />
           </span>
-          <span className="agent-pulse" aria-hidden="true" />
+          <span className="agent-caption">{captions[1]}</span>
         </button>
       )}
       {panel !== 'idle' && (

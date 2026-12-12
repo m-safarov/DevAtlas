@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ComputerScreen, type ComputerScreenData } from './computer-screen';
 import { ComputerStage } from './computer-stage';
 
 /**
- * The hero 3D workstation: reacts to mouse/tilt AND continuous page scroll progress (0 → 1)
+ * The suspended 3D emblem: reacts to mouse/tilt AND continuous page scroll progress (0 → 1)
  * as the visitor scrolls from the hero toward #how-it-works, with zero React re-renders.
  */
-export function HeroScene({ screen }: { screen: ComputerScreenData }) {
+export function HeroScene() {
   const anchorRef = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
 
@@ -48,12 +47,7 @@ export function HeroScene({ screen }: { screen: ComputerScreenData }) {
 
   return (
     <div ref={anchorRef} className="w-full min-w-0">
-      <ComputerStage
-        variant="hero"
-        screen={<ComputerScreen data={screen} />}
-        progress={progress}
-        className="h-[360px] w-full min-w-0 sm:h-[420px] lg:h-[540px]"
-      />
+      <ComputerStage variant="hero" progress={progress} className="landing-emblem" />
     </div>
   );
 }

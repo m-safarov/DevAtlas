@@ -7,7 +7,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings2,
+  Settings,
   Clock3,
   ChevronRight,
   HelpCircle,
@@ -22,6 +22,7 @@ import { useMembershipStatus } from '@/components/courses/use-membership-status'
 import { workspaceCourse, workspaceParent, workspaceReactMonth } from '@/lib/workspace-navigation';
 import { Brand } from './brand';
 import { LanguageMenu } from './language-menu';
+import { ThemeToggle } from './theme-toggle';
 import { AccountMenu } from './account-menu';
 import { RulesModal, RULES_COPY } from './rules-modal';
 
@@ -95,12 +96,18 @@ export function Header() {
         </button>
         <Link
           className="icon-button workspace-back"
-          href={workspaceParent(pathname, course, chosen, course !== selected ? reactMonth : undefined)}
+          href={workspaceParent(
+            pathname,
+            course,
+            chosen,
+            course !== selected ? reactMonth : undefined,
+          )}
           replace
           prefetch={false}
           onNavigate={(event) => {
             // This history list only exposes same-origin entries. Direct visits use the link.
-            const navigation = (window as Window & { navigation?: { canGoBack: boolean } }).navigation;
+            const navigation = (window as Window & { navigation?: { canGoBack: boolean } })
+              .navigation;
             if (navigation?.canGoBack) {
               event.preventDefault();
               router.back();
@@ -135,7 +142,7 @@ export function Header() {
           </span>
           <button
             type="button"
-            className="icon-button !size-11"
+            className="icon-button header-help"
             onClick={() => setRulesOpen(true)}
             aria-label={rulesCopy.buttonLabel}
             title={rulesCopy.buttonLabel}
@@ -143,13 +150,14 @@ export function Header() {
             <HelpCircle size={19} />
           </button>
           <LanguageMenu />
+          <ThemeToggle />
           <Link
             href="/settings"
             transitionTypes={['nav-fade']}
             className="icon-button header-settings"
             aria-label={copy.settings}
           >
-            <Settings2 size={19} />
+            <Settings size={19} />
           </Link>
           <AccountMenu />
         </div>

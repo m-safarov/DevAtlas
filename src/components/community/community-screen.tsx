@@ -407,11 +407,11 @@ function CommunitySession() {
   }
 
   return (
-    <section className="mx-auto grid max-w-[880px] gap-4">
+    <section className="community-room grid min-w-0 grid-cols-1 gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-2xl font-semibold tracking-tight">{copy.title}</h1>
         <div className="flex items-center gap-2">
-          <div role="tablist" className="inline-flex rounded-xl border border-border bg-muted/50 p-1">
+          <div role="tablist" className="workspace-tabs glass-panel inline-flex flex-wrap gap-1 p-1">
             <button
               type="button"
               role="tab"
@@ -452,7 +452,7 @@ function CommunitySession() {
       {activeView === 'showcase' ? (
         <StudentShowcase locale={locale} userId={uid} />
       ) : (
-      <div className="flex min-h-[60vh] flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="glass-panel flex min-h-[60vh] flex-col overflow-hidden">
         {state === 'loading' ? (
           <p role="status" className="m-auto text-sm text-muted-foreground">
             {copy.loading}

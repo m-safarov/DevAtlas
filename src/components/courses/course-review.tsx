@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from '@/components/learning/review-summary';
+import { ReviewHourglass } from '@/components/learning/review-hourglass';
 import type { CourseProgress } from '@/lib/account/progress';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseSectionHref } from '@/lib/courses/links';
@@ -66,7 +67,8 @@ export function CourseReview({
       <ReviewSummary {...totals} />
 
       {!selected.length && (
-        <div className="grid justify-items-start gap-3 rounded-2xl border border-border bg-card p-5">
+        <div className="review-empty glass-panel">
+          <ReviewHourglass courseId={courseId} />
           <p>{REVIEW_COPY.empty[language]}</p>
           <Link className="button primary" prefetch={false} href={courseSectionHref(courseId, 'home', currentDay)}>
             {REVIEW_COPY.openDay[language]}

@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { Bookmark } from 'lucide-react';
-import { CourseIcon } from '@/components/courses/course-icon';
+import { useState } from 'react';
+import { ArrowUpRight, Bookmark } from 'lucide-react';
+import { CourseCover } from '@/components/courses/course-card-cover';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import { BOOKMARKS_COPY, bookmarkHref } from '@/lib/bookmarks';
 import { COPY } from '@/lib/i18n';
@@ -10,7 +11,16 @@ import { useLearningStore } from '@/stores/learning-store';
 import { BookmarkButton } from './bookmark-button';
 import { PageHeading } from './page-heading';
 
+type BookmarkFilter = 'all' | 'courses' | 'lessons';
+
+const FILTERS = {
+  ru: { courses: 'Курсы', lessons: 'Уроки' },
+  tg: { courses: 'Курсҳо', lessons: 'Дарсҳо' },
+  en: { courses: 'Courses', lessons: 'Lessons' },
+};
+
 export function BookmarksList() {
+  const [filter, setFilter] = useState<BookmarkFilter>('all');
   const language = useLearningStore((state) => state.language);
   const ready = useLearningStore((state) => state.ready);
   const bookmarks = useLearningStore((state) => state.bookmarks);
@@ -20,6 +30,11 @@ export function BookmarksList() {
   const monthLabel = COPY[language].month;
   // Newest first: the lesson saved last is usually the one to return to.
   const entries = Object.entries(bookmarks).sort(([, a], [, b]) => b.at - a.at);
+  const courses = entries.filter(([, bookmark]) => bookmark.day === undefined);
+  const lessons = entries.filter(([, bookmark]) => bookmark.day !== undefined);
+  const groups = { all: entries, courses, lessons };
+  // Removing the last bookmark of a kind should reveal the remaining bookmarks.
+  const active = groups[filter].length ? filter : 'all';
   const header = <PageHeading title={copy.title} subtitle={copy.subtitle} />;
 
   // Saved progress is not loaded yet: an empty list now would be wrong.
@@ -43,8 +58,26 @@ export function BookmarksList() {
   return (
     <>
       {header}
-      <ul className="grid gap-3">
-        {entries.map(([key, bookmark]) => {
+      <div
+        role="group"
+        aria-label={copy.title}
+        className="bookmark-filters mb-5 flex flex-wrap gap-2"
+      >
+        {(['all', 'courses', 'lessons'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === active}
+            disabled={!groups[id].length}
+            className="button subtle"
+            onClick={() => setFilter(id)}
+          >
+            {id === 'all' ? COPY[language].all : FILTERS[language][id]} ({groups[id].length})
+          </button>
+        ))}
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {groups[active].map(([key, bookmark]) => {
           const courseName =
             bookmark.courseId === 'javascript-1' && bookmark.day === undefined
               ? 'JavaScript'
@@ -55,10 +88,7 @@ export function BookmarksList() {
               : `${bookmark.month ? `${monthLabel} ${bookmark.month} · ` : ''}${ui.day} ${bookmark.day}`;
           const title = bookmark.day === undefined ? courseName : bookmark.title || day;
           return (
-            <li
-              key={key}
-              className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--depth-1)] sm:p-4"
-            >
+            <li key={key} className="bookmark-tile glass-panel relative min-w-0">
               <Link
                 href={bookmarkHref(bookmark)}
                 aria-label={bookmark.day === undefined ? copy.course + ' ' + title : undefined}
@@ -67,16 +97,20 @@ export function BookmarksList() {
                   if (bookmark.courseId === 'react' && bookmark.day !== undefined)
                     chooseCourse('react');
                 }}
-                className="flex min-w-0 flex-1 items-center gap-3 no-underline"
+                className="flex h-full min-w-0 flex-col gap-3 rounded-2xl pb-4 no-underline"
               >
-                <CourseIcon courseId={bookmark.courseId} size={36} />
-                <span className="grid min-w-0">
-                  <span className="truncate text-xs text-muted-foreground">
+                <CourseCover courseId={bookmark.courseId} className="bookmark-cover" />
+                <span className="grid min-w-0 gap-2 px-4">
+                  <span className="text-xs text-muted-foreground">
                     {bookmark.day === undefined ? day : courseName + ' · ' + day}
                   </span>
-                  <strong className="truncate text-[15px] font-semibold text-foreground">
+                  <strong className="font-semibold text-foreground [overflow-wrap:anywhere]">
                     {title}
                   </strong>
+                </span>
+                <span aria-hidden="true" className="button primary mx-4 mt-auto">
+                  {COPY[language].continue}
+                  <ArrowUpRight size={16} />
                 </span>
               </Link>
               <BookmarkButton target={bookmark} title={title} remove />
@@ -84,6 +118,9 @@ export function BookmarksList() {
           );
         })}
       </ul>
+      <Link href="/courses" className="button subtle mt-5">
+        {ui.allCourses} <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
     </>
   );
 }

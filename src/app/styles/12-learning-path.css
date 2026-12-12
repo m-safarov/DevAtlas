@@ -3,14 +3,14 @@
 
 .day-card-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 206px), 1fr));
   gap: 16px;
   margin-block: 24px;
 }
 .day-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   color: inherit;
   min-width: 0;
 }
@@ -23,13 +23,13 @@
   overflow-wrap: anywhere;
 }
 .day-card h2 {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
   margin: 0;
 }
 .day-card p {
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -41,20 +41,25 @@
 }
 .day-card.is-current,
 .day-card[aria-current='step'] {
-  border: 1px solid var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  background: var(--primary-soft);
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 52%, transparent),
+    0 0 20px color-mix(in srgb, var(--gold) 19%, transparent);
+  background-color: color-mix(in srgb, var(--card) 86%, var(--gold));
+}
+.day-card.is-current :is(.eyebrow, .text-link) {
+  color: var(--gold);
 }
 .day-card.is-done .eyebrow {
   color: var(--success-text);
 }
 .day-card.is-next:not(.is-current) {
-  border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 .day-card.is-next .badge {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: color-mix(in srgb, var(--gold) 13%, var(--card));
+  color: var(--gold);
   font-weight: 700;
 }
 

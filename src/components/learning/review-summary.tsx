@@ -1,4 +1,5 @@
 'use client';
+import { AlarmClock, Layers, ShieldAlert } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
 
 const t = (ru: string, tg: string, en: string) => ({
@@ -57,16 +58,17 @@ export function ReviewSummary({ total, weak, due }: { total: number; weak: numbe
   return (
     <div className="grid gap-2">
       <p className="text-[15px] text-muted-foreground">{copy('lead')}</p>
-      <p role="status" className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="badge">
-          {copy('todo')}: {total}
-        </span>
-        <span className="badge">
-          {copy('wrong')}: {weak}
-        </span>
-        <span className="badge">
-          {copy('due')}: {due}
-        </span>
+      <p role="status" className="grid gap-3 sm:grid-cols-3">
+        {([
+          ['todo', total, Layers],
+          ['wrong', weak, ShieldAlert],
+          ['due', due, AlarmClock],
+        ] as const).map(([key, value, Icon]) => (
+          <span className="workspace-stat glass-panel" key={key} data-stat={key}>
+            <Icon aria-hidden="true" />
+            <span>{copy(key)}: <strong>{value}</strong></span>
+          </span>
+        ))}
       </p>
       <p className="text-xs leading-5 text-muted-foreground">{copy('note')}</p>
     </div>

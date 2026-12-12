@@ -224,11 +224,12 @@ export function CodeSandboxScreen() {
     <section className="space-y-5">
       <PageHeading title={copy.title} subtitle={copy.subtitle} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 p-3">
+        <div className="workspace-tabs flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => switchLanguage('html-live')}
+            aria-pressed={language === 'html-live'}
             className={
               'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ' +
               (language === 'html-live'
@@ -241,6 +242,7 @@ export function CodeSandboxScreen() {
           <button
             type="button"
             onClick={() => switchLanguage('sqlite-wasm')}
+            aria-pressed={language === 'sqlite-wasm'}
             className={
               'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ' +
               (language === 'sqlite-wasm'
@@ -255,6 +257,7 @@ export function CodeSandboxScreen() {
               key={item.id}
               type="button"
               onClick={() => switchLanguage(item.id)}
+              aria-pressed={language === item.id}
               className={
                 'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ' +
                 (language === item.id
@@ -277,10 +280,10 @@ export function CodeSandboxScreen() {
         </p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="glass-panel min-w-0 space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-semibold text-muted-foreground">
+            <span className="editor-title font-mono text-xs font-semibold text-muted-foreground">
               {activeTemplate.filename}
             </span>
             <div className="flex flex-wrap gap-2">
@@ -335,9 +338,9 @@ export function CodeSandboxScreen() {
           </label>}
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {language === 'html-live' ? (
-            <div className="flex-1 overflow-hidden rounded-2xl border border-border bg-white shadow-[var(--depth-1)]">
+            <div className="glass-panel flex-1 overflow-hidden">
               <div className="border-b border-border bg-muted/50 px-4 py-2 text-xs font-semibold text-foreground">
                 HTML / CSS Live Preview
               </div>
@@ -350,7 +353,7 @@ export function CodeSandboxScreen() {
               />
             </div>
           ) : (
-            <div aria-live="polite" className="flex-1 rounded-2xl border border-border bg-[#0b1020] p-4 text-slate-100 shadow-[var(--depth-1)]">
+            <div aria-live="polite" className="flex-1 rounded-2xl border border-border bg-code p-4 text-code-foreground shadow-[var(--depth-1)]">
               <div className="flex items-center gap-2 border-b border-white/10 pb-2.5 text-xs font-semibold text-sky-300">
                 <Terminal size={15} aria-hidden="true" />
                 {copy.outputLabel}
@@ -366,7 +369,7 @@ export function CodeSandboxScreen() {
             </div>
           )}
 
-          <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--depth-1)]">
+          <div className="glass-panel space-y-3 p-4">
             <label className="grid gap-1 text-xs font-medium text-muted-foreground">
               {copy.projectName}
               <input

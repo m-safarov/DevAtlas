@@ -3,11 +3,11 @@
 import { useId } from 'react';
 import type { VoicePhase } from './use-voice-assistant';
 
-const PHASE_ACCENT: Record<VoicePhase, { primary: string; glow: string; ring: string }> = {
-  idle: { primary: '#6366f1', glow: '#38bdf8', ring: '#818cf8' },
-  listening: { primary: '#ef4444', glow: '#fb7185', ring: '#fda4af' },
-  thinking: { primary: '#f59e0b', glow: '#38bdf8', ring: '#fbbf24' },
-  speaking: { primary: '#10b981', glow: '#38bdf8', ring: '#34d399' },
+const TINT: Record<VoicePhase, string> = {
+  idle: '#ffc876',
+  listening: '#6fe6ff',
+  speaking: '#81fabc',
+  thinking: '#cf9bff',
 };
 
 export function AssistantPetAvatar({
@@ -19,72 +19,39 @@ export function AssistantPetAvatar({
   size: number;
   level: number;
 }) {
-  const uid = useId();
-  const accent = PHASE_ACCENT[phase];
-  const mouthHeight =
-    phase === 'speaking' ? 4 + Math.round(level * 12) : phase === 'listening' ? 6 : 3;
-  const ringScale = phase === 'listening' ? 1.07 : phase === 'speaking' ? 1 + level * 0.14 : 1;
-
+  const id = useId();
+  const tint = TINT[phase];
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 120 120"
-      fill="none"
-      aria-hidden="true"
-      className="block shrink-0 select-none"
-    >
+    <svg width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
-        <radialGradient id={`orb-${uid}`} cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#e0e7ff" />
-          <stop offset="38%" stopColor={accent.primary} />
-          <stop offset="100%" stopColor="#0f172a" />
+        <radialGradient id={id} cx=".33" cy=".18" r=".91">
+          <stop stopColor="#fff7dd" />
+          <stop offset=".23" stopColor={tint} />
+          <stop offset=".52" stopColor="#885ec9" />
+          <stop offset=".84" stopColor="#281c4a" />
+          <stop offset="1" stopColor={tint} />
         </radialGradient>
-        <radialGradient id={`halo-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="45%" stopColor={accent.glow} stopOpacity="0.32" />
-          <stop offset="100%" stopColor={accent.glow} stopOpacity="0" />
-        </radialGradient>
+        <linearGradient id={id + '-band'} x2=".85" y2="1">
+          <stop stopColor={tint} />
+          <stop offset=".36" stopColor="#fff7cf" />
+          <stop offset=".72" stopColor="#b998ff" />
+          <stop offset="1" stopColor={tint} />
+        </linearGradient>
       </defs>
-      <circle cx="60" cy="60" r={54 * ringScale} fill={`url(#halo-${uid})`} />
-      <ellipse
-        cx="60"
-        cy="60"
-        rx="48"
-        ry="18"
-        transform={`rotate(${phase === 'thinking' ? 32 : -18} 60 60)`}
-        stroke={accent.ring}
-        strokeOpacity="0.7"
-        strokeWidth="2.2"
-      />
-      <ellipse
-        cx="60"
-        cy="60"
-        rx="42"
-        ry="15"
-        transform={`rotate(${phase === 'thinking' ? -36 : 24} 60 60)`}
-        stroke={accent.glow}
-        strokeOpacity="0.55"
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="60"
-        cy="60"
-        r="32"
-        fill={`url(#orb-${uid})`}
-        stroke={accent.ring}
-        strokeWidth="1.5"
-      />
-      <rect x="37" y="47" width="46" height="24" rx="12" fill="#060913" fillOpacity="0.88" />
-      <circle cx="50" cy="57" r={phase === 'listening' ? 4.2 : 3.4} fill={accent.glow} />
-      <circle cx="70" cy="57" r={phase === 'listening' ? 4.2 : 3.4} fill={accent.glow} />
-      <rect
-        x={60 - (phase === 'speaking' ? 9 : 6)}
-        y={64 - mouthHeight / 2}
-        width={phase === 'speaking' ? 18 : 12}
-        height={mouthHeight}
-        rx="3"
-        fill={accent.primary}
-      />
+      <circle cx="60" cy="60" r="40" fill={`url(#${id})`} stroke={tint} strokeWidth="2.5" />
+      <g stroke={`url(#${id}-band)`} strokeWidth="3.6" strokeLinecap="round">
+        <path d="M24 38 C-16 87 63 106 98 62 S63 9 46 18" />
+        <path d="M17 67 C22 119 59 112 78 60 S43 9 26 30" />
+        <path d="M42 100 C98 114 123 59 88 43 S40 36 24 68" />
+      </g>
+      {size > 48 && (
+        <g stroke="#fff5ca" strokeWidth="3.5" strokeLinecap="round">
+          {[-2, -1, 0, 1, 2].map((i) => {
+            const h = (3 - Math.abs(i)) * (3 + Math.min(1, level) * 3);
+            return <path key={i} d={`M${60 + i * 7} ${60 - h}v${2 * h}`} />;
+          })}
+        </g>
+      )}
     </svg>
   );
 }

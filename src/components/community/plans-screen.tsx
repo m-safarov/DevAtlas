@@ -363,7 +363,7 @@ export function PlansScreen() {
 
   return (
     <section>
-      <header className={styles.hero}>
+      <header className={`${styles.hero} pricing-heading`}>
         <h1>{copy.title}</h1>
         <p>{copy.intro}</p>
       </header>
@@ -409,17 +409,14 @@ export function PlansScreen() {
           )}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="price-grid grid grid-cols-1 gap-5 lg:grid-cols-3">
         {plans.map((plan) => {
           const free = plan.id === 'start';
           return (
             <article
               key={plan.id}
               data-plan={plan.id}
-              className={
-                'flex flex-col rounded-2xl border bg-card p-5 text-foreground md:p-6 ' +
-                (plan.id === 'pro' ? 'border-primary' : 'border-border')
-              }
+              className="glass-panel flex flex-col p-5 text-foreground md:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="m-0 text-2xl font-semibold">{PLAN_NAME[plan.id]}</h2>

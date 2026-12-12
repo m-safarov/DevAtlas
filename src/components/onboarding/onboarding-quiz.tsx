@@ -1,6 +1,6 @@
 'use client';
 
-import { Brand } from '@/components/layout/brand';
+import { PublicToolbar } from '@/components/layout/public-toolbar';
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
@@ -34,7 +34,7 @@ import { OnboardingResult } from './onboarding-result';
 function OnboardingShell({ children }: { children: ReactNode }) {
   return (
     <main className="onboarding">
-      <Brand variant="public" />
+      <PublicToolbar />
       {children}
     </main>
   );

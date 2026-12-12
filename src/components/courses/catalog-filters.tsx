@@ -13,7 +13,7 @@ export function CatalogCategoryGrid({ courses }: { courses: CourseCatalogEntry[]
 
   return (
     <nav aria-labelledby="catalog-categories-heading">
-      <h2 id="catalog-categories-heading" className="mb-2 text-sm font-semibold">
+      <h2 id="catalog-categories-heading" className="sr-only">
         {browse.categories}
       </h2>
       <div className="category-grid">
@@ -35,7 +35,7 @@ export function CatalogCategoryGrid({ courses }: { courses: CourseCatalogEntry[]
               </span>
               <span className="category-text">
                 <strong>{categoryLabel(id, language)}</strong>
-                <small>{countLabel}</small>
+                <small>· {total}</small>
               </span>
             </Link>
           );

@@ -1,6 +1,6 @@
 // Minimal DevAtlas PWA service worker for home-screen installability.
 // Keeps API and dynamic routes network-first so auth and progress stay fresh.
-const CACHE_NAME = 'devatlas-shell-v2';
+const CACHE_NAME = 'devatlas-shell-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -6,6 +6,7 @@ import { accountStorageKey, mergeProgress, progressSnapshot } from '@/lib/accoun
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAccount } from './account-provider';
+import { AccountAvatar } from './account-avatar';
 import { PROFILE_COPY } from './profile-copy';
 import { ACCOUNT_COPY, type AccountCopyKey } from '@/lib/account-copy';
 import { CommunityProfileSettings } from '@/components/community/community-profile';
@@ -65,10 +66,10 @@ export function AccountSettings() {
   }
   if (!account.user)
     return (
-      <>
+      <div className="guest-settings grid gap-5 lg:grid-cols-2">
         <section id="account-profile" className="panel account-panel scroll-mt-24">
           <div className="section-heading">
-            <h2>{copy.account}</h2>
+            <h2><AccountAvatar className="size-12! text-xl!" />{copy.account}</h2>
             <span className="account-badge">{copy.guestMode}</span>
           </div>
           <p>{copy.guestDescription}</p>
@@ -77,7 +78,7 @@ export function AccountSettings() {
           </Link>
         </section>
         <SessionsSettings />
-      </>
+      </div>
     );
   return (
     <>

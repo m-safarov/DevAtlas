@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ice" x1="0" y1=".3" x2="1" y2=".7">
+      <stop stop-color="#5084cf" stop-opacity=".1"/>
+      <stop offset=".39" stop-color="#85ebff" stop-opacity=".74"/>
+      <stop offset=".56" stop-color="#cfc6ff"/>
+      <stop offset=".75" stop-color="#9184ee" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#faac9f" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".12" y2="1">
+      <stop stop-color="#3385fb" stop-opacity=".05"/>
+      <stop offset=".5" stop-color="#5263e7" stop-opacity=".1"/>
+      <stop offset=".83" stop-color="#72b0ff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#cffbff" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".42" y1=".38" x2=".57" y2=".67">
+      <stop stop-color="#5389ff" stop-opacity=".05"/>
+      <stop offset=".41" stop-color="#7488f8" stop-opacity=".32"/>
+      <stop offset=".64" stop-color="#a382f9" stop-opacity=".47"/>
+      <stop offset=".9" stop-color="#e2b6ed" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffdda2" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2=".7" y2=".92">
+      <stop stop-color="#72c5ff" stop-opacity=".02"/>
+      <stop offset=".54" stop-color="#75cefa" stop-opacity=".18"/>
+      <stop offset=".72" stop-color="#9380fa" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#ec89c4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="blush">
+      <stop stop-color="#ffb679" stop-opacity=".03"/>
+      <stop offset=".21" stop-color="#ffd3b9" stop-opacity=".64"/>
+      <stop offset=".43" stop-color="#ffbf9a" stop-opacity=".96"/>
+      <stop offset=".6" stop-color="#ffd6e0" stop-opacity=".3"/>
+      <stop offset=".92" stop-color="#ffcb97"/>
+      <stop offset="1" stop-color="#ffc7aa" stop-opacity=".12"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="white" stop-opacity=".87"/>
+      <stop offset=".24" stop-color="#eee9ff" stop-opacity=".56"/>
+      <stop offset=".56" stop-color="#7ab8ff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#9476ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm">
+      <stop stop-color="#ffd2ae" stop-opacity=".9"/>
+      <stop offset=".27" stop-color="#eb95b3" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#eb65ba" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bloom" color-interpolation-filters="sRGB" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="frost" color-interpolation-filters="sRGB" x="-10%" y="-20%" width="120%" height="140%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <path id="horizon" d="M-60 434C250 586 424 666 723 485S1098 210 1292 250 1498 150 1672 194"/>
+    <path id="rim" d="M-64 563C273 528 415 828 700 638S1007 253 1263 307 1483 422 1670 410"/>
+    <path id="crest" d="M-30 469C239 575 385 690 688 524S988 365 1133 245Q1304 113 1281 -86"/>
+    <path id="seam" d="M296 957C429 769 638 775 852 518S1188 280 1320 345 1505 452 1662 455"/>
+    <path id="arc" d="M419 940C462 791 737 632 914 477S1222 262 1402 376 1530 452 1660 463"/>
+  </defs>
+  <path d="M-60 434C250 586 424 666 723 485S1098 210 1292 250 1498 150 1672 194V566C1381 574 1280 186 916 503S289 584 -60 574Z" fill="url(#silk)" opacity=".6"/>
+  <use href="#horizon" stroke="#7adfff" stroke-width="20" filter="url(#bloom)" opacity=".46"/>
+  <use href="#horizon" stroke="url(#ice)" stroke-width="2" opacity=".37"/>
+  <path d="M-30 469C239 575 385 690 688 524S988 365 1133 245Q1304 113 1281 -86H824C681 319 412 685 -30 390Z" fill="url(#blue)" opacity=".21"/>
+  <use href="#crest" stroke="#6fe5ff" stroke-width="44" filter="url(#bloom)" opacity=".4"/>
+  <use href="#crest" stroke="#a5e9ff" stroke-width="8" filter="url(#frost)" opacity=".26"/>
+  <use href="#crest" stroke="url(#ice)" stroke-width="1.4" opacity=".68"/>
+  <path d="M-64 563C273 528 415 828 700 638S1007 253 1263 307 1483 422 1670 410L1670 624C1458 602 1315 304 1136 403S420 890 -64 742Z" fill="url(#fold)" opacity=".52"/>
+  <ellipse fill="url(#warm)" opacity=".77" rx="390" ry="165" transform="translate(1517 364) rotate(14)"/>
+  <ellipse fill="url(#warm)" opacity=".52" rx="427" ry="121" transform="translate(421 660) rotate(12)"/>
+  <use href="#rim" stroke="#ec8ad1" stroke-width="46" opacity=".33" filter="url(#bloom)"/>
+  <use href="#rim" stroke="url(#blush)" stroke-width="13" opacity=".54" filter="url(#frost)"/>
+  <use href="#rim" stroke="url(#blush)" stroke-width="1.5"/>
+  <path d="M296 957C429 769 638 775 852 518S1188 280 1320 345 1505 452 1662 455V633C1384 551 1316 247 1034 474S594 722 506 957Z" fill="url(#silk)" opacity=".45"/>
+  <use href="#seam" stroke="#9e85ff" stroke-width="48" opacity=".5" filter="url(#bloom)"/>
+  <use href="#seam" stroke="url(#ice)" stroke-width="4" filter="url(#frost)" opacity=".5"/>
+  <use href="#seam" stroke="url(#ice)" stroke-width="1.5" opacity=".85"/>
+  <use href="#arc" stroke="url(#ice)" stroke-width="1.2" opacity=".34"/>
+  <ellipse fill="url(#light)" rx="318" ry="60" transform="translate(920 441) rotate(-44)" opacity=".74"/>
+  <ellipse fill="url(#light)" rx="250" ry="9" transform="translate(908 456) rotate(-44)" opacity=".72"/>
+  <ellipse fill="url(#light)" rx="288" ry="68" transform="translate(1094 277) rotate(-36)" opacity=".32"/>
+  <g fill="url(#light)">
+    <circle cx="1494" cy="241" r="11"/><circle cx="1548" cy="437" r="8"/>
+    <circle cx="1398" cy="217" r="6"/><circle cx="1307" cy="185" r="4"/>
+    <circle cx="1533" cy="281" r="4"/><circle cx="1063" cy="389" r="7"/>
+    <circle cx="555" cy="620" r="6"/><circle cx="338" cy="655" r="4"/>
+    <circle cx="146" cy="539" r="7"/><circle cx="249" cy="487" r="4"/>
+  </g>
+</svg>

@@ -35,35 +35,33 @@ export function CourseHeader({
   const percent = totalDays ? Math.round((doneDays / totalDays) * 100) : 0;
 
   return (
-    <header className="mb-6 grid gap-5">
+    <header className="workspace-heading mb-6 grid min-w-0 gap-4">
       <Link
         href="/courses"
         transitionTypes={['nav-back']}
-        className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground no-underline transition-colors hover:text-foreground"
+        className="back-link"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         {ui.allCourses}
       </Link>
 
-      <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <CourseIcon courseId={courseId} size={64} shared />
-        <div className="grid min-w-0 flex-1 gap-1.5">
-          <span className="font-mono text-xs font-medium tracking-wider text-brand uppercase">
+      <div className="flex flex-wrap items-center gap-2">
+          <CourseIcon courseId={courseId} size={26} className="rounded-lg" shared />
+          <span className="min-w-0 flex-1 text-sm font-semibold text-[var(--gold)]">
             {courseDisplayName(courseId, language)} · {courseDayCount(totalDays, language)}
           </span>
-          <h1 className="text-[26px] leading-[34px] font-semibold tracking-tight sm:text-[32px] sm:leading-10">
-            {title}
-          </h1>
-          <p className="text-[15px] leading-6 text-muted-foreground">
-            {section === 'plan' ? ui.planIntro : ui.dayIntro}
-          </p>
-        </div>
         <BookmarkButton
           target={courseBookmarkTarget(courseId)}
           title={courseDisplayName(courseId, language)}
         />
+      </div>
+      <h1>{title}</h1>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <p className="text-[15px] leading-6 text-muted-foreground">
+          {section === 'plan' ? ui.planIntro : ui.dayIntro}
+        </p>
         {totalDays > 0 && (
-          <div className="grid w-full gap-2 sm:w-56">
+          <div className="grid w-full gap-2">
             <div className="flex items-baseline justify-between text-sm">
               <span className="text-muted-foreground">
                 {doneDays} / {totalDays} {ui.completedDays}

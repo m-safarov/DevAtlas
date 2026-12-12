@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Copy, Flame, Play, RotateCcw, Share2, Swords, Trophy, Zap } from 'lucide-react';
+import { Award, Copy, Flame, Play, RotateCcw, Share2, Sparkles, Swords, Trophy, Zap } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { PageHeading } from '@/components/learning/page-heading';
 import {
@@ -298,10 +298,10 @@ export function ArenaScreen() {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Duel Card */}
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
+        <div className="glass-panel grid content-center p-5">
           {phase === 'idle' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col items-center gap-6">
+              <div className="workspace-tabs flex flex-wrap justify-center gap-1">
                 {(
                   [
                     { id: 'mixed', label: copy.trackMixed },
@@ -315,6 +315,7 @@ export function ArenaScreen() {
                     key={item.id}
                     type="button"
                     onClick={() => setTrack(item.id)}
+                    aria-pressed={track === item.id}
                     className={
                       'rounded-xl border px-3.5 py-2 text-xs font-semibold ' +
                       (track === item.id
@@ -325,6 +326,11 @@ export function ArenaScreen() {
                     {item.label}
                   </button>
                 ))}
+              </div>
+              <div aria-hidden="true" className="duel-emblem">
+                <Trophy size={86} strokeWidth={1.45} />
+                <Sparkles size={34} />
+                <Sparkles size={25} />
               </div>
               <button
                 type="button"
@@ -440,7 +446,7 @@ export function ArenaScreen() {
         </div>
 
         {/* Leaderboard */}
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
+        <div className="glass-panel p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="m-0 flex items-center gap-2 text-base font-semibold text-foreground">
               <Trophy size={18} className="text-amber-500" aria-hidden="true" />
@@ -480,7 +486,7 @@ export function ArenaScreen() {
       </div>
 
       {/* Weekly Practical Challenges */}
-      <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
+      <div className="glass-panel space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-foreground">

@@ -47,10 +47,7 @@ export default function NotFound() {
 
   return (
     <div className="mx-auto flex min-h-[65svh] w-full max-w-[640px] items-center justify-center px-4 py-12">
-      <section
-        aria-labelledby="not-found-heading"
-        className="w-full rounded-2xl border border-slate-400/20 bg-[var(--card,#0e1526)] p-6 shadow-[0_24px_64px_-24px_rgba(2,6,23,0.5)] sm:p-8"
-      >
+      <section aria-labelledby="not-found-heading" className="glass-panel w-full p-6 sm:p-8">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--accent,#38bdf8)]/25 bg-[var(--primary-soft,rgba(79,70,229,0.15))] px-3.5 py-1 font-mono text-xs font-semibold tracking-wider text-[var(--accent,#38bdf8)] uppercase">
           <Compass size={14} aria-hidden="true" className="text-[var(--accent,#818cf8)]" />
           <span>{copy.eyebrow}</span>
@@ -70,16 +67,13 @@ export default function NotFound() {
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             href="/courses"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4f46e5] px-5 py-2.5 text-sm font-semibold text-white no-underline ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#4338ca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+            className="gold-button inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-sm no-underline"
           >
             <span>{copy.courses}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-400/25 bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--text,#f8fafc)] no-underline transition-colors hover:border-[#38bdf8]/45 hover:bg-slate-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
-          >
+          <Link href="/" className="button subtle">
             <Home size={16} aria-hidden="true" />
             <span>{copy.home}</span>
           </Link>

@@ -18,10 +18,10 @@ export function FinalLink({
   const locale = useLearningStore((s) => s.language);
   const path = '/courses/' + courseId + '/project';
   return (
-    <div className="my-5">
+    <div className="final-project glass-panel my-5 grid content-center gap-3 p-5">
       <Link
         href={path}
-        className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-foreground hover:border-primary"
+        className="flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-lg text-foreground hover:text-brand"
         prefetch={false}
       >
         <span>
@@ -31,10 +31,10 @@ export function FinalLink({
         <ArrowRight size={18} aria-hidden="true" className="shrink-0" />
       </Link>
       {preparation && (
-        <div className="mt-2 flex flex-wrap gap-4 text-sm">
+        <div className="flex flex-wrap gap-2 text-sm">
           {[1, 2].map((n) => (
             <Link
-              className="text-link"
+              className="button subtle"
               prefetch={false}
               key={n}
               href={path + (preparation === 'steps' ? '?stage=' : '#milestone-') + n}

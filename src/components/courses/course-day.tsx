@@ -69,7 +69,7 @@ function DayStrip({
   return (
     <>
       <nav
-        className="day-strip mb-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-border bg-card p-2 shadow-[var(--depth-1)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="day-strip glass-panel mb-5 flex gap-1.5 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         ref={strip}
         aria-label={ui.chooseDay}
       >
@@ -99,7 +99,7 @@ function DayStrip({
               className={cn(
                 'inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl px-3 text-sm font-semibold tabular-nums no-underline transition-colors duration-200',
                 selectedDay === entry.day
-                  ? 'bg-primary text-primary-foreground shadow-[0_6px_14px_-6px_rgba(79,70,229,0.65)]'
+                  ? 'workspace-selected'
                   : entry.status === 'done'
                     ? 'bg-success-soft text-success hover:bg-success-soft/75'
                     : entry.status === 'current'
@@ -237,7 +237,7 @@ export function CourseDay({
         <article
           ref={article}
           onClick={followLessonFragment}
-          className="grid min-w-0 scroll-mt-24 grid-cols-1 gap-6 rounded-2xl border border-border bg-card p-4 sm:p-7 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-code [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:leading-6 [&_pre]:text-code-foreground"
+          className="day-content glass-panel grid min-w-0 scroll-mt-24 grid-cols-1 gap-4 p-4 sm:p-6 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-code [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:leading-6 [&_pre]:text-code-foreground"
           id={lesson.id}
           key={lesson.id}
         >
@@ -292,7 +292,7 @@ export function CourseDay({
               <div
                 role="group"
                 aria-label={copy.home}
-                className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted p-1"
+                className="workspace-tabs grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted p-1"
               >
                 <button
                   type="button"

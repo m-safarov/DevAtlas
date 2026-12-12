@@ -188,9 +188,9 @@ async function drawCertificatePng(params: {
 
   // Background gradient
   const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#070b18');
-  bg.addColorStop(0.55, '#13173a');
-  bg.addColorStop(1, '#091124');
+  bg.addColorStop(0, '#19171f');
+  bg.addColorStop(0.55, '#12121f');
+  bg.addColorStop(1, '#211d18');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
@@ -203,15 +203,15 @@ async function drawCertificatePng(params: {
     height * 0.18,
     width * 0.55,
   );
-  glow.addColorStop(0, 'rgba(99, 102, 241, 0.35)');
-  glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
+  glow.addColorStop(0, 'rgba(229, 185, 115, 0.2)');
+  glow.addColorStop(0.5, 'rgba(124, 102, 255, 0.09)');
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
   // Decorative gold/indigo frame
   const pad = isStory ? 56 : 64;
-  ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
+  ctx.strokeStyle = '#e5b973';
   ctx.lineWidth = 4;
   ctx.strokeRect(pad, pad, width - pad * 2, height - pad * 2);
   ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
@@ -219,18 +219,18 @@ async function drawCertificatePng(params: {
   ctx.strokeRect(pad + 18, pad + 18, width - (pad + 18) * 2, height - (pad + 18) * 2);
 
   // Header brand
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#ffe3b3';
   ctx.font = `700 ${isStory ? 34 : 30}px Inter, system-ui, sans-serif`;
   ctx.fillText('DEVATLAS', pad + 60, pad + (isStory ? 120 : 108));
 
-  ctx.fillStyle = '#facc15';
+  ctx.fillStyle = '#e5b973';
   ctx.font = `700 ${isStory ? 28 : 24}px Inter, system-ui, sans-serif`;
   ctx.fillText(params.copy.certBanner, pad + 60, pad + (isStory ? 210 : 185));
 
   // Holder name
   ctx.fillStyle = '#ffffff';
-  ctx.font = `800 ${isStory ? 68 : 74}px Inter, system-ui, sans-serif`;
-  ctx.fillText(params.holder.slice(0, 28), pad + 60, pad + (isStory ? 360 : 320));
+  ctx.font = `italic 700 ${isStory ? 68 : 74}px Georgia, serif`;
+  ctx.fillText(params.holder.slice(0, 28), pad + 60, pad + (isStory ? 360 : 320), width - (pad + 60) * 2);
 
   // Subtitle
   ctx.fillStyle = '#cbd5e1';
@@ -243,11 +243,11 @@ async function drawCertificatePng(params: {
   const boxH = isStory ? 260 : 185;
   ctx.fillStyle = 'rgba(255,255,255,0.06)';
   ctx.fillRect(pad + 60, boxY, boxW, boxH);
-  ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+  ctx.strokeStyle = 'rgba(229, 185, 115, 0.45)';
   ctx.lineWidth = 2;
   ctx.strokeRect(pad + 60, boxY, boxW, boxH);
 
-  ctx.fillStyle = '#a5b4fc';
+  ctx.fillStyle = '#ffe3b3';
   ctx.font = `700 ${isStory ? 50 : 52}px Inter, system-ui, sans-serif`;
   ctx.fillText(params.courseName.slice(0, 32), pad + 100, boxY + (isStory ? 115 : 88));
 
@@ -384,7 +384,7 @@ export function CertificatesScreen() {
       </div>
 
       {!hasProAccess && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 shadow-[var(--depth-1)]">
+        <div className="premium-banner glass-panel flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-start gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-brand">
               <Lock size={19} aria-hidden="true" />
@@ -412,7 +412,7 @@ export function CertificatesScreen() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           {/* Active Certificate Showcase */}
           {activeRecord && (
             <div className="space-y-4">
@@ -433,13 +433,9 @@ export function CertificatesScreen() {
                 />
               </div>
 
-              <div className="relative overflow-hidden rounded-3xl border border-indigo-400/35 bg-[linear-gradient(145deg,#070b18_0%,#151b3d_55%,#0a1226_100%)] p-6 text-white shadow-[0_24px_54px_-24px_rgba(15,23,42,0.9)] sm:p-8">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.35),rgba(56,189,248,0.12)_50%,transparent_72%)] blur-2xl"
-                />
+              <div className="diploma relative overflow-hidden rounded-2xl p-6 text-white sm:p-8">
                 <div className="relative flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold tracking-[0.22em] text-sky-400 uppercase">
+                  <span className="text-xs font-bold tracking-[0.22em] text-amber-200 uppercase">
                     DEVATLAS
                   </span>
                   <span
@@ -466,7 +462,7 @@ export function CertificatesScreen() {
                 <div className="relative mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/12 bg-white/6 p-4">
                   <CourseIcon courseId={activeRecord.courseId} size={36} />
                   <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate text-lg font-bold text-indigo-200">
+                    <p className="m-0 truncate text-lg font-bold text-amber-200">
                       {courseDisplayName(activeRecord.courseId, state.language)}
                     </p>
                     <p className="m-0 mt-0.5 font-mono text-xs text-slate-300">

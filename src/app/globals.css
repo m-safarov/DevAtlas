@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
  * Tailwind and shadcn/ui read the same design tokens as the site CSS
@@ -73,6 +74,7 @@
 @import './styles/26-page-transitions.css';
 @import './styles/27-onboarding.css';
 @import './styles/29-depth.css';
+@import './styles/31-workspaces.css';
 
 /* Landing motion, used as Tailwind utilities (animate-rise, animate-fade-in). */
 @theme {

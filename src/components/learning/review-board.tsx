@@ -11,6 +11,7 @@ import { localizedReactLessonTitle, type ReactLessonTranslations } from '@/lib/r
 import { WrittenAnswer } from './written-answer';
 import { QuickFlashcardsDrill } from './quick-flashcards';
 import { REVIEW_COPY, ReviewSummary, reviewTotals } from './review-summary';
+import { ReviewHourglass } from './review-hourglass';
 
 /**
  * The single review list: lessons with a mistake or a due question, with links to the
@@ -35,7 +36,13 @@ function ReviewBoard({
   return (
     <section className="learning-review grid gap-4" aria-label={copy('title')}>
       <ReviewSummary {...totals} />
-      {!selected.length && <p className="panel">{copy('empty')}</p>}
+      {!selected.length && (
+        <div className="review-empty glass-panel">
+          <ReviewHourglass courseId="react" />
+          <p>{copy('empty')}</p>
+          <Link className="button primary" href="/home">{copy('openDay')}</Link>
+        </div>
+      )}
       <div className="day-card-grid">
         {selected.map((lesson) => (
           <article className="panel" key={lesson.id}>

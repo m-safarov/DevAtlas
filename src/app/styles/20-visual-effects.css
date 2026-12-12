@@ -4,18 +4,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  body::before {
-    content: '';
-    position: fixed;
-    inset: -18vmax;
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(36% 30% at 16% 10%, var(--aurora-1) 0%, transparent 68%),
-      radial-gradient(32% 28% at 84% 6%, var(--aurora-2) 0%, transparent 66%),
-      radial-gradient(30% 26% at 62% 92%, var(--aurora-3) 0%, transparent 64%);
-    opacity: var(--aurora-opacity);
-  }
   h1,
   h2,
   h3 {
@@ -23,61 +11,101 @@
   }
 }
 
-.public-brand {
-  color: var(--text);
+/* The two layers are independent so a pointer can shift the light without moving the page. */
+.atlas-sky {
+  position: fixed;
+  pointer-events: none;
+  overflow: hidden;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 70% 86% at 100% 9%, #e1dafa, transparent 80%),
+    radial-gradient(ellipse 74% 88% at 65% 2%, #d1edff, transparent 75%),
+    radial-gradient(ellipse 70% 72% at 1% 99%, #eadffd, transparent 82%), #f8f9ff;
 }
-.public-brand > span:last-child {
-  color: var(--text);
+.atlas-sky > div {
+  position: absolute;
+  inset: -2%;
+  background: url('/atlas-light.svg') center / 100% 100% no-repeat;
+  opacity: 0.63;
 }
-.public-brand .brand-light {
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+[data-theme='dark'] .atlas-sky {
+  background:
+    radial-gradient(ellipse 40% 76% at 102% 14%, #322c71, transparent 88%),
+    radial-gradient(ellipse 51% 83% at 69% 4%, #132f50, transparent 84%),
+    radial-gradient(ellipse 42% 66% at 6% 99%, #352052, transparent 83%),
+    radial-gradient(ellipse 61% 78% at 23% 92%, #132541, transparent 78%), #090a14;
 }
-.public-home .public-brand .brand-light {
-  background: linear-gradient(135deg, #818cf8 0%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+[data-theme='dark'] .atlas-sky > div {
+  opacity: 0.91;
 }
-[data-theme='dark'] .public-brand .brand-light {
-  background: none;
-  color: var(--accent);
-  -webkit-text-fill-color: var(--accent);
+@media (max-aspect-ratio: 1/1) {
+  .atlas-sky > div {
+    inset: -5% -26%;
+    background-size: 100% 87%;
+    mask-image: linear-gradient(transparent, #000 20% 81%, transparent);
+  }
 }
-[data-theme='dark'] .public-home .public-brand .brand-light {
-  background: linear-gradient(135deg, #818cf8 0%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .atlas-sky > div {
+    transition: transform 1.6s cubic-bezier(0.16, 0.62, 0.26, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-sky > div {
+    transform: none !important;
+  }
+}
+@media print {
+  .atlas-sky {
+    display: none;
+  }
 }
 
-/* --- App shell: glassy header + tactile interactions --- */
-.app-header {
-  background: color-mix(in srgb, var(--card) 86%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.atlas-wordmark:is(.brand, .public-brand, .auth-brand, .rail-brand) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  white-space: nowrap;
+  text-decoration: none;
 }
-.nav-item {
-  transition: none;
+.atlas-wordmark:is(.brand, .public-brand, .auth-brand, .rail-brand) span {
+  color: inherit;
 }
-.panel {
-  transition: none;
+.atlas-wordmark .brand-icon {
+  height: 1.07em;
+  width: 1.07em;
+  margin: 0;
+  border-radius: 0;
+  filter: drop-shadow(0 2px 4px rgb(188 117 40 / 0.18));
+  box-shadow: none;
 }
-.day-card:not(.is-locked):hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-2);
-  border-color: var(--border-strong);
+:root:not([data-theme='dark']) .atlas-wordmark .brand-icon {
+  filter: brightness(0.72) saturate(1.4);
 }
-.day-card {
-  transition: transform 0.22s ease;
+.theme-toggle.icon-button {
+  border-radius: 50%;
+  color: var(--text-2);
+  width: 40px;
+  height: 40px;
 }
-.button.primary {
-  transition: transform 0.15s ease;
+.theme-toggle:hover {
+  color: var(--gold);
 }
-.button.primary:active {
-  transform: scale(0.97);
+[data-theme='dark'] .theme-moon,
+:root:not([data-theme='dark']) .theme-sun {
+  display: none;
+}
+@media (max-width: 860px) {
+  .theme-toggle.icon-button {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 /* --- AI tutor drawer: smoother arrival --- */
@@ -113,19 +141,11 @@
 
 /* --- Freeze everything decorative under reduced motion --- */
 @media (prefers-reduced-motion: reduce) {
-  body::before,
   .app-main > *,
   .tutor-panel,
   .tutor-backdrop,
   .day-card,
   .progress-track span {
     animation: none !important;
-  }
-}
-@media (max-width: 650px) {
-  @layer base {
-    body::after {
-      display: none;
-    }
   }
 }

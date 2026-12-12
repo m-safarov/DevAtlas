@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeading } from '@/components/learning/page-heading';
+import { CourseCover } from '@/components/courses/course-card-cover';
 import { COURSE_CATALOG, coursePublishedDays } from '@/content/courses/catalog';
 import { courseDisplayName } from '@/lib/catalog-copy';
 import { courseDayCount } from '@/lib/course-copy';
@@ -234,7 +235,7 @@ export function ProgramsScreen() {
     <section className="space-y-6">
       <PageHeading title={copy.title} subtitle={copy.subtitle} />
 
-      <div className="flex flex-wrap gap-2" role="tablist">
+      <div className="workspace-tabs glass-panel flex flex-wrap gap-2 p-1" role="tablist">
         {(
           [
             { id: 'bundles', label: bundleLabels[locale].tab, icon: GraduationCap },
@@ -287,8 +288,9 @@ export function ProgramsScreen() {
             return (
               <div
                 key={bundle.id}
-                className="flex flex-col rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]"
+                className="program-tile glass-panel flex min-w-0 flex-col p-5"
               >
+                <CourseCover courseId={bundle.courses[0]} className="program-cover" />
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-brand">
                     {courseDayCount(bundle.durationDays, locale)}

@@ -1,184 +1,242 @@
-/* Atlas Precision Studio depth layer: crisp architectural surfaces, subtle elevation and frosted chrome.
-   Only transforms, shadows and blur, so it stays light. Loaded last on purpose. */
-
+/* Glass is for surfaces. Content, code and foreground icons stay crisp. */
 :root {
-  --depth-1: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -18px rgb(15 23 42 / 0.22);
-  --depth-2: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 20px 36px -20px rgb(15 23 42 / 0.3);
+  --depth-1: var(--glass-shadow);
+  --depth-2: var(--shadow-2);
 }
-:root[data-theme='dark'] {
-  --depth-1: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 26px -16px rgb(2 6 18 / 0.72);
-  --depth-2: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 40px -18px rgb(2 6 18 / 0.86);
+:where(main, .page-container)
+  :where(div, article, section, form, a, details, fieldset, label, aside, li).border.bg-card:where(
+    :not(.fixed, .sticky, [role='dialog'], .course-card, .category-card, .resume-preview)
+  ) {
+  border-color: var(--glass-border);
+  background-color: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px);
 }
-
-/* Surfaces */
+:where(.glass-panel, .panel, .bg-card)
+  :where(div, section, article, label, a, li, details).border.bg-card:where(
+    :not(.fixed, .sticky, .course-card, .category-card)
+  ) {
+  background-color: var(--glass-inset);
+  box-shadow: inset 0 1px var(--sheen);
+  backdrop-filter: none;
+}
+.glass-panel,
 .panel,
-.category-card,
-.day-card {
-  border-radius: 16px;
-  box-shadow: var(--depth-1);
-}
-
-.category-icon,
-.route-icon,
-.group-category-icon {
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 8px 14px -10px currentColor;
-}
-[data-theme='dark'] :is(.category-icon, .route-icon, .group-category-icon) {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 8px 16px -10px rgb(2 6 18 / 0.7);
-}
-
-/* Controls */
-.button {
-  border-radius: 12px;
-  transition:
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out),
-    background-color 0.2s var(--ease-out),
-    border-color 0.2s var(--ease-out);
-}
-.button.primary {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 10px 20px -12px color-mix(in srgb, var(--accent-solid) 80%, transparent);
-}
-.button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-.button:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
-}
-
-/* Header and sidebar */
-.app-header {
-  background: color-mix(in srgb, var(--card) 86%, transparent);
-  backdrop-filter: blur(14px) saturate(1.35);
-}
-.nav-item {
-  border-radius: 14px;
-}
-.nav-item.active {
-  background: var(--primary-soft);
-}
-
-/* Calm hover: one gentle lift, only for a mouse and only when motion is allowed. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+:where(
+  .course-lesson,
+  .account-panel,
+  .settings-panel,
+  .answer-topic-card,
   .category-card,
-  .day-card:not(.is-locked) {
-    transition:
-      transform 0.22s var(--ease-out),
-      box-shadow 0.22s var(--ease-out),
-      border-color 0.2s var(--ease-out);
-  }
-  .category-card:hover,
-  .day-card:not(.is-locked):hover {
-    transform: translateY(-2px);
-    box-shadow: var(--depth-2);
-  }
+  .day-card,
+  .tabs,
+  .auth-card,
+  .onboarding-card
+) {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background-color: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--frost);
+  -webkit-backdrop-filter: var(--frost);
+}
+.glass-panel {
+  background-image: linear-gradient(135deg, var(--glass-inset), transparent 45%);
+}
+.panel :is(.panel, .glass-panel),
+.glass-panel .glass-panel {
+  background-color: var(--glass-inset);
+  background-image: none;
+  box-shadow: inset 0 1px var(--sheen);
+  backdrop-filter: none;
+}
+.public-document .glass-panel {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--gold-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 0 32px var(--gold-wash);
+}
+.public-document .glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 10% auto;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+.public-document .glass-panel h1 {
+  font: 700 clamp(1.65rem, 3vw, 2.25rem)/1.15 var(--font-display);
 }
 
-/* Lesson, test and settings surfaces */
-.course-lesson,
-.day-explanation,
-.interview-block,
-.account-panel,
-.settings-panel {
-  border-radius: 18px;
+.public-policy {
+  margin: clamp(12px, 3vw, 54px) auto;
+  padding: clamp(22px, 4vw, 55px);
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  border-radius: 22px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
-.course-lesson,
-.account-panel,
-.settings-panel {
-  box-shadow: var(--depth-1);
+.page-heading h1,
+.dashboard-heading h1,
+.course-intro h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.2vw, 3.05rem);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
-.setting-row {
-  border-radius: 14px;
-  transition: background-color 0.2s var(--ease-out);
+.page-heading :is(p, .eyebrow) {
+  color: var(--text-2);
 }
-.setting-row:hover {
-  background: var(--well);
+.page-heading {
+  margin-bottom: 26px;
 }
-.assessment-choice,
-.checklist label,
-.course-options label,
-.topic-picks label {
-  border-radius: 14px;
-  transition:
-    transform 0.25s var(--ease-out),
-    border-color 0.2s var(--ease-out),
-    background-color 0.2s var(--ease-out),
-    box-shadow 0.25s var(--ease-out);
+:where(.app-main, .public-policy, .onboarding) h2:not([class]) {
+  font-family: var(--font-display);
+  font-weight: 700;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .assessment-choice:hover,
-  .checklist label:hover,
-  .course-options label:hover,
-  .topic-picks label:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--depth-1);
-  }
-  .back-link:hover {
-    transform: translateX(-3px);
-  }
-}
-.back-link {
-  transition: transform 0.25s var(--ease-out);
-}
-
-/* Fields and small labels */
-select,
-textarea,
-input:not([type='checkbox'], [type='radio'], [type='range']) {
-  border-radius: 12px;
+.back-link,
+.public-policy > a {
+  color: var(--gold);
 }
 .badge,
 .account-badge {
-  border-radius: 999px;
-}
-.page-heading h1 {
-  letter-spacing: -0.03em;
+  border-radius: 99px;
 }
 
-/* Unified Atlas Precision Studio page banner: architectural top sheen + hairline border */
-.page-heading {
-  position: relative;
-  overflow: hidden;
-  padding: 22px 24px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--primary-soft) 68%, var(--card)) 0%,
-    var(--card) 58%
-  );
-  box-shadow: var(--depth-1);
+.button,
+.gold-button {
+  min-height: 40px;
+  border-radius: var(--radius-control);
+  font-weight: 600;
 }
-.page-heading::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent-solid) 0%, #38bdf8 52%, transparent 92%);
-  opacity: 0.8;
-  pointer-events: none;
+.button.primary,
+.exercise-tabs button.active,
+.month-tabs .active,
+:where(.app-main, .account-screen, .onboarding) :is(button, a).bg-primary {
+  border-color: rgb(214 209 255 / 0.42);
+  color: white;
+  background: var(--brand-gradient);
+  box-shadow:
+    inset 0 1px 2px #ffffff46,
+    0 4px 13px #6237ce32;
 }
-[data-theme='dark'] .page-heading {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--indigo-well) 82%, var(--card)) 0%,
-    var(--card) 62%
-  );
+.gold-button,
+.button.gold-button {
+  background: var(--gold-gradient);
+  border: 1px solid #ffe2aa;
+  color: #31200e;
+  box-shadow:
+    0 3px 16px #c980303d,
+    inset 0 1px 2px #fff8;
 }
-.page-heading > * {
-  position: relative;
-  z-index: 1;
+.button.subtle,
+.month-tabs :not(.active):is(a, button),
+.exercise-tabs button:not(.active) {
+  background: var(--glass-inset);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px var(--sheen);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--brand-gradient);
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 2px #fff5,
+    0 0 16px #7c66ff77;
+}
+.gold-button:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.button.subtle:hover:not(:disabled) {
+  border-color: var(--gold-border);
+}
+.tabs {
+  padding: 4px;
+  border-radius: 12px;
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--gold-wash);
+  box-shadow:
+    inset 0 0 0 1px var(--gold-border),
+    0 1px 10px #efb85f1f;
+  color: var(--gold);
+}
+.progress-track {
+  background-color: color-mix(in srgb, var(--text) 13%, transparent);
+}
+.progress-track > span,
+.onboarding-progress span,
+[data-slot='progress-indicator'] {
+  background: var(--progress-gradient);
+}
+:where(.app-main, .onboarding) :is(select, input[type='text'], input[type='search'], textarea) {
+  background-color: var(--glass-inset);
+  border-color: var(--glass-border);
+  color: var(--text);
+}
+select :is(option, optgroup) {
+  background-color: var(--card);
+  color: var(--text);
+}
+:where(input, textarea, select):focus-visible {
+  box-shadow:
+    0 0 0 3px var(--gold-wash),
+    0 0 20px var(--gold-wash);
+}
+:where(.button, .icon-button, button:not([disabled]), .nav-item) {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .gold-button,
+  .back-link,
+  .icon-button {
+    transition:
+      transform 0.2s var(--ease-out),
+      box-shadow 0.2s ease,
+      border-color 0.2s,
+      filter 0.2s;
+  }
+  .button:active:not(:disabled),
+  .gold-button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 }
 @media (max-width: 860px) {
-  .page-heading {
-    padding: 18px 16px;
-    border-radius: 18px;
+  .button,
+  .gold-button {
+    min-height: 44px;
+  }
+  .tabs [role='tab'],
+  .tabs > button {
+    min-height: 44px;
+  }
+  .public-policy {
+    margin-inline: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .atlas-sky {
+    display: none;
+  }
+  .nav-item.active,
+  .button.primary,
+  .gold-button {
+    border: 1px solid ButtonText;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .atlas-sky {
+    display: none;
+  }
+  :root,
+  :root[data-theme='dark'] {
+    --glass: var(--card);
+    --glass-inset: var(--well);
+    --glass-strong: var(--card);
+    --frost: none;
   }
 }

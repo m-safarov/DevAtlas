@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { type Ref, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   CalendarCheck,
   Route,
   RotateCcw,
-  BookOpen,
+  Layers3,
   BookOpenCheck,
   BarChart3,
   Bookmark,
@@ -14,7 +14,6 @@ import {
   X,
   Crown,
   MessagesSquare,
-  ChevronsUpDown,
   Award,
   Briefcase,
   Sparkles,
@@ -27,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
+import { Brand } from './brand';
 import { COPY } from '@/lib/i18n';
 import { useAccount } from '@/components/account/account-provider';
 import { AccountAvatar } from '@/components/account/account-avatar';
@@ -76,19 +76,8 @@ const extraGroups = [
   },
 ] as const;
 
-function NavIcon({ icon: Icon, active }: { icon: typeof CalendarCheck; active?: boolean }) {
-  return (
-    <span
-      className={
-        'flex size-8 shrink-0 items-center justify-center rounded-xl transition-[transform,background-color,color,box-shadow] duration-200 group-hover/nav:-translate-y-px ' +
-        (active
-          ? 'bg-primary-soft text-brand ring-1 ring-primary/35'
-          : 'bg-muted text-muted-foreground ring-1 ring-border/80 group-hover/nav:text-foreground')
-      }
-    >
-      <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-    </span>
-  );
+function NavIcon({ icon: Icon }: { icon: typeof CalendarCheck }) {
+  return <Icon className="nav-icon" size={18} strokeWidth={1.8} aria-hidden="true" />;
 }
 
 const NAV_LABELS = {
@@ -97,7 +86,8 @@ const NAV_LABELS = {
     close: 'Закрыть меню',
     navigation: 'Навигация по курсу',
     eyebrow: 'ОБУЧЕНИЕ',
-    choose: 'Выбрать курс',
+    choose: 'Все курсы',
+    subtitle: 'Уроки · Практика · Прогресс',
     tests: 'Тесты и интервью',
     answers: 'Ответы и интервью',
     progress: 'Прогресс',
@@ -110,7 +100,8 @@ const NAV_LABELS = {
     close: 'Close menu',
     navigation: 'Course navigation',
     eyebrow: 'WORKSPACE',
-    choose: 'Choose course',
+    choose: 'All courses',
+    subtitle: 'Lessons · Practice · Progress',
     tests: 'Tests & interview',
     answers: 'Answers & interview',
     progress: 'Progress',
@@ -123,7 +114,8 @@ const NAV_LABELS = {
     close: 'Пӯшидани меню',
     navigation: 'Менюи курс',
     eyebrow: 'ОМӮЗИШ',
-    choose: 'Интихоби курс',
+    choose: 'Ҳамаи курсҳо',
+    subtitle: 'Дарсҳо · Машқ · Пешрафт',
     tests: 'Санҷишҳо ва мусоҳиба',
     answers: 'Ҷавобҳо ва мусоҳиба',
     progress: 'Пешрафт',
@@ -182,7 +174,7 @@ const EXTRA_NAV = {
     careerTest: 'Тести касб',
   },
 };
-export function Sidebar() {
+export function Sidebar({ installRef }: { installRef?: Ref<HTMLDivElement> }) {
   const account = useAccount();
   const membership = useMembershipStatus();
   const pathname = usePathname();
@@ -248,10 +240,14 @@ export function Sidebar() {
     reactMonth,
     percent: progressPercent,
     label: progressLabel,
-  } = useCourseProgress(workspaceCourse(pathname, selected, query), workspaceReactMonth(pathname, query, activeMonth));
+  } = useCourseProgress(
+    workspaceCourse(pathname, selected, query),
+    workspaceReactMonth(pathname, query, activeMonth),
+  );
   const copy = COPY[language];
   const labels = NAV_LABELS[language];
   const [savedMonth, savedDay] = (reactSelection ?? '').split(':').map(Number);
+  const catalogActive = pathname === '/courses' || pathname.startsWith('/courses/category/');
   const answersHref = `/answers?month=${reactMonth}&day=${savedMonth === reactMonth && savedDay >= 1 && savedDay <= 30 ? savedDay : 1}`;
   return (
     <>
@@ -272,7 +268,6 @@ export function Sidebar() {
         inert={mobile ? !open : collapsed}
       >
         <div className="sidebar-top">
-          <span className="eyebrow">{labels.eyebrow}</span>
           <button
             ref={closeButton}
             className="icon-button mobile-menu"
@@ -281,153 +276,149 @@ export function Sidebar() {
           >
             <X size={20} />
           </button>
+          <div>
+            <Brand variant="rail" onNavigate={() => setOpen(false)} />
+            <span className="rail-caption">{labels.subtitle}</span>
+          </div>
         </div>
-        <Link
-          transitionTypes={['nav-fade']}
-          href="/courses"
-          aria-current={pathname === '/courses' || pathname.startsWith('/courses/category/') ? 'page' : undefined}
-          className="group relative mx-1 mb-3 block shrink-0 overflow-hidden rounded-2xl border border-indigo-400/20 !bg-[linear-gradient(145deg,#0f172a_0%,#1e1b4b_100%)] p-4 !text-white no-underline shadow-[0_18px_34px_-20px_rgba(15,23,42,0.85)] transition-transform duration-300 hover:-translate-y-0.5"
-          onClick={() => setOpen(false)}
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.28),rgba(79,70,229,0.2)_48%,transparent_72%)] blur-2xl"
-          />
-          <span className="relative flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/10">
-              {courseChosen ? (
-                <CourseIcon courseId={course} size={30} />
-              ) : (
-                <BookOpen size={23} aria-hidden="true" />
-              )}
-            </span>
-            <span className="grid min-w-0">
-              {courseChosen && <small className="text-xs text-slate-300/75">{labels.choose}</small>}
-              <strong className="truncate text-sm font-semibold text-white">
-                {courseChosen ? courseDisplayName(course, language) : labels.choose}
-              </strong>
-            </span>
-            <ChevronsUpDown size={16} aria-hidden="true" className="ml-auto text-slate-300/60" />
-          </span>
-          {courseChosen && (
-            <>
-              <span
-                role="progressbar"
-                aria-label={progressLabel}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(progressPercent)}
-                className="relative mt-4 block h-1.5 overflow-hidden rounded-full bg-white/12"
-              >
-                <span
-                  className="block h-full rounded-full bg-gradient-to-r from-[#6366f1] to-[#38bdf8]"
-                  style={{ width: `${Math.round(progressPercent)}%` }}
-                />
-              </span>
-              <small className="relative mt-2 block font-mono text-xs tabular-nums text-slate-300/75">
-                {progressLabel}
-              </small>
-            </>
-          )}
-        </Link>
-        <nav aria-label={labels.navigation}>
-          {items.map((item) => {
-            const Icon = item.icon;
-            const href =
-              item.key === 'home'
-                ? studyHome(course, course !== selected ? reactMonth : undefined)
-                : course === 'react' && item.key === 'plan'
-                ? `/plan/${reactMonth}`
-                : course === 'react' && item.key === 'answers'
-                  ? answersHref
-                  : course === 'react' || item.key === 'progress' || item.key === 'bookmarks'
-                    ? item.href
-                    : `/courses/${course}${item.href}`;
-            const active =
-              pathname === href.split('?')[0] ||
-              (item.key === 'home' && pathname === '/home') ||
-              (item.key === 'home' && course !== 'react' && pathname === `/courses/${course}/tests`) ||
-              (item.key === 'home' && course === 'react' && pathname === '/practice') ||
-              (course === 'react' &&
-                item.href === '/answers' &&
-                (pathname === '/answers' || pathname.startsWith('/answers/'))) ||
-              (course === 'react' &&
-                item.href === '/plan' &&
-                (pathname.startsWith('/lesson/') || pathname.startsWith('/plan/')));
-            return (
-              <Link
-                transitionTypes={['nav-fade']}
-                key={item.href}
-                href={href}
-                aria-current={active ? 'page' : undefined}
-                className={'nav-item group/nav gap-3 ' + (active ? 'active' : '')}
-                onClick={() => setOpen(false)}
-              >
-                <NavIcon icon={Icon} active={active} />
-                <span>
-                  {item.key === 'answers'
-                    ? labels.answers
-                    : item.key === 'progress'
-                      ? labels.progress
-                      : item.key === 'bookmarks'
-                        ? BOOKMARKS_COPY[language].title
-                        : copy[item.key]}
-                </span>
-                {active && <span className="nav-dot" />}
-              </Link>
-            );
-          })}
-        </nav>
-        {extraGroups.map((group) => (
-          <nav key={group.key} className="sidebar-extra" aria-label={EXTRA_NAV[language][group.key]}>
-            <span className="eyebrow" aria-hidden="true">{EXTRA_NAV[language][group.key]}</span>
-            {group.links.map(({ key, href, icon }) => {
-              const active = pathname === href || pathname.startsWith(href + '/');
+        <div className="sidebar-scroll">
+          <span className="eyebrow">{labels.eyebrow}</span>
+          <Link
+            transitionTypes={['nav-fade']}
+            href="/courses"
+            aria-current={catalogActive ? 'page' : undefined}
+            className={'nav-item' + (catalogActive ? ' active' : '')}
+            onClick={() => setOpen(false)}
+          >
+            <NavIcon icon={Layers3} />
+            {labels.choose}
+          </Link>
+          <nav aria-label={labels.navigation}>
+            {items.map((item) => {
+              const Icon = item.icon;
+              const href =
+                item.key === 'home'
+                  ? studyHome(course, course !== selected ? reactMonth : undefined)
+                  : course === 'react' && item.key === 'plan'
+                    ? `/plan/${reactMonth}`
+                    : course === 'react' && item.key === 'answers'
+                      ? answersHref
+                      : course === 'react' || item.key === 'progress' || item.key === 'bookmarks'
+                        ? item.href
+                        : `/courses/${course}${item.href}`;
+              const active =
+                pathname === href.split('?')[0] ||
+                (item.key === 'home' && pathname === '/home') ||
+                (item.key === 'home' &&
+                  course !== 'react' &&
+                  pathname === `/courses/${course}/tests`) ||
+                (item.key === 'home' && course === 'react' && pathname === '/practice') ||
+                (course === 'react' &&
+                  item.href === '/answers' &&
+                  (pathname === '/answers' || pathname.startsWith('/answers/'))) ||
+                (course === 'react' &&
+                  item.href === '/plan' &&
+                  (pathname.startsWith('/lesson/') || pathname.startsWith('/plan/')));
               return (
                 <Link
-                  key={href}
-                  href={href}
-                  prefetch={false}
                   transitionTypes={['nav-fade']}
+                  key={item.href}
+                  href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={'nav-item group/nav gap-3 ' + (active ? 'active' : '')}
+                  className={'nav-item ' + (active ? 'active' : '')}
                   onClick={() => setOpen(false)}
                 >
-                  <NavIcon icon={icon} active={active} />
-                  <span>{EXTRA_NAV[language][key]}</span>
+                  <NavIcon icon={Icon} />
+                  <span>
+                    {item.key === 'answers'
+                      ? labels.answers
+                      : item.key === 'progress'
+                        ? labels.progress
+                        : item.key === 'bookmarks'
+                          ? BOOKMARKS_COPY[language].title
+                          : copy[item.key]}
+                  </span>
                 </Link>
               );
             })}
           </nav>
-        ))}
-        <div className="sidebar-bottom">
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/settings"
-            aria-current={pathname === '/settings' ? 'page' : undefined}
-            className={'nav-item group/nav gap-3 ' + (pathname === '/settings' ? 'active' : '')}
-            onClick={() => setOpen(false)}
-          >
-            <NavIcon icon={Settings2} active={pathname === '/settings'} />
-            {copy.settings}
-          </Link>
-          <Link
-            transitionTypes={['nav-fade']}
-            href="/profile"
-            aria-current={pathname === '/profile' || pathname.startsWith('/profile/') ? 'page' : undefined}
-            className="profile-row"
-            onClick={() => setOpen(false)}
-          >
-            <AccountAvatar />
-            <div>
-              <strong>{account.profile?.displayName || labels.guest}</strong>
-              <span>
-                {account.user
-                  ? `${labels.personal} · ${membership.plan === 'ultra' ? 'Ultra' : membership.plan === 'pro' ? 'Pro' : 'Start'}`
-                  : labels.local}
+          {extraGroups.map((group) => (
+            <nav
+              key={group.key}
+              className="sidebar-extra"
+              aria-label={EXTRA_NAV[language][group.key]}
+            >
+              <span className="eyebrow" aria-hidden="true">
+                {EXTRA_NAV[language][group.key]}
               </span>
-            </div>
-          </Link>
+              {group.links.map(({ key, href, icon }) => {
+                const active = pathname === href || pathname.startsWith(href + '/');
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    prefetch={false}
+                    transitionTypes={['nav-fade']}
+                    aria-current={active ? 'page' : undefined}
+                    className={'nav-item ' + (active ? 'active' : '')}
+                    onClick={() => setOpen(false)}
+                  >
+                    <NavIcon icon={icon} />
+                    <span>{EXTRA_NAV[language][key]}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          ))}
+          <div className="sidebar-bottom">
+            <div id="sidebar-install" ref={installRef} />
+            {courseChosen && (
+              <Link href="/courses" className="sidebar-progress" onClick={() => setOpen(false)}>
+                <CourseIcon courseId={course} size={22} />
+                <span>{courseDisplayName(course, language)}</span>
+                <small>{progressLabel}</small>
+                <span
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={progressLabel}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progressPercent)}
+                >
+                  <span style={{ width: `${Math.round(progressPercent)}%` }} />
+                </span>
+              </Link>
+            )}
+            <Link
+              transitionTypes={['nav-fade']}
+              href="/settings"
+              aria-current={pathname === '/settings' ? 'page' : undefined}
+              className={'nav-item ' + (pathname === '/settings' ? 'active' : '')}
+              onClick={() => setOpen(false)}
+            >
+              <NavIcon icon={Settings2} />
+              {copy.settings}
+            </Link>
+            <Link
+              transitionTypes={['nav-fade']}
+              href="/profile"
+              aria-current={
+                pathname === '/profile' || pathname.startsWith('/profile/') ? 'page' : undefined
+              }
+              className="profile-row"
+              onClick={() => setOpen(false)}
+            >
+              <AccountAvatar />
+              <div>
+                <strong>{account.profile?.displayName || labels.guest}</strong>
+                <span>
+                  {account.user
+                    ? `${labels.personal} · ${membership.plan === 'ultra' ? 'Ultra' : membership.plan === 'pro' ? 'Pro' : 'Start'}`
+                    : labels.local}
+                </span>
+              </div>
+            </Link>
+          </div>
         </div>
       </aside>
     </>

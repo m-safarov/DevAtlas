@@ -23,14 +23,16 @@ describe('/courses/<id> without a section', () => {
 });
 
 describe('global error screen', () => {
-  it('renders its own document with a title, retry and home actions', () => {
+  it('renders its own dark document with a localized title, retry and home actions', () => {
     // A server render reads the store's initial language; the browser then shows the saved one.
     const language = useLearningStore.getInitialState().language;
     const markup = renderToStaticMarkup(<GlobalError error={new Error('x')} retry={() => {}} />);
     const copy = ERROR_COPY[language];
-    expect(markup.startsWith(`<html lang="${language}"><head><title>${copy.title}</title>`)).toBe(
-      true,
-    );
+    expect(
+      markup.startsWith(
+        `<html lang="${language}" data-theme="dark"><head><title>${copy.title}</title>`,
+      ),
+    ).toBe(true);
     expect(markup).toContain('<body>');
     expect(markup).toContain('role="alert"');
     expect(markup).toContain(copy.description);

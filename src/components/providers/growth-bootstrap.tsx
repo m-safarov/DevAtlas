@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
@@ -21,33 +22,61 @@ const INSTALL_COPY: Record<InterfaceLocale, { label: string; dismiss: string }> 
 const REF_STORAGE_KEY = 'devatlas-captured-ref-v1';
 const DISMISS_KEY = 'devatlas-pwa-dismissed-v1';
 const INVITE_COPY = {
-  en: { attributed: 'Your invitation has been recorded.', rejected: 'This invitation could not be applied.', failed: 'Your invitation could not be checked.', retry: 'Retry' },
-  ru: { attributed: 'Ваше приглашение учтено.', rejected: 'Не удалось применить это приглашение.', failed: 'Не удалось проверить приглашение.', retry: 'Повторить' },
-  tg: { attributed: 'Даъвати шумо сабт шуд.', rejected: 'Ин даъват истифода нашуд.', failed: 'Даъватро санҷидан муяссар нашуд.', retry: 'Боз кӯшиш кунед' },
+  en: {
+    attributed: 'Your invitation has been recorded.',
+    rejected: 'This invitation could not be applied.',
+    failed: 'Your invitation could not be checked.',
+    retry: 'Retry',
+  },
+  ru: {
+    attributed: 'Ваше приглашение учтено.',
+    rejected: 'Не удалось применить это приглашение.',
+    failed: 'Не удалось проверить приглашение.',
+    retry: 'Повторить',
+  },
+  tg: {
+    attributed: 'Даъвати шумо сабт шуд.',
+    rejected: 'Ин даъват истифода нашуд.',
+    failed: 'Даъватро санҷидан муяссар нашуд.',
+    retry: 'Боз кӯшиш кунед',
+  },
 };
 
-export function GrowthBootstrap() {
+export function GrowthBootstrap({ installHost }: { installHost?: HTMLDivElement | null }) {
   const locale = useLearningStore((s) => s.language);
   const { user, loading, needsMfa } = useAccount();
   const userId = user && !user.is_anonymous ? user.id : null;
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const [invite, setInvite] = useState<{ userId: string; result: 'attributed' | 'rejected' | 'failed' } | null>(null);
+  const [invite, setInvite] = useState<{
+    userId: string;
+    result: 'attributed' | 'rejected' | 'failed';
+  } | null>(null);
   const [inviteRetry, setInviteRetry] = useState(0);
 
   useEffect(() => {
-    if (loading || needsMfa || !userId || !document.cookie.split('; ').includes('devatlas-pending-invite=1')) return;
+    if (
+      loading ||
+      needsMfa ||
+      !userId ||
+      !document.cookie.split('; ').includes('devatlas-pending-invite=1')
+    )
+      return;
     const controller = new AbortController();
     billingFetch<{ attribution: string }>('/api/referrals', {
-      method: 'POST', body: { action: 'claim' }, signal: controller.signal,
-    }).then(({ attribution }) => {
-      if (controller.signal.aborted) return;
-      if (attribution === 'attributed') setInvite({ userId, result: 'attributed' });
-      else if (attribution === 'ineligible' || attribution === 'invalid_code')
-        setInvite({ userId, result: 'rejected' });
-    }).catch(() => {
-      if (!controller.signal.aborted) setInvite({ userId, result: 'failed' });
-    });
+      method: 'POST',
+      body: { action: 'claim' },
+      signal: controller.signal,
+    })
+      .then(({ attribution }) => {
+        if (controller.signal.aborted) return;
+        if (attribution === 'attributed') setInvite({ userId, result: 'attributed' });
+        else if (attribution === 'ineligible' || attribution === 'invalid_code')
+          setInvite({ userId, result: 'rejected' });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setInvite({ userId, result: 'failed' });
+      });
     return () => controller.abort();
   }, [loading, needsMfa, userId, inviteRetry]);
 
@@ -118,29 +147,9 @@ export function GrowthBootstrap() {
     }
   }
 
-  return (
-    <>
-    {visibleInvite && (
-      <div className="fixed bottom-36 left-4 z-40 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
-        <p role="status">{inviteCopy[visibleInvite.result]}</p>
-        {visibleInvite.result === 'failed' && (
-          <button type="button" className="button subtle" onClick={() => {
-            setInvite(null);
-            setInviteRetry((value) => value + 1);
-          }}>{inviteCopy.retry}</button>
-        )}
-        <button type="button" className="button subtle" aria-label={copy.dismiss} onClick={() => setInvite(null)}>
-          <X size={15} aria-hidden="true" />
-        </button>
-      </div>
-    )}
-    {installEvent && !dismissed && (
-    <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2 rounded-2xl border border-primary/35 bg-card px-3.5 py-2.5 text-foreground shadow-lg sm:bottom-5">
-      <button
-        type="button"
-        onClick={() => void handleInstall()}
-        className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
-      >
+  const installPrompt = (
+    <div className={installHost ? 'install-actions' : 'install-actions install-floating'}>
+      <button type="button" onClick={() => void handleInstall()} className="install-action">
         <Download size={14} aria-hidden="true" />
         {copy.label}
       </button>
@@ -148,12 +157,43 @@ export function GrowthBootstrap() {
         type="button"
         onClick={handleDismiss}
         aria-label={copy.dismiss}
-        className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="install-dismiss"
       >
         <X size={15} aria-hidden="true" />
       </button>
     </div>
-    )}
+  );
+
+  return (
+    <>
+      {visibleInvite && (
+        <div className="fixed bottom-36 left-4 z-40 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+          <p role="status">{inviteCopy[visibleInvite.result]}</p>
+          {visibleInvite.result === 'failed' && (
+            <button
+              type="button"
+              className="button subtle"
+              onClick={() => {
+                setInvite(null);
+                setInviteRetry((value) => value + 1);
+              }}
+            >
+              {inviteCopy.retry}
+            </button>
+          )}
+          <button
+            type="button"
+            className="button subtle"
+            aria-label={copy.dismiss}
+            onClick={() => setInvite(null)}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {installEvent &&
+        !dismissed &&
+        (installHost ? createPortal(installPrompt, installHost) : installPrompt)}
     </>
   );
 }

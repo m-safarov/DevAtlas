@@ -25,11 +25,13 @@ const TYPESCRIPT_ADVANCED = {
 /** Course overview: overall progress and one card per day. */
 export function CoursePlan({
   courseId,
+  finalLink,
   days,
   selectedDay,
   progress,
 }: {
   courseId: ImportedCourseId;
+  finalLink?: React.ReactNode;
   days: CourseDayItem<CoursePlanLesson>[];
   selectedDay: number;
   progress: CourseProgress;
@@ -66,8 +68,10 @@ export function CoursePlan({
 
   return (
     <>
+      <div className="plan-summary">
+        {finalLink}
       <div className="panel learning-overview">
-        <BookOpen size={22} />
+        <BookOpen size={22} aria-hidden="true" />
         <div>
           <h2>{ui.courseProgress}</h2>
           <p>
@@ -91,6 +95,7 @@ export function CoursePlan({
             </Link>
           )}
         </div>
+      </div>
       </div>
       {courseId === 'typescript' && (
         <nav className="button-row" aria-label="TypeScript Advanced">

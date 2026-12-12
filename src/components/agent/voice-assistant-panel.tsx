@@ -201,7 +201,7 @@ export function VoiceAssistantPanel({
         <aside
           role="dialog"
           aria-label={copy.assistant}
-          className="fixed right-[22px] bottom-[90px] z-[var(--z-panel)] flex max-h-[calc(100dvh-106px)] w-[min(410px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-[var(--shadow-3)] max-[860px]:bottom-[148px] max-[860px]:max-h-[calc(100dvh-164px)] max-[560px]:right-4"
+          className="voice-dock fixed right-[22px] bottom-[90px] z-[var(--z-panel)] flex max-h-[calc(100dvh-106px)] w-[min(410px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-[var(--shadow-3)] max-[860px]:bottom-[calc(78px+env(safe-area-inset-bottom))] max-[860px]:max-h-[calc(100dvh-94px-env(safe-area-inset-bottom))] max-[560px]:right-4"
         >
           <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-primary-soft/80 px-4 py-3">
             <h2 className="m-0 flex items-center gap-2 text-[15px] font-semibold">

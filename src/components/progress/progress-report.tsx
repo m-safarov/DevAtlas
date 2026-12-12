@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, CalendarCheck, Clock, Flame } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { PageHeading } from '@/components/learning/page-heading';
 import { LEARNING_TOPICS, topicTitle } from '@/content/course';
@@ -19,13 +19,25 @@ import { StudyCalendar } from './study-calendar';
 import { WeekCard, type ReportLabels } from './week-card';
 import { WeeklyActivityChart } from './weekly-activity-chart';
 
-function StatTile({ label, value }: { label: string; value: string }) {
+const STAT_ICONS = { days: CalendarCheck, time: Clock, streak: Flame };
+
+function StatTile({
+  metric,
+  label,
+  value,
+}: {
+  metric: keyof typeof STAT_ICONS;
+  label: string;
+  value: string;
+}) {
+  const Icon = STAT_ICONS[metric];
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
-        {value}
-      </p>
+    <div className="workspace-stat glass-panel" data-stat={metric}>
+      <Icon aria-hidden="true" />
+      <span>
+        {label}
+        <strong>{value}</strong>
+      </span>
     </div>
   );
 }
@@ -110,23 +122,41 @@ export function ProgressReport() {
       {header}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatTile label={copy.summaryActiveDays} value={String(report.totals.activeDays)} />
-        <StatTile label={copy.summaryTime} value={copy.duration(time.hours, time.minutes)} />
-        <StatTile label={copy.summaryStreak} value={copy.days(report.totals.streak)} />
+        <StatTile
+          metric="days"
+          label={copy.summaryActiveDays}
+          value={String(report.totals.activeDays)}
+        />
+        <StatTile
+          metric="time"
+          label={copy.summaryTime}
+          value={copy.duration(time.hours, time.minutes)}
+        />
+        <StatTile
+          metric="streak"
+          label={copy.summaryStreak}
+          value={copy.days(report.totals.streak)}
+        />
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{startLine}</p>
 
-      <WeeklyActivityChart weeks={report.weeks} today={today} locale={state.language} copy={copy} />
-
-      <StudyCalendar
-        sources={sources}
-        startDate={report.startDate}
-        today={today}
-        totalSeconds={report.totals.seconds}
-        primaryCourseTotal={report.courses[0]?.total ?? 30}
-        primaryCourseDone={report.courses[0]?.daysDone ?? 0}
-        locale={state.language}
-      />
+      <div className="mt-6 grid min-w-0 items-start gap-5 lg:grid-cols-2">
+        <WeeklyActivityChart
+          weeks={report.weeks}
+          today={today}
+          locale={state.language}
+          copy={copy}
+        />
+        <StudyCalendar
+          sources={sources}
+          startDate={report.startDate}
+          today={today}
+          totalSeconds={report.totals.seconds}
+          primaryCourseTotal={report.courses[0]?.total ?? 30}
+          primaryCourseDone={report.courses[0]?.daysDone ?? 0}
+          locale={state.language}
+        />
+      </div>
 
       <div className="mt-6 space-y-4">
         {report.weeks.map((week) => (

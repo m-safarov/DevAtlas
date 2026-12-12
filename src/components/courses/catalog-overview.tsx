@@ -85,18 +85,12 @@ export function CatalogOverview() {
           href={studyHome(course)}
           prefetch={false}
           transitionTypes={['nav-forward']}
-          className="group relative col-span-2 flex flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-indigo-400/20 bg-[linear-gradient(145deg,#0f172a_0%,#1e1b4b_100%)] p-5 text-white no-underline shadow-[0_22px_42px_-24px_rgba(15,23,42,0.85)] transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:-translate-y-0.5 xl:col-span-1"
+          className="glass-panel group col-span-2 flex flex-col justify-between gap-5 p-5 text-foreground no-underline xl:col-span-1"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.28),rgba(79,70,229,0.2)_48%,transparent_72%)] blur-3xl"
-          />
-          <div className="relative flex items-center gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
-              <CourseIcon courseId={course} size={34} />
-            </span>
+          <div className="flex items-center gap-3">
+            <CourseIcon courseId={course} size={39} />
             <div className="grid min-w-0">
-              <small className="text-xs text-slate-300/75">{copy.current}</small>
+              <small className="text-xs text-muted-foreground">{copy.current}</small>
               <strong className="truncate text-base font-semibold">
                 {courseDisplayName(course, language)}
               </strong>
@@ -104,7 +98,7 @@ export function CatalogOverview() {
             <ArrowUpRight
               size={20}
               aria-hidden="true"
-              className="ml-auto shrink-0 text-slate-300/70 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="ml-auto shrink-0 text-[var(--gold)] transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
             />
           </div>
           <div className="relative grid gap-2">
@@ -114,18 +108,18 @@ export function CatalogOverview() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(percent)}
-              className="h-1.5 overflow-hidden rounded-full bg-white/12"
+              className="h-1.5 overflow-hidden rounded-full bg-muted"
             >
               <span
-                className="block h-full rounded-full bg-gradient-to-r from-[#6366f1] to-[#38bdf8]"
+                className="block h-full rounded-full [background:var(--progress-gradient)]"
                 style={{ width: `${Math.round(percent)}%` }}
               />
             </div>
             <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate whitespace-nowrap font-mono text-xs tabular-nums text-slate-300/80">
+              <span className="min-w-0 truncate whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                 {label}
               </span>
-              <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#7dd3fc]">
+              <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--gold)]">
                 {copy.resume}
               </span>
             </div>

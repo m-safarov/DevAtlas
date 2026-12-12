@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { useMembershipStatus } from '@/components/courses/use-membership-status';
+import { AssistantPet } from '@/components/agent/assistant-pet';
 import { PageHeading } from '@/components/learning/page-heading';
 import { planIncludes } from '@/lib/billing/plans';
 import { courseDisplayName } from '@/lib/catalog-copy';
@@ -257,7 +258,7 @@ export function UltraStudioScreen() {
       </div>
 
       {!hasUltraAccess && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-400/40 bg-card p-5 shadow-[var(--depth-1)]">
+        <div className="premium-banner glass-panel flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-start gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
               <Lock size={19} aria-hidden="true" />
@@ -274,8 +275,8 @@ export function UltraStudioScreen() {
       )}
 
       {/* Track selector + studio tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--depth-1)]">
-        <div className="flex flex-wrap gap-2" role="tablist">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 p-3">
+        <div className="workspace-tabs flex flex-wrap gap-1" role="tablist">
           {(
             [
               { id: 'interview', label: copy.tabInterview, icon: MessageSquareCode },
@@ -311,10 +312,11 @@ export function UltraStudioScreen() {
               key={item}
               type="button"
               onClick={() => selectTrack(item)}
+              aria-pressed={track === item}
               className={
                 'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ' +
                 (track === item
-                  ? 'border-primary bg-primary-soft text-brand'
+                  ? 'workspace-selected'
                   : 'border-border bg-background text-muted-foreground hover:text-foreground')
               }
             >
@@ -326,12 +328,13 @@ export function UltraStudioScreen() {
 
       {/* TAB 1: MOCK INTERVIEW */}
       {tab === 'interview' && currentQuestion && (
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-[var(--depth-1)]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mentor-interview glass-panel">
+          <div className="mentor-stage">
             <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-brand">
               {TRACK_LABELS[track][locale]} · #{questionIndex + 1}/{trackQuestions.length}
             </span>
-            <div className="flex gap-2">
+            <AssistantPet phase="idle" />
+            <div className="flex flex-wrap justify-center gap-2">
               {trackQuestions.map((q, idx) => {
                 const locked = !hasUltraAccess && idx > 0;
                 return (
@@ -339,6 +342,7 @@ export function UltraStudioScreen() {
                     key={q.id}
                     type="button"
                     disabled={locked}
+                    aria-pressed={idx === questionIndex}
                     onClick={() => {
                       setQuestionIndex(idx);
                       setAnswer('');
@@ -347,11 +351,11 @@ export function UltraStudioScreen() {
                     className={
                       'rounded-lg border px-2.5 py-1 text-xs font-semibold ' +
                       (idx === questionIndex
-                        ? 'border-primary bg-primary text-primary-foreground'
+                        ? 'workspace-selected'
                         : 'border-border bg-muted/40 text-foreground disabled:opacity-50')
                     }
                   >
-                    Q{idx + 1} {locked ? '🔒' : ''}
+                    Q{idx + 1} {locked && <Lock size={12} className="inline-block" aria-hidden="true" />}
                   </button>
                 );
               })}

@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { PUBLIC_COPY } from '@/lib/public-copy';
 import { SITE_NAME } from '@/lib/seo';
 
-/** Installed-app name, colors and icon. The colors are the light theme's canvas and brand accent. */
+/** Installed-app name, colors and icon. The colors are the dark theme's canvas and brand accent. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: PUBLIC_COPY.en.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#f5f7fb',
-    theme_color: '#4f46e5',
+    background_color: '#090a14',
+    theme_color: '#7c66ff',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

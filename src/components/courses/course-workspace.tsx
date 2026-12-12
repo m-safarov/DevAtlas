@@ -320,6 +320,7 @@ export function CourseWorkspace({
         <Suspense fallback={<LoadingState label={copy.loading} />}>
           <CoursePlan
             courseId={courseId}
+            finalLink={finalLink}
             days={statuses.days}
             selectedDay={day}
             progress={progress}
@@ -359,6 +360,7 @@ export function CourseWorkspace({
       ) : (
         <CourseWorkspaceHeader
           courseId={courseId}
+          compact={reviewPage || ['answers', 'interview', 'tests'].includes(section)}
           title={titles[section]}
           backLink={backLink}
           totalDays={plan.length}
@@ -385,7 +387,6 @@ export function CourseWorkspace({
         <LoadingState label={copy.loading} />
       ) : (
         <>
-          {section === 'plan' && finalLink}
           {section === 'plan' && <CourseMaterials files={index.files} />}
           {renderSection()}
           {section === 'home' && lesson && [Math.ceil(plan.length / 3), Math.ceil(2 * plan.length / 3), plan.length].includes(day) && finalLink}

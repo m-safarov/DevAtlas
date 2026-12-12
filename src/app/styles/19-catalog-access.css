@@ -1,30 +1,76 @@
 /* Catalog responsive rules and access tiers. */
-@media (max-width: 600px) {
-  .category-grid {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
+@container (max-width: 844px) {
+  .catalog-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .catalog-search input {
+  .catalog-filter-panel {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .catalog-filter-controls {
+    flex-basis: 100%;
+  }
+  .catalog-filter-summary {
+    flex: 1;
+  }
+  .catalog-filter-field:first-child {
+    flex: 1.25;
+  }
+}
+@container (max-width: 570px) {
+  .catalog-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-filter-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .catalog-filter-field:first-child,
+  .catalog-filter-field:nth-child(2):last-child {
+    grid-column: 1 / -1;
+  }
+  .catalog-filter-field .catalog-search input {
     font-size: 16px;
+  }
+  .catalog-filter-panel {
+    padding: 8px;
+  }
+  .catalog-select select {
+    font-size: 12px;
+    padding-left: 7px;
   }
   .catalog-groups {
     gap: 27px;
   }
   .catalog-group-heading {
-    gap: 9px;
-    margin-bottom: 13px;
-  }
-  .catalog-group-heading h2 {
-    font-size: 16px;
+    margin: 0 0 10px;
   }
   .group-course-count {
     font-size: 12px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 768px) {
+  .course-catalog {
+    gap: 14px;
+  }
+}
+@media (max-width: 860px), (pointer: coarse) {
+  .category-card,
+  .course-prerequisite,
+  .course-open,
+  .catalog-select select,
+  .catalog-filter-summary button,
+  .course-catalog .course-intro a {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course-card,
   .category-card {
-    transition: none;
+    transition:
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
   }
 }
 

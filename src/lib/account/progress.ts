@@ -141,7 +141,7 @@ const readProgress = fields({
   contentLanguage: fallback(readLanguage, DEFAULT_CONTENT_LOCALE),
   dailyLimit: fallback(choice([5, 10, 15]), 10),
   activeMonth: fallback(integer(1, 3), 1),
-  theme: fallback(choice(['light', 'dark']), 'light'),
+  theme: fallback(choice(['light', 'dark']), 'dark'),
   selectedCourse: fallback(courseId, 'react'),
   courseChosen: fallback(bool, false),
   courses: (value: unknown = {}): Partial<Record<ImportedCourseId, CourseProgress>> =>

@@ -5,6 +5,7 @@ import { GrowthBootstrap } from '@/components/providers/growth-bootstrap';
 import { LearningProvider } from '@/components/providers/learning-provider';
 import { TelegramMiniApp } from '@/components/providers/telegram-mini-app';
 import { AccountProvider } from '@/components/account/account-provider';
+import { Atmosphere } from '@/components/layout/atmosphere';
 import { AccountShell } from '@/components/account/account-shell';
 
 // This small presentation-only cache lets the browser paint the last theme
@@ -25,11 +26,12 @@ export function RootDocument({
   const segment = landingLocale ?? catalogLocale;
   const locale = isInterfaceLocale(segment) ? segment : fallback;
   return (
-    <html lang={locale} suppressHydrationWarning className={className}>
+    <html lang={locale} data-theme="dark" suppressHydrationWarning className={className}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body>
+        <Atmosphere />
         <TelegramMiniApp />
         <AccountProvider initialLocale={locale}>
           <LearningProvider initialLocale={locale}>

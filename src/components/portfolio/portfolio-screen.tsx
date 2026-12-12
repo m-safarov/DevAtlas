@@ -299,7 +299,7 @@ export function PortfolioScreen() {
       </div>
 
       {!hasProAccess && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-card p-5 shadow-[var(--depth-1)] print:hidden">
+        <div className="premium-banner glass-panel flex flex-wrap items-center justify-between gap-4 p-5 print:hidden">
           <div className="flex items-start gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-brand">
               <Lock size={19} aria-hidden="true" />
@@ -315,10 +315,10 @@ export function PortfolioScreen() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         {/* Editor Column */}
         <div className="space-y-5 print:hidden">
-          <div className="space-y-3.5 rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]">
+          <div className="glass-panel space-y-3.5 p-5">
             <h2 className="m-0 text-base font-semibold text-foreground">{copy.profileSection}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -328,7 +328,7 @@ export function PortfolioScreen() {
                   value={draft.fullName}
                   maxLength={80}
                   onChange={(e) => setDraft({ ...draft, fullName: e.target.value })}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
                 />
               </label>
               <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -338,7 +338,7 @@ export function PortfolioScreen() {
                   value={draft.headline}
                   maxLength={100}
                   onChange={(e) => setDraft({ ...draft, headline: e.target.value })}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
                 />
               </label>
               <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -348,7 +348,7 @@ export function PortfolioScreen() {
                   value={draft.city}
                   maxLength={60}
                   onChange={(e) => setDraft({ ...draft, city: e.target.value })}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
                 />
               </label>
               <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -359,7 +359,7 @@ export function PortfolioScreen() {
                   maxLength={40}
                   placeholder="username"
                   onChange={(e) => setDraft({ ...draft, telegramHandle: e.target.value })}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
                 />
               </label>
             </div>
@@ -371,7 +371,7 @@ export function PortfolioScreen() {
                 maxLength={180}
                 placeholder="https://github.com/username"
                 onChange={(e) => setDraft({ ...draft, githubUrl: e.target.value })}
-                className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
               />
             </label>
             <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -381,12 +381,12 @@ export function PortfolioScreen() {
                 value={draft.bio}
                 maxLength={360}
                 onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
-                className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+                className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
               />
             </label>
           </div>
 
-          <div className="space-y-3.5 rounded-2xl border border-border bg-card p-5 shadow-[var(--depth-1)]">
+          <div className="glass-panel space-y-3.5 p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="m-0 text-base font-semibold text-foreground">{copy.projectsSection}</h2>
               <button
@@ -493,7 +493,7 @@ export function PortfolioScreen() {
             )}
           </div>
 
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--depth-2)] sm:p-8 print:border-none print:shadow-none">
+          <div className="resume-preview rounded-3xl border border-border bg-card p-5 shadow-[var(--depth-2)] sm:p-7 print:border-none print:shadow-none">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
               <div>
                 <p className="m-0 text-xs font-semibold tracking-[0.16em] text-brand uppercase">

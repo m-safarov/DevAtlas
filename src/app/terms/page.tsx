@@ -1,5 +1,5 @@
 import { PageTransition } from '@/components/layout/page-transition';
-import Link from 'next/link';
+import { PublicToolbar } from '@/components/layout/public-toolbar';
 import { getRequestLocale } from '@/lib/request-locale';
 import { PUBLIC_COPY } from '@/lib/public-copy';
 import { publicPageMetadata } from '@/lib/seo';
@@ -15,7 +15,7 @@ export default async function TermsPage() {
   return (
     <PageTransition>
       <main className="public-policy">
-        <Link href="/">← DevAtlas</Link>
+        <PublicToolbar />
         <h1>{copy.title}</h1>
         <p>{copy.introduction}</p>
         {copy.sections.map((section) => (

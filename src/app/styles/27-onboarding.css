@@ -11,6 +11,10 @@
   flex-direction: column;
   gap: 20px;
 }
+.onboarding .public-tools {
+  margin-bottom: 0;
+}
+
 .onboarding-card {
   display: flex;
   flex-direction: column;
@@ -18,7 +22,7 @@
   padding: 24px;
 }
 .onboarding-card h1 {
-  font-size: 1.6rem;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
   margin: 0;
 }
 .onboarding-card h2 {

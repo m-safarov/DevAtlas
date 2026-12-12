@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { type Ref, useState } from 'react';
 import Image from 'next/image';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +12,8 @@ import { ACCOUNT_COPY, accountErrorKey, localizedAuthError } from '@/lib/account
 import { WORKSPACE_AUTH_RETURN, workspaceReturnPath } from '@/lib/workspace-navigation';
 import { GoogleMark } from './google-mark';
 import { Brand } from '@/components/layout/brand';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { SHOWCASE_UI } from '@/lib/auth-showcase-content';
 import { AuthShowcase, AuthShowcaseMobile } from './auth-showcase';
 import { authFormSchema, type AuthFormValues, type AuthMode } from '@/lib/account/form-schemas';
 import { TELEGRAM_CONTINUE_PATH } from '@/lib/integrations/telegram-continue';
@@ -24,11 +26,14 @@ function authEntryDestination() {
   if (pathname === '/login' || pathname === '/auth/callback') {
     return workspaceReturnPath(new URLSearchParams(search).get('next'), origin);
   }
-  return workspaceReturnPath(pathname + search + (pathname === TELEGRAM_CONTINUE_PATH ? '' : hash), origin);
+  return workspaceReturnPath(
+    pathname + search + (pathname === TELEGRAM_CONTINUE_PATH ? '' : hash),
+    origin,
+  );
 }
 
 /** Sign in, sign up or reset the password. Guests can skip it. */
-export function AuthScreen() {
+export function AuthScreen({ installRef }: { installRef?: Ref<HTMLDivElement> }) {
   const account = useAccount();
   const language = useLearningStore((state) => state.language);
   const copy = AUTH_COPY[language];
@@ -147,10 +152,18 @@ export function AuthScreen() {
   return (
     <div className="account-screen auth-layout" data-auth-mode={mode}>
       <div className="auth-panels">
-        <section className="auth-card">
-          <div className="auth-mobile-brand">
-            <Brand variant="auth" />
+        <aside className="auth-aside auth-aside-showcase">
+          <div className="auth-masthead">
+            <div>
+              <Brand variant="auth" />
+              <p>{SHOWCASE_UI[language].detail}</p>
+            </div>
+            <div id="auth-install" ref={installRef} />
+            <ThemeToggle />
           </div>
+          <AuthShowcase />
+        </aside>
+        <section className="auth-card">
           <h1 key={mode} className="auth-view-heading">
             {title}
           </h1>
@@ -177,7 +190,7 @@ export function AuthScreen() {
           {!account.configured && (
             <section className="auth-unavailable">
               <p role="status">{copy.unavailable}</p>
-              <button className="button primary" onClick={continueAsGuest}>
+              <button className="button gold-button" onClick={continueAsGuest}>
                 {copy.guest}
               </button>
             </section>
@@ -249,14 +262,18 @@ export function AuthScreen() {
               )}
               <label>
                 {copy.email}
-                <input
-                  type="email"
-                  autoComplete="email"
-                  {...form.register('email')}
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  required
-                  maxLength={254}
-                />
+                <span className="auth-email">
+                  <Mail size={17} aria-hidden="true" />
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    {...form.register('email')}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    required
+                    maxLength={254}
+                  />
+                </span>
               </label>
               {mode !== 'reset' && (
                 <div className="password-field">
@@ -290,8 +307,7 @@ export function AuthScreen() {
                   )}
                 </div>
               )}
-              <button className="button primary" disabled={busy || !account.configured}>
-                <Mail size={17} />
+              <button className="button gold-button" disabled={busy || !account.configured}>
                 {busy
                   ? copy.saveWait
                   : mode === 'signup'
@@ -319,21 +335,17 @@ export function AuthScreen() {
             >
               {mode === 'reset' ? copy.backToLogin : copy.forgot}
             </button>
+            {!account.user && account.configured && (
+              <button className="guest-button" onClick={continueAsGuest} disabled={busy}>
+                {copy.guest}
+              </button>
+            )}
           </div>
-          {!account.user && account.configured && (
-            <button className="guest-button" onClick={continueAsGuest} disabled={busy}>
-              {copy.guest}
-            </button>
-          )}
           <p className="auth-security">
             <ShieldCheck size={15} />
             {copy.security}
           </p>
         </section>
-        <aside className="auth-aside auth-aside-showcase">
-          <Brand variant="auth" />
-          <AuthShowcase />
-        </aside>
       </div>
     </div>
   );

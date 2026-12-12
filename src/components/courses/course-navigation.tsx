@@ -24,7 +24,7 @@ export function TrackPath({
   if (!track || track.courses.length < 2) return null;
 
   return (
-    <nav aria-label={TRACK_LABEL[language]} className="mb-5 flex flex-wrap items-center gap-2">
+    <nav aria-label={TRACK_LABEL[language]} className="track-path glass-panel mb-5 flex w-fit flex-wrap items-center gap-1 p-1">
       {track.courses.map((entry, index) => (
         <Fragment key={entry.course}>
           {index > 0 && (
@@ -35,10 +35,10 @@ export function TrackPath({
             transitionTypes={['nav-fade']}
             aria-current={entry.course === courseId ? 'location' : undefined}
             className={cn(
-              'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium no-underline transition-colors',
+              'inline-flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium no-underline transition-colors',
               entry.course === courseId
-                ? 'border-primary bg-primary-soft text-brand'
-                : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                ? 'workspace-selected'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
             <CourseIcon courseId={entry.course} size={18} className="rounded-md" />

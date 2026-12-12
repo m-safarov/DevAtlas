@@ -8,6 +8,7 @@ import { CourseBoundary } from '@/components/courses/course-boundary';
 import { useLearningStore } from '@/stores/learning-store';
 import { ACCOUNT_COPY, accountErrorKey } from '@/lib/account-copy';
 import type { InterfaceLocale } from '@/lib/locale';
+import { PublicToolbar } from '@/components/layout/public-toolbar';
 import { Brand } from '@/components/layout/brand';
 import { PageTransition } from '@/components/layout/page-transition';
 import { LoadingState } from '@/components/learning/loading-state';
@@ -58,15 +59,24 @@ function AccountGateLoading() {
   );
 }
 
-const FirstProfileScreen = dynamic(() => import('./account-gates').then((module) => module.FirstProfileScreen), {
-  loading: AccountGateLoading,
-});
-const MfaChallengeScreen = dynamic(() => import('./account-gates').then((module) => module.MfaChallengeScreen), {
-  loading: AccountGateLoading,
-});
-const PasswordRecoveryScreen = dynamic(() => import('./account-gates').then((module) => module.PasswordRecoveryScreen), {
-  loading: AccountGateLoading,
-});
+const FirstProfileScreen = dynamic(
+  () => import('./account-gates').then((module) => module.FirstProfileScreen),
+  {
+    loading: AccountGateLoading,
+  },
+);
+const MfaChallengeScreen = dynamic(
+  () => import('./account-gates').then((module) => module.MfaChallengeScreen),
+  {
+    loading: AccountGateLoading,
+  },
+);
+const PasswordRecoveryScreen = dynamic(
+  () => import('./account-gates').then((module) => module.PasswordRecoveryScreen),
+  {
+    loading: AccountGateLoading,
+  },
+);
 const TutorDrawer = dynamic(() =>
   import('@/components/layout/tutor-drawer').then((module) => module.TutorDrawer),
 );
@@ -96,7 +106,9 @@ export function AccountShell({
   if (tutorOpen && !tutorMounted) setTutorMounted(true);
   const [parts, setParts] = useState(loadedParts);
   const [partsFailed, setPartsFailed] = useState(false);
-  const isAdminPath = pathname === '/__devatlas_missing__' || pathname === '/admin' || pathname.startsWith('/admin/');
+  const [installHost, setInstallHost] = useState<HTMLDivElement | null>(null);
+  const isAdminPath =
+    pathname === '/__devatlas_missing__' || pathname === '/admin' || pathname.startsWith('/admin/');
   const needsParts = !parts && !partsFailed && !isAdminPath && !isPublicPath(pathname);
   useEffect(() => {
     // Starts together with the account restore, so both are usually ready at the same time.
@@ -111,8 +123,7 @@ export function AccountShell({
     };
   }, [needsParts]);
   // Admin routes render their own shell and are authorized before this component.
-  if (isAdminPath)
-    return <div className="min-h-svh bg-background text-foreground">{children}</div>;
+  if (isAdminPath) return <div className="min-h-svh text-foreground">{children}</div>;
   // Public pages must remain readable without Supabase, guest mode or login.
   if (isPublicPath(pathname))
     return (
@@ -177,9 +188,12 @@ export function AccountShell({
       pathname === '/visualizers')
   ) {
     return (
-      <div className="min-h-[100dvh] bg-background px-4 py-8 text-foreground sm:px-8">
+      <div className="min-h-[100dvh] px-4 py-8 text-foreground sm:px-8">
         <GrowthBootstrap />
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          <PublicToolbar />
+          {children}
+        </div>
       </div>
     );
   }
@@ -216,16 +230,16 @@ export function AccountShell({
   if (!account.user && (!account.guest || pathname === '/login' || pathname === '/auth/callback'))
     return (
       <PageTransition>
-        <GrowthBootstrap />
-        <AuthScreen />
+        <GrowthBootstrap installHost={installHost} />
+        <AuthScreen installRef={setInstallHost} />
       </PageTransition>
     );
   return (
     <>
-      <GrowthBootstrap />
+      <GrowthBootstrap installHost={installHost} />
       <ActivityTracker key={'activity:' + (account.user?.id || 'guest') + course} />
       <Header />
-      <Sidebar />
+      <Sidebar installRef={setInstallHost} />
       <main className="app-main">
         <div className="page-container">
           <Suspense fallback={children}>

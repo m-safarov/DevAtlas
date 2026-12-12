@@ -215,7 +215,7 @@ function LayoutVisualizer({ copy }: { copy: (typeof COPY)[InterfaceLocale] }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-span-5">
+      <div className="glass-panel min-w-0 space-y-4 p-4 lg:col-span-5">
         <div className="flex gap-2">
           {(['flex', 'grid'] as const).map((m) => (
             <button
@@ -354,10 +354,10 @@ function LayoutVisualizer({ copy }: { copy: (typeof COPY)[InterfaceLocale] }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card p-5 lg:col-span-7">
+      <div className="glass-panel flex min-w-0 flex-col p-3 sm:p-5 lg:col-span-7">
         <div
           data-testid="layout-stage"
-          className="min-h-[280px] rounded-xl border-2 border-dashed border-primary/40 bg-muted/25 p-4 transition-all"
+          className="visualizer-stage"
           style={
             mode === 'flex'
               ? { display: 'flex', flexDirection: direction, justifyContent: justify, alignItems: align, gap }
@@ -372,7 +372,7 @@ function LayoutVisualizer({ copy }: { copy: (typeof COPY)[InterfaceLocale] }) {
           {Array.from({ length: count }, (_, idx) => (
             <div
               key={idx}
-              className="flex min-h-[56px] min-w-[64px] items-center justify-center rounded-xl border border-primary/40 bg-primary/15 px-4 py-3 text-sm font-bold text-foreground shadow-xs"
+              className="visualizer-item"
             >
               Item {idx + 1}
             </div>
@@ -914,7 +914,7 @@ export function VisualizersScreen() {
     <div className="space-y-6 pb-10">
       <PageHeading title={copy.title} subtitle={copy.subtitle} />
 
-      <div role="tablist" aria-label={copy.title} className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label={copy.title} className="workspace-tabs glass-panel flex w-fit flex-wrap gap-1 p-1">
         {tabs.map(({ id, icon: Icon }) => (
           <button
             key={id}

@@ -145,9 +145,6 @@
 /* Weak topics / revision lists */
 
 /* ============ Responsive ============ */
-.mobile-menu {
-  display: none;
-}
 @media (max-width: 1100px) {
   .lesson-grid {
     grid-template-columns: 1fr;
@@ -157,113 +154,12 @@
   }
 }
 @media (max-width: 860px) {
-  :root {
-    --header-height: 60px;
-  }
-  .app-header {
-    padding: 0 12px;
-    gap: 10px;
-  }
-  .header-brand {
-    gap: 6px;
-    flex: 1;
-  }
-  .brand {
-    font-size: 15px;
-    gap: 6px;
-    flex: none;
-  }
-  .brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-  }
-  .header-tools {
-    gap: 4px;
-  }
-  .app-header .icon-button,
-  .sidebar-top .icon-button {
-    width: 40px;
-    height: 40px;
-  }
-  .header-settings {
-    display: none;
-  }
-  .header-tools .language-link {
-    width: 36px;
-    height: 40px;
-    padding: 0;
-  }
-  .header-profile {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-  }
-  .sidebar {
-    top: 0;
-    width: min(320px, calc(100vw - 36px));
-    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-    transform: translateX(-105%);
-    overscroll-behavior: contain;
-    overflow-y: auto;
-    gap: 12px;
-    transition: transform 180ms ease;
-    z-index: var(--z-drawer);
-  }
-  .sidebar.is-open {
-    transform: translateX(0);
-  }
-  .sidebar-top {
-    display: flex;
-    flex: none;
-  }
-  .sidebar nav {
-    flex: none;
-    overflow: visible;
-    padding-right: 4px;
-  }
-  .sidebar-bottom {
-    flex: none;
-    margin-top: 0;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-  .sidebar nav .nav-item {
-    flex-shrink: 0;
-  }
-  .sidebar .nav-item {
-    min-height: 44px;
-  }
-  .sidebar-overlay {
-    z-index: var(--z-overlay);
-  }
-  body:has(.sidebar.is-open) .agent-bubble {
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .app-main {
-    margin-left: 0;
-  }
-  .mobile-menu {
-    display: inline-flex;
-  }
-  .header-caption {
-    display: none;
-  }
-  .active-time {
-    display: none;
-  }
   .stats-grid {
     grid-template-columns: 1fr;
   }
   .month-grid,
   .concept-grid {
     grid-template-columns: 1fr;
-  }
-  .page-container {
-    padding: 16px 16px 40px;
   }
   .page-heading h1 {
     font-size: 26px;
@@ -348,16 +244,5 @@
   }
   .auth-links button:last-child {
     text-align: right;
-  }
-}
-@media (max-width: 359px) {
-  .app-header .brand-icon {
-    width: 24px;
-    height: 24px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sidebar {
-    transition: none;
   }
 }

@@ -8,12 +8,7 @@ import { useLearningStore } from '@/stores/learning-store';
 import './globals.css';
 
 /** Replaces the root layout when the layout itself fails, so it renders its own document. */
-export default function GlobalError({
-  retry,
-}: {
-  error: unknown;
-  retry: () => void;
-}) {
+export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   const language = useLearningStore((state) => state.language);
   const copy = ERROR_COPY[language] ?? ERROR_COPY.ru;
 
@@ -23,19 +18,22 @@ export default function GlobalError({
       const theme = localStorage.getItem('devatlas-theme');
       if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
     } catch {
-      // Storage can be unavailable; the light theme stays.
+      // Use the default dark theme if storage is unavailable.
     }
   }, []);
 
   return (
-    <html lang={language}>
+    <html lang={language} data-theme="dark">
       <body>
+        <div className="atlas-sky" aria-hidden="true">
+          <div />
+        </div>
         <title>{copy.title}</title>
         <main className="mx-auto flex min-h-svh w-full max-w-[640px] items-center justify-center px-4 py-12">
           <section
             role="alert"
             aria-labelledby="global-error-heading"
-            className="w-full rounded-2xl border border-slate-400/20 bg-[var(--card,#ffffff)] p-6 sm:p-8"
+            className="glass-panel w-full p-6 sm:p-8"
           >
             <div className="mb-4 inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[var(--accent,#4338ca)] uppercase">
               <AlertTriangle size={14} aria-hidden="true" />
@@ -54,15 +52,12 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4f46e5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4338ca] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
+                className="gold-button inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-sm no-underline"
               >
                 <RotateCcw size={16} aria-hidden="true" />
                 <span>{copy.retry}</span>
               </button>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-400/25 px-5 py-2.5 text-sm font-semibold text-[var(--text,#0f172a)] no-underline hover:bg-slate-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
-              >
+              <Link href="/" className="button subtle">
                 {copy.home}
               </Link>
             </div>
