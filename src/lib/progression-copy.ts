@@ -36,16 +36,4 @@ export const PROGRESSION_COPY = {
     next: 'Next day',
     practice: 'Open practice',
   },
-  es: {
-    plan: 'Plan de estudio',
-    month: 'Mes',
-    day: 'Día',
-    flow: 'Estudia el tema, haz la práctica y confirma que has terminado el día.',
-    open: 'Abrir día',
-    confirm: 'Confirmar que terminé el día',
-    confirmed: 'Día confirmado',
-    missing: 'Para continuar, marca la teoría como estudiada y haz la práctica de cada tema.',
-    next: 'Día siguiente',
-    practice: 'Abrir práctica',
-  },
 };

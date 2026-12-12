@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@/lib/locale';
 import { useMemo, useState } from 'react';
 import { Check, Gamepad2, RotateCcw, Undo2, X } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
@@ -78,7 +79,7 @@ const COPY = {
   },
 };
 
-type GameSection = { code?: string; title?: Partial<Record<'tg' | 'ru' | 'en', string>> };
+type GameSection = { code?: string; title?: Partial<Record<Locale, string>> };
 export function CodeOrderGame({ sections, seed }: { sections: GameSection[]; seed: string }) {
   const language = useLearningStore((state) => state.contentLanguage);
   const locale = language === 'tg' || language === 'en' ? language : 'ru';

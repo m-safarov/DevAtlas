@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 import { z } from 'zod';
 import { readBoundedJson, RequestBodyError } from '@/lib/security/request';
 import { communityResponse, requireMembership } from '@/lib/billing/community-server';
@@ -22,7 +23,7 @@ const Input = z.discriminatedUnion('kind', [
       requestId: uuid.optional(),
       replyTo: uuid.optional(),
       text: z.string().trim().min(1).max(COMMUNITY_TEXT_MAX),
-      language: z.enum(['tg', 'ru', 'en', 'es']).optional(),
+      language: z.enum(LOCALES).optional(),
     })
     .strict(),
   z
@@ -58,7 +59,7 @@ const Input = z.discriminatedUnion('kind', [
     kind: z.literal('edit'),
     id: uuid,
     text: z.string().trim().min(1).max(COMMUNITY_CODE_MAX),
-    language: z.enum(['tg', 'ru', 'en', 'es']).optional(),
+    language: z.enum(LOCALES).optional(),
   }).strict(),
   z.object({
     kind: z.literal('report'),

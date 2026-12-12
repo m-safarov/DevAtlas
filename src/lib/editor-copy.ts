@@ -24,15 +24,6 @@ export const EDITOR_COPY = {
     emmetOn: 'Emmet is on: type ! or div.card and press Tab.',
     emmetOff: 'Emmet unlocks after the first lessons: type tags by hand first.',
   },
-  es: {
-    loading: 'Cargando el editor…',
-    unavailable: 'El editor no está disponible. Puedes seguir en un campo de texto normal.',
-    pasteBlocked:
-      'Se deshizo el pegado grande. Escribe el código tú mismo: así se queda en la memoria. Los fragmentos cortos sí se pueden pegar.',
-    emmetOn: 'Emmet está activado: escribe ! o div.card y pulsa Tab.',
-    emmetOff:
-      'Emmet se desbloquea después de las primeras lecciones: primero escribe las etiquetas a mano.',
-  },
 };
 
 /** Pastes longer than this are undone in practice editors so learners type code themselves. */

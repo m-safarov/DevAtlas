@@ -35,7 +35,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Программирование',
       tg: 'Барномасозӣ',
       en: 'Programming',
-      es: 'Programación',
     },
   },
   {
@@ -45,7 +44,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'ИИ-инженерия',
       tg: 'Муҳандисии AI',
       en: 'AI Engineering',
-      es: 'Ingeniería de IA',
     },
   },
   {
@@ -55,7 +53,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Дизайн',
       tg: 'Тарроҳӣ',
       en: 'Design',
-      es: 'Diseño',
     },
   },
   {
@@ -65,7 +62,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Маркетинг',
       tg: 'Маркетинг',
       en: 'Marketing',
-      es: 'Marketing',
     },
   },
   {
@@ -75,7 +71,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Аналитика',
       tg: 'Таҳлили маълумот',
       en: 'Analytics',
-      es: 'Analítica',
     },
   },
   {
@@ -85,7 +80,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Бизнес и управление',
       tg: 'Бизнес ва идоракунӣ',
       en: 'Business and management',
-      es: 'Negocios y gestión',
     },
   },
   {
@@ -95,7 +89,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Гибкие навыки',
       tg: 'Малакаҳои муошират ва ҳамкорӣ',
       en: 'Soft skills',
-      es: 'Habilidades blandas',
     },
   },
   {
@@ -105,7 +98,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Создание контента',
       tg: 'Эҷоди муҳтаво',
       en: 'Content creation',
-      es: 'Creación de contenido',
     },
   },
   {
@@ -115,7 +107,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Иностранные языки',
       tg: 'Забонҳои хориҷӣ',
       en: 'Foreign languages',
-      es: 'Idiomas extranjeros',
     },
   },
   {
@@ -125,7 +116,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Для детей',
       tg: 'Барои кӯдакон',
       en: 'For children',
-      es: 'Para niños',
     },
   },
   {
@@ -135,7 +125,6 @@ export const COURSE_CATEGORIES: { id: CourseCategoryId; symbol: string; labels: 
       ru: 'Образ жизни',
       tg: 'Тарзи зиндагӣ',
       en: 'Lifestyle',
-      es: 'Estilo de vida',
     },
   },
 ];
@@ -152,7 +141,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Фронтенд',
       tg: 'Фронтенд',
       en: 'Frontend',
-      es: 'Frontend',
     },
   },
   {
@@ -162,7 +150,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Бэкенд',
       tg: 'Бэкенд',
       en: 'Backend',
-      es: 'Backend',
     },
   },
   {
@@ -172,7 +159,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Мобильная разработка',
       tg: 'Сохтани барномаҳои мобилӣ',
       en: 'Mobile development',
-      es: 'Desarrollo móvil',
     },
   },
   {
@@ -182,7 +168,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Языки программирования',
       tg: 'Забонҳои барномасозӣ',
       en: 'Programming languages',
-      es: 'Lenguajes de programación',
     },
   },
   {
@@ -192,7 +177,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Базы данных',
       tg: 'Пойгоҳҳои додаҳо',
       en: 'Databases',
-      es: 'Bases de datos',
     },
   },
   {
@@ -202,7 +186,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Инструменты',
       tg: 'Абзорҳо',
       en: 'Tools',
-      es: 'Herramientas',
     },
   },
   {
@@ -212,7 +195,6 @@ export const PROGRAMMING_SUBTRACKS: {
       ru: 'Алгоритмы',
       tg: 'Алгоритмҳо',
       en: 'Algorithms',
-      es: 'Algoritmos',
     },
   },
 ];

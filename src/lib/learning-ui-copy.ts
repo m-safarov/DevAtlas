@@ -1,7 +1,6 @@
 import type { ContentLocale, InterfaceLocale } from './locale';
 import {
   LEARNING_UI_COPY_EN,
-  LEARNING_UI_COPY_ES,
   LEARNING_UI_COPY_TG,
 } from './learning-ui-copy-translations';
 
@@ -9,7 +8,6 @@ export const COPY_CODE_ERROR: Record<InterfaceLocale, string> = {
   ru: 'Не удалось скопировать. Выделите код вручную.',
   en: 'Could not copy. Select the code manually.',
   tg: 'Нусхабардорӣ нашуд. Кодро дастӣ интихоб кунед.',
-  es: 'No se pudo copiar. Selecciona el código a mano.',
 };
 
 // Interface text is independent of the language selected for authored lessons
@@ -104,7 +102,6 @@ export const LEARNING_UI_COPY: Record<InterfaceLocale, LearningUiCopy> = {
   ru,
   en: LEARNING_UI_COPY_EN,
   tg: LEARNING_UI_COPY_TG,
-  es: LEARNING_UI_COPY_ES,
 };
 
 /** Language names for the "shown in …" note, in the grammatical form each interface language needs. */
@@ -112,7 +109,6 @@ const FALLBACK_LANGUAGE_NAMES: Record<InterfaceLocale, Record<ContentLocale, str
   ru: { ru: 'русском', en: 'английском', tg: 'таджикском' },
   en: { ru: 'Russian', en: 'English', tg: 'Tajik' },
   tg: { ru: 'русӣ', en: 'англисӣ', tg: 'тоҷикӣ' },
-  es: { ru: 'ruso', en: 'inglés', tg: 'tayiko' },
 };
 
 /** Note shown when some lesson text is missing and another language is displayed instead. */
@@ -139,13 +135,6 @@ export type TutorErrorKey =
   | 'tutorBudgetConfig'
   | 'tutorBudgetUnavailable'
   | 'tutorBudgetLimit';
-
-/** A translated interface does not imply translated authored lessons. */
-export function lessonTranslationNotice(locale: InterfaceLocale): string | null {
-  if (locale === 'es')
-    return 'Las lecciones están disponibles en tayiko, ruso e inglés. Aún no hay traducción al español. Puedes cambiar el idioma de los materiales en Ajustes.';
-  return null;
-}
 
 // The current API supplies messages rather than stable codes. Recognize known
 // application failures; never show untrusted provider or browser errors as UI.

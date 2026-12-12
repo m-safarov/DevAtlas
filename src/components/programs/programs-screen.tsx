@@ -169,43 +169,6 @@ const PROGRAMS_COPY: Record<
       'Inquiry validated (local mode: configure Supabase or TELEGRAM_ADMIN_CHAT_ID to persist submissions).',
     errorMsg: 'Please enter a valid name and contact.',
   },
-  es: {
-    title: 'Bootcamps, Classroom (B2B) y Prácticas',
-    subtitle:
-      'Programas adicionales: bootcamps de 30 días con mentor, licencias para academias y proyectos reales.',
-    tabBootcamps: 'Bootcamps 30 días',
-    tabClassroom: 'Classroom (B2B)',
-    tabInternships: 'Prácticas y proyectos',
-    applyBtn: 'Solicitar plaza',
-    days: 'días',
-    classroomTitle: 'DevAtlas Classroom — para escuelas y academias',
-    classroomSubtitle:
-      'Equipa tus grupos con 43 cursos, Code Sandbox y certificados QR verificables.',
-    seatsLabel: 'Plazas de estudiantes',
-    perSeat: 'por estudiante / mes',
-    monthlyEst: 'Estimación mensual',
-    classroomFeatures: [
-      'Acceso Pro y certificados QR para cada alumno',
-      'Rutas listas de programación, IA, diseño y niños',
-      'Facturación grupal para centros educativos',
-    ],
-    internshipsTitle: 'Proyectos iniciales y prácticas',
-    internshipsSubtitle:
-      'Construye estos proyectos, súbelos a `/portfolio` y postula con tu enlace público.',
-    openPrep: 'Prepararse con taller',
-    employerBtn: '¿Buscas talento? Solicitar egresados',
-    formHeading: 'Enviar solicitud',
-    fullName: 'Nombre completo',
-    contact: 'Telegram, teléfono o correo',
-    org: 'Centro / empresa (opcional)',
-    notes: 'Detalles',
-    submit: 'Enviar solicitud',
-    sending: 'Enviando…',
-    successPersisted: '¡Solicitud recibida! Te contactaremos pronto.',
-    successPreview:
-      'Solicitud validada (modo local: conecta Supabase o TELEGRAM_ADMIN_CHAT_ID para guardar).',
-    errorMsg: 'Introduce un nombre y contacto válidos.',
-  },
 };
 
 export function ProgramsScreen() {
@@ -220,7 +183,6 @@ export function ProgramsScreen() {
     tg: { tab: 'Профессияҳо (Роҳнамо)', daily: (m) => `Ҳар рӯз ${m} дақ`, start: 'Оғози касб' },
     ru: { tab: 'Профессии (Треки)', daily: (m) => `${m} мин/день`, start: 'Начать профессию' },
     en: { tab: 'Career Bundles', daily: (m) => `${m} min/day`, start: 'Start Track' },
-    es: { tab: 'Rutas de Carrera', daily: (m) => `${m} min/día`, start: 'Iniciar Ruta' },
   };
   const bundleHref = (courseId: CourseId) => (courseId === 'react' ? '/plan/1' : `/courses/${courseId}/home`);
   const [seats, setSeats] = useState(30);

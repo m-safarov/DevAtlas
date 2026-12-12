@@ -16,7 +16,6 @@ const INSTALL_COPY: Record<InterfaceLocale, { label: string; dismiss: string }> 
   tg: { label: 'Насб ба телефон (App)', dismiss: 'Пӯшидан' },
   ru: { label: 'Установить приложение', dismiss: 'Закрыть' },
   en: { label: 'Install DevAtlas App', dismiss: 'Dismiss' },
-  es: { label: 'Instalar DevAtlas App', dismiss: 'Cerrar' },
 };
 
 const REF_STORAGE_KEY = 'devatlas-captured-ref-v1';
@@ -25,7 +24,6 @@ const INVITE_COPY = {
   en: { attributed: 'Your invitation has been recorded.', rejected: 'This invitation could not be applied.', failed: 'Your invitation could not be checked.', retry: 'Retry' },
   ru: { attributed: 'Ваше приглашение учтено.', rejected: 'Не удалось применить это приглашение.', failed: 'Не удалось проверить приглашение.', retry: 'Повторить' },
   tg: { attributed: 'Даъвати шумо сабт шуд.', rejected: 'Ин даъват истифода нашуд.', failed: 'Даъватро санҷидан муяссар нашуд.', retry: 'Боз кӯшиш кунед' },
-  es: { attributed: 'Se ha registrado tu invitación.', rejected: 'No se pudo aplicar esta invitación.', failed: 'No se pudo comprobar la invitación.', retry: 'Reintentar' },
 };
 
 export function GrowthBootstrap() {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { COURSE_IDS } from '@/lib/courses/ids';
 import { coursePath } from '@/lib/courses/links';
-import { INTERFACE_LOCALES } from '@/lib/locale';
+import { LOCALES } from '@/lib/locale';
 import { pageTitle, type PageTitleKey } from '@/lib/page-titles';
 import { PRIVATE_PATHS, publicPageMetadata, robotsRules, sitemapEntries } from '@/lib/seo';
 import { publicSiteUrl } from '@/lib/site-url';
@@ -105,7 +105,7 @@ describe('course links and page titles', () => {
       'plans',
       'community',
     ];
-    for (const locale of INTERFACE_LOCALES)
+    for (const locale of LOCALES)
       for (const key of keys) expect(pageTitle(key, locale).trim().length).toBeGreaterThan(0);
     expect(pageTitle('courses', 'tg')).toBe('Ҳамаи курсҳо');
     expect(pageTitle('start', 'en')).toBe('Day 0: start here');

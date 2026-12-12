@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale';
 import { z } from 'zod';
 import { MARKET_LABS } from '@/content/labs/marketplace';
 import { activeBan, isPrivilegedUser } from '@/lib/account/admin-users';
@@ -5,7 +6,7 @@ import { serverMembership } from '@/lib/billing/entitlements';
 import { PLAN_IDS, planForTier, type PlanId } from '@/lib/billing/plans';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 
-const localeSchema = z.enum(['en', 'ru', 'tg']);
+const localeSchema = z.enum(LOCALES);
 
 function respond(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -44,7 +45,7 @@ async function requirePlan(request: Request, requiredPlan: Exclude<PlanId, 'star
 
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    const locale = localeSchema.safeParse(new URL(request.url).searchParams.get('locale') ?? 'en');
+    const locale = localeSchema.safeParse(new URL(request.url).searchParams.get('locale') ?? DEFAULT_LOCALE);
     if (!locale.success) return respond({ error: 'invalid_locale' }, 400);
 
     const { slug } = await params;

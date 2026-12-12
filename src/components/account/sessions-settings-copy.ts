@@ -96,28 +96,4 @@ export const SESSIONS_COPY: Record<InterfaceLocale, SessionsCopy> = {
     othersError: 'Could not sign out of other devices. Try again.',
     sessionError: 'Could not read the current session. Refresh the page.',
   },
-  es: {
-    title: 'Sesiones y dispositivos',
-    guestBadge: 'Invitado',
-    signedInBadge: 'Sesión iniciada',
-    guestHint:
-      'Las sesiones aparecen después de iniciar sesión. Entra para ver la sesión de este dispositivo y para cerrar la sesión en los demás. Como invitado, tu progreso se queda solo en este navegador.',
-    guestLogin: 'Entrar · Google o correo',
-    intro:
-      'Tu sesión en este dispositivo se mantiene aunque cierres el navegador. Abajo ves los datos de la sesión actual.',
-    current: 'Este dispositivo',
-    signedInAt: 'Sesión iniciada',
-    method: 'Método de acceso',
-    sessionId: 'ID de la sesión',
-    unknown: 'no disponible',
-    loading: 'Comprobando la sesión…',
-    othersNote:
-      'El servicio de acceso no muestra la lista de tus otros dispositivos. El botón de abajo cierra todas las demás sesiones y mantiene abierta esta. Los otros dispositivos pierden el acceso cuando se renueva su sesión (normalmente en menos de una hora).',
-    signOutOthers: 'Cerrar sesión en los demás dispositivos',
-    signOutHere: 'Cerrar sesión aquí',
-    working: 'Espera un momento…',
-    othersDone: 'Listo: se cerraron todas las demás sesiones. Esta sigue abierta.',
-    othersError: 'No se pudo cerrar la sesión en los demás dispositivos. Inténtalo de nuevo.',
-    sessionError: 'No se pudo leer la sesión actual. Actualiza la página.',
-  },
 };

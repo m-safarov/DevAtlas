@@ -9,7 +9,7 @@ import {
   planOwnFeatures,
   type PlanFeature,
 } from '@/lib/billing/plans';
-import { INTERFACE_LOCALES } from '@/lib/locale';
+import { LOCALES } from '@/lib/locale';
 import { PlansScreen } from '@/components/community/plans-screen';
 import { useLearningStore } from '@/stores/learning-store';
 
@@ -67,7 +67,7 @@ describe('plan feature split', () => {
   });
 
   it('has a name for every feature in every interface language', () => {
-    for (const locale of INTERFACE_LOCALES)
+    for (const locale of LOCALES)
       for (const feature of Object.keys(FEATURE_PLAN) as PlanFeature[])
         expect(
           MEMBERSHIP_COPY[locale].features[feature]?.trim(),
@@ -110,7 +110,7 @@ describe('plans page', () => {
   });
 
   it('renders in every interface language without the old plan name', () => {
-    for (const locale of INTERFACE_LOCALES) {
+    for (const locale of LOCALES) {
       useLearningStore.setState({ language: locale });
       const view = render(<PlansScreen />);
       expect(view.container.textContent, locale).not.toContain('Pro Ultra');

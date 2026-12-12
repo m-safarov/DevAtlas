@@ -26,7 +26,6 @@ const DATE_LOCALE: Record<InterfaceLocale, string> = {
   en: 'en-US',
   ru: 'ru-RU',
   tg: 'tg-TJ',
-  es: 'es-ES',
 };
 const POLL_MS = 3000;
 const POLL_TRIES = 20;
@@ -88,20 +87,6 @@ const GROWTH_COPY: Record<
     referralText:
       'Share your personal invite link with friends or study groups to learn together.',
     openInvites: 'Invitations and rewards',
-  },
-  es: {
-    toolsTitle: 'Herramientas incluidas en Pro y Ultra',
-    certTitle: 'Certificados QR (Pro)',
-    certDesc: 'Descarga PNG para CV o Stories con enlace público de verificación QR.',
-    portfolioTitle: 'Portafolio y CV (Pro)',
-    portfolioDesc: 'Convierte tu progreso real en un CV imprimible y enlace público.',
-    ultraTitle: 'Estudio Ultra (Ultra)',
-    ultraDesc: 'Entrevistas simuladas con rúbrica, auditoría de proyectos y sprint de 30 días.',
-    openTool: 'Abrir',
-    referralTitle: 'Invita a tus amigos a DevAtlas',
-    referralText:
-      'Comparte tu enlace personal en Telegram o con tus compañeros para estudiar juntos.',
-    openInvites: 'Invitaciones y recompensas',
   },
 };
 

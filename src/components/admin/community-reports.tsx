@@ -9,7 +9,6 @@ const copy = {
   tg: { heading: 'Шикоятҳо аз чат', loading: 'Боркунӣ…', empty: 'Шикоят нест.', error: 'Шикоятҳо бор нашуданд.', spam: 'Спам', abuse: 'Таҳқир', other: 'Дигар' },
   ru: { heading: 'Жалобы на сообщения', loading: 'Загрузка…', empty: 'Жалоб пока нет.', error: 'Не удалось загрузить жалобы.', spam: 'Спам', abuse: 'Оскорбление', other: 'Другое' },
   en: { heading: 'Chat reports', loading: 'Loading…', empty: 'No reports yet.', error: 'Could not load reports.', spam: 'Spam', abuse: 'Abuse', other: 'Other' },
-  es: { heading: 'Denuncias del chat', loading: 'Cargando…', empty: 'Aún no hay denuncias.', error: 'No se pudieron cargar las denuncias.', spam: 'Spam', abuse: 'Abuso', other: 'Otro' },
 };
 
 export function CommunityReports() {

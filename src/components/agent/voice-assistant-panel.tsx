@@ -46,11 +46,6 @@ const EXTRA_COPY: Record<
     codeTitle: 'Code example',
     voiceOnlyHint: 'Voice-only instructor — tap the microphone and ask.',
   },
-  es: {
-    opened: 'Abierta la página de la lección ✓',
-    codeTitle: 'Ejemplo de código',
-    voiceOnlyHint: 'Panel solo por voz — toca el micrófono y pregunta.',
-  },
 };
 
 function isJsdomEnvironment() {

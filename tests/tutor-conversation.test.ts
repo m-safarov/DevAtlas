@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
@@ -115,17 +116,17 @@ describe('everyday messages', () => {
     expect(smalltalkLanguage('Ассалому алейкум', 'en')).toBe('tg');
     expect(smalltalkLanguage('привет', 'tg')).toBe('ru');
     expect(smalltalkLanguage('hello', 'ru')).toBe('en');
-    expect(smalltalkLanguage('hola', 'en')).toBe('es');
-    expect(smalltalkLanguage('Buenos días', 'ru')).toBe('es');
-    expect(smalltalkLanguage('gracias', 'tg')).toBe('es');
+    expect(smalltalkLanguage('hola', 'en')).toBe('en');
+    expect(smalltalkLanguage('Buenos días', 'ru')).toBe('en');
+    expect(smalltalkLanguage('gracias', 'tg')).toBe('en');
     expect(smalltalkLanguage('', 'ru')).toBe('ru');
   });
 
   it('answers with a friendly, stable reply', () => {
     expect(smalltalkReply('greeting', 'tg', 'салом')).toMatch(/Салом|Хушҳолам/);
     expect(smalltalkReply('greeting', 'en', 'hello')).toMatch(/Hi!|Hello!/);
-    expect(smalltalkReply('greeting', 'es', 'hola')).toMatch(/¡Hola!|¡Buenas!/);
-    expect(smalltalkReply('thanks', 'es', 'gracias')).toContain('De nada');
+    expect(smalltalkReply('greeting', 'ru', 'привет')).toMatch(/Привет|Здравствуйте/);
+    expect(smalltalkReply('thanks', 'en', 'thanks')).toMatch(/welcome|glad|pleasure/i);
     expect(smalltalkReply('thanks', 'ru', 'спасибо')).toContain('Пожалуйста');
     expect(smalltalkReply('greeting', 'ru', 'привет')).toBe(
       smalltalkReply('greeting', 'ru', 'привет'),
@@ -160,7 +161,7 @@ describe('what-is questions', () => {
   );
 
   it('answers in every tutor language with the course link', () => {
-    for (const language of ['tg', 'ru', 'en', 'es'] as const) {
+    for (const language of LOCALES) {
       const answer = glossaryAnswer('хтмл что такое', language);
       expect(answer?.reply.length).toBeGreaterThan(60);
       expect(answer?.source.href).toBe('/courses/html/answers');
@@ -169,8 +170,8 @@ describe('what-is questions', () => {
     expect(glossaryAnswer('what is html', 'en', { deep: true })?.reply).toContain(
       'Answers section',
     );
-    expect(glossaryAnswer('¿qué es HTML?', 'es', { deep: true })?.reply).toContain(
-      'lenguaje de marcado',
+    expect(glossaryAnswer('что такое HTML?', 'ru', { deep: true })?.reply).toContain(
+      'язык разметки',
     );
   });
 });

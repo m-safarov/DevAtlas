@@ -54,55 +54,7 @@ function pluralRu(count: number, one: string, few: string, many: string) {
   return many;
 }
 
-const COPY: Record<'en' | 'ru' | 'tg' | 'es', ProgressCopy> = {
-  es: {
-    dateLocale: 'es-ES',
-    title: 'Progreso',
-    subtitle: 'Tus números reales, semana a semana, desde el día en que empezaste.',
-    startedOn: (day) => `Inicio: ${day}`,
-    nowInWeek: (week) => `Ahora: semana ${week}`,
-    summaryActiveDays: 'Días activos',
-    summaryTime: 'Tiempo total',
-    summaryStreak: 'Racha actual',
-    weekTitle: (week) => `Semana ${week}`,
-    weekCurrent: 'En curso',
-    weekEnded: 'Terminada',
-    metricScore: 'Puntuación general',
-    metricAnswers: 'Respuestas',
-    metricInterview: 'Respuestas de entrevista',
-    metricPractice: 'Práctica entregada',
-    metricActiveDays: 'Días activos',
-    metricTime: 'Tiempo de estudio',
-    metricMistakes: 'Errores',
-    answersOfCorrect: (correct, total) => `${correct} de ${total} correctas`,
-    studied: 'Lo que estudiaste',
-    nothingStudied: 'Esta semana no hay lecciones con fecha.',
-    left: 'Lo que falta',
-    leftOf: (daysLeft, total) => `faltan ${daysLeft} de ${total} días`,
-    mistakesTitle: 'Errores',
-    noMistakes: 'Esta semana no hay errores.',
-    courses: 'Tus cursos',
-    courseDays: (done, total) => `${done} de ${total} días`,
-    lastActivity: (day) => `Última actividad: ${day}`,
-    noActivityDate: 'Aún no hay actividad con fecha',
-    nextDay: (day, title) => (title ? `Siguiente: día ${day} · ${title}` : `Siguiente: día ${day}`),
-    practiceLabel: (title) => `Práctica: ${title}`,
-    lessonFallback: 'Lección',
-    answersCount: (count) => (count === 1 ? '1 respuesta' : `${count} respuestas`),
-    mistakesCount: (count) => (count === 1 ? '1 error' : `${count} errores`),
-    days: (count) => (count === 1 ? '1 día' : `${count} días`),
-    duration: (hours, minutes) => (hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`),
-    emptyTitle: 'Aún no hay actividad',
-    emptyText:
-      'Responde una pregunta o estudia una lección. Tu informe se llena desde el primer día.',
-    emptyAction: 'Abrir cursos',
-    loading: 'Cargando tu progreso…',
-    notes: [
-      'Las semanas se cuentan con las fechas de tus respuestas y de tu tiempo de estudio. Una práctica se fecha con su último borrador guardado.',
-      'Las lecciones completadas y los días confirmados se guardan sin fecha, así que cuentan en los totales y en el progreso de los cursos, pero no en las semanas. Lo que falta se cuenta a día de hoy.',
-      'Puntuación general = respuestas correctas sobre todas las respuestas de la semana (pruebas, repaso y autoevaluaciones de entrevista).',
-    ],
-  },
+const COPY: Record<import('@/lib/locale').InterfaceLocale, ProgressCopy> = {
   en: {
     dateLocale: 'en-US',
     title: 'Progress',
@@ -247,7 +199,7 @@ const COPY: Record<'en' | 'ru' | 'tg' | 'es', ProgressCopy> = {
 };
 
 export function progressCopy(locale: string): ProgressCopy {
-  if (locale === 'ru' || locale === 'tg' || locale === 'es') return COPY[locale];
+  if (locale === 'ru' || locale === 'tg') return COPY[locale];
   return COPY.en;
 }
 

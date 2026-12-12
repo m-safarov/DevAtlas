@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@/lib/locale';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useLearningStore } from '@/stores/learning-store';
@@ -11,7 +12,7 @@ export function FinalLink({
   preparation,
 }: {
   courseId: string;
-  title: Record<'en' | 'tg' | 'ru', string>;
+  title: Record<Locale, string>;
   preparation?: 'steps' | 'local';
 }) {
   const locale = useLearningStore((s) => s.language);

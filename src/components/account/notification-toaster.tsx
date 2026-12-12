@@ -13,7 +13,6 @@ const COPY: Record<InterfaceLocale, { title: string; close: string }> = {
   ru: { title: 'Сообщение от администрации', close: 'Закрыть' },
   tg: { title: 'Паём аз маъмурият', close: 'Пӯшидан' },
   en: { title: 'Message from the admin', close: 'Close' },
-  es: { title: 'Mensaje del administrador', close: 'Cerrar' },
 };
 
 type Note = { id: string; body: string };

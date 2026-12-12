@@ -47,16 +47,6 @@ const COPY: Record<
     expired: 'Block expired — refresh to continue.',
     dateLocale: 'en-US',
   },
-  es: {
-    remaining: 'Tiempo hasta desbloquear:',
-    unlockAt: 'Se desbloquea:',
-    days: 'd',
-    hours: 'h',
-    minutes: 'min',
-    seconds: 's',
-    expired: 'El bloqueo ha terminado — actualiza la página.',
-    dateLocale: 'es-ES',
-  },
 };
 
 /** Live 1-second ticking countdown timer showing exact days, hours, minutes, seconds and unlock date. */

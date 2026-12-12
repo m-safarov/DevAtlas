@@ -62,7 +62,6 @@ export function CoursePractice({
     ru: ['Проверить синтаксис', 'Быстрая проверка не нашла ошибок. Код не запускался.'],
     tg: ['Санҷиши синтаксис', 'Санҷиши кӯтоҳ хато наёфт. Код иҷро нашуд.'],
     en: ['Check syntax', 'The basic check found no issues. Code was not run.'],
-    es: ['Comprobar sintaxis', 'La comprobación básica no encontró errores. El código no se ejecutó.'],
   }[state.language];
   const [runningLocal, setRunningLocal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -91,7 +90,7 @@ export function CoursePractice({
   const filename = practiceFileName(courseId, language);
   const rubric = RUBRIC[state.language];
   const labels = PRACTICE_COPY[state.language];
-  const lineLabel = { ru: 'Строка', tg: 'Сатр', en: 'Line', es: 'Línea' }[state.language];
+  const lineLabel = { ru: 'Строка', tg: 'Сатр', en: 'Line' }[state.language];
   const passed = results?.every((check) => check.passed);
   const firstFailure = results?.find((check) => !check.passed)?.id;
   const explainableCheck = HTML_CHECK_IDS.find((id) => id === firstFailure);

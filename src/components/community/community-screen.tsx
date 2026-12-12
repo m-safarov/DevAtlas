@@ -138,12 +138,7 @@ const CHAT_ACTIONS = {
     edit: 'Edit', edited: 'Edited', save: 'Save', cancel: 'Cancel',
     report: 'Report', reported: 'Report submitted', reason: 'Report reason',
     spam: 'Spam', abuse: 'Abuse or harassment', other: 'Other' },
-  es: { reply: 'Responder', replying: 'Responder a', earlier: 'Mensaje anterior', jump: 'Mensajes nuevos',
-    edit: 'Editar', edited: 'Editado', save: 'Guardar', cancel: 'Cancelar',
-    report: 'Denunciar', reported: 'Denuncia enviada', reason: 'Motivo de la denuncia',
-    spam: 'Spam', abuse: 'Abuso o acoso', other: 'Otro' },
 };
-
 
 export function CommunityScreen() {
   const { user } = useAccount();
@@ -185,7 +180,6 @@ function CommunitySession() {
     ru: ['Загрузить предыдущие', 'Отправляем…'],
     tg: ['Боргирии паёмҳои пешина', 'Фиристода мешавад…'],
     en: ['Load older messages', 'Sending…'],
-    es: ['Cargar mensajes anteriores', 'Enviando…'],
   }[locale];
 
   async function loadOlder() {

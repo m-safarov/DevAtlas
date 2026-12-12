@@ -40,16 +40,6 @@ const copy = {
     blocked: 'Telegram declined delivery. Unblock the bot and reconnect your account.',
     retry: 'Check settings',
   },
-  es: {
-    heading: 'Notificaciones de Telegram',
-    learning_reminder: 'Recordatorios de estudio',
-    referral_milestone: 'Progreso de invitaciones',
-    referral_reward: 'Recompensas por invitaciones',
-    product_update: 'Novedades de DevAtlas',
-    unavailable: 'No se pudieron cargar o guardar tus preferencias.',
-    blocked: 'Telegram rechazó la entrega. Desbloquea el bot y vuelve a conectar tu cuenta.',
-    retry: 'Comprobar preferencias',
-  },
 } satisfies Record<
   InterfaceLocale,
   Record<TelegramNotificationKind | 'heading' | 'unavailable' | 'blocked' | 'retry', string>

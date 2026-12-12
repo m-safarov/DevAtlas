@@ -84,35 +84,6 @@ export const UI = {
     login: 'Sign in to keep your progress',
     again: 'Answer again',
   },
-  es: {
-    title: 'Encuentra tu ruta de aprendizaje',
-    subtitle: 'Elige un área y un curso para encontrar tu siguiente paso.',
-    preferences: 'Preferencias de estudio (opcional)',
-    useDefault: 'Usar el valor predeterminado',
-    step: 'Pregunta',
-    of: 'de',
-    back: 'Atrás',
-    next: 'Siguiente',
-    result: 'Tu plan',
-    course: 'Curso recomendado',
-    perDay: 'minutos al día',
-    perWeek: 'días a la semana',
-    day: 'Un día de estudio',
-    theory: 'Teoría y ejemplo',
-    practice: 'Escribir código a mano',
-    review: 'Repaso, juego y prueba',
-    finish: 'Terminarás aproximadamente en',
-    weeks: 'sem.',
-    tight:
-      'El plazo elegido es demasiado corto. Dedica más tiempo al día o elige un plazo más largo: las prisas dificultan la memoria.',
-    phone:
-      'Puedes seguir la teoría y hacer las pruebas desde el móvil, pero para practicar código necesitarás un ordenador.',
-    interview: 'Cada semana tu plan incluye un ensayo de entrevista.',
-    start: 'Empezar el curso',
-    day0: 'Primero el día 0: VS Code y la consola',
-    login: 'Inicia sesión para guardar tu progreso',
-    again: 'Responder de nuevo',
-  },
 };
 /** Text of the short knowledge check. */
 export const TEST_UI = {
@@ -212,45 +183,12 @@ export const TEST_UI = {
     correctAnswer: 'Correct answer',
     prerequisite: 'Preparation course',
   },
-  es: {
-    title: 'Prueba rápida de conocimientos',
-    intro:
-      '5–6 preguntas sobre el curso y el nivel que elegiste. Si tienes dudas, elige «No lo sé».',
-    chooseCourse: 'Curso para la prueba',
-    difficulty: 'Dificultad de la prueba',
-    followOn: 'Tus respuestas indican que puedes pasar a estudiar CSS en mayor profundidad.',
-    directionOnly: 'Preguntas generales sobre el área',
-    loading: 'Cargando preguntas…',
-    loadError: 'No se pudieron cargar las preguntas. Inténtalo de nuevo o elige preguntas generales.',
-    start: 'Empezar',
-    skip: 'Saltar la prueba',
-    step: 'Pregunta',
-    of: 'de',
-    level: 'Nivel inicial sugerido',
-    score: 'Respuestas correctas',
-    self: 'Nivel inicial estimado a partir de tu autoevaluación.',
-    estimate: 'Esta prueba breve te ayuda a elegir por dónde empezar.',
-    sameCourse: 'Según tus respuestas y el temario, te sugerimos empezar con el curso elegido.',
-    reviewFundamentals: 'Tus respuestas sugieren empezar con los temas básicos del curso elegido.',
-    reviewPrerequisite: 'Según tus respuestas, te sugerimos repasar primero los temas del curso previo.',
-    openAssessedCourse: 'Abrir',
-    catalog: 'Todos los cursos',
-    lower: 'La prueba indica un nivel inicial inferior al que elegiste. Empieza por los fundamentos.',
-    higher: 'Tus respuestas sugieren que puedes empezar con los temas siguientes.',
-    review: 'Revisa tus respuestas',
-    right: 'Correcta',
-    wrong: 'Incorrecta',
-    selected: 'Tu respuesta',
-    correctAnswer: 'Respuesta correcta',
-    prerequisite: 'Curso de preparación',
-  },
 };
 
 export const WEEKDAYS = {
   tg: ['Дш', 'Сш', 'Чш', 'Пш', 'Ҷм', 'Шб', 'Яш'],
   ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
 };
 /** Study days are spread through the week so rest days fall between them. */
 export const STUDY_DAYS: Record<number, number[]> = {

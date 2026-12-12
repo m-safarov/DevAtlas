@@ -1,6 +1,6 @@
 import { COURSE_IDS, type CourseId, type ImportedCourseId } from '@/lib/courses/ids';
 import { bookmarkKey, courseBookmarkTarget, type BookmarkEdit } from '@/lib/bookmarks';
-import { INTERFACE_LOCALES, migrateSavedLocale } from '@/lib/locale';
+import { DEFAULT_CONTENT_LOCALE, migrateSavedLocale } from '@/lib/locale';
 
 // Storage switches and Zustand writes are synchronous. Decode only known fields,
 // including on the server, without loading the form validator on public routes.
@@ -131,15 +131,15 @@ function bookmarks(value: unknown) {
   return saved;
 }
 const visibility = fields({ hidden: bool, at: nonnegative });
-export const progressSnapshot = fields({
+function savedLanguage(value: unknown) {
+  return migrateSavedLocale(value, typeof navigator === 'undefined' ? [] : navigator.languages);
+}
+const readLanguage = (value: unknown) => savedLanguage(value) ?? invalid();
+const readProgress = fields({
   ...study,
   // Migrate removed language choices before validating the saved profile.
-  language: (value: unknown = 'ru') =>
-    choice(INTERFACE_LOCALES)(
-      migrateSavedLocale(value, typeof navigator === 'undefined' ? [] : navigator.languages) ??
-        value,
-    ),
-  contentLanguage: fallback(choice(['tg', 'ru', 'en']), 'tg'),
+  language: fallback(readLanguage, 'ru'),
+  contentLanguage: fallback(readLanguage, DEFAULT_CONTENT_LOCALE),
   dailyLimit: fallback(choice([5, 10, 15]), 10),
   activeMonth: fallback(integer(1, 3), 1),
   theme: fallback(choice(['light', 'dark']), 'light'),
@@ -157,6 +157,15 @@ export const progressSnapshot = fields({
   bookmarks,
   deletedBookmarks: clock,
 });
+export function progressSnapshot(value: unknown) {
+  const input = object(value);
+  // The current language field takes precedence over the legacy locale key.
+  if (!Object.hasOwn(input, 'language') && Object.hasOwn(input, 'locale')) {
+    const language = savedLanguage(input.locale);
+    if (language) return readProgress({ ...input, language });
+  }
+  return readProgress(input);
+}
 export type Progress = ReturnType<typeof progressSnapshot>;
 export const emptyProgress = () => progressSnapshot({});
 export const progressSchema = {

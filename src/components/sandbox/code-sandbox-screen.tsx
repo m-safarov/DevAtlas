@@ -99,25 +99,6 @@ const SANDBOX_COPY: Record<
     serverMissing:
       'Set `CODE_RUNNER_API_URL` (Piston-compatible execute endpoint) on the server for Python/C++/Java/Go. JavaScript runs locally right now.',
   },
-  es: {
-    title: 'Sandbox Multilenguaje y Exportación GitHub',
-    subtitle:
-      'Prueba Python, JavaScript, TypeScript, C++, Java, Go, Rust, PHP, Ruby y Bash y descarga un paquete listo para GitHub.',
-    run: 'Ejecutar',
-    running: 'Ejecutando…',
-    reset: 'Reiniciar',
-    downloadZip: 'Descargar ZIP GitHub',
-    openGithub: 'Nuevo repo GitHub',
-    projectName: 'Nombre del proyecto',
-    stdinLabel: 'Entrada estándar (stdin)',
-    outputLabel: 'Salida de consola',
-    emptyOutput: 'Pulsa Ejecutar para ver el resultado.',
-    browserRunnerBadge: 'JavaScript se ejecuta directo en el navegador',
-    signInRequired: 'Inicia sesión para ejecutar código en el servidor.',
-    serverConnected: 'Runner remoto conectado para 11 lenguajes',
-    serverMissing:
-      'Configura `CODE_RUNNER_API_URL` (Piston API) para Python/C++/Java/Go. JavaScript ya funciona localmente.',
-  },
 };
 
 type ExtendedSandboxMode = SandboxLanguage | 'html-live' | 'sqlite-wasm';
@@ -335,7 +316,7 @@ export function CodeSandboxScreen() {
           {(language === 'python' || language === 'bash') && (
             <p className="text-xs">
               {{ ru: 'Подсказки для базовых команд. Справочник', tg: 'Пешниҳоди фармонҳои асосӣ. Роҳнамо',
-                en: 'Completions for basic commands. Reference', es: 'Sugerencias de comandos básicos. Referencia' }[locale]}
+                en: 'Completions for basic commands. Reference' }[locale]}
               {' · '}
               <a href={language === 'python' ? 'https://docs.python.org/3/library/functions.html' : 'https://www.gnu.org/software/bash/manual/html_node/Shell-Builtin-Commands.html'}>
                 {language === 'python' ? 'Python' : 'Bash'}

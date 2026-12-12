@@ -80,6 +80,26 @@ it('records Telegram throttling as a retry and never echoes provider data', asyn
   });
 });
 
+it('delivers a queued legacy preference in the default language without changing consent', async () => {
+  worker();
+  mocks.rpc
+    .mockResolvedValueOnce({ data: [job], error: null })
+    .mockReturnValueOnce({
+      maybeSingle: async () => ({
+        data: { chat_id: 10001, language: 'es', kind: 'referral_reward' },
+        error: null,
+      }),
+    })
+    .mockResolvedValueOnce({ data: true, error: null });
+  const transport = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+  vi.stubGlobal('fetch', transport);
+  const response = await run();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ delivered: 1, unresolved: 0 });
+  expect(JSON.parse(transport.mock.calls[0][1].body).text).toContain('invite reward');
+  expect(mocks.rpc).toHaveBeenCalledTimes(3);
+});
+
 it('does not send if consent changes before delivery', async () => {
   worker();
   const transport = vi.fn();

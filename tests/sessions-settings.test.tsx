@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SessionsSettings } from '@/components/account/sessions-settings';
 import { SESSIONS_COPY } from '@/components/account/sessions-settings-copy';
 import type { useAccount } from '@/components/account/account-provider';
-import { INTERFACE_LOCALES } from '@/lib/locale';
+import { LOCALES } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
 const mocked = vi.hoisted(() => ({
@@ -117,7 +117,7 @@ it('follows the interface language', async () => {
   backend();
   render(<SessionsSettings />);
   await screen.findByText('abcd1234');
-  for (const locale of INTERFACE_LOCALES) {
+  for (const locale of LOCALES) {
     act(() => useLearningStore.getState().setPreferences({ language: locale }));
     expect(screen.getByRole('heading', { name: SESSIONS_COPY[locale].title })).toBeVisible();
     expect(screen.getByRole('button', { name: SESSIONS_COPY[locale].signOutOthers })).toBeVisible();

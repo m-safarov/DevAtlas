@@ -17,7 +17,7 @@ import { COURSE_CATALOG, type CourseCatalogEntry } from '@/content/courses/catal
 import { courseDescription, courseDisplayName } from '@/lib/catalog-copy';
 import type { CourseStatus } from '@/lib/courses/catalog-status';
 import type { CourseId } from '@/lib/courses/ids';
-import { contentLocaleFor, INTERFACE_LOCALES, type InterfaceLocale } from '@/lib/locale';
+import { contentLocaleFor, LOCALES, type InterfaceLocale } from '@/lib/locale';
 import { HELPDESK_COPY, HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
@@ -41,13 +41,12 @@ export function matchesSearch(
   query: string,
   language: InterfaceLocale,
 ) {
-  const locales = language === 'es' ? [...INTERFACE_LOCALES, language] : INTERFACE_LOCALES;
   const searchable = [
     course.id,
     course.name,
     course.ru,
     course.en,
-    ...locales.flatMap((locale) => [
+    ...LOCALES.flatMap((locale) => [
       courseDisplayName(course.id, locale),
       courseDescription(course.id, locale),
       categoryLabel(course.category, locale),

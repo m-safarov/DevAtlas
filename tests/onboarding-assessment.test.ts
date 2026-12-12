@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 import { describe, expect, it } from 'vitest';
 import { buildPlan, courseRoute } from '@/lib/onboarding';
 import {
@@ -9,7 +10,7 @@ import {
 } from '@/lib/onboarding-assessment';
 
 const directions = ['frontend', 'backend', 'mobile', 'data', 'design', 'business'] as const;
-const locales = ['tg', 'ru', 'en', 'es'] as const;
+const locales = LOCALES;
 
 describe('onboarding self-assessment', () => {
   it.each(directions)(

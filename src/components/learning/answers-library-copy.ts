@@ -81,24 +81,4 @@ export const ANSWERS_LIBRARY_COPY: Record<InterfaceLocale, AnswersLibraryCopy> =
     architectureExample: 'Намунаи архитектура',
     pages: 'Саҳифаҳои ҷавобҳо',
   },
-  es: {
-    title: 'Respuestas y entrevista',
-    subtitle:
-      'Preguntas de entrevista, respuestas claras y ejemplos de código. Aprende a explicar una solución con tus propias palabras.',
-    download: 'Descargar el HTML combinado',
-    prepareTitle: 'Cómo prepararte para las entrevistas',
-    prepareText:
-      'Primero entiende el tema, luego lee la respuesta, explícala con tus palabras y comprueba lo que sabes.',
-    topics: 'temas',
-    startReading: 'Empezar a leer',
-    uniqueQuestions: 'preguntas sin repetir',
-    sources: 'fuentes',
-    deepRecommended: 'Deep · recomendado',
-    searchPlaceholder: 'Buscar en preguntas, respuestas o código…',
-    searchButton: 'Buscar',
-    resetFilters: 'Borrar filtros',
-    sharedAnswer: 'Respuesta común',
-    architectureExample: 'Ejemplo de arquitectura',
-    pages: 'Páginas de respuestas',
-  },
 };

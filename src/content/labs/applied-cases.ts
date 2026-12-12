@@ -1,4 +1,4 @@
-type Locale = 'en' | 'ru' | 'tg';
+import type { Locale } from '@/lib/locale';
 type Localized = Record<Locale, string>;
 type AppliedCase = {
   brief: Localized;

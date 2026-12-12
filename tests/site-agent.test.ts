@@ -24,16 +24,16 @@ describe('site agent guide brain', () => {
     }
   });
 
-  it('answers platform questions in Spanish with real links', () => {
-    const context = guideContext({ language: 'es', selectedCourse: 'python', progress: { completedTopics: [], completedPractice: [], confirmedDays: [], masteredQuestions: [], drafts: {} } });
-    const courses = siteGuideAnswer('¿Dónde están los cursos?', context);
+  it('answers platform questions in English with real links', () => {
+    const context = guideContext({ language: 'en', selectedCourse: 'python', progress: { completedTopics: [], completedPractice: [], confirmedDays: [], masteredQuestions: [], drafts: {} } });
+    const courses = siteGuideAnswer('Where are the courses?', context);
     expect(courses?.links.some(link => link.href === '/courses')).toBe(true);
     expect(courses?.reply).toContain(COURSE_CATALOG.length.toString());
-    const plans = siteGuideAnswer('¿Cuánto cuesta la suscripción?', context);
+    const plans = siteGuideAnswer('How much is a subscription?', context);
     expect(plans?.links.some(link => link.href === '/plans')).toBe(true);
     for (const plan of ['Start', 'Pro', 'Ultra']) expect(plans?.reply).toContain(plan);
-    expect(siteGuideAnswer('¿Dónde están mis notas?', context)?.reply).toContain('notas');
-    expect(agentTrackLine('python', 'es')).toContain('gratis');
+    expect(siteGuideAnswer('Where are my notes?', context)?.reply).toMatch(/notes/i);
+    expect(agentTrackLine('python', 'en')).toMatch(/free/i);
   });
 
   it('recommends the concrete next step from real learner progress', () => {

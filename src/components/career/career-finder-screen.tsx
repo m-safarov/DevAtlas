@@ -72,20 +72,6 @@ const COPY: Record<
     shareTelegram: 'Share on Telegram',
     backHome: 'Back to home',
   },
-  es: {
-    eyebrow: 'TEST GRATIS DE 2 MINUTOS',
-    title: '¿Qué carrera tecnológica encaja contigo?',
-    subtitle:
-      'Responde 4 preguntas rápidas y DevAtlas generará tu ruta personalizada con nuestros cursos reales.',
-    stepOf: (step, total) => `Pregunta ${step} de ${total}`,
-    resultBadge: 'Tu mejor ruta',
-    roadmapTitle: 'Tu plan paso a paso en DevAtlas',
-    startFirst: 'Empezar primer curso gratis',
-    viewPlans: 'Ver planes Pro / Ultra',
-    restart: 'Repetir test',
-    shareTelegram: 'Compartir en Telegram',
-    backHome: 'Volver al inicio',
-  },
 };
 
 function courseHref(courseId: CourseId): string {
@@ -230,15 +216,14 @@ export function CareerFinderScreen() {
                     tg: 'Сатҳи ҳозираи шумо (Placement):',
                     ru: 'Ваш текущий уровень (Placement):',
                     en: 'Your current experience level (Placement):',
-                    es: 'Tu nivel actual (Placement):',
                   } as Record<InterfaceLocale, string>)[locale]}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
-                      ['zero', { tg: 'Аз 0 (Навкор)', ru: 'С нуля', en: 'Complete Beginner', es: 'Desde cero' }],
-                      ['basics', { tg: 'Асосҳоро медонам', ru: 'Знаю базу', en: 'Know the basics', es: 'Sé lo básico' }],
-                      ['projects', { tg: 'Лоиҳа сохтаам', ru: 'Есть проекты', en: 'Built projects', es: 'Tengo proyectos' }],
+                      ['zero', { tg: 'Аз 0 (Навкор)', ru: 'С нуля', en: 'Complete Beginner' }],
+                      ['basics', { tg: 'Асосҳоро медонам', ru: 'Знаю базу', en: 'Know the basics' }],
+                      ['projects', { tg: 'Лоиҳа сохтаам', ru: 'Есть проекты', en: 'Built projects' }],
                     ] as const
                   ).map(([level, labels]) => (
                     <button

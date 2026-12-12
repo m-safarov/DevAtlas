@@ -43,14 +43,4 @@ export const PREMIUM_COPY: Record<
     signIn: 'Sign in',
     protected: 'The server verifies access to course materials.',
   },
-  es: {
-    starter: 'Gratis',
-    all: 'Todos los niveles',
-    login: 'Inicia sesión para abrir este curso.',
-    required: 'Este curso requiere una suscripción activa',
-    unavailable: 'No se pudo verificar el acceso. Inténtalo de nuevo.',
-    plans: 'Ver planes',
-    signIn: 'Entrar',
-    protected: 'El servidor comprueba el acceso a los materiales.',
-  },
 };

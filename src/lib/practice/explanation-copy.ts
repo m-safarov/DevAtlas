@@ -47,23 +47,12 @@ const locations: Record<InterfaceLocale, Record<HtmlExplanationCheckId, string>>
     paragraph: 'Inside <main>, put your text between <p> and </p>.',
     link: 'Inside <main>, add an <a> tag with an HTTPS address in href and visible link text between the tags.',
   },
-  es: {
-    doctype: 'Coloca la declaración del tipo de documento en la primera línea, antes de <html>.',
-    language: 'Pon el atributo lang en la etiqueta de apertura <html>. Para contenido en español, usa lang="es".',
-    encoding: 'Pon la etiqueta meta que declara UTF-8 al principio de <head>.',
-    viewport: 'Añade en <head> una etiqueta meta con name="viewport". Incluye width=device-width en content.',
-    title: 'Añade un <title> en <head> y escribe el título de la página entre las dos etiquetas.',
-    heading: 'Coloca el <h1> dentro de <main> y escribe texto en el encabezado.',
-    paragraph: 'Dentro de <main>, escribe tu texto entre <p> y </p>.',
-    link: 'En <main>, añade un <a> con una dirección HTTPS en href y texto visible entre las etiquetas.',
-  },
 };
 
 export const EXPLANATION_COPY = {
   tg: { explain: 'Шарҳи AI барои хатои аввал', unavailable: 'Шарҳи AI ҳоло дастрас нест. Аз дастури боло истифода бар.', example: 'Мисол:' },
   ru: { explain: 'Объяснить первую ошибку с ИИ', unavailable: 'Объяснение ИИ сейчас недоступно. Следуйте подсказке выше.', example: 'Например:' },
   en: { explain: 'Explain the first issue with AI', unavailable: 'AI guidance is unavailable. Use the fix above.', example: 'For example:' },
-  es: { explain: 'Explicar el primer error con IA', unavailable: 'La explicación de IA no está disponible. Usa la corrección de arriba.', example: 'Por ejemplo:' },
 } satisfies Record<InterfaceLocale, { explain: string; unavailable: string; example: string }>;
 
 export function rubricLocation(locale: InterfaceLocale, checkId: HtmlExplanationCheckId) {

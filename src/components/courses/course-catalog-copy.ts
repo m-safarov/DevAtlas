@@ -76,24 +76,6 @@ export const CATALOG_UI: Record<InterfaceLocale, CatalogCopy> = {
     choose: 'Интихоби курс',
     continue: 'Идома додани курс',
   },
-  es: {
-    title: 'Todos los cursos',
-    intro:
-      'Los cursos de autoaprendizaje son gratuitos. Pro a?ade las presentaciones y el chat con el tutor de IA. Ultra incluye el asistente de voz.',
-    route: 'Ruta recomendada de desarrollo web',
-    routeNote: 'Estudia Git junto con esta ruta. C++ es una ruta aparte.',
-    selected: 'Elegido',
-    recommended: 'Empieza por aquí',
-    jsDescription: 'Mes 1 — JS1: bases del lenguaje desde cero, funciones, arreglos, objetos, el DOM y formularios. Mes 2 — JS2: hablar con un servidor, async/await, API y Axios.',
-    after: 'Después de ',
-    fromZero: 'Se puede empezar desde cero',
-    ready: (count) => `${count} ${count === 1 ? 'tema' : 'temas'} · listo${count === 1 ? '' : 's'}`,
-    wait: 'Materiales pendientes',
-    unavailable: 'No se puede ver el estado de los materiales',
-    checking: 'Comprobando los materiales…',
-    choose: 'Elegir curso',
-    continue: 'Continuar el curso',
-  },
 };
 
 /** Text of the category browser, search and empty state. */
@@ -141,21 +123,6 @@ export const BROWSE_COPY: Record<InterfaceLocale, Record<string, string>> = {
     searchLabel: 'Ҷустуҷӯи курс',
     noResults: 'Курс ёфт нашуд. Номи дигарро санҷед.',
   },
-  es: {
-    back: 'Volver a las rutas',
-    categories: 'Explorar rutas de aprendizaje',
-    all: 'Todas las categorías',
-    allTracks: 'Todas las especialidades',
-
-    programming: 'Especialidades de programación',
-    reset: 'Borrar filtros',
-    empty:
-      'Todavía no hay cursos que coincidan en esta categoría. Elige otra categoría o cambia la búsqueda.',
-    intro: 'Módulo introductorio',
-    search: 'Nombre del curso o habilidad',
-    searchLabel: 'Buscar un curso',
-    noResults: 'No se encontró ningún curso. Prueba con otro nombre.',
-  },
 };
 
 /** "3 courses" with the correct plural form for each language. */
@@ -164,7 +131,6 @@ export function courseCountLabel(count: number, locale: InterfaceLocale) {
   if (locale === 'ru')
     return `${count} ${plural === 'one' ? 'курс' : plural === 'few' ? 'курса' : 'курсов'}`;
   if (locale === 'tg') return `${count} курс`;
-  if (locale === 'es') return `${count} ${count === 1 ? 'curso' : 'cursos'}`;
   return `${count} ${count === 1 ? 'course' : 'courses'}`;
 }
 
@@ -185,10 +151,4 @@ export const FILTER_COPY: Record<
     compare: 'Муқоисаи тарофаҳо',
   },
   en: { category: 'Category', track: 'Track', projects: 'Project labs', compare: 'Compare plans' },
-  es: {
-    category: 'Categoría',
-    track: 'Especialidad',
-    projects: 'Laboratorios de proyectos',
-    compare: 'Comparar planes',
-  },
 };

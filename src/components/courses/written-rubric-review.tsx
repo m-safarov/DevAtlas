@@ -12,68 +12,58 @@ import {
   type WrittenReview,
   type WrittenRubric,
 } from '@/lib/practice/written-review';
-const t = (ru: string, tg: string, en: string, es: string): Record<InterfaceLocale, string> => ({
+const t = (ru: string, tg: string, en: string): Record<InterfaceLocale, string> => ({
   ru,
   tg,
   en,
-  es,
 });
 const copy = {
   title: t(
     'Рубрика: самостоятельная оценка',
     'Рубрика: худбаҳодиҳӣ',
     'Rubric: self review',
-    'Rúbrica: autoevaluación',
   ),
   note: t(
     'Выберите описание, которое подтверждается вашим текстом. Это Self Reviewed: оценка не является Auto Verified, AI Feedback или Human Reviewed и не даёт подтверждённого Mastered.',
     'Тавсиферо интихоб кунед, ки матнатон онро тасдиқ мекунад. Ин Self Reviewed аст: на Auto Verified, AI Feedback ё Human Reviewed; Mastered-и тасдиқшуда намедиҳад.',
     'Choose the description supported by your text. This is Self Reviewed, not Auto Verified, AI Feedback or Human Reviewed, and grants no verified Mastered status.',
-    'Elige la descripción que respalda tu texto. Esto es Self Reviewed: la evaluación no es Auto Verified, AI Feedback ni Human Reviewed y no otorga un Mastered verificado.',
   ),
   reflection: t(
     'Обоснуйте самооценку и следующий шаг',
     'Худбаҳодиҳӣ ва қадами баъдиро асоснок кунед',
     'Explain your rating and next step',
-    'Justifica tu autoevaluación y el siguiente paso',
   ),
   save: t(
     'Сохранить Self Reviewed и продолжить',
     'Self Reviewed-ро сабт карда идома диҳед',
     'Save Self Reviewed and continue',
-    'Guardar como Self Reviewed y continuar',
   ),
   saved: t(
     'Сохранено как Self Reviewed. Самостоятельное обучение можно продолжить.',
     'Ҳамчун Self Reviewed сабт шуд. Омӯзиши мустақилро идома додан мумкин.',
     'Saved as Self Reviewed. You can continue self-study.',
-    'Guardado como Self Reviewed. Puedes seguir estudiando por tu cuenta.',
   ),
-  working: t('Сохраняем…', 'Сабт мешавад…', 'Saving…', 'Guardando…'),
-  score: t('Самооценка', 'Худбаҳодиҳӣ', 'Self rating', 'Autoevaluación'),
+  working: t('Сохраняем…', 'Сабт мешавад…', 'Saving…'),
+  score: t('Самооценка', 'Худбаҳодиҳӣ', 'Self rating'),
   review: t(
     'Есть критерии для доработки. Используйте пример ниже и повторите оценку без штрафа.',
     'Меъёрҳо барои беҳтаркунӣ ҳастанд. Намунаи поёнро истифода бурда, бе ҷарима такрор кунед.',
     'Some criteria need work. Use the example below and retry without a penalty.',
-    'Algunos criterios necesitan mejorar. Usa el ejemplo de abajo y repite la evaluación sin penalización.',
   ),
   error: t(
     'Не удалось сохранить оценку. Текст и исходная запись не удалены.',
     'Баҳо сабт нашуд. Матн ва сабти аслӣ нест нашуданд.',
     'Could not save the review. Text and the original record remain.',
-    'No se pudo guardar la evaluación. El texto y el registro original se conservan.',
   ),
   recovery: t(
     'Предыдущая оценка несовместима. При сохранении новой исходная запись останется в резервной копии.',
     'Баҳодиҳии пешина мувофиқ нест. Ҳангоми сабти нав сабти аслӣ дар нусхаи эҳтиётӣ мемонад.',
     'The previous review is incompatible. Saving a new one keeps the original in a recovery copy.',
-    'La evaluación anterior no es compatible. Si guardas una nueva, el original queda en una copia de recuperación.',
   ),
   stale: t(
     'Оценка относится к другому черновику. Проверьте критерии заново перед сохранением.',
     'Баҳо ба сиёҳнависи дигар тааллуқ дорад. Пеш аз сабт меъёрҳоро боз санҷед.',
     'The review belongs to a different draft. Recheck the criteria before saving.',
-    'La evaluación pertenece a otro borrador. Vuelve a revisar los criterios antes de guardar.',
   ),
 };
 interface Props {

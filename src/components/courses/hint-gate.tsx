@@ -11,7 +11,6 @@ const COPY: Record<InterfaceLocale, { hint: string; in: string }> = {
   ru: { hint: 'Подсказка', in: 'Подсказка через' },
   tg: { hint: 'Ишора', in: 'Ишора баъд аз' },
   en: { hint: 'Hint', in: 'Hint in' },
-  es: { hint: 'Pista', in: 'Pista en' },
 };
 
 /** "2:41" for the remaining milliseconds. */

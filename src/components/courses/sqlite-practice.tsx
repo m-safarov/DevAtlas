@@ -4,59 +4,51 @@ import { useAccount } from '@/components/account/account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import type { SqliteGrade } from '@/lib/practice/sqlite-grader';
 import type { InterfaceLocale } from '@/lib/locale';
-const t = (ru: string, tg: string, en: string, es: string): Record<InterfaceLocale, string> => ({
+const t = (ru: string, tg: string, en: string): Record<InterfaceLocale, string> => ({
   ru,
   tg,
   en,
-  es,
 });
 const copy = {
   title: t(
     'SQLite в браузере',
     'SQLite дар браузер',
     'SQLite in your browser',
-    'SQLite en tu navegador',
   ),
   run: t(
     'Запустить и проверить SQL',
     'SQL-ро иҷро ва санҷед',
     'Run and check SQL',
-    'Ejecutar y comprobar el SQL',
   ),
-  stop: t('Остановить', 'Қатъ кунед', 'Stop', 'Detener'),
-  loading: t('Загрузка SQLite…', 'Боркунии SQLite…', 'Loading SQLite…', 'Cargando SQLite…'),
+  stop: t('Остановить', 'Қатъ кунед', 'Stop'),
+  loading: t('Загрузка SQLite…', 'Боркунии SQLite…', 'Loading SQLite…'),
   running: t(
     'Выполняем запросы…',
     'Иҷрои дархостҳо…',
     'Running queries…',
-    'Ejecutando las consultas…',
   ),
   note: t(
     'Свежая временная база в отдельном worker. Рабочие данные не используются. Объяснение оцените отдельно по критериям ниже.',
     'Пойгоҳи нави муваққатӣ дар worker-и ҷудогона. Додаҳои корӣ истифода намешаванд. Шарҳро бо меъёрҳои поён ҷудогона арзёбӣ кунед.',
     'Fresh temporary database in a separate worker. No production data. Review your explanation separately using the criteria below.',
-    'Base de datos temporal nueva en un worker aparte. No se usan datos de trabajo. Evalúa tu explicación por separado con los criterios de abajo.',
   ),
   passed: t(
     'SQL пройден локально; серверная аттестация не начислена.',
     'SQL маҳаллӣ гузашт; тасдиқи сервер дода нашуд.',
     'SQL passed locally; no server attestation granted.',
-    'El SQL pasó en local; no se otorgó certificación del servidor.',
   ),
   failed: t(
     'Исправьте SQL и повторите без штрафа.',
     'SQL-ро ислоҳ карда, бе ҷарима такрор кунед.',
     'Fix SQL and retry without penalty.',
-    'Corrige el SQL y vuelve a intentarlo sin penalización.',
   ),
   error: t(
     'SQL не завершён. Лимит выполнения 5 секунд, размер кода 32 КБ.',
     'SQL анҷом наёфт. Муҳлат 5 сония, ҳаҷми рамз 32 КБ.',
     'SQL did not finish. Execution limit 5 seconds, code limit 32 KB.',
-    'El SQL no terminó. Límite de ejecución: 5 segundos; tamaño del código: 32 KB.',
   ),
-  expected: t('Ожидается', 'Интизорӣ', 'Expected', 'Esperado'),
-  actual: t('Получено', 'Натиҷа', 'Actual', 'Obtenido'),
+  expected: t('Ожидается', 'Интизорӣ', 'Expected'),
+  actual: t('Получено', 'Натиҷа', 'Actual'),
 };
 const cases = {
   baseline: { ru: 'Исходный результат', tg: 'Натиҷаи ибтидоӣ', en: 'Initial result' },

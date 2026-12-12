@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { COPY } from '@/lib/i18n';
-import { INTERFACE_LANGUAGE_NAMES, INTERFACE_LOCALES } from '@/lib/locale';
+import { INTERFACE_LANGUAGE_NAMES, LOCALES } from '@/lib/locale';
 import { useLearningStore } from '@/stores/learning-store';
 
 export function LanguageMenu() {
@@ -82,7 +82,7 @@ export function LanguageMenu() {
           ref={menu}
           onKeyDown={handleKey}
         >
-          {INTERFACE_LOCALES.map((locale) => (
+          {LOCALES.map((locale) => (
             <button
               type="button"
               role="menuitemradio"

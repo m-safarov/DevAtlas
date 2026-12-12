@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 import { z } from 'zod';
 import { HTML_CHECK_IDS } from '@/lib/grading/html-grader';
 import { featurePlanAccess } from '@/lib/practice/plan-access';
@@ -10,7 +11,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 const schema = z.object({
   checkId: z.enum(HTML_CHECK_IDS),
-  locale: z.enum(['ru', 'tg', 'en', 'es']),
+  locale: z.enum(LOCALES),
 }).strict();
 
 const unavailable = () => practiceFailure('practice_ai_unavailable', 503);

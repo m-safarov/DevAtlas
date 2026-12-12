@@ -95,29 +95,6 @@ const COPY: Record<
     done: 'Attempt finished',
     back: 'Back to the lesson',
   },
-  es: {
-    title: 'Prueba y entrevista',
-    rules: [
-      'Se abrirá la pantalla completa.',
-      'Copiar y pegar están desactivados.',
-      'Envía cada respuesta con «Comprobar».',
-      'Salir de la pantalla completa, cambiar de pestaña o pulsar «Salir» anula el intento.',
-    ],
-    start: 'Continuar',
-    exit: 'Salir',
-    finish: 'Terminar',
-    confirmExit: '¿Salir? El intento no contará.',
-    failed: {
-      fullscreen: 'Intento no válido: saliste de la pantalla completa.',
-      hidden: 'Intento no válido: cambiaste de pestaña.',
-      exit: 'Intento no válido: pulsaste «Salir».',
-    },
-    toRevision: 'Las preguntas sin respuesta correcta se añadieron al Repaso.',
-    revision: 'Abrir repaso',
-    retry: 'Empezar de nuevo',
-    done: 'Intento terminado',
-    back: 'Volver a la lección',
-  },
 };
 
 const block = (event: React.SyntheticEvent) => event.preventDefault();

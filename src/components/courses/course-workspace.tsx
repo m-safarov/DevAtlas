@@ -18,7 +18,6 @@ import { COPY } from '@/lib/i18n';
 import {
   LEARNING_UI_COPY,
   contentFallbackNotice,
-  lessonTranslationNotice,
 } from '@/lib/learning-ui-copy';
 import { PREMIUM_COPY } from '@/lib/premium-copy';
 import { useAppStore } from '@/stores/app-store';
@@ -286,7 +285,7 @@ export function CourseWorkspace({
     : index?.fallback[state.contentLanguage] ? 'ru' : null;
   const translationNotice = fallbackLanguage
     ? contentFallbackNotice(state.language, fallbackLanguage)
-    : lessonTranslationNotice(state.language);
+    : null;
 
   const titles: Record<string, string> = {
     home: copy.home,

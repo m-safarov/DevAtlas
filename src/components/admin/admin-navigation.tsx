@@ -10,7 +10,6 @@ const copy = {
   ru: ['Обзор', 'Пользователи', 'Подписки', 'Модерация', 'Уведомления', 'Журнал'],
   tg: ['Шарҳ', 'Корбарон', 'Обунаҳо', 'Модератсия', 'Паёмҳо', 'Журнал'],
   en: ['Overview', 'Users', 'Subscriptions', 'Moderation', 'Notifications', 'Audit log'],
-  es: ['Resumen', 'Usuarios', 'Suscripciones', 'Moderación', 'Notificaciones', 'Auditoría'],
 };
 
 export function AdminNavigation() {

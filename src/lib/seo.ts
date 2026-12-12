@@ -2,7 +2,7 @@ import type { Metadata, MetadataRoute } from 'next';
 import { COURSE_CATEGORY_IDS } from '@/content/course-categories';
 import { COURSE_CATALOG } from '@/content/courses/catalog';
 import { coursePath } from '@/lib/courses/links';
-import type { ActiveInterfaceLocale } from '@/lib/locale';
+import { LOCALES, type ActiveInterfaceLocale } from '@/lib/locale';
 import { HELPDESK_PATH } from '@/lib/projects/helpdesk-copy';
 
 export const SITE_NAME = 'DevAtlas';
@@ -35,14 +35,26 @@ export function robotsRules(base: URL): MetadataRoute.Robots {
 }
 
 /** Public pages only. Personal study screens and per-day query URLs are not listed. */
+export function publicLanguageLinks(path: '/' | '/courses') {
+  return {
+    ...Object.fromEntries(LOCALES.map((locale) => [locale, path + '?lang=' + locale])),
+    'x-default': path,
+  };
+}
+
 export function sitemapEntries(base: URL): MetadataRoute.Sitemap {
   const url = (path: string) => new URL(path, base).toString();
+  const alternates = (path: '/' | '/courses') => ({
+    languages: Object.fromEntries(
+      Object.entries(publicLanguageLinks(path)).map(([locale, href]) => [locale, url(href)]),
+    ),
+  });
   const categories = COURSE_CATEGORY_IDS.filter((id) =>
     COURSE_CATALOG.some((course) => course.category === id),
   );
   return [
-    { url: url('/'), changeFrequency: 'weekly', priority: 1 },
-    { url: url('/courses'), changeFrequency: 'weekly', priority: 0.9 },
+    { url: url('/'), alternates: alternates('/'), changeFrequency: 'weekly', priority: 1 },
+    { url: url('/courses'), alternates: alternates('/courses'), changeFrequency: 'weekly', priority: 0.9 },
     { url: url('/start'), changeFrequency: 'monthly', priority: 0.7 },
     { url: url('/visualizers'), changeFrequency: 'monthly', priority: 0.7 },
     ...categories.map((id) => ({

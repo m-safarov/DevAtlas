@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locale';
 import { z } from 'zod';
 import { HELPDESK_CHAPTERS } from '@/content/projects/helpdesk';
 import { isPrivilegedUser } from '@/lib/account/admin-users';
@@ -10,7 +11,7 @@ import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 const evidenceTable = 'devatlas_helpdesk_evidence';
 const evidenceFields = 'chapter_id,url,notes,checks,updated_at';
-const localeSchema = z.enum(['en', 'ru', 'tg']);
+const localeSchema = z.enum(LOCALES);
 const evidenceSchema = z.strictObject({
   chapterId: z.string().max(80),
   url: z.string().trim().max(2048),
@@ -78,7 +79,7 @@ export async function GET(request: Request) {
   try {
     const access = await authorize(request);
     if (access instanceof Response) return access;
-    const locale = localeSchema.safeParse(new URL(request.url).searchParams.get('locale') ?? 'en');
+    const locale = localeSchema.safeParse(new URL(request.url).searchParams.get('locale') ?? DEFAULT_LOCALE);
     if (!locale.success) return respond({ error: 'invalid_locale' }, 400);
 
     const allowOperations = planIncludes(access.plan, 'helpdeskOperations');

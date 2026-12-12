@@ -35,7 +35,6 @@ const DIRECTION_HINT: Record<InterfaceLocale, { eyebrow: string; cta: string }> 
   tg: { eyebrow: 'Самти омӯзиш', cta: 'Кушодани ҳамаи курсҳои ин самт' },
   ru: { eyebrow: 'Направление обучения', cta: 'Открыть все курсы направления' },
   en: { eyebrow: 'Learning path', cta: 'Explore all courses in this path' },
-  es: { eyebrow: 'Ruta de aprendizaje', cta: 'Ver todos los cursos de esta ruta' },
 };
 
 export function LaptopStoryScreen({

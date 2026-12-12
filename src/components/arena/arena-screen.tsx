@@ -127,30 +127,6 @@ const ARENA_COPY: Record<
     badgeSharp: 'Sharpshooter (5+/6)',
     badgeSpeed: 'Lightning Coder (650+ pts)',
   },
-  es: {
-    title: 'Arena 1v1 y Ranking Semanal',
-    subtitle:
-      'Responde 6 preguntas técnicas en 2 minutos y envía un enlace de duelo 1v1 a tus amigos por Telegram.',
-    startDuel: 'Iniciar duelo (2 min)',
-    trackMixed: 'Mixto (Todos)',
-    challengeBanner: (name, score) => `⚔️ Reto de ${name}: ¿puedes superar ${score} puntos?`,
-    timeLeft: 'Tiempo',
-    questionOf: (cur, total) => `Pregunta ${cur} de ${total}`,
-    yourScore: 'Puntuación final',
-    beatChallenge: '🏆 ¡Victoria! Superaste el puntaje del reto.',
-    almostChallenge: '🔥 ¡Muy cerca! Inténtalo de nuevo.',
-    copyChallenge: 'Copiar enlace de duelo 1v1',
-    copied: '¡Copiado!',
-    shareTelegram: 'Retar en Telegram',
-    playAgain: 'Jugar otra vez',
-    leaderboardTitle: 'Ranking semanal (Top 25)',
-    leaderboardEmpty: 'Aún no hay puntuaciones esta semana — ¡sé el primero!',
-    leaderboardOffline: 'El ranking global se activa al conectar Supabase. Tu récord se guarda localmente.',
-    badgesTitle: 'Tus insignias',
-    badgeDuelist: 'Retador de Arena',
-    badgeSharp: 'Puntería alta (5+/6)',
-    badgeSpeed: 'Velocidad rayo (650+ pts)',
-  },
 };
 
 export function ArenaScreen() {
@@ -513,7 +489,6 @@ export function ArenaScreen() {
                 tg: 'Чалленҷҳои ҳафтаинаи амалӣ',
                 ru: 'Еженедельные практические челленджи',
                 en: 'Weekly Practical Challenges',
-                es: 'Retos Prácticos Semanales',
               } as Record<InterfaceLocale, string>)[locale]}
             </h2>
             <p className="m-0 mt-1 text-xs text-muted-foreground">
@@ -521,7 +496,6 @@ export function ArenaScreen() {
                 tg: 'Лоиҳаҳои хурди 7-рӯзаро анҷом диҳед, қадамҳоро қайд кунед ва ба Showcase гузоред.',
                 ru: 'Выполняйте 7-дневные практические спринты и публикуйте результаты в Showcase.',
                 en: 'Complete 7-day build sprints, check off milestones, and share in Community Showcase.',
-                es: 'Completa retos de 7 días y publica tu resultado en el Showcase.',
               } as Record<InterfaceLocale, string>)[locale]}
             </p>
           </div>

@@ -9,7 +9,6 @@ const GUEST_NAME: Record<InterfaceLocale, string> = {
   ru: 'Гость',
   tg: 'Меҳмон',
   en: 'Guest',
-  es: 'Invitado',
 };
 
 export function AccountAvatar({ className }: { className?: string } = {}) {

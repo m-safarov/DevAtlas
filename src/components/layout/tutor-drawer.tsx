@@ -128,14 +128,12 @@ const AUTO_NAV_LABEL = {
   tg: 'Дарси мувофиқ дар пасманзар кушода шуд ✓',
   ru: 'Нужный урок открыт на странице ✓',
   en: 'Opened matching lesson ✓',
-  es: 'Lección abierta automáticamente ✓',
 } as const;
 
 const STYLE_BUTTONS = {
   tg: { simpler: 'Сода кн', another_example: 'Дигар мисол', from_zero: 'Аз нол' },
   ru: { simpler: 'Проще', another_example: 'Другой пример', from_zero: 'С нуля' },
   en: { simpler: 'Simpler', another_example: 'Another example', from_zero: 'From zero' },
-  es: { simpler: 'Más simple', another_example: 'Otro ejemplo', from_zero: 'Desde cero' },
 } as const;
 
 export function TutorDrawer() {

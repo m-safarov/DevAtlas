@@ -72,22 +72,6 @@ const VERIFY_COPY: Record<
     startLearning: 'Start learning on DevAtlas',
     careerTest: 'Take free Career Finder quiz',
   },
-  es: {
-    validTitle: 'Certificado DevAtlas verificado',
-    validBadge: 'Firma de integridad válida',
-    invalidTitle: 'Código de certificado inválido o alterado',
-    invalidText:
-      'Este enlace o código QR no superó la comprobación de integridad. Pide al titular el enlace original.',
-    holder: 'Titular',
-    course: 'Curso completado',
-    completion: 'Progreso del programa',
-    practice: 'Tiempo de práctica',
-    issued: 'Fecha de emisión',
-    code: 'ID del certificado',
-    disclaimer: 'Esta página verifica la integridad firmada de un certificado emitido por DevAtlas.',
-    startLearning: 'Empezar en DevAtlas',
-    careerTest: 'Hacer test de carrera gratis',
-  },
 };
 
 export default async function VerifyCertificatePage({

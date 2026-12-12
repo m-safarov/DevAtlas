@@ -63,15 +63,6 @@ const EXTRA_RESULT_COPY: Record<
     roadmapTitle: 'Complete step-by-step learning roadmap',
     startHere: 'Start here',
   },
-  es: {
-    bundleLabel: (n) =>
-      n > 1 ? `Agrupa ${n} lecciones por día (ritmo rápido)` : '1 lección por día de estudio',
-    hardwareTitle: 'Recomendación de PC / portátil para este curso',
-    pcMandatory: 'Se requiere PC o portátil para esta ruta',
-    pcRecommended: 'Portátil recomendado',
-    roadmapTitle: 'Hoja de ruta completa paso a paso',
-    startHere: 'Tu inicio',
-  },
 };
 
 /** The personal plan shown at the end of onboarding. */

@@ -27,13 +27,11 @@ export const BOOTCAMPS: BootcampItem[] = [
       tg: 'Марафони 30-рӯза: Frontend + Фриланси аввал',
       ru: '30-дневный буткемп: Frontend + первые заказы',
       en: '30-Day Bootcamp: Frontend & First Freelance Clients',
-      es: 'Bootcamp 30 días: Frontend y primeros clientes',
     },
     summary: {
       tg: 'Дар 30 рӯз бо ментор 2 сайти воқеӣ месозед, code review мегиред ва профили фрилансро омода мекунед.',
       ru: 'За 30 дней под контролем ментора соберёте 2 боевых сайта, пройдёте code review и упакуете портфолио.',
       en: 'Ship 2 real client-grade web apps in 30 days with weekly mentor code reviews and portfolio polish.',
-      es: 'Publica 2 sitios reales en 30 días con mentoría, code review y portafolio listo.',
     },
     outcomes: {
       tg: [
@@ -51,11 +49,6 @@ export const BOOTCAMPS: BootcampItem[] = [
         '4 mentor code-review checkpoints',
         'Polished DevAtlas Portfolio + QR Certificate',
       ],
-      es: [
-        '2 proyectos desplegados en GitHub y Vercel',
-        '4 revisiones de código con mentor',
-        'Portafolio DevAtlas + Certificado QR',
-      ],
     },
   },
   {
@@ -66,13 +59,11 @@ export const BOOTCAMPS: BootcampItem[] = [
       tg: 'Марафони 30-рӯза: Telegram-ботҳо ва Mini Apps (Python)',
       ru: '30-дневный буткемп: Telegram-боты и Mini Apps',
       en: '30-Day Bootcamp: Telegram Bots & Mini Apps',
-      es: 'Bootcamp 30 días: Bots de Telegram y Mini Apps',
     },
     summary: {
       tg: 'Сохтани ботҳои мағоза, қабули заказ, пардохт ва Mini App — серталабтарин заказ дар бозори ТҶ ва СНГ.',
       ru: 'Создание ботов-магазинов, приёма заявок и Mini Apps — самые востребованные заказы на рынке.',
       en: 'Build commercial Telegram shop bots, booking bots, and WebApp Mini Apps ready for paying clients.',
-      es: 'Crea bots de tienda, reservas y Mini Apps de Telegram para clientes reales.',
     },
     outcomes: {
       tg: [
@@ -90,11 +81,6 @@ export const BOOTCAMPS: BootcampItem[] = [
         'Webhook setup and 24/7 cloud deployment',
         'Client scoping & pricing template',
       ],
-      es: [
-        'Bot funcional con base de datos y alertas de admin',
-        'Despliegue 24/7 con Webhook',
-        'Plantilla de presupuestos para clientes',
-      ],
     },
   },
   {
@@ -105,13 +91,11 @@ export const BOOTCAMPS: BootcampItem[] = [
       tg: 'Марафони 30-рӯза: AI-автоматизатсия барои бизнес (бе код)',
       ru: '30-дневный буткемп: AI-автоматизация для бизнеса',
       en: '30-Day Bootcamp: AI Automation & Agents for Business',
-      es: 'Bootcamp 30 días: Automatización IA para negocios',
     },
     summary: {
       tg: 'Барои соҳибкорон, маркетологҳо ва фрилансерҳо: ботҳои дастгирӣ, автоматизатсияи CRM ва контент бо AI.',
       ru: 'Для предпринимателей и специалистов: AI-поддержка клиентов, автоматизация CRM и отчётов без сложного кода.',
       en: 'Build AI customer support assistants, CRM automations, and reporting pipelines for real businesses.',
-      es: 'Crea asistentes de soporte IA, flujos CRM y automatización para empresas.',
     },
     outcomes: {
       tg: [
@@ -129,11 +113,6 @@ export const BOOTCAMPS: BootcampItem[] = [
         'Budget & quality guardrails for reliable AI ops',
         'Playbook for pitching automation services',
       ],
-      es: [
-        '3 automatizaciones listas (Telegram + Sheets + IA)',
-        'Control de calidad y presupuesto IA',
-        'Guía para vender automatizaciones a pymes',
-      ],
     },
   },
 ];
@@ -147,13 +126,11 @@ export const STARTER_BRIEFS: StarterOrderBrief[] = [
       tg: 'Сайти визитка ва каталоги мағозаи маҳаллӣ бо тугмаи заказ дар Telegram',
       ru: 'Лендинг-каталог для локального магазина с кнопкой заказа в Telegram',
       en: 'Local shop storefront landing page with Telegram checkout inquiry',
-      es: 'Catálogo web para tienda local con pedido por Telegram',
     },
     deliverable: {
       tg: 'Саҳифаи адаптивӣ (mobile + desktop), рӯйхати маҳсулот, формаи дархост ва деплой.',
       ru: 'Адаптивный сайт, каталог товаров, форма заявки и деплой на Vercel.',
       en: 'Responsive mobile-first page, product grid, inquiry form, and live deploy.',
-      es: 'Sitio responsivo, catálogo, formulario y despliegue.',
     },
     relatedWorkshopOrCourse: '/workshops/nocode-websites',
   },
@@ -165,13 +142,11 @@ export const STARTER_BRIEFS: StarterOrderBrief[] = [
       tg: 'Telegram-боти сабти номи мизоҷон барои салон ё клиника',
       ru: 'Telegram-бот онлайн-записи для клиники, барбершопа или курсов',
       en: 'Telegram appointment booking bot for a clinic or training center',
-      es: 'Bot de reservas en Telegram para clínica o academia',
     },
     deliverable: {
       tg: 'Интихоби хизмат, вақт, сабт дар SQLite ва огоҳкунӣ ба админ.',
       ru: 'Выбор услуги и времени, сохранение в БД и уведомление администратору.',
       en: 'Service/slot picker, SQLite storage, and instant admin alert.',
-      es: 'Selector de horario, guardado en SQLite y alerta al admin.',
     },
     relatedWorkshopOrCourse: '/workshops/telegram-bots',
   },
@@ -183,13 +158,11 @@ export const STARTER_BRIEFS: StarterOrderBrief[] = [
       tg: 'Дашборди фурӯши моҳона ва ҳисоботи автоматии хароҷот',
       ru: 'Дашборд ежемесячных продаж и автоматический отчёт расходов',
       en: 'Monthly sales KPI dashboard & automated expense tracker',
-      es: 'Panel mensual de ventas y reporte automático de gastos',
     },
     deliverable: {
       tg: 'Ҷадвали тоза бо XLOOKUP, Pivot, графикҳо ва формулаҳои худкор.',
       ru: 'Чистая таблица с XLOOKUP, сводными графиками и автоподсчётом маржи.',
       en: 'Clean workbook with XLOOKUP, pivot charts, and automated margin KPIs.',
-      es: 'Hoja limpia con XLOOKUP, tablas dinámicas y KPIs.',
     },
     relatedWorkshopOrCourse: '/workshops/excel-sheets-ai',
   },

@@ -1,4 +1,5 @@
 'use client';
+import { LOCALES } from '@/lib/locale';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowLeft, CheckCircle2, CircleAlert, Eye, BookOpen } from 'lucide-react';
@@ -224,7 +225,7 @@ export function StudySession({
             key={question.id}
             reference={translate(question.answer)}
             accepted={[
-              ...(['tg', 'ru', 'en'] as const).map((locale) =>
+              ...(LOCALES).map((locale) =>
                 translateReactLesson(content.translations, question.answer, locale),
               ),
               ...(question.acceptedAnswers ?? []),

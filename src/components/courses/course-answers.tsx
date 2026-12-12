@@ -18,7 +18,6 @@ const HIDE: Record<InterfaceLocale, string> = {
   ru: 'Скрыть ответы',
   tg: 'Пинҳон кардани ҷавобҳо',
   en: 'Hide answers',
-  es: 'Ocultar respuestas',
 };
 
 /** One question and its answer. In self-test mode the answer waits behind a button. */

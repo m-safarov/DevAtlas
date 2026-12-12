@@ -10,7 +10,6 @@ import { awardedXP } from '@/lib/learning';
 import type { LearningTopic } from '@/content/course';
 import { localizedReactLessonTitle, translateReactLesson, type ReactLessonTranslations } from '@/lib/react-lesson-translations';
 import { REACT_TOPICS, reactDayIndexProgress, type ReactDayIndex } from '@/lib/react-day-index';
-import { lessonTranslationNotice } from '@/lib/learning-ui-copy';
 import { DAY_COPY } from '@/components/courses/course-day-copy';
 import { PracticeLock, PRACTICE_LOCK_COPY } from '@/components/courses/practice-lock';
 import { usePracticeAccess } from '@/components/courses/use-practice-access';
@@ -74,24 +73,6 @@ const DAY_UI = {
     practice: 'Машқи ҳамин рӯз',
     tests: 'Санҷиш ва мусоҳиба',
     next: 'Рӯзи баъдӣ',
-  },
-  es: {
-    title: 'Hora de entender React.',
-    intro: 'Estudia el día elegido y luego aplícalo en código.',
-    day: 'Día',
-    selectDay: 'Elegir día',
-    prepTitle: 'Preparación para React',
-    prepText:
-      'Antes completa HTML + CSS y dos meses de JavaScript. Necesitarás Node.js y un editor de código. Cada día sigue mejorando tu proyecto.',
-    start: 'Empezar el día',
-    apply: 'Aplícalo',
-    study: 'Estudio',
-    steps: 'Paso a paso',
-    previous: 'Usa el resultado del día',
-    guide: 'React · guía oficial',
-    practice: 'Práctica de este día',
-    tests: 'Pruebas y entrevista',
-    next: 'Día siguiente',
   },
 };
 
@@ -213,9 +194,6 @@ export function ReactDay({
         </div>
       </div>
       <div className="react-day-content">
-        {lessonTranslationNotice(state.language) && (
-          <p role="note">{lessonTranslationNotice(state.language)}</p>
-        )}
         {day === undefined ? (
           <article className="panel course-lesson">
             <h2>{labels.selectDay}</h2>

@@ -54,17 +54,4 @@ export const ANSWER_READER_COPY: Record<InterfaceLocale, AnswerReaderCopy> = {
     practiceIntro: 'Баъди хондан кӯшиш кунед, ки бе маслиҳат ҷавоб диҳед.',
     allAnswers: 'Ҳамаи ҷавобҳо',
   },
-  es: {
-    addition: 'Explicación adicional',
-    saveToNotes: 'Guardar en notas',
-    whatHappened: 'Qué pasó y por qué',
-    context: 'Contexto de la tarea',
-    shared: 'Respuestas comunes del tema',
-    sharedIntro: 'Todas las explicaciones están reunidas en una sola respuesta.',
-    designExample:
-      'Este es un ejemplo de diseño de una aplicación. La fuente original no tiene preguntas aparte para él.',
-    practiceTitle: 'Afianza el tema',
-    practiceIntro: 'Después de leer, intenta responder sin ayuda.',
-    allAnswers: 'Todas las respuestas',
-  },
 };

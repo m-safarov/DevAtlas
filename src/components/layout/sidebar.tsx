@@ -131,19 +131,6 @@ const NAV_LABELS = {
     personal: 'Аккаунти шахсӣ',
     local: 'Дар ҳамин браузер',
   },
-  es: {
-    open: 'Abrir menú',
-    close: 'Cerrar menú',
-    navigation: 'Navegación del curso',
-    eyebrow: 'APRENDIZAJE',
-    choose: 'Elegir curso',
-    tests: 'Pruebas y entrevista',
-    answers: 'Respuestas y entrevista',
-    progress: 'Progreso',
-    guest: 'Invitado',
-    personal: 'Cuenta personal',
-    local: 'En este navegador',
-  },
 };
 const EXTRA_NAV = {
   ru: {
@@ -193,22 +180,6 @@ const EXTRA_NAV = {
     portfolio: 'Портфолио / CV',
     ultraStudio: 'Студияи Ultra',
     careerTest: 'Тести касб',
-  },
-  es: {
-    tools: 'Práctica y herramientas',
-    career: 'Carrera',
-    platform: 'Plataforma',
-    plans: 'Planes',
-    community: 'Comunidad',
-    workshops: 'Talleres',
-    sandbox: 'Code Sandbox',
-    visualizers: 'Visualizadores',
-    arena: 'Arena 1v1',
-    programs: 'Bootcamps y B2B',
-    certificates: 'Certificados',
-    portfolio: 'Portafolio / CV',
-    ultraStudio: 'Estudio Ultra',
-    careerTest: 'Test de carrera',
   },
 };
 export function Sidebar() {

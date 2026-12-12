@@ -1,7 +1,7 @@
-import { INTERFACE_LOCALES, type ActiveInterfaceLocale } from '@/lib/locale';
+import type { ActiveInterfaceLocale } from '@/lib/locale';
 import { pageTitle } from '@/lib/page-titles';
 import { PUBLIC_COPY } from '@/lib/public-copy';
-import { publicPageMetadata } from '@/lib/seo';
+import { publicLanguageLinks, publicPageMetadata } from '@/lib/seo';
 
 export function publicMetadata(locale: ActiveInterfaceLocale, path: '/' | '/courses') {
   const copy = PUBLIC_COPY[locale];
@@ -11,10 +11,7 @@ export function publicMetadata(locale: ActiveInterfaceLocale, path: '/' | '/cour
     ...(path === '/' ? { title: { absolute: title } } : {}),
     alternates: {
       canonical: path,
-      languages: {
-        ...Object.fromEntries(INTERFACE_LOCALES.map((l) => [l, path + '?lang=' + l])),
-        'x-default': path,
-      },
+      languages: publicLanguageLinks(path),
     },
   };
 }

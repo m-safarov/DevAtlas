@@ -47,6 +47,19 @@ describe('Private account progress',()=>{
     localStorage.setItem(accountStorageKey('broken'),'{broken');switchLearningAccount('broken');
     expect(useLearningStore.getState().storageError).toBeTruthy();expect(localStorage.getItem(accountStorageKey('broken'))).toBe('{broken');
   });
+  it('normalizes a legacy profile locale and lesson language without changing saved work', () => {
+    const browser = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de', 'ru-RU']);
+    try {
+      const state = { locale: 'es', contentLanguage: 'es', drafts: { practice: 'saved' } };
+      expect(progressSnapshot(state)).toMatchObject({
+        language: 'ru', contentLanguage: 'ru', drafts: state.drafts,
+      });
+      expect(progressSnapshot({ ...state, language: 'tg' }).language).toBe('tg');
+      expect(() => progressSnapshot({ contentLanguage: 'xx' })).toThrow();
+    } finally {
+      browser.mockRestore();
+    }
+  });
   it('deduplicates achievements across devices and preserves both sets of work',()=>{
     const a=progressSnapshot({...emptyProgress(),awards:{'test:q':10},studied:['q'],completedTopics:['a']});
     const b=progressSnapshot({...emptyProgress(),awards:{'test:q':10,'lesson:b':5},studied:['q','r'],completedTopics:['b']});

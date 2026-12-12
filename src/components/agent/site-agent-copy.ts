@@ -141,43 +141,4 @@ export const AGENT_COPY: Record<InterfaceLocale, AgentCopy> = {
       progress: 'Opening your progress.',
     },
   },
-  es: {
-    assistant: 'Asistente de DevAtlas',
-    close: 'Cerrar',
-    tapToSpeak: 'Toca el micrófono y habla',
-    listening: 'Escuchando…',
-    thinking: 'Pensando…',
-    speaking: 'Hablando…',
-    micStart: 'Hablar',
-    micStop: 'Terminar la grabación',
-    stopSpeaking: 'Detener la voz',
-    heard: 'Dijiste',
-    noSpeech: 'No te he entendido. Toca el micrófono e inténtalo de nuevo.',
-    micDenied: 'No hay acceso al micrófono. Permítelo en los ajustes del navegador.',
-    languageUnsupported:
-      'Tu navegador no reconoce este idioma. Cambia la interfaz a inglés o ruso.',
-    unsupported:
-      'Este navegador no puede escuchar tu voz. Abre AI Tutor y escribe tu pregunta allí.',
-    noVoiceOutput:
-      'Este navegador no puede leer en voz alta, así que la respuesta se muestra como texto.',
-    openTutor: 'Abrir AI Tutor',
-    tutorOpened: 'Abriendo AI Tutor.',
-    greeting: '¡Hola! Di, por ejemplo, «abre los cursos» o hazme una pregunta sobre un tema.',
-    help: 'Escucho y respondo con voz. Di «abre los cursos», «mi día», «abre la práctica» o «planes». Puedes preguntar qué hacer a continuación o hacer una pregunta sobre un tema del curso.',
-    unavailable:
-      'El servicio de respuestas no está disponible ahora. Aun así puedo ayudarte con la plataforma, y las preguntas sobre temas puedes hacerlas en AI Tutor.',
-    nav: {
-      courses: 'Abriendo los cursos.',
-      myDay: 'Abriendo tu día.',
-      plan: 'Abriendo el plan del curso.',
-      practice: 'Abriendo la práctica.',
-      tests: 'Abriendo las pruebas.',
-      answers: 'Abriendo las respuestas.',
-      notes: 'Abriendo tus notas.',
-      plans: 'Abriendo los planes.',
-      community: 'Abriendo la comunidad.',
-      settings: 'Abriendo los ajustes.',
-      progress: 'Abriendo tu progreso.',
-    },
-  },
 };

@@ -15,7 +15,6 @@ const LABELS: Record<
   ru: { courses: 'Курсы', progress: 'Прогресс', profile: 'Профиль', nav: 'Основные разделы' },
   tg: { courses: 'Курсҳо', progress: 'Пешрафт', profile: 'Профил', nav: 'Бахшҳои асосӣ' },
   en: { courses: 'Courses', progress: 'Progress', profile: 'Profile', nav: 'Main sections' },
-  es: { courses: 'Cursos', progress: 'Progreso', profile: 'Perfil', nav: 'Secciones principales' },
 };
 
 export function MobileTabBar() {

@@ -34,16 +34,6 @@ export const RUBRIC: Record<InterfaceLocale, Record<HtmlCheckId, string>> = {
     paragraph: 'Add your own paragraph inside main',
     link: 'Add a meaningful HTTPS documentation link',
   },
-  es: {
-    doctype: 'Declara el documento HTML: <!doctype html>',
-    language: 'Indica el idioma con el atributo lang en html',
-    encoding: 'Declara la codificación UTF-8',
-    viewport: 'Añade un viewport con width=device-width',
-    title: 'Da a la página un title que no esté vacío',
-    heading: 'Añade un encabezado h1 con texto dentro de main',
-    paragraph: 'Añade dentro de main un párrafo p con tu propio texto',
-    link: 'Añade un enlace HTTPS con texto a la documentación',
-  },
 };
 
 type PracticeCopy = Record<
@@ -92,17 +82,6 @@ export const PRACTICE_COPY: Record<InterfaceLocale, PracticeCopy> = {
     serverVerified: 'Server verified. XP recorded in the protected ledger.',
     serverUnavailable:
       'Server assessment unavailable. Your learning result is local only; retry later.',
-  },
-  es: {
-    instructions: 'Enunciado de la tarea',
-    verify: 'Comprobar la solución',
-    passed: 'Correcto. Práctica guardada.',
-    failed: 'Incorrecto. Corrige:',
-    note: 'Comprobamos la estructura de la página, no que coincida con el ejemplo. Tus palabras y tu estilo pueden ser distintos.',
-    local: 'Comprobación de estudio en el navegador. No es una evaluación del servidor.',
-    serverVerified: 'El servidor verificó la solución. El XP se registró en el libro protegido.',
-    serverUnavailable:
-      'La comprobación del servidor no está disponible. El resultado de estudio solo se guardó en local; inténtalo más tarde.',
   },
 };
 

@@ -32,12 +32,6 @@ const COPY: Record<
     current: 'Current course',
     resume: 'Continue',
   },
-  es: {
-    freeCourses: 'Cursos gratuitos',
-    lessons: 'Lecciones',
-    current: 'Curso actual',
-    resume: 'Continuar',
-  },
 };
 
 const CATALOG = COURSE_CATALOG.filter((course) => course.id !== 'javascript-2');

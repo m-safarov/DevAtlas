@@ -12,7 +12,6 @@ import { SESSIONS_COPY } from './sessions-settings-copy';
 const DATE_LOCALE: Record<InterfaceLocale, string> = {
   ru: 'ru-RU',
   tg: 'tg-TJ',
-  es: 'es-ES',
   en: 'en-US',
 };
 

@@ -1,3 +1,4 @@
+import { DEFAULT_CONTENT_LOCALE, LOCALES } from '@/lib/locale';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { featurePlanAccess } from '@/lib/practice/plan-access';
@@ -14,7 +15,7 @@ const SAMPLE_RATE = 24_000;
 
 const BodySchema = z.object({
   text: z.string().trim().min(1).max(700),
-  language: z.enum(['tg', 'ru', 'en', 'es']).default('tg'),
+  language: z.enum(LOCALES).default(DEFAULT_CONTENT_LOCALE),
 });
 
 function cleanSpeechText(raw: string): string {
@@ -141,7 +142,7 @@ function pcm16ToWav(pcm: Buffer, sampleRate = SAMPLE_RATE, channels = 1): Buffer
   return Buffer.concat([header, pcm]);
 }
 
-const VOICE_STYLE: Record<'tg' | 'ru' | 'en' | 'es', { voice: string; directive: string }> = {
+const VOICE_STYLE: Record<import('@/lib/locale').InterfaceLocale, { voice: string; directive: string }> = {
   tg: {
     voice: 'Puck',
     directive:
@@ -156,11 +157,6 @@ const VOICE_STYLE: Record<'tg' | 'ru' | 'en' | 'es', { voice: string; directive:
     voice: 'Zephyr',
     directive:
       'Read aloud warmly, clearly, and naturally like an encouraging programming instructor:',
-  },
-  es: {
-    voice: 'Aoede',
-    directive:
-      'Read aloud warmly, clearly, and naturally like a friendly Spanish programming instructor:',
   },
 };
 

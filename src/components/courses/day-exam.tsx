@@ -51,19 +51,6 @@ const LABELS = {
     'Ба такрор',
     'Аввал дарсро омӯзед ва анҷомашро қайд кунед.',
   ],
-  es: [
-    'Prueba del día',
-    'Examen: prueba y entrevista',
-    'Empezar',
-    'Enviar respuestas',
-    'Puedes saltar una pregunta. No puedes cambiar las respuestas enviadas.',
-    'Sin respuesta',
-    'Incorrecta',
-    'Las respuestas escritas se comparan con la respuesta de referencia.',
-    'Resultados',
-    'Abrir repaso',
-    'Primero estudia la lección y márcala como completada.',
-  ],
 } as const;
 
 type Draft = { deadline: number; choices: Record<string, number>; written: string };

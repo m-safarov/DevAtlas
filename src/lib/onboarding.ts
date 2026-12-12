@@ -108,7 +108,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Ноутбук барои Mobile (Expo / Эмулятор)',
           ru: 'Ноутбук для мобильной разработки (Expo / Эмулятор)',
           en: 'Laptop for Mobile Development (Expo / Emulator)',
-          es: 'Portátil para desarrollo móvil (Expo / Emulador)',
         },
         cpu: 'Intel Core i5/i7 (11th+) · AMD Ryzen 5/7 · Apple M1/M2',
         ram: '16 GB RAM',
@@ -117,7 +116,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Барои барномаҳои телефон эмулятори Android/iOS ва VS Code компютер ё ноутбук ҳатмист — дар телефон сохтани барномаи воқеӣ имконнопазир аст.',
           ru: 'Для мобильных приложений обязательно нужен ПК или ноутбук — эмуляторы Android/iOS и VS Code требуют минимум 16 ГБ ОЗУ и SSD.',
           en: 'A PC or laptop is essential for mobile apps — Android/iOS emulators and VS Code need at least 16 GB RAM and an SSD.',
-          es: 'Para apps móviles es imprescindible un PC o portátil: los emuladores y VS Code necesitan al menos 16 GB de RAM y SSD.',
         },
       };
     case 'backend':
@@ -128,7 +126,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Ноутбук ё ПК барои Backend / Python / AI',
           ru: 'Ноутбук или ПК для Backend / Python / AI',
           en: 'Laptop or PC for Backend / Python / AI',
-          es: 'Portátil o PC para Backend / Python / IA',
         },
         cpu: 'Intel Core i5 (10th+) · AMD Ryzen 5 · Apple M1',
         ram: '16 GB RAM (ҳадди ақал 8 GB)',
@@ -137,7 +134,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Барои сервер, базаҳои маълумот (SQL/PostgreSQL), Python ва Docker компютер ё ноутбук ҳатмист. 16 GB RAM кори ором ва бе таъхирро таъмин мекунад.',
           ru: 'Для локального сервера, баз данных (SQL/PostgreSQL), Python и Docker нужен ПК или ноутбук. 16 ГБ ОЗУ обеспечат плавную работу.',
           en: 'A PC or laptop is required to run local servers, databases, Python, and Docker smoothly. 16 GB RAM keeps builds fast.',
-          es: 'Necesitarás un PC o portátil para servidores locales, bases de datos, Python y Docker. 16 GB de RAM garantizan fluidez.',
         },
       };
     case 'design':
@@ -147,7 +143,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Ноутбук барои UX/UI Дизайн (Figma)',
           ru: 'Ноутбук для UX/UI дизайна (Figma)',
           en: 'Laptop for UX/UI Design (Figma)',
-          es: 'Portátil para Diseño UX/UI (Figma)',
         },
         cpu: 'Intel Core i5 · AMD Ryzen 5 · Apple M1',
         ram: '16 GB RAM (ҳадди ақал 8 GB)',
@@ -156,7 +151,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Барои кор дар Figma ва сохтани прототипҳо ноутбук бо экрани равшани Full HD IPS лозим аст.',
           ru: 'Для комфортной работы в Figma и прототипирования нужен ноутбук с экраном Full HD IPS.',
           en: 'A laptop with a clear Full HD IPS display is essential for Figma layouts and prototypes.',
-          es: 'Para diseñar en Figma y crear prototipos necesitas un portátil con pantalla Full HD IPS.',
         },
       };
     case 'business':
@@ -166,7 +160,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Ноутбуки сабук барои Бизнес ва Маркетинг',
           ru: 'Лёгкий ноутбук для бизнеса и маркетинга',
           en: 'Lightweight Laptop for Business & Marketing',
-          es: 'Portátil ligero para Negocios y Marketing',
         },
         cpu: 'Intel Core i3/i5 · AMD Ryzen 3/5',
         ram: '8 GB RAM',
@@ -175,7 +168,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Аз телефон сар кардан мумкин аст, аммо барои ҷадвалҳо, таҳлил ва нақшаи маркетинг ноутбуки сабук корро хеле осон мекунад.',
           ru: 'Можно начать с телефона, но для таблиц, аналитики и презентаций лёгкий ноутбук сильно ускорит работу.',
           en: 'You can start on a phone, though a lightweight laptop makes spreadsheets and campaign dashboards much easier.',
-          es: 'Puedes empezar en el móvil, aunque un portátil ligero facilita hojas de cálculo y campañas.',
         },
       };
     default:
@@ -185,7 +177,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Ноутбук ё ПК барои Frontend (HTML / JS / React)',
           ru: 'Ноутбук или ПК для Frontend (HTML / JS / React)',
           en: 'Laptop or PC for Frontend (HTML / JS / React)',
-          es: 'Portátil o PC para Frontend (HTML / JS / React)',
         },
         cpu: 'Intel Core i5 (10th+) · AMD Ryzen 5 · Apple M1',
         ram: '16 GB RAM (барои оғоз 8 GB ҳам кифоя)',
@@ -194,7 +185,6 @@ function buildHardwareSpec(direction: string | undefined): HardwareRecommendatio
           tg: 'Барои барномасозӣ (VS Code, Git, Node.js, React) компютер ё ноутбук ҳатмист. Ҳатто ноутбуки миёна бо SSD ва 8–16 GB RAM барои 2–3 сол пурра кифоя мекунад.',
           ru: 'Для программирования (VS Code, Git, Node.js, React) обязательно нужен ПК или ноутбук. Даже бюджетный ноутбук с SSD и 8–16 ГБ ОЗУ отлично подойдёт на 2–3 года.',
           en: 'A PC or laptop is essential for coding with VS Code, Git, Node.js, and React. An affordable laptop with an SSD and 8–16 GB RAM works great.',
-          es: 'Para programar con VS Code, Git, Node.js y React necesitas un PC o portátil. Uno con SSD y 8–16 GB de RAM es más que suficiente.',
         },
       };
   }
@@ -219,37 +209,27 @@ function buildLearnerProfile(a: OnboardingAnswers, lessonsPerSession: 1 | 2 | 3)
       : lessonsPerSession === 2
         ? 'accelerated pace (2 course days bundled per study day)'
         : 'steady pace (1 course day per study day)';
-  const paceEs =
-    lessonsPerSession === 3
-      ? 'ritmo intensivo (3 lecciones por día de estudio)'
-      : lessonsPerSession === 2
-        ? 'ritmo acelerado (2 lecciones por día de estudio)'
-        : 'ritmo constante (1 lección por día)';
 
   const styleHint: Record<string, Text> = {
     practice: {
       tg: 'Шумо тавассути амалия тезтар ёд мегиред — аввал назарияи кӯтоҳ, баъд бештар код нависед.',
       ru: 'Вы быстрее учитесь через практику — минимум воды, сразу пишите код руками.',
       en: 'You learn fastest by doing — skim theory quickly and spend most time coding.',
-      es: 'Aprendes más rápido practicando: ve directo al código tras leer lo esencial.',
     },
     game: {
       tg: 'Шумо бо бозӣ ва тестҳо диққататонро хуб нигоҳ медоред — ҳар дарсро бо тест ва бозии код мустаҳкам кунед.',
       ru: 'Вам отлично подходят квизы и игровые задачи — закрепляйте каждый урок тестом и мини-игрой.',
       en: 'Interactive quizzes and code puzzles keep your focus sharp — finish every day with checks.',
-      es: 'Los juegos y cuestionarios mantienen tu motivación alta — refuerza cada tema con pruebas.',
     },
     talk: {
       tg: 'Ба шумо муколама кӯмак мекунад — ҳангоми савол аз AI Tutor ва ёрдамчии овозӣ пурсед.',
       ru: 'Вам помогает живой разбор — смело задавайте вопросы AI Tutor и голосовому инструктору.',
       en: 'Discussion helps things click — use AI Tutor and the Voice Instructor whenever stuck.',
-      es: 'Aprender conversando te funciona mejor: apoya tus dudas con AI Tutor y el instructor de voz.',
     },
     read: {
       tg: 'Шумо бо мисолҳои равшан амиқ мефаҳмед — ҳар мавзӯъро аввал бо мисол хонед ва баъд такрор кунед.',
       ru: 'Вы хорошо усваиваете структурированные примеры — читайте разбор шаг за шагом и повторяйте.',
       en: 'Structured examples suit you best — read step by step and then reproduce the code.',
-      es: 'Los ejemplos claros funcionan mejor para ti: lee paso a paso y luego repite el código.',
     },
   };
   const chosenStyle = styleHint[a.style ?? 'read'] ?? styleHint.read;
@@ -258,7 +238,6 @@ function buildLearnerProfile(a: OnboardingAnswers, lessonsPerSession: 1 | 2 | 3)
     tg: `Графики шумо: ${paceTg}. ${chosenStyle.tg}`,
     ru: `Ваш формат: ${paceRu}. ${chosenStyle.ru}`,
     en: `Your rhythm: ${paceEn}. ${chosenStyle.en}`,
-    es: `Tu ritmo: ${paceEs}. ${chosenStyle.es}`,
   };
 }
 
@@ -278,7 +257,6 @@ function buildRoadmap(direction: string | undefined, startCourseId: CourseId, co
         tg: `Қадами ${index + 1} · ${days} рӯз (~${monthsApprox} моҳ)`,
         ru: `Этап ${index + 1} · ${days} дн. (~${monthsApprox} мес.)`,
         en: `Step ${index + 1} · ${days} days (~${monthsApprox} mo)`,
-        es: `Paso ${index + 1} · ${days} días (~${monthsApprox} mes)`,
       },
     };
   });
@@ -292,7 +270,6 @@ function frontendCourse(a: OnboardingAnswers): { id: CourseId; reason: Text } {
         tg: 'React-ро медонед — қадами навбатӣ Next.js аст.',
         ru: 'React вы знаете — следующий шаг Next.js.',
         en: 'You know React — Next.js is the next step.',
-        es: 'Ya conoces React: el siguiente paso es Next.js.',
       },
     };
   if (a.javascript === 'good')
@@ -302,7 +279,6 @@ function frontendCourse(a: OnboardingAnswers): { id: CourseId; reason: Text } {
         tg: 'JavaScript-ро хуб медонед — вақти React аст.',
         ru: 'JavaScript вы знаете хорошо — время React.',
         en: 'Your JavaScript is solid — time for React.',
-        es: 'Tu JavaScript es sólido: es hora de React.',
       },
     };
   if (a.javascript === 'basic')
@@ -312,7 +288,6 @@ function frontendCourse(a: OnboardingAnswers): { id: CourseId; reason: Text } {
         tg: 'Асосҳои JS ҳаст — API ва дархостҳоро меомӯзем.',
         ru: 'Основы JS есть — изучаем API и запросы.',
         en: 'You have JS basics — next are APIs and requests.',
-        es: 'Ya tienes las bases de JS: ahora toca ver las API y las solicitudes.',
       },
     };
   if (a.html === 'good' || a.html === 'basic')
@@ -322,7 +297,6 @@ function frontendCourse(a: OnboardingAnswers): { id: CourseId; reason: Text } {
         tg: 'HTML/CSS ҳаст — акнун JavaScript саҳифаро зинда мекунад.',
         ru: 'HTML/CSS есть — теперь JavaScript оживит страницу.',
         en: 'You know HTML/CSS — now JavaScript brings pages to life.',
-        es: 'Ya conoces HTML/CSS: ahora JavaScript da vida a las páginas.',
       },
     };
   return {
@@ -331,7 +305,6 @@ function frontendCourse(a: OnboardingAnswers): { id: CourseId; reason: Text } {
       tg: 'Аз сифр: HTML ва CSS — аввалин сайти худро месозед.',
       ru: 'С нуля: HTML и CSS — вы соберёте свой первый сайт.',
       en: 'From zero: HTML and CSS — you will build your first site.',
-      es: 'Desde cero: HTML y CSS; construirás tu primer sitio.',
     },
   };
 }
@@ -346,7 +319,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'JS-ро медонед — Node.js барои сервер.',
               ru: 'JS вы знаете — Node.js для сервера.',
               en: 'You know JS — Node.js for servers.',
-              es: 'Ya conoces JS: Node.js para servidores.',
             },
           }
         : {
@@ -355,7 +327,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'Backend аз сифр: HTTP, база ва API.',
               ru: 'Backend с нуля: HTTP, база и API.',
               en: 'Backend from zero: HTTP, databases and APIs.',
-              es: 'Backend desde cero: HTTP, bases de datos y API.',
             },
           };
     case 'mobile':
@@ -366,7 +337,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'React-ро медонед — барномаи телефон бо Expo.',
               ru: 'React вы знаете — мобильное приложение на Expo.',
               en: 'You know React — mobile apps with Expo.',
-              es: 'Ya conoces React: aplicaciones móviles con Expo.',
             },
           }
         : frontendCourse(a);
@@ -378,7 +348,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'Таҳлили маълумот бе барномасозии мураккаб сар мешавад.',
               ru: 'Аналитика данных начинается без сложного программирования.',
               en: 'Data analytics starts without heavy programming.',
-              es: 'El análisis de datos empieza sin programación complicada.',
             },
           }
         : {
@@ -387,7 +356,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'Python — забони асосии маълумот ва AI.',
               ru: 'Python — главный язык данных и AI.',
               en: 'Python is the main language of data and AI.',
-              es: 'Python es el lenguaje principal de los datos y la IA.',
             },
           };
     case 'design':
@@ -397,7 +365,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
           tg: 'UX/UI аз сифр: тадқиқот, wireframe ва кейс.',
           ru: 'UX/UI с нуля: исследование, wireframes и кейс.',
           en: 'UX/UI from zero: research, wireframes and a case.',
-          es: 'UX/UI desde cero: investigación, wireframes y un caso práctico.',
         },
       };
     case 'business':
@@ -408,7 +375,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'Барои лоиҳаи худ — асосҳои бизнес.',
               ru: 'Для своего проекта — основы бизнеса.',
               en: 'For your own project — business foundations.',
-              es: 'Para tu propio proyecto: fundamentos de negocios.',
             },
           }
         : {
@@ -417,7 +383,6 @@ export function recommendCourse(a: OnboardingAnswers): { id: CourseId; reason: T
               tg: 'Маркетинги рақамӣ: аудитория, канал ва метрика.',
               ru: 'Digital-маркетинг: аудитория, каналы и метрики.',
               en: 'Digital marketing: audience, channels and metrics.',
-              es: 'Marketing digital: audiencia, canales y métricas.',
             },
           };
     default:
@@ -449,19 +414,16 @@ const PLACED_REASON: Record<PlacementLevel, Text> = {
     tg: 'Аз рӯи ин саволҳо, барои оғоз такрори асосҳоро пешниҳод мекунем.',
     ru: 'По ответам на эти вопросы рекомендуем начать с повторения основ.',
     en: 'Your answers suggest starting with a review of the fundamentals.',
-    es: 'Tus respuestas sugieren empezar con un repaso de los fundamentos.',
   },
   middle: {
     tg: 'Ҷавобҳои шумо нишон медиҳанд, ки метавонед аз мавзӯъҳои баъди асосҳо оғоз кунед.',
     ru: 'По ответам на эти вопросы можно начать с тем, которые опираются на базовые знания.',
     en: 'Your answers suggest starting with topics that build on the fundamentals.',
-    es: 'Tus respuestas sugieren empezar con temas que se apoyan en los fundamentos.',
   },
   advanced: {
     tg: 'Аз рӯи ҷавобҳои шумо, мавзӯъҳои пешрафта барои оғоз мувофиқанд.',
     ru: 'По ответам на эти вопросы можно попробовать продвинутые темы.',
     en: 'Your answers suggest trying the advanced topics.',
-    es: 'Tus respuestas sugieren probar los temas avanzados.',
   },
 };
 
@@ -481,7 +443,6 @@ export function buildPlan(
           tg: 'Нақша барои курси интихобкардаи шумо омода шуд.',
           ru: 'План составлен для выбранного вами курса.',
           en: 'Your study plan is ready for the course you chose.',
-          es: 'Tu plan de estudio está listo para el curso que elegiste.',
         }
       : self.reason;
   const estimated = selfLevel(a);

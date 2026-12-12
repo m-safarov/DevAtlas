@@ -72,15 +72,6 @@ const LINK_LABELS: Record<
     tests: 'tests',
     plan: 'Course plan',
   },
-  es: {
-    catalog: 'Catálogo de cursos',
-    practice: 'Práctica general',
-    notes: 'Notas',
-    plans: 'Planes',
-    community: 'Comunidad',
-    tests: 'pruebas',
-    plan: 'Plan del curso',
-  },
 };
 
 /** Answers a question about the platform, or returns null for lesson-content questions. */
@@ -123,8 +114,6 @@ function trackSummary(language: Lang) {
     return `${first} и другие — всего ${categories} категорий, ${courses} курсов.`;
   if (language === 'tg')
     return `${first} ва дигар — ҳамагӣ ${categories} категория, ${courses} курс.`;
-  if (language === 'es')
-    return `${first} y más: ${categories} categorías, ${courses} cursos en total.`;
   return `${first} and more — ${categories} categories, ${courses} courses in total.`;
 }
 
@@ -144,7 +133,6 @@ function nextStepText(
       ru: 'Откройте каталог курсов и выберите направление — рекомендую начать с HTML + CSS, если вы с нуля.',
       tg: 'Каталогро кушоед ва як самт интихоб кунед — агар аз сифр бошед, аз HTML + CSS оғоз кунед.',
       en: 'Open the course catalog and pick a direction — start with HTML + CSS if you are new.',
-      es: 'Abre el catálogo de cursos y elige una ruta; si empiezas de cero, empieza por HTML + CSS.',
     }[lang];
   }
   if (hasProgress) {
@@ -152,20 +140,17 @@ function nextStepText(
       ru: currentDay ? ' — сейчас идёт день ' + currentDay : '',
       tg: currentDay ? ' — ҳоло рӯзи ' + currentDay : '',
       en: currentDay ? ' — currently on day ' + currentDay : '',
-      es: currentDay ? ' — ahora vas por el día ' + currentDay : '',
     }[lang];
     return {
       ru: `Продолжайте курс «${courseTitle}»${day}. Проверьте мастерство дня в разделе тестов и подтвердите день, когда урок и практика готовы.`,
       tg: `Курси «${courseTitle}»-ро идома диҳед${day}. Азхудкунии рӯзро дар санҷишҳо тафтиш кунед ва рӯзро тасдиқ кунед.`,
       en: `Continue “${courseTitle}”${day}. Check the day’s mastery in tests and confirm the day once reading and practice are done.`,
-      es: `Continúa el curso «${courseTitle}»${day}. Comprueba el dominio del día en las pruebas y confirma el día cuando la lección y la práctica estén listas.`,
     }[lang];
   }
   return {
     ru: `Курс «${courseTitle}» выбран, но пока не начат: откройте план и начните с дня 1 — каждый день это урок, пример, практика и тест.`,
     tg: `Курси «${courseTitle}» интихоб шудааст, вале ҳанӯз оғоз нашудааст: нақшаро кушоед ва аз рӯзи 1 оғоз кунед.`,
     en: `“${courseTitle}” is selected but not started: open the plan and begin with day 1 — every day is a lesson, example, practice and a quiz.`,
-    es: `Has elegido «${courseTitle}», pero aún no lo has empezado: abre el plan y empieza por el día 1; cada día es una lección, un ejemplo, práctica y una prueba.`,
   }[lang];
 }
 
@@ -217,7 +202,6 @@ export function guideContext(input: {
       ru: `Сейчас выбран курс «${courseTitle}»${days ? ' — ' + courseDayCount(days, 'ru') : ''}.`,
       tg: `Ҳоло курси «${courseTitle}» интихоб аст.`,
       en: `Current course: “${courseTitle}”.`,
-      es: `Curso actual: «${courseTitle}».`,
     }[guideLanguage(language)];
   }
 
@@ -240,8 +224,6 @@ export function guideContext(input: {
 }
 
 function agentStages(language: Lang): Record<LearningStage, string> {
-  if (language === 'es')
-    return { beginner: 'Inicial · gratis', advanced: 'Avanzado · gratis' };
   if (language === 'tg')
     return { beginner: 'Асосӣ · ройгон', advanced: 'Пешрафта · ройгон' };
   if (language === 'ru')

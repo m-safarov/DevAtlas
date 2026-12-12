@@ -1,4 +1,5 @@
-type Localized = Record<'en' | 'ru' | 'tg', string>;
+import type { Locale } from '@/lib/locale';
+type Localized = Record<Locale, string>;
 
 type PortfolioBriefField = {
   key: string;

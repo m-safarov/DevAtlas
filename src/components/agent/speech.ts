@@ -6,7 +6,6 @@ import { getSessionWithTimeout } from '@/lib/supabase/session';
 export const SPEECH_LOCALE: Record<InterfaceLocale, string> = {
   ru: 'ru-RU',
   tg: 'tg-TJ',
-  es: 'es-ES',
   en: 'en-US',
 };
 
@@ -107,7 +106,7 @@ export type SpeakOptions = {
 
 /**
  * Reads an answer aloud. In real browsers, first calls `/api/voice/speak` (powered by Gemini
- * studio human voices with authentic Tajik/Russian/English/Spanish pronunciation and live
+ * studio human voices with authentic Tajik/Russian/English pronunciation and live
  * Web Audio amplitude metering for the 3D avatar), falling back seamlessly to browser speech
  * synthesis if offline or unauthenticated.
  */

@@ -4,7 +4,7 @@ import { wordsOf } from './fuzzy';
 
 export type SmalltalkKind =
   'greeting' | 'howAreYou' | 'questionOpener' | 'thanks' | 'bye' | 'identity' | 'capabilities';
-export type SmalltalkLanguage = 'tg' | 'ru' | 'en' | 'es';
+export type SmalltalkLanguage = import('@/lib/locale').InterfaceLocale;
 
 /** Words that open a message politely. Several in a row are fine ("салом алейкум"). */
 const GREETING = new Set(
@@ -81,10 +81,6 @@ export function smalltalkKind(text: string): SmalltalkKind | null {
 
 const REPLIES: Record<SmalltalkKind, Record<SmalltalkLanguage, string[]>> = {
   greeting: {
-    es: [
-      '¡Hola! Soy AI Tutor de DevAtlas. Pregunta sobre cualquier curso de la plataforma (HTML, CSS, JavaScript, React, Python, UX, Marketing y más) o pega el código que no entiendes.',
-      '¡Buenas! Me alegra verte. ¿Qué tema de los cursos de DevAtlas vemos hoy?',
-    ],
     ru: [
       'Привет! Я AI Tutor DevAtlas. Спрашивайте по любому курсу платформы — HTML, CSS, JavaScript, React, Python, дизайн, маркетинг и другим — или присылайте код.',
       'Здравствуйте! Рад вас видеть. Какую тему из курсов DevAtlas разберём сегодня?',
@@ -99,7 +95,6 @@ const REPLIES: Record<SmalltalkKind, Record<SmalltalkLanguage, string[]>> = {
     ],
   },
   howAreYou: {
-    es: ['¡Todo muy bien, listo para ayudarte! ¿Qué tema de los cursos de DevAtlas vemos hoy?'],
     ru: ['Всё отлично, готов помогать! Как учёба — какую тему из курсов DevAtlas разберём?'],
     tg: [
       'Раҳмат, ҳамааш нағз — тайёрам кӯмак кунам! Кадом мавзӯи курсҳои DevAtlas-ро имрӯз мефаҳмем?',
@@ -109,9 +104,6 @@ const REPLIES: Record<SmalltalkKind, Record<SmalltalkLanguage, string[]>> = {
     ],
   },
   questionOpener: {
-    es: [
-      '¡Claro! Escribe tu pregunta sobre cualquiera de los cursos de DevAtlas y te ayudo enseguida.',
-    ],
     ru: [
       'Конечно! Напишите ваш вопрос по любому курсу DevAtlas — сразу найду урок или объясню с примером.',
     ],
@@ -123,21 +115,16 @@ const REPLIES: Record<SmalltalkKind, Record<SmalltalkLanguage, string[]>> = {
     ],
   },
   thanks: {
-    es: ['¡De nada! Escríbeme cuando te surja otra duda sobre los cursos.'],
     ru: ['Пожалуйста! Если появятся ещё вопросы по курсам — пишите.'],
     tg: ['Марҳамат! Агар боз савол дар бораи курсҳо пайдо шавад — нависед.'],
     en: ['You are welcome! Write again whenever another course question comes up.'],
   },
   bye: {
-    es: ['¡Hasta pronto! Que estudies muy bien.'],
     ru: ['До встречи! Удачной учёбы.'],
     tg: ['То дидор! Омӯзиши бобарор.'],
     en: ['See you! Happy learning.'],
   },
   identity: {
-    es: [
-      'Soy AI Tutor de DevAtlas. Busco primero en los 43 cursos de la plataforma con enlace directo a la lección y, si falta detalle, explico con ejemplos claros dentro de los temas de DevAtlas.',
-    ],
     ru: [
       'Я AI Tutor из DevAtlas. Сначала ищу ответ прямо в 43 курсах платформы и даю ссылку на нужную тему, а если материала мало — объясняю сам с примерами строго в рамках курсов.',
     ],
@@ -149,9 +136,6 @@ const REPLIES: Record<SmalltalkKind, Record<SmalltalkLanguage, string[]>> = {
     ],
   },
   capabilities: {
-    es: [
-      'Respondo dudas de todos los cursos de DevAtlas (programación, diseño UX/UI, marketing, datos, negocio, inglés y más), reviso código y doy enlaces directos a las lecciones. Solo respondo temas de los cursos.',
-    ],
     ru: [
       'Помогаю по всем курсам DevAtlas (программирование, UX/UI дизайн, маркетинг, аналитика, бизнес, английский и др.), разбираю код и даю прямую ссылку на нужный урок. Отвечаю только в рамках курсов.',
     ],
@@ -174,8 +158,6 @@ export function smalltalkReply(
   return variants[[...seed].reduce((sum, char) => sum + char.charCodeAt(0), 0) % variants.length];
 }
 
-const SPANISH_MARKERS =
-  /\bhola\b|\bbuen[oa]s\b|\bbuen d[ií]a\b|\bsaludos\b|\bgracias\b|\badi[oó]s\b|\bhasta (luego|pronto|ma[nñ]ana)\b|\bnos vemos\b|\bchao\b|\bc[oó]mo (est[aá]s?|va|te)\b|\bqu[eé] (tal|hay|puedes|sabes|eres)\b|\bqui[eé]n eres\b|\bayuda\b|\bay[uú]dame\b|\bprofe(sor)?\b|\bpregunta\b/iu;
 const TAJIK_MARKERS =
   /салом|ассалом|алейкум|алайкум|ҳалло|ҳой|чи хел|чӣ хел|чихел|чокади|чо кади|чи кор|чикор|хуби|хубӣ|сози|созӣ|тенҷ|тенч|нағз|нагз|савол|дорам|дорм|раҳмат|рахмат|ташаккур|сипос|хайр|ҳофиз|хофиз|ту кӣ|ту кии|ту кист|шумо кистед|кӯмак|кумак|ёрдам|ҳолат|аҳвол|муаллим|устод|\bsalom\b|\bchokadi\b|\bsavol\b|\brahmat\b/iu;
 
@@ -186,7 +168,6 @@ const TAJIK_MARKERS =
  */
 export function smalltalkLanguage(text: string, fallback: SmalltalkLanguage): SmalltalkLanguage {
   if (TAJIK_MARKERS.test(text)) return 'tg';
-  if (SPANISH_MARKERS.test(text)) return 'es';
   if (/\p{Script=Latin}/u.test(text) && !/\p{Script=Cyrillic}/u.test(text)) return 'en';
   if (/\p{Script=Cyrillic}/u.test(text)) return 'ru';
   return fallback;

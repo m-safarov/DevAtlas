@@ -22,11 +22,6 @@ const SOURCE_PRACTICE_COPY: Record<InterfaceLocale, { sourceNote: string; codePa
       'Мисоли аслӣ аз HTML-и шумо. Суроғаҳои API мисли манбаъ нигоҳ дошта шудаанд; аз ин саҳифа дархост фиристода намешавад.',
     codeParts: 'Ҳар қисми код чӣ кор мекунад',
   },
-  es: {
-    sourceNote:
-      'Ejemplo original de tu HTML. Las direcciones de API se conservan tal como están en la fuente; desde aquí no se envían solicitudes.',
-    codeParts: 'Qué hace cada parte del código',
-  },
 };
 type SourceLesson = {
   group: string;

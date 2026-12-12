@@ -57,10 +57,10 @@ export async function loadOrders() {
 }`;
 
 const TRACK_LABELS: Record<StudioTrack, Record<InterfaceLocale, string>> = {
-  frontend: { tg: 'Frontend / React', ru: 'Frontend / React', en: 'Frontend / React', es: 'Frontend / React' },
-  backend: { tg: 'Backend / SQL', ru: 'Backend / SQL', en: 'Backend / SQL', es: 'Backend / SQL' },
-  python: { tg: 'Python / Data', ru: 'Python / Data', en: 'Python / Data', es: 'Python / Data' },
-  ai: { tg: 'AI Engineering', ru: 'AI-инженерия', en: 'AI Engineering', es: 'Ingeniería IA' },
+  frontend: { tg: 'Frontend / React', ru: 'Frontend / React', en: 'Frontend / React' },
+  backend: { tg: 'Backend / SQL', ru: 'Backend / SQL', en: 'Backend / SQL' },
+  python: { tg: 'Python / Data', ru: 'Python / Data', en: 'Python / Data' },
+  ai: { tg: 'AI Engineering', ru: 'AI-инженерия', en: 'AI Engineering' },
 };
 
 const STUDIO_COPY: Record<
@@ -194,39 +194,6 @@ const STUDIO_COPY: Record<
     sprintPaceLabel: 'Daily study pace',
     deliverableLabel: 'Weekly deliverable',
     openCourse: 'Open course',
-  },
-  es: {
-    title: 'Estudio Ultra: Carrera y Mentoría',
-    subtitle:
-      'Simulador de entrevista técnica con rúbrica, auditoría de proyectos para portafolio y sprint de 30 días hacia el empleo.',
-    ultraBadge: 'Exclusivo Ultra',
-    lockedTitle: 'El acceso completo al Estudio Ultra se desbloquea en Ultra',
-    lockedText:
-      'Puedes probar la primera pregunta como vista previa. Pasa a Ultra para desbloquear todas las pistas, auditoría de proyectos y el sprint de 30 días.',
-    upgradeCta: 'Pasar a Ultra',
-    tabInterview: 'Entrevista simulada',
-    tabAudit: 'Auditoría de proyecto',
-    tabSprint: 'Sprint de 30 días',
-    answerPlaceholder: 'Escribe tu respuesta técnica como en una entrevista real...',
-    evaluateBtn: 'Evaluar respuesta',
-    scoreLabel: 'Puntuación',
-    matchedLabel: 'Conceptos cubiertos',
-    missingLabel: 'Puntos faltantes',
-    modelAnswerLabel: 'Respuesta modelo Senior',
-    refreshCourseLabel: 'Curso recomendado',
-    previewOnlyHint: 'El resto de preguntas y herramientas se desbloquean en Ultra.',
-    auditIntro:
-      'Pega tu package.json, estructura o código clave para auditar pruebas, seguridad y preparación laboral.',
-    auditPlaceholder: 'Pega aquí tu package.json o código principal...',
-    loadSample: 'Cargar ejemplo',
-    runAudit: 'Ejecutar auditoría',
-    verdictReady: 'Listo para mostrar a empresas',
-    verdictAlmost: 'Casi listo — ajusta un par de puntos',
-    verdictNeedsWork: 'Requiere mejoras antes de postular',
-    recommendedCourses: 'Cursos recomendados para cerrar brechas',
-    sprintPaceLabel: 'Ritmo diario',
-    deliverableLabel: 'Entregable semanal',
-    openCourse: 'Abrir curso',
   },
 };
 

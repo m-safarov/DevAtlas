@@ -19,7 +19,7 @@ export type VoiceTutorReply = AgentReply & {
   primaryHref?: string | null;
 };
 
-/** The tutor answers in the interface language: Russian, Tajik, English or Spanish. */
+/** The tutor answers in the interface language: Russian, Tajik or English. */
 export function tutorLanguage(language: InterfaceLocale): InterfaceLocale {
   return language;
 }

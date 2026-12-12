@@ -175,12 +175,12 @@ export type EventLoopStep = {
   microtasks: string[];
   macrotasks: string[];
   consoleOutput: string[];
-  note: { tg: string; ru: string; en: string; es: string };
+  note: { tg: string; ru: string; en: string; };
 };
 
 export type EventLoopPreset = {
   id: 'promise-timeout' | 'nested-microtask';
-  title: { tg: string; ru: string; en: string; es: string };
+  title: { tg: string; ru: string; en: string; };
   code: string[];
   steps: EventLoopStep[];
 };
@@ -192,7 +192,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
       tg: 'Promise.then бар зидди setTimeout',
       ru: 'Promise.then против setTimeout',
       en: 'Promise.then vs setTimeout',
-      es: 'Promise.then vs setTimeout',
     },
     code: [
       "console.log('1: start');",
@@ -212,7 +211,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Коди синхронӣ дар Call Stack фавран иҷро мешавад.',
           ru: 'Синхронный код сразу выполняется в Call Stack.',
           en: 'Synchronous code executes immediately on the Call Stack.',
-          es: 'El código síncrono se ejecuta de inmediato en la Call Stack.',
         },
       },
       {
@@ -226,7 +224,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'setTimeout таймерро ба Web APIs месупорад ва callback ба навбати Macrotask меравад.',
           ru: 'setTimeout передаёт таймер в Web APIs, а колбэк попадает в очередь Macrotask.',
           en: 'setTimeout registers a Web API timer; its callback enters the Macrotask queue.',
-          es: 'setTimeout registra el temporizador en Web APIs y el callback pasa a Macrotask.',
         },
       },
       {
@@ -240,7 +237,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Promise.then ба навбати Microtask меафтад (аввалияти баландтар аз setTimeout).',
           ru: 'Promise.then попадает в очередь Microtask (приоритет выше, чем у setTimeout).',
           en: 'Promise.then schedules its handler in the Microtask queue (higher priority than setTimeout).',
-          es: 'Promise.then coloca el callback en la cola Microtask (mayor prioridad que setTimeout).',
         },
       },
       {
@@ -254,7 +250,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Сатри охирини синхронӣ иҷро мешавад ва Call Stack холӣ мегардад.',
           ru: 'Выполняется последняя синхронная строка, затем Call Stack очищается.',
           en: 'The last synchronous line runs and the Call Stack becomes empty.',
-          es: 'Se ejecuta la última línea síncrona y se vacía la Call Stack.',
         },
       },
       {
@@ -268,7 +263,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Event Loop аввал ҲАМАИ Microtask-ҳоро то охир иҷро мекунад!',
           ru: 'Event Loop сначала полностью очищает очередь Microtask!',
           en: 'The Event Loop drains ALL Microtasks before touching any Macrotask!',
-          es: '¡El Event Loop vacía primero TODAS las Microtasks antes de cualquier Macrotask!',
         },
       },
       {
@@ -282,7 +276,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Танҳо баъди холӣ шудани Microtask навбат ба Macrotask (setTimeout) мерасад.',
           ru: 'Только после пустой очереди Microtask выполняется Macrotask (setTimeout).',
           en: 'Only after Microtasks are empty does the Macrotask (setTimeout) execute.',
-          es: 'Solo después de vaciar las Microtasks se ejecuta la Macrotask (setTimeout).',
         },
       },
     ],
@@ -293,7 +286,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
       tg: 'Microtask дохили Microtask',
       ru: 'Вложенный Microtask',
       en: 'Nested Microtask Chain',
-      es: 'Cadena de Microtasks',
     },
     code: [
       "setTimeout(() => console.log('T1'), 0);",
@@ -315,7 +307,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'T1 ба навбати Macrotask фиристода мешавад.',
           ru: 'T1 ставится в очередь Macrotask.',
           en: 'T1 is queued into the Macrotask queue.',
-          es: 'T1 entra en la cola Macrotask.',
         },
       },
       {
@@ -329,7 +320,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'P1 ба навбати Microtask илова мешавад.',
           ru: 'P1 добавляется в очередь Microtask.',
           en: 'P1 is added to the Microtask queue.',
-          es: 'P1 se agrega a la cola Microtask.',
         },
       },
       {
@@ -343,7 +333,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Sync аввалин шуда чоп мешавад.',
           ru: 'Sync выводится первым.',
           en: 'Sync logs first.',
-          es: 'Sync se imprime primero.',
         },
       },
       {
@@ -357,7 +346,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'P1 иҷро шуда, Microtask-и нави P2-ро ба ҳамон навбат илова мекунад.',
           ru: 'P1 выполняется и добавляет новый Microtask P2 в ту же очередь.',
           en: 'P1 runs and queues another Microtask P2 before T1 gets a turn.',
-          es: 'P1 se ejecuta y encola otra Microtask P2 antes de T1.',
         },
       },
       {
@@ -371,7 +359,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'P2 низ ПЕШ аз T1 иҷро мешавад, чунки Microtask-ҳо то охир холӣ мешаванд.',
           ru: 'P2 тоже выполняется ДО T1, так как Microtask-очередь дренируется полностью.',
           en: 'P2 also runs BEFORE T1 because newly added microtasks drain in the same turn.',
-          es: 'P2 también corre ANTES de T1 porque la cola Microtask se vacía por completo.',
         },
       },
       {
@@ -385,7 +372,6 @@ export const EVENT_LOOP_PRESETS: EventLoopPreset[] = [
           tg: 'Дар охир T1 иҷро мешавад.',
           ru: 'В самом конце выполняется T1.',
           en: 'Finally, T1 executes.',
-          es: 'Al final se ejecuta T1.',
         },
       },
     ],

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   contentLocaleFor,
-  INTERFACE_LOCALES,
+  DEFAULT_LOCALE,
+  LOCALES,
   localeFromAcceptLanguage,
   migrateSavedLocale,
   negotiateLocale,
@@ -10,7 +11,9 @@ import {
 
 describe('visitor locale: saved preference, geolocation, browser language', () => {
   it('supports exactly English, Russian and Tajik', () => {
-    expect([...INTERFACE_LOCALES]).toEqual(['en', 'ru', 'tg']);
+    expect([...LOCALES]).toEqual(['en', 'ru', 'tg']);
+    expect(DEFAULT_LOCALE).toBe('en');
+    expect(localeFromAcceptLanguage(null)).toBe(DEFAULT_LOCALE);
   });
   it.each([
     ['RU', 'ru'],
@@ -88,7 +91,7 @@ describe('visitor locale: saved preference, geolocation, browser language', () =
 
 describe('saved languages of older versions', () => {
   it('keeps supported languages', () => {
-    for (const locale of INTERFACE_LOCALES) expect(migrateSavedLocale(locale)).toBe(locale);
+    for (const locale of LOCALES) expect(migrateSavedLocale(locale)).toBe(locale);
   });
   it.each(['uk', 'ja', 'ko', 'es'])('moves a saved %s to English without a matching browser language', (old) => {
     expect(migrateSavedLocale(old)).toBe('en');

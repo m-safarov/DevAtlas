@@ -77,28 +77,6 @@ const labels = {
     learn: 'Машқҳои дарсҳо',
     note: 'Next.js курси алоҳида аст ва дар моҳи 3-и React нест.',
   },
-  es: {
-    back: 'Todos los cursos',
-    duration: 'Dos meses',
-    title: 'React · curso independiente',
-    intro:
-      'Dos meses de React. Elige un mes y luego un día en el plan de estudio. «Mi día» solo abre el día elegido.',
-    choose: 'Elige un mes',
-    plan: 'Abrir el plan de estudio',
-    month: 'Mes',
-    first: 'Fundamentos de React',
-    firstDetail: 'Componentes, JSX, props, hooks, enrutamiento',
-    second: 'Estado y aplicaciones',
-    secondDetail: 'Context, Redux, Zustand, Jotai, formularios y solicitudes',
-    own: 'Práctica de tu HTML',
-    ownDetail:
-      'Tu página original Practice-Local-Global: Redux, Zustand, Jotai, flujos locales y globales y código fuente.',
-    all: 'Abrir toda la práctica',
-    libraryError: 'No se pudo abrir la biblioteca de práctica.',
-    retry: 'Volver a intentar',
-    learn: 'Ejercicios de las lecciones',
-    note: 'Next.js es un curso aparte, no el tercer mes de React.',
-  },
 } as const;
 
 const practiceStorageKey = 'react-mentor-state-practice-v1';

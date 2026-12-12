@@ -30,14 +30,6 @@ const COPY = {
     error: 'Даъватҳо ҳоло дастнорасанд.', retry: 'Боз кӯшиш кунед', loading: 'Боргирии даъватҳо…',
     pro: '7 даъват · 7 рӯзи Pro', ultra: '15 даъват · 10 рӯзи Ultra',
   },
-  es: {
-    title: 'Invitaciones y recompensas', link: 'Enlace de invitación', qualified: 'Invitaciones válidas',
-    rule: 'Una invitación cuenta cuando un estudiante nuevo sigue tu enlace, verifica su cuenta y supera la evaluación de la primera lección de HTML que verifica el servidor.',
-    copy: 'Copiar enlace', copied: 'Copiado', copyFailed: 'Selecciona el enlace para copiarlo manualmente.',
-    rotate: 'Reemplazar enlace', rotating: 'Reemplazando…', revoked: 'El enlace anterior se ha revocado.',
-    error: 'Las invitaciones no están disponibles ahora.', retry: 'Reintentar', loading: 'Cargando invitaciones…',
-    pro: '7 invitaciones · 7 días de Pro', ultra: '15 invitaciones · 10 días de Ultra',
-  },
 };
 
 type ReferralStatus = {

@@ -37,14 +37,6 @@ const COPY: Record<
     cancel: 'Cancel',
     submit: 'Remove course',
   },
-  es: {
-    title: 'Mis cursos',
-    remove: 'Quitar de mis cursos',
-    confirm:
-      'El curso se quitará de esta lista. Vuelve a elegirlo en Todos los cursos para continuar.',
-    cancel: 'Cancelar',
-    submit: 'Quitar curso',
-  },
 };
 
 const courseHref = (id: CourseId) => (id === 'react' ? '/courses/react' : `/courses/${id}/plan`);

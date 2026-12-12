@@ -11,11 +11,10 @@ export type WeeklyChallenge = {
   practiceHref: string;
 };
 
-const T = (tg: string, ru: string, en: string, es: string): Record<InterfaceLocale, string> => ({
+const T = (tg: string, ru: string, en: string): Record<InterfaceLocale, string> => ({
   tg,
   ru,
   en,
-  es,
 });
 
 export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
@@ -28,13 +27,11 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
       'Аввалин сайти визитӣ дар 7 рӯз',
       'Первый сайт-визитка за 7 дней',
       'Ship Your First Landing Page in 7 Days',
-      'Publica tu primera landing en 7 días',
     ),
     brief: T(
       'Дар HTML ва CSS саҳифаи шахсӣ бо бахшҳои «Дар бораи ман», «Малакаҳо» ва «Тамос» созед ва дар мобилӣ санҷед.',
       'Сверстайте адаптивную личную страницу на HTML и CSS с блоками «Обо мне», «Навыки» и «Контакты».',
       'Build a responsive personal page in HTML & CSS with Hero, Skills, Projects, and Contact sections.',
-      'Crea una página personal responsiva con HTML y CSS con secciones de perfil, habilidades y contacto.',
     ),
     steps: {
       tg: [
@@ -52,11 +49,6 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
         'Verify Flexbox/Grid responsiveness on 390px and 1280px',
         'Add project to Portfolio and publish in Community Showcase',
       ],
-      es: [
-        'Crea estructura semántica header/main/footer en Sandbox',
-        'Comprueba el diseño responsivo en 390px y 1280px',
-        'Publica tu resultado en el Showcase',
-      ],
     },
     practiceHref: '/sandbox',
   },
@@ -69,13 +61,11 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
       'Таҳлили фурӯш бо SQL JOIN (WASM)',
       'Аналитика продаж на SQL JOIN (WASM)',
       'Sales Analytics with SQL JOINs in Browser',
-      'Analítica de ventas con SQL JOIN',
     ),
     brief: T(
       'Бо истифода аз SQLite WASM дар Sandbox ҷадвалҳои users ва orders-ро пайваст кунед ва муштариёни бе заказро ёбед.',
       'В SQLite WASM песочнице соедините таблицы users и orders, посчитайте заказы и найдите клиентов без покупок.',
       'Use browser SQLite WASM in Sandbox to join users and orders and spot customers with zero orders.',
-      'Usa SQLite WASM en Sandbox para unir users y orders y detectar clientes sin compras.',
     ),
     steps: {
       tg: [
@@ -93,11 +83,6 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
         'Run your query in SQLite WASM mode inside /sandbox',
         'Add GROUP BY totals and ORDER BY ranking',
       ],
-      es: [
-        'Compara INNER y LEFT JOIN en /visualizers',
-        'Ejecuta la consulta en modo SQLite WASM en /sandbox',
-        'Agrega GROUP BY y ORDER BY',
-      ],
     },
     practiceHref: '/visualizers',
   },
@@ -110,13 +95,11 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
       'Прототипи Telegram-боти мағоза',
       'Прототип Telegram-бота для магазина',
       'Build a Commercial Telegram Shop Bot Prototype',
-      'Prototipo de Bot Tienda en Telegram',
     ),
     brief: T(
       'Менюи маҳсулот бо тугмаҳои inline, қабули рақами телефон ва фиристодани заказ ба гурӯҳи админ созед.',
       'Спроектируйте каталог с inline-кнопками, сбор контакта и мгновенное уведомление о заказе админу.',
       'Design a product menu with inline keyboards, order capture, and instant admin notifications.',
-      'Diseña un catálogo con botones inline, captura de pedidos y aviso al administrador.',
     ),
     steps: {
       tg: [
@@ -133,11 +116,6 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
         'Complete the Telegram Bots modules',
         'Implement inline keyboard menu and callback_data routing',
         'Document the case study inside /portfolio',
-      ],
-      es: [
-        'Completa los módulos de Bots de Telegram',
-        'Implementa menús inline y callback_data',
-        'Añade el caso práctico a tu /portfolio',
       ],
     },
     practiceHref: '/workshops/telegram-bots',

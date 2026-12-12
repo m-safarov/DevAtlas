@@ -24,7 +24,6 @@ const copy = {
   ru: { title: 'Профиль в сообществе', bio: 'О себе', av: 'Показывать аватар', share: 'Показывать описание', birth: 'Дата рождения (видна только вам)', save: 'Сохранить', invalid: 'Проверьте дату рождения.', error: 'Профиль недоступен.', loading: 'Загрузка…', close: 'Закрыть', saved: 'Настройки сохранены' },
   tg: { title: 'Профил дар ҷомеа', bio: 'Дар бораи худ', av: 'Нишон додани акс', share: 'Нишон додани шарҳ', birth: 'Рӯзи таваллуд (танҳо барои шумо)', save: 'Захира кардан', invalid: 'Рӯзи таваллудро санҷед.', error: 'Профил дастнорас аст.', loading: 'Боркунӣ…', close: 'Пӯшидан', saved: 'Танзимот захира шуд' },
   en: { title: 'Community profile', bio: 'Bio', av: 'Show avatar', share: 'Show bio', birth: 'Date of birth (visible only to you)', save: 'Save', invalid: 'Check the date of birth.', error: 'Profile unavailable.', loading: 'Loading…', close: 'Close', saved: 'Settings saved' },
-  es: { title: 'Perfil de la comunidad', bio: 'Biografía', av: 'Mostrar avatar', share: 'Mostrar biografía', birth: 'Fecha de nacimiento (visible solo para ti)', save: 'Guardar', invalid: 'Revisa la fecha de nacimiento.', error: 'Perfil no disponible.', loading: 'Cargando…', close: 'Cerrar', saved: 'Preferencias guardadas' },
 };
 
 type ProfileSettings = { bio: string; show_bio: boolean; show_avatar: boolean; birth_date: string | null };

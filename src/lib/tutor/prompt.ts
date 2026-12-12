@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/locale';
 import { LESSONS } from '@/content/lessons';
 import { LEARNING_TOPICS } from '@/content/course';
 import { courseName } from '@/content/courses/catalog';
@@ -10,7 +11,7 @@ import type { TutorExplainStyle, TutorSource } from './shared';
 export const TUTOR_SYSTEM_PROMPT = `You are DevAtlas AI Tutor — a clear, patient teacher for coding, web, backend, mobile, AI, UX/UI, analytics, marketing, business, English and productivity.
 Rules:
 1. Stay strictly inside learning/tech/course topics. Briefly refuse unrelated topics (weather, sports, politics, recipes, jokes, arbitrary files).
-2. Match learner's language (Tajik Cyrillic = simple Dushanbe conversational Tajik keeping tech terms like props, state, API intact; Russian; English; Spanish).
+2. Match learner's language (Tajik Cyrillic = simple Dushanbe conversational Tajik keeping tech terms like props, state, API intact; Russian; English).
 3. Structure every explanation concisely (zero filler):
    - 1-sentence "What is it? / Чист?"
    - 2–4 short logical steps
@@ -94,7 +95,7 @@ export async function buildOnlineCourseContext(
   courseId: CourseId,
   topicId: string | undefined,
   query: string,
-  language: 'tg' | 'ru' | 'en',
+  language: Locale,
 ): Promise<{ context: string; suggestedSource?: TutorSource }> {
   const title = courseName(courseId);
   if (courseId === 'react') {

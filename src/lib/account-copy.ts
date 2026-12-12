@@ -1,5 +1,5 @@
 import type { InterfaceLocale } from '@/lib/locale';
-import { ACCOUNT_COPY_EN, ACCOUNT_COPY_ES, ACCOUNT_COPY_TG } from './account-copy-translations';
+import { ACCOUNT_COPY_EN, ACCOUNT_COPY_TG } from './account-copy-translations';
 
 const ru = {
   account: 'Ваш аккаунт',
@@ -125,7 +125,6 @@ export const ACCOUNT_COPY: Record<InterfaceLocale, AccountCopy> = {
   ru,
   en: ACCOUNT_COPY_EN,
   tg: ACCOUNT_COPY_TG,
-  es: ACCOUNT_COPY_ES,
 };
 
 const authErrorKeys: Record<string, AccountCopyKey> = {

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import { migrateSavedLocale } from '@/lib/locale';
 import { isTelegramBotConfigured } from '@/lib/integrations/telegram-notify';
 import { deliverTelegramNotification } from '@/lib/integrations/telegram-outbox';
 import {
@@ -17,7 +18,8 @@ const job = z.object({
 });
 const recipient = z.object({
   chat_id: z.number().int().positive().max(4503599627370495),
-  language: z.enum(TELEGRAM_NOTIFICATION_LANGUAGES),
+  // A queued notification can predate the current preference validator.
+  language: z.preprocess((value) => migrateSavedLocale(value), z.enum(TELEGRAM_NOTIFICATION_LANGUAGES)),
   kind: z.enum(TELEGRAM_NOTIFICATION_KINDS),
 });
 

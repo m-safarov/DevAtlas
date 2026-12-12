@@ -42,15 +42,6 @@ const COPY = {
     open: 'Open',
     redo: 'Redo',
   },
-  es: {
-    ask: '¿No sabes por dónde empezar? Responde 15 preguntas y recibirás un curso y un horario para cada día.',
-    go: 'Responder las preguntas',
-    day0: 'Día 0',
-    plan: 'Tu plan',
-    perDay: 'min al día',
-    open: 'Abrir',
-    redo: 'Repetir',
-  },
 };
 
 function subscribe(callback: () => void) {

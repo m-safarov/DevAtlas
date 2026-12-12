@@ -4,7 +4,7 @@ import {COURSE_CATEGORIES,PROGRAMMING_SUBTRACKS,categoryLabel,subtrackLabel} fro
 import {COURSE_CATALOG,LEARNING_TRACKS,courseTrack,coursePublishedDays} from '@/content/courses/catalog';
 import {courseAccessTier} from '@/lib/courses/access';
 import {COURSE_IDS} from '@/lib/courses/ids';
-import {INTERFACE_LOCALES} from '@/lib/locale';
+import {LOCALES} from '@/lib/locale';
 
 describe('published course taxonomy',()=>{
  it('declares one catalog entry per course ID with valid prerequisites and categories',()=>{
@@ -19,7 +19,7 @@ describe('published course taxonomy',()=>{
  });
  it('provides every category and programming subtrack label in all supported interface languages',()=>{
   expect(COURSE_CATEGORIES).toHaveLength(11);expect(PROGRAMMING_SUBTRACKS).toHaveLength(7);
-  for(const locale of INTERFACE_LOCALES){
+  for(const locale of LOCALES){
    for(const category of COURSE_CATEGORIES)expect(categoryLabel(category.id,locale).trim().length).toBeGreaterThan(0);
    for(const subtrack of PROGRAMMING_SUBTRACKS)expect(subtrackLabel(subtrack.id,locale).trim().length).toBeGreaterThan(0);
   }

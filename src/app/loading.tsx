@@ -8,7 +8,6 @@ const SR_LABEL: Record<InterfaceLocale, string> = {
   ru: 'Загрузка DevAtlas',
   tg: 'Боргирии DevAtlas',
   en: 'Loading DevAtlas',
-  es: 'Cargando DevAtlas',
 };
 
 /** Loading fallback for route transitions. */

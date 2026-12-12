@@ -34,15 +34,6 @@ const copy: Record<
     actual: 'got',
     error: 'The code did not run: check the syntax, the function name and the 3-second limit.',
   },
-  es: {
-    run: 'Comprobar solución',
-    passed: 'Correcto',
-    failed: 'Incorrecto',
-    expected: 'se espera',
-    actual: 'se obtuvo',
-    error:
-      'El código no se ejecutó: revisa la sintaxis, el nombre de la función y el límite de 3 segundos.',
-  },
 };
 function printable(value: unknown) {
   try {

@@ -95,25 +95,12 @@ const COPY: Record<
     cancel: 'Cancel',
     openDemo: 'Open project',
   },
-  es: {
-    heading: 'Galería de Proyectos (Showcase)',
-    subtitle: 'Proyectos reales creados por estudiantes de DevAtlas. Publica el tuyo para compartirlo.',
-    addBtn: '+ Publicar mi proyecto',
-    titleLabel: 'Nombre del proyecto',
-    stackLabel: 'Tecnologías (separadas por coma)',
-    summaryLabel: 'Resumen breve',
-    urlLabel: 'Repositorio GitHub (opcional)',
-    publish: 'Publicar',
-    cancel: 'Cancelar',
-    openDemo: 'Abrir proyecto',
-  },
 };
 
 const statusCopy = {
   tg: { login: 'Барои нашр ворид шавед.', loading: 'Лоиҳаҳо бор мешаванд…', load: 'Боркунӣ муяссар нашуд.', save: 'Лоиҳа нашр нашуд. Аз нав кӯшиш кунед.', url: 'Пайванди HTTPS-и репозитории GitHub-ро ворид кунед.', samples: 'Намунаҳои лоиҳа', retry: 'Аз нав', saved: 'Лоиҳа нашр шуд.' },
   ru: { login: 'Войдите, чтобы опубликовать проект.', loading: 'Загружаем проекты…', load: 'Не удалось загрузить проекты.', save: 'Проект не опубликован. Попробуйте ещё раз.', url: 'Введите HTTPS-ссылку на репозиторий GitHub.', samples: 'Примеры проектов', retry: 'Повторить', saved: 'Проект опубликован.' },
   en: { login: 'Sign in to publish a project.', loading: 'Loading projects…', load: 'Could not load projects.', save: 'Project was not published. Try again.', url: 'Enter an HTTPS GitHub repository link.', samples: 'Example projects', retry: 'Retry', saved: 'Project published.' },
-  es: { login: 'Inicia sesión para publicar un proyecto.', loading: 'Cargando proyectos…', load: 'No se pudieron cargar los proyectos.', save: 'No se publicó el proyecto. Inténtalo de nuevo.', url: 'Introduce un enlace HTTPS a un repositorio de GitHub.', samples: 'Proyectos de ejemplo', retry: 'Reintentar', saved: 'Proyecto publicado.' },
 };
 
 async function requestShowcase(userId: string, init: RequestInit = {}) {

@@ -47,15 +47,4 @@ export const TUTOR_COPY: Record<
     blockedBanner: 'AI Tutor is blocked for 3 days (3/3 warnings).',
     webSources: 'Web references:',
   },
-  es: {
-    welcome:
-      '¡Hola! Soy AI Tutor de DevAtlas. Pregunta sobre cualquiera de nuestros 43 cursos con tus propias palabras: enlazo directo a la lección o explico con ejemplos. Mantente en los temas de los cursos (3 avisos = bloqueo de 3 días).',
-    resize: 'Ajustar el ancho del chat',
-    sendHint: 'Enter para enviar · Shift+Enter para una línea nueva',
-    openLesson: 'Abrir lección',
-    openAnswers: 'Respuestas',
-    warningBadge: 'Aviso',
-    blockedBanner: 'AI Tutor está bloqueado durante 3 días (3/3 avisos).',
-    webSources: 'Fuentes web:',
-  },
 };

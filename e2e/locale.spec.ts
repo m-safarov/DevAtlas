@@ -100,6 +100,7 @@ test('an old Spanish cookie falls back to a supported browser language on the se
   }});
   expect(response.ok()).toBe(true);
   expect(await response.text()).toContain('<html lang="ru"');
+  expect(response.headers()['set-cookie']).toContain('react-mentor-locale=ru');
 });
 
 test('unknown-country initial HTTP requests honor Accept-Language and English fallback',async({request})=>{
@@ -118,4 +119,40 @@ test('unknown-country initial HTTP requests honor Accept-Language and English fa
   }});
   expect(english.ok()).toBe(true);
   expect(await english.text()).toContain('<html lang="en"');
+});
+
+test('legacy links use a permanent language redirect without losing the path or query', async ({ request }) => {
+  for (const [from, path, accept, expected] of [
+    ['/es', '/', 'es-ES, ru-RU;q=0.8, en;q=0.6', 'ru'],
+    ['/es/courses', '/courses', 'tg-TJ, en;q=0.6', 'tg'],
+    ['/es/courses/react', '/courses/react', 'de, es, ru;q=0', 'en'],
+    ['/es/privacy', '/privacy', 'en;q=0.2, ru;q=0.9', 'ru'],
+    ['/localized/es', '/', 'fr', 'en'],
+    ['/localized/courses/es', '/courses', 'tg', 'tg'],
+    ['/', '/', 'en-US', 'en'],
+    ['/courses', '/courses', 'de, ru', 'ru'],
+  ]) {
+    const response = await request.get(from + '?ref=archive&lang=es-MX&tag=1&tag=2', {
+      maxRedirects: 0,
+      headers: { 'accept-language': accept, 'x-vercel-ip-country': 'US', cookie: 'react-mentor-locale=tg' },
+    });
+    expect(response.status(), from).toBe(308);
+    const target = new URL(response.headers().location, response.url());
+    expect(target.origin).toBe(new URL(response.url()).origin);
+    expect(target.pathname).toBe(path);
+    expect(target.searchParams.getAll('lang')).toEqual([expected]);
+    expect(target.searchParams.get('ref')).toBe('archive');
+    expect(target.searchParams.getAll('tag')).toEqual(['1', '2']);
+    expect(response.headers().vary).toMatch(/accept-language/i);
+    expect(response.headers()['cache-control']).toContain('no-store');
+  }
+});
+
+test('the negotiated language reaches dynamic pages and cannot bypass the admin check', async ({ request }) => {
+  const response = await request.get('/es/privacy', {
+    headers: { 'accept-language': 'tg', 'x-vercel-ip-country': 'RU' },
+  });
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('<html lang="tg"');
+  expect((await request.get('/es/admin')).status()).toBe(404);
 });

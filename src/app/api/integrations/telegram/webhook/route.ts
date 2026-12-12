@@ -1,3 +1,4 @@
+import { LOCALES, migrateSavedLocale } from '@/lib/locale';
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -638,7 +639,7 @@ export async function GET() {
     ok: true,
     configured: isTelegramBotConfigured() && webhookSecret() !== null,
     botUsername: process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || 'devatlas_official_bot',
-    languages: ['ru', 'tg', 'en'],
+    languages: LOCALES,
     commands: [
       '/start',
       '/courses',
@@ -773,13 +774,7 @@ export async function POST(request: Request) {
       .eq('chat_id', chatId)
       .maybeSingle();
 
-    if (
-      existing.data?.language_code === 'en' ||
-      existing.data?.language_code === 'ru' ||
-      existing.data?.language_code === 'tg'
-    ) {
-      lang = existing.data.language_code;
-    }
+    lang = migrateSavedLocale(existing.data?.language_code, [lang]) ?? lang;
 
     await admin.from('devatlas_telegram_users').upsert(
       {

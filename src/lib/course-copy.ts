@@ -4,7 +4,6 @@ export const COURSE_MATERIAL_LABEL: Record<InterfaceLocale, string> = {
   ru: 'Материал',
   en: 'Material',
   tg: 'Мавод',
-  es: 'Material',
 };
 
 export function courseDayCount(count: number, locale: InterfaceLocale) {
@@ -12,7 +11,6 @@ export function courseDayCount(count: number, locale: InterfaceLocale) {
   if (locale === 'ru')
     return `${count} ${plural === 'one' ? 'день' : plural === 'few' ? 'дня' : 'дней'}`;
   if (locale === 'tg') return `${count} рӯз`;
-  if (locale === 'es') return `${count} ${count === 1 ? 'día' : 'días'}`;
   return `${count} ${count === 1 ? 'day' : 'days'}`;
 }
 

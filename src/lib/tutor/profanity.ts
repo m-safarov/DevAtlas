@@ -51,7 +51,7 @@ function formatUnlockUtc(blockedUntil: string | null, language: TutorLanguage): 
   const date = new Date(blockedUntil);
   if (Number.isNaN(date.getTime())) return '';
   const locale =
-    language === 'tg' || language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : 'en-US';
+    language === 'tg' || language === 'ru' ? 'ru-RU' : 'en-US';
   try {
     return (
       new Intl.DateTimeFormat(locale, {
@@ -79,7 +79,6 @@ export function profanityStrikeMessage(notice: TutorStrikeNotice, language: Tuto
       tg: `⛔ Огоҳӣ ${PROFANITY_MAX_STRIKES}/${PROFANITY_MAX_STRIKES} — барои ҳақорат ва дағалӣ дастрасӣ ба чат, AI Tutor ва ёрдамчии овозӣ барои 3 рӯз баста шуд${suffix}. Лутфан таймери поёнро бинед ва баъди кушода шудан эҳтиромро риоя кунед.`,
       ru: `⛔ Предупреждение ${PROFANITY_MAX_STRIKES}/${PROFANITY_MAX_STRIKES} — за оскорбления доступ к чату, AI Tutor и голосовому ассистенту заблокирован на 3 дня${suffix}. Смотрите таймер ниже и соблюдайте уважительное общение.`,
       en: `⛔ Warning ${PROFANITY_MAX_STRIKES}/${PROFANITY_MAX_STRIKES} — access to Community Chat, AI Tutor, and Voice Instructor is blocked for 3 days due to abusive language${suffix}. Check the countdown timer below.`,
-      es: `⛔ Aviso ${PROFANITY_MAX_STRIKES}/${PROFANITY_MAX_STRIKES} — el acceso al chat, AI Tutor y asistente de voz está bloqueado durante 3 días por lenguaje ofensivo${suffix}. Revisa la cuenta regresiva abajo.`,
     }[language];
   }
 
@@ -87,6 +86,5 @@ export function profanityStrikeMessage(notice: TutorStrikeNotice, language: Tuto
     tg: `⚠️ Огоҳии ҳақорат ${count}/${PROFANITY_MAX_STRIKES}: Дар DevAtlas ҳақорат ва суханони дағал манъ аст. Боз ${left} огоҳии дигар мондааст — баъди ${PROFANITY_MAX_STRIKES} огоҳӣ дастрасӣ барои 3 рӯз баста мешавад. Лутфан бо эҳтиром муроҷиат кунед.`,
     ru: `⚠️ Предупреждение за оскорбление ${count}/${PROFANITY_MAX_STRIKES}: в DevAtlas запрещены мат и оскорбления. Осталось предупреждений: ${left} — после ${PROFANITY_MAX_STRIKES} доступ блокируется на 3 дня. Пожалуйста, общайтесь уважительно.`,
     en: `⚠️ Conduct warning ${count}/${PROFANITY_MAX_STRIKES}: profanity and insults are prohibited on DevAtlas. ${left} remaining before a 3-day block. Please communicate respectfully.`,
-    es: `⚠️ Aviso por lenguaje ofensivo ${count}/${PROFANITY_MAX_STRIKES}: los insultos están prohibidos en DevAtlas. Quedan ${left} avisos antes de un bloqueo de 3 días. Por favor, comunícate con respeto.`,
   }[language];
 }

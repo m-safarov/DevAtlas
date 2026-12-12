@@ -65,24 +65,6 @@ const LABELS = {
     next: 'Ба пеш',
     position: (current: number, total: number) => `Слайди ${current} аз ${total}`,
   },
-  es: {
-    open: 'Abrir presentación',
-    close: 'Volver a la lectura',
-    presentation: 'Presentación de la lección',
-    example: 'Ejemplo',
-    mistake: 'Error frecuente',
-    result: 'Resultado',
-    goals: 'Qué vas a aprender',
-    practice: 'Pruébalo por tu cuenta',
-    summary: 'Qué recordar',
-    unavailable: 'No se pudieron abrir las diapositivas. Vuelve a la lectura e inténtalo de nuevo.',
-    check: 'Comprueba lo aprendido',
-    reveal: 'Mostrar la respuesta',
-    select: 'Ir a la diapositiva',
-    previous: 'Anterior',
-    next: 'Siguiente',
-    position: (current: number, total: number) => `Diapositiva ${current} de ${total}`,
-  },
 };
 
 type PresentationProps = {

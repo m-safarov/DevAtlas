@@ -1,5 +1,5 @@
 // Spoken commands of the voice assistant: "open courses", "go to my day", "stop".
-// People may speak Russian, Tajik, English or Spanish whatever the interface language is,
+// People may speak Russian, Tajik or English whatever the interface language is,
 // so every language is matched at once. Nothing here calls a server.
 import { isCourseId } from '@/lib/courses/ids';
 

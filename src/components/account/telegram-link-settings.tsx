@@ -65,26 +65,6 @@ const copy = {
     invalid_code: 'The code does not match. Check the bot’s message.',
     rate_limited: 'Wait a few seconds and try again.',
   },
-  es: {
-    connect: 'Conectar Telegram',
-    disconnect: 'Desconectar Telegram',
-    open: 'Abrir el bot',
-    confirm: 'Confirmar',
-    code: 'Código de Telegram',
-    newLink: 'Crear un enlace nuevo',
-    retry: 'Comprobar la conexión',
-    connected: 'Telegram está conectado.',
-    disconnected: 'Conecta tu cuenta mediante el bot de DevAtlas.',
-    loading: 'Comprobando la conexión…',
-    waiting:
-      'Pulsa Start en el bot e introduce el código recibido. El enlace caduca en 10 minutos.',
-    awaiting_confirmation: 'Introduce el código del mensaje del bot.',
-    expired_or_used: 'El enlace ha caducado o ya se ha utilizado.',
-    unavailable: 'La conexión no está disponible temporalmente.',
-    already_linked: 'Esta cuenta ya está conectada.',
-    invalid_code: 'El código no coincide. Comprueba el mensaje del bot.',
-    rate_limited: 'Espera unos segundos y vuelve a intentarlo.',
-  },
 } satisfies Record<InterfaceLocale, Record<string, string>>;
 
 type State =

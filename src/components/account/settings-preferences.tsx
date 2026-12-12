@@ -8,7 +8,7 @@ import { ACCOUNT_COPY } from '@/lib/account-copy';
 import { PageHeading } from '@/components/learning/page-heading';
 import { useAccount } from '@/components/account/account-provider';
 import { progressSnapshot } from '@/lib/account/progress';
-import { INTERFACE_LANGUAGE_NAMES, INTERFACE_LOCALES, isInterfaceLocale } from '@/lib/locale';
+import { INTERFACE_LANGUAGE_NAMES, LOCALES, isInterfaceLocale } from '@/lib/locale';
 export function SettingsHeading() {
   const language = useLearningStore((state) => state.language);
   const copy = COPY[language];
@@ -63,7 +63,6 @@ export function SettingsPreferences() {
           ru: 'Не удалось экспортировать. Данные не удалены.',
           en: 'Export failed. Your data has not been deleted.',
           tg: 'Экспорт нашуд. Маълумоти шумо нест нашудааст.',
-          es: 'No se pudo exportar. Tus datos no se han eliminado.',
         }[state.language],
       );
     }
@@ -85,7 +84,7 @@ export function SettingsPreferences() {
             if (isInterfaceLocale(language)) state.setPreferences({ language });
           }}
         >
-          {INTERFACE_LOCALES.map((locale) => (
+          {LOCALES.map((locale) => (
             <option key={locale} value={locale}>
               {INTERFACE_LANGUAGE_NAMES[locale]}
             </option>
@@ -100,13 +99,14 @@ export function SettingsPreferences() {
         <select
           aria-label={copy.learningLanguage}
           value={state.contentLanguage}
-          onChange={(event) =>
-            state.setPreferences({ contentLanguage: event.target.value as 'tg' | 'ru' | 'en' })
-          }
+          onChange={(event) => {
+            const contentLanguage = event.target.value;
+            if (isInterfaceLocale(contentLanguage)) state.setPreferences({ contentLanguage });
+          }}
         >
-          <option value="tg">Тоҷикӣ</option>
-          <option value="ru">Русский</option>
-          <option value="en">English</option>
+          {LOCALES.map((locale) => (
+            <option key={locale} value={locale}>{INTERFACE_LANGUAGE_NAMES[locale]}</option>
+          ))}
         </select>
       </div>
       <div className="setting-row">
@@ -158,7 +158,6 @@ export function SettingsPreferences() {
                     ru: 'Прогресс вашего аккаунта сохраняется в браузере и синхронизируется с облаком.',
                     en: 'Your account progress is cached in this browser and synchronized to the cloud.',
                     tg: 'Пешрафти аккаунт дар браузер нигоҳ дошта шуда, бо абр ҳамоҳанг мешавад.',
-                    es: 'El progreso de tu cuenta se guarda en este navegador y se sincroniza con la nube.',
                   }[state.language]
                 : copy.storageHint}
             </p>

@@ -26,13 +26,6 @@ const CHART_COPY = {
     incorrect: 'нодуруст',
     noAnswers: 'Дар ин давра ҷавоб сабт нашудааст.',
   },
-  es: {
-    title: 'Actividad semanal',
-    description: 'Consulta cuántas respuestas diste cada semana.',
-    correct: 'correctas',
-    incorrect: 'incorrectas',
-    noAnswers: 'No hay respuestas registradas en este periodo.',
-  },
 } satisfies Record<InterfaceLocale, Record<string, string>>;
 
 export function WeeklyActivityChart({

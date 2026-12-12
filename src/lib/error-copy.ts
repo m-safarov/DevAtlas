@@ -43,14 +43,4 @@ export const ERROR_COPY: Record<
     home: 'Back to home',
     catalog: 'Course catalog',
   },
-  es: {
-    eyebrow: 'Interrupción de página',
-    title: 'Algo salió mal',
-    description:
-      'Ocurrió un error inesperado al abrir esta sección. Tu progreso está a salvo: intenta recargar o vuelve al inicio.',
-    reference: 'Código de referencia',
-    retry: 'Intentar de nuevo',
-    home: 'Volver al inicio',
-    catalog: 'Catálogo de cursos',
-  },
 };

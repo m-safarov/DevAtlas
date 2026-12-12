@@ -55,13 +55,11 @@ export function Header() {
     ru: 'Открыть меню',
     en: 'Open menu',
     tg: 'Кушодани меню',
-    es: 'Abrir menú',
   }[language];
   const closeMenu = {
     ru: 'Свернуть меню',
     en: 'Collapse menu',
     tg: 'Ҷамъ кардани меню',
-    es: 'Contraer menú',
   }[language];
   const planBadgeClass =
     membership.plan === 'ultra'

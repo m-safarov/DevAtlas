@@ -75,22 +75,6 @@ const PLAYER_COPY: Record<
     nextLesson: 'Next lesson',
     allDone: '🎉 Great job! You completed every lesson in this workshop!',
   },
-  es: {
-    back: 'Todos los talleres',
-    templateLabel: 'Plantilla / Código',
-    copyCode: 'Copiar',
-    copied: '¡Copiado!',
-    trySandbox: 'Probar en Sandbox',
-    practiceLabel: 'Tarea práctica',
-    quizLabel: 'Comprobación rápida',
-    correct: '✅ ¡Correcto! Lección completada.',
-    wrong: '❌ Inténtalo de nuevo.',
-    completedBadge: 'Hecho',
-    lessonList: 'Lecciones del taller',
-    previousLesson: 'Lección anterior',
-    nextLesson: 'Siguiente lección',
-    allDone: '🎉 ¡Completaste todas las lecciones de este taller!',
-  },
 };
 
 export function WorkshopPlayer({ workshop }: { workshop: WorkshopCourse }) {

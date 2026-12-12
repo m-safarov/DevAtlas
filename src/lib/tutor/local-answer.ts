@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/locale';
 import { courseAccessTier } from '@/lib/courses/access';
 import { loadCourseContent } from '@/lib/courses/content';
 import { isCourseId, type CourseId, type ImportedCourseId } from '@/lib/courses/ids';
@@ -11,7 +12,7 @@ export interface LocalReference {
   reply: string;
   source: TutorSource;
 }
-type Options = { questionId?: string; deep: boolean; language: 'tg' | 'ru' | 'en' };
+type Options = { questionId?: string; deep: boolean; language: Locale };
 
 /** Words used in a course's lesson titles, section titles and questions, so a typo can be matched to a real word. */
 const vocabularies = new Map<ImportedCourseId, Promise<Set<string>>>();

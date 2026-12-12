@@ -1,3 +1,4 @@
+import { DEFAULT_CONTENT_LOCALE, LOCALES } from '@/lib/locale';
 import { NextRequest, NextResponse } from 'next/server';
 import { reserveTutorBudget, TUTOR_MAX_OUTPUT_TOKENS } from '@/lib/tutor/quota';
 import { tutorScope } from '@/lib/tutor/scope';
@@ -54,7 +55,7 @@ const schema = z.object({
   codeContext: z.string().max(3000).optional(),
   isDeep: z.boolean().default(false),
   style: z.enum(['default', 'simpler', 'another_example', 'from_zero']).optional(),
-  language: z.enum(['tg', 'ru', 'en', 'es']).default('tg'),
+  language: z.enum(LOCALES).default(DEFAULT_CONTENT_LOCALE),
   history: z
     .array(
       z.object({
@@ -227,9 +228,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Lessons exist in Tajik, Russian and English. A Spanish interface reads them in
-  // English; greetings, definitions and system replies are written in Spanish.
-  const materialLanguage = language === 'es' ? 'en' : language;
+  const materialLanguage = language;
 
   const previousUserMessage = [...history]
     .reverse()
@@ -304,7 +303,6 @@ export async function POST(req: NextRequest) {
             tg: 'Кадом саволро чуқур фаҳмонем? Савол ё мавзӯъро нависед.',
             ru: 'Какой вопрос разобрать подробнее? Напишите вопрос или тему.',
             en: 'Which question should we explore? Write a question or topic.',
-            es: '¿Qué pregunta vemos con más detalle? Escribe una pregunta o un tema.',
           }[language],
           usage: { totalTokens: 0 },
         });
@@ -335,7 +333,6 @@ export async function POST(req: NextRequest) {
           tg: 'Кадом саволро чуқур фаҳмонем? Савол ё мавзӯъро нависед.',
           ru: 'Какой вопрос разобрать подробнее? Напишите вопрос или тему.',
           en: 'Which question should we explore? Write a question or topic.',
-          es: '¿Qué pregunta vemos con más detalle? Escribe una pregunta o un tema.',
         }[language],
         usage: { totalTokens: 0 },
       });
@@ -369,7 +366,6 @@ export async function POST(req: NextRequest) {
         tg: 'Ҷавоби мувофиқ ба ин савол дар маводи лоиҳа ёфт нашуд. Барои саволҳои нав AI-и онлайн бояд фаъол бошад.',
         ru: 'В материалах курса не найден подходящий ответ. Онлайн-AI сейчас не включён. Попробуйте название изучаемой темы или откройте объяснение урока.',
         en: 'No matching answer was found in the course materials. Online AI is not enabled. Try the topic name or open the lesson explanation.',
-        es: 'No se encontró una respuesta adecuada en los materiales del curso. La IA en línea no está activada. Prueba con el nombre del tema o abre la explicación de la lección.',
       }[language],
       usage: { totalTokens: 0 },
     });

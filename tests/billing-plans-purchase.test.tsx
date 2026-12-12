@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlansScreen } from '@/components/community/plans-screen';
@@ -399,7 +400,7 @@ describe('coming back from the checkout', () => {
   });
 
   it('has every new text in every interface language', () => {
-    for (const locale of ['en', 'ru', 'tg', 'es'] as const) {
+    for (const locale of LOCALES) {
       const text = MEMBERSHIP_COPY[locale];
       for (const key of [
         'perMonth',

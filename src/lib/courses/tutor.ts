@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/locale';
 import { courseName } from '@/content/courses/catalog';
 import { loadCourseContent } from './content';
 import { courseText, type CourseText } from './schema';
@@ -28,7 +29,7 @@ function tokens(text: string) {
 export async function courseAnswer(
   courseId: ImportedCourseId,
   query: string,
-  options: { questionId?: string; deep: boolean; language: 'tg' | 'ru' | 'en' },
+  options: { questionId?: string; deep: boolean; language: Locale },
 ) {
   const content = await loadCourseContent(courseId),
     wanted = tokens(query);

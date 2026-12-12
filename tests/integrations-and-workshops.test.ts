@@ -17,7 +17,7 @@ import {
 } from '@/lib/arena/arena-engine';
 import { BOOTCAMPS, estimateClassroomPriceUsd } from '@/lib/programs/programs-data';
 import { WORKSHOPS, findWorkshop } from '@/content/workshops/workshops-data';
-import { INTERFACE_LOCALES } from '@/lib/locale';
+import { LOCALES } from '@/lib/locale';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -176,7 +176,7 @@ describe('Arena 1v1 duels, Classroom estimator & 6 high-demand workshops', () =>
       expect(workshop?.lessons).toHaveLength(4);
       for (const lesson of workshop!.lessons) {
         expect(lesson.templateCode.trim().length).toBeGreaterThan(10);
-        for (const locale of INTERFACE_LOCALES) {
+        for (const locale of LOCALES) {
           expect(lesson.title[locale].trim()).toBeTruthy();
           expect(lesson.explanation[locale].trim()).toBeTruthy();
           expect(lesson.quiz.options[locale]).toHaveLength(3);

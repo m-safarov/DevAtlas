@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/locale';
 import { courseMonthPlan } from './plan';
 import {
   courseTextLanguage,
@@ -32,7 +33,7 @@ export function publicCourseContent(content: CourseContent): CourseDelivery {
 }
 
 /** Detect fallback using the same text selection rule as the lesson view. */
-export function courseFallbackLanguage(lessons: CourseLesson[], language: 'tg' | 'ru' | 'en') {
+export function courseFallbackLanguage(lessons: CourseLesson[], language: Locale) {
   for (const lesson of lessons) {
     const values = [
       lesson.title,

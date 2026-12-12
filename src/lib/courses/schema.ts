@@ -1,3 +1,4 @@
+import { LOCALES, type Locale } from '@/lib/locale';
 import { z } from 'zod';
 import { COURSE_IDS } from './ids';
 import { learningFlowSchema } from './learning-flow';
@@ -21,7 +22,7 @@ function completeTranslations(value: unknown): boolean {
   if (
     'ru' in fields &&
     'tg' in fields &&
-    ['ru', 'tg', 'en'].some(
+    LOCALES.some(
       (locale) => typeof fields[locale] !== 'string' || !(fields[locale] as string).trim(),
     )
   )
@@ -248,10 +249,10 @@ export type CourseIndex = z.infer<typeof courseIndexSchema>;
 export type CourseDayDelivery = z.infer<typeof courseDayDeliverySchema>;
 export type DeliveredLearningFlow = NonNullable<CourseLesson['learningFlow']>;
 export type CourseText = CourseLesson['title'];
-export function courseText(value: CourseText, language: 'tg' | 'ru' | 'en') {
+export function courseText(value: CourseText, language: Locale) {
   return value[language] || value.ru;
 }
 /** Language that courseText really returns: the requested one, else Russian. Keep both in step. */
-export function courseTextLanguage(value: CourseText, language: 'tg' | 'ru' | 'en') {
+export function courseTextLanguage(value: CourseText, language: Locale) {
   return value[language] ? language : 'ru';
 }

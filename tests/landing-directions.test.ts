@@ -24,7 +24,7 @@ describe('landing directions on the computer screen', () => {
       '5 курсов',
     ]);
     expect(landingDirections('en', catalog)[3].countLabel).toBe('1 course');
-    expect(landingDirections('es', catalog)[0].countLabel).toBe('27 cursos');
+    expect(landingDirections('ru', catalog)[0].countLabel).toBe('27 курсов');
     expect(landingDirections('tg', catalog)[1].countLabel).toBe('3 курс');
   });
 

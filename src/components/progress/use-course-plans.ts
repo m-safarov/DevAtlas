@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@/lib/locale';
 import { useEffect, useState } from 'react';
 import { useAccount } from '@/components/account/account-provider';
 import { courseAccessTier } from '@/lib/courses/access';
@@ -7,7 +8,7 @@ import { fetchCourseIndex } from '@/lib/courses/fetch-course';
 import type { ImportedCourseId } from '@/lib/courses/ids';
 import { courseText } from '@/lib/courses/schema';
 
-export type ContentLanguage = 'tg' | 'ru' | 'en';
+export type ContentLanguage = Locale;
 
 /** One scheduled day of a course: its number, lesson id and title in the learner's content language. */
 export interface PlanDay {

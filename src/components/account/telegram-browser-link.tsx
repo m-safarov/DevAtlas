@@ -8,7 +8,6 @@ const copy = {
   ru: 'Открыть в системном браузере для входа через Google',
   tg: 'Барои ворид шудан бо Google дар браузери система кушоед',
   en: 'Open in your system browser to sign in with Google',
-  es: 'Abrir en el navegador del sistema para iniciar sesión con Google',
 } satisfies Record<InterfaceLocale, string>;
 
 function isTelegramLaunch() {

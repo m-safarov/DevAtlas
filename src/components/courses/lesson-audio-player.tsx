@@ -39,14 +39,6 @@ const AUDIO_COPY: Record<
     unsupported: 'Audio TTS is not supported in this browser.',
     reading: 'Reading aloud…',
   },
-  es: {
-    listen: 'Escuchar lección',
-    pause: 'Pausar',
-    resume: 'Reanudar',
-    stop: 'Detener',
-    unsupported: 'Audio TTS no disponible en este navegador.',
-    reading: 'Leyendo…',
-  },
 };
 
 export function splitSpeechChunks(text: string, maxLen = 220): string[] {

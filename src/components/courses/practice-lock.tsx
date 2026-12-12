@@ -23,11 +23,6 @@ export const PRACTICE_LOCK_COPY: Record<
     loading: 'Loading practice…',
     note: 'You can still finish the day without the practice.',
   },
-  es: {
-    title: 'No se pudo cargar la práctica',
-    loading: 'Cargando la práctica…',
-    note: 'Puedes terminar el día sin la práctica.',
-  },
 };
 
 /** Loading and error states for the practice payload. */

@@ -8,7 +8,7 @@ import { ProfileEditor } from '@/components/account/profile-editor';
 import type { useAccount } from '@/components/account/account-provider';
 import { useLearningStore } from '@/stores/learning-store';
 import { useAppStore } from '@/stores/app-store';
-import { INTERFACE_LOCALES, type ActiveInterfaceLocale } from '@/lib/locale';
+import { LOCALES, type ActiveInterfaceLocale } from '@/lib/locale';
 
 const mocked = vi.hoisted(() => ({ account:null as ReturnType<typeof useAccount>|null, client:null as SupabaseClient|null }));
 vi.mock('@/components/account/account-provider', () => ({ useAccount:() => mocked.account }));
@@ -23,7 +23,7 @@ vi.mock('@/components/providers/activity-tracker', () => ({ ActivityTracker:() =
 vi.mock('@/components/courses/course-boundary', () => ({ CourseBoundary:() => null }));
 
 const initialStore = useLearningStore.getState();
-const locales = INTERFACE_LOCALES;
+const locales = LOCALES;
 const labels = {
   ru:{challenge:'Подтвердите вход', code:'Код authenticator', verify:'Подтвердить', challengeError:'Не удалось подтвердить код. Возьмите новый код из приложения.', password:'Новый пароль', repeat:'Повторите пароль', savePassword:'Сохранить пароль', mismatch:'Пароли не совпадают.', recoveryError:'Не удалось сменить пароль. Повторите запрос восстановления.', profile:'Личный профиль', name:'Ваше имя', saveName:'Сохранить имя', profileError:'Не удалось сохранить профиль. Попробуйте ещё раз.', profileSaved:'Профиль сохранён.', security:'Защита аккаунта', sync:'Синхронизировать', enroll:'Подключить authenticator · QR', enable:'Подключить защиту', appCode:'Код из приложения', enrollAlt:'QR для приложения authenticator', phoneAlt:'QR: открыть вход на телефоне', quota:'Лимит отправки писем временно исчерпан. Попробуйте позже.', restoring:'Восстанавливаем ваш вход', retry:'Повторить', expired:'Сессия истекла. Войдите ещё раз.', firstName:'Как вас называть?', start:'Начать обучение'},
   en:{challenge:'Verify your sign-in', code:'Authenticator code', verify:'Verify', challengeError:'Could not verify the code. Get a new code from the app.', password:'New password', repeat:'Repeat password', savePassword:'Save password', mismatch:'Passwords do not match.', recoveryError:'Could not change the password. Request password recovery again.', profile:'Personal profile', name:'Your name', saveName:'Save name', profileError:'Could not save your profile. Please try again.', profileSaved:'Profile saved.', security:'Account security', sync:'Sync now', enroll:'Connect authenticator · QR', enable:'Enable protection', appCode:'Code from the app', enrollAlt:'QR for the authenticator app', phoneAlt:'QR: open sign-in on your phone', quota:'The email sending limit is temporarily reached. Try again later.', restoring:'Restoring your sign-in', retry:'Retry', expired:'Your session has expired. Sign in again.', firstName:'What should we call you?', start:'Start learning'},

@@ -12,11 +12,10 @@ export type FlashcardItem = {
   back: Record<InterfaceLocale, string>;
 };
 
-const T = (tg: string, ru: string, en: string, es: string): Record<InterfaceLocale, string> => ({
+const T = (tg: string, ru: string, en: string): Record<InterfaceLocale, string> => ({
   tg,
   ru,
   en,
-  es,
 });
 
 export const QUICK_FLASHCARDS: FlashcardItem[] = [
@@ -27,13 +26,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Дар JavaScript аввал Promise.then иҷро мешавад ё setTimeout(..., 0)?',
       'Что выполнится раньше в JavaScript: Promise.then или setTimeout(..., 0)?',
       'In JavaScript, which runs first: Promise.then or setTimeout(..., 0)?',
-      'En JavaScript, ¿qué se ejecuta primero: Promise.then o setTimeout(..., 0)?',
     ),
     back: T(
       'Promise.then (Microtask Queue) ҳамеша пеш аз setTimeout (Macrotask Queue) иҷро мешавад.',
       'Promise.then (очередь Microtask) всегда выполняется раньше setTimeout (Macrotask).',
       'Promise.then (Microtask queue) always drains before setTimeout (Macrotask queue).',
-      'Promise.then (cola Microtask) siempre se vacía antes que setTimeout (Macrotask).',
     ),
   },
   {
@@ -43,13 +40,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Фарқи асосии CSS Flexbox ва CSS Grid дар чист?',
       'В чём главное отличие CSS Flexbox от CSS Grid?',
       'What is the core difference between CSS Flexbox and CSS Grid?',
-      '¿Cuál es la diferencia principal entre CSS Flexbox y CSS Grid?',
     ),
     back: T(
       'Flexbox барои як самт (сатр ё сутун) аст; Grid барои ҷадвали дученака (ҳам сатр, ҳам сутун) дар як вақт.',
       'Flexbox работает в одном измерении (строка или колонка), а Grid управляет сеткой в двух измерениях сразу.',
       'Flexbox is one-dimensional (row OR column); Grid is two-dimensional (rows AND columns together).',
-      'Flexbox es unidimensional (fila o columna) y Grid es bidimensional (filas y columnas a la vez).',
     ),
   },
   {
@@ -59,13 +54,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Чаро дар рӯйхати React истифодаи index ҳамчун key хатарнок аст?',
       'Почему использовать index массива как key в списках React рискованно?',
       'Why is using the array index as a React list key risky?',
-      '¿Por qué es riesgoso usar el índice del array como key en React?',
     ),
     back: T(
       'Ҳангоми тағйир ё ҳазфи элемент index иваз мешавад ва state-и компонентҳо ба элементи нодуруст мечаспад.',
       'При вставке, сортировке или удалении индексы сдвигаются, и локальный state привязывается не к тому элементу.',
       'When items are inserted, sorted, or removed, indices shift and React reuses state on the wrong item.',
-      'Al insertar, ordenar o borrar elementos, los índices cambian y el estado se asocia al elemento incorrecto.',
     ),
   },
   {
@@ -75,13 +68,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'LEFT JOIN аз INNER JOIN чӣ фарқ дорад?',
       'Чем LEFT JOIN отличается от INNER JOIN?',
       'How does LEFT JOIN differ from INNER JOIN?',
-      '¿En qué se diferencia LEFT JOIN de INNER JOIN?',
     ),
     back: T(
       'INNER JOIN фақат сатрҳои мувофиқро мебарорад; LEFT JOIN ҳамаи сатрҳои ҷадвали чапро нигоҳ медорад (ҷои холӣ = NULL).',
       'INNER JOIN возвращает только совпадения; LEFT JOIN сохраняет все строки левой таблицы (без пары — NULL).',
       'INNER JOIN returns only matching rows; LEFT JOIN keeps all rows from the left table, filling unmatched right columns with NULL.',
-      'INNER JOIN devuelve solo coincidencias; LEFT JOIN conserva todas las filas izquierdas con NULL si no hay pareja.',
     ),
   },
   {
@@ -91,13 +82,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Фарқи HTTP 401 ва HTTP 403 чист?',
       'В чём разница между HTTP 401 и HTTP 403?',
       'What is the difference between HTTP 401 and HTTP 403?',
-      '¿Cuál es la diferencia entre HTTP 401 y HTTP 403?',
     ),
     back: T(
       '401 = корбар ворид нашудааст (Unauthorized); 403 = ворид шудааст, вале ҳуқуқи дастрасӣ надорад (Forbidden).',
       '401 — пользователь не аутентифицирован; 403 — личность известна, но прав на ресурс нет.',
       '401 means unauthenticated (not signed in); 403 means authenticated but lacking permission (Forbidden).',
-      '401 indica falta de autenticación; 403 indica que el usuario está autenticado pero sin permisos.',
     ),
   },
   {
@@ -107,13 +96,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Кай git merge аз git rebase бехатартар аст?',
       'Когда git merge безопаснее, чем git rebase?',
       'When is git merge safer than git rebase?',
-      '¿Cuándo es más seguro git merge que git rebase?',
     ),
     back: T(
       'Дар шохаҳои умумӣ (shared branch), чунки merge таърихи коммитҳои аллакай push-шударо дубора наменависад.',
       'На общих ветках команды, потому что merge не переписывает историю уже опубликованных коммитов.',
       'On shared branches, because merge preserves published commit history without rewriting SHAs.',
-      'En ramas compartidas, porque merge no reescribe el historial de commits ya publicados.',
     ),
   },
   {
@@ -123,13 +110,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'RAG (Retrieval-Augmented Generation) чист ва кадом мушкилро ҳал мекунад?',
       'Что такое RAG и какую проблему LLM он решает?',
       'What is RAG and what LLM limitation does it solve?',
-      '¿Qué es RAG y qué problema de los LLM resuelve?',
     ),
     back: T(
       'Пеш аз ҷавоб додан ҳуҷҷатҳои дақиқро ҷустуҷӯ карда ба контекст мегузорад, то галлютсинатсия кам шавад ва дониши нав истифода гардад.',
       'Подгружает релевантные фрагменты актуальных документов в контекст до генерации, снижая галлюцинации.',
       'It retrieves relevant up-to-date source snippets into context before generation, grounding answers and reducing hallucinations.',
-      'Recupera fragmentos actuales y relevantes en el contexto antes de generar, reduciendo alucinaciones.',
     ),
   },
   {
@@ -139,13 +124,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Пеш аз қабули коди навиштаи AI чӣ кор кардан ҳатмист?',
       'Что обязательно сделать перед принятием кода, написанного ИИ?',
       'What must you always verify before accepting AI-generated code?',
-      '¿Qué debes comprobar siempre antes de aceptar código generado por IA?',
     ),
     back: T(
       'Diff-ро хондан, тест/typecheck/build иҷро кардан ва санҷидан, ки сиррҳо ё файлҳои бегона тағйир наёфтаанд.',
       'Проверить git diff, прогнать тесты/typecheck/build и убедиться, что не затронуты лишние файлы и секреты.',
       'Review the diff, run typecheck/tests/build, and confirm no unintended files or secrets were touched.',
-      'Revisar el diff, ejecutar tests/typecheck/build y verificar que no se tocaron archivos ni secretos ajenos.',
     ),
   },
   {
@@ -155,13 +138,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Усули STAR дар мусоҳибаи корӣ чӣ маъно дорад?',
       'Что означает метод STAR на собеседовании?',
       'What does the STAR method stand for in job interviews?',
-      '¿Qué significa el método STAR en entrevistas?',
     ),
     back: T(
       'Situation (Вазъият) → Task (Вазифа) → Action (Амали ту) → Result (Натиҷаи андозашаванда).',
       'Situation (Ситуация) → Task (Задача) → Action (Твои действия) → Result (Измеримый результат).',
       'Situation → Task → Action → Result (with concrete measurable impact).',
-      'Situación → Tarea → Acción → Resultado medible.',
     ),
   },
   {
@@ -171,13 +152,11 @@ export const QUICK_FLASHCARDS: FlashcardItem[] = [
       'Чӣ тавр дар фриланс аз «тағйирҳои беохири ройгон» (scope creep) муҳофизат кунӣ?',
       'Как защититься от бесконечных бесплатных правок (scope creep) на фрилансе?',
       'How do you prevent scope creep in freelance projects?',
-      '¿Cómo evitar el scope creep en proyectos freelance?',
     ),
     back: T(
       'Пеш аз кор рӯйхати хаттии натиҷаҳо (ТЗ), шумораи правкаҳо ва нархи корҳои иловагиро мувофиқа кунед.',
       'Фиксируйте письменный объём работ (ТЗ), число включённых итераций и оценку допзадач до старта.',
       'Agree in writing on deliverables, included revision rounds, and a change-request rate before starting.',
-      'Define por escrito entregables, rondas de revisión incluidas y tarifa de cambios antes de empezar.',
     ),
   },
 ];
@@ -252,23 +231,6 @@ const COPY: Record<
     doneBody: (k, total) => `You confidently recalled ${k} of ${total} flashcards.`,
     restart: 'Restart drill',
     cardOf: (cur, total) => `Card ${cur} / ${total}`,
-  },
-  es: {
-    badge: 'MODO 5 MINUTOS EN MÓVIL',
-    title: 'Tarjetas de repaso rápido',
-    subtitle: 'Refuerza conceptos clave en 5 minutos con recuerdo activo.',
-    all: 'Todos',
-    frontend: 'Frontend',
-    backend: 'Backend y SQL',
-    ai: 'IA',
-    career: 'Carrera',
-    reveal: 'Ver respuesta',
-    repeat: 'Repetir',
-    known: 'Lo sé ✓',
-    doneTitle: '¡Sesión de 5 minutos completada!',
-    doneBody: (k, total) => `Dominaste ${k} de ${total} tarjetas.`,
-    restart: 'Reiniciar',
-    cardOf: (cur, total) => `Tarjeta ${cur} / ${total}`,
   },
 };
 

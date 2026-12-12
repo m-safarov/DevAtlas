@@ -21,11 +21,6 @@ export const SHOWCASE_SLIDES = [
       description:
         'Move through lessons at your own pace, from understanding a topic to trying it yourself.',
     },
-    es: {
-      title: 'Una meta grande. Un siguiente paso claro.',
-      description:
-        'Avanza por las lecciones a tu ritmo, desde entender un tema hasta probarlo por tu cuenta.',
-    },
   },
   {
     id: 'code',
@@ -47,11 +42,6 @@ export const SHOWCASE_SLIDES = [
       description:
         'Try ideas in the editor, see the result and connect each concept with something you built.',
     },
-    es: {
-      title: 'No te limites a leer. Escribe el código.',
-      description:
-        'Prueba ideas en el editor, mira el resultado y une cada concepto con algo que hayas hecho tú.',
-    },
   },
   {
     id: 'react',
@@ -71,11 +61,6 @@ export const SHOWCASE_SLIDES = [
       title: 'Build interfaces you understand.',
       description:
         'Explore components, props and state, then put React concepts to work in practical exercises.',
-    },
-    es: {
-      title: 'Crea interfaces que entiendas.',
-      description:
-        'Explora componentes, props y estado y luego aplica los conceptos de React en ejercicios prácticos.',
     },
   },
   {
@@ -98,11 +83,6 @@ export const SHOWCASE_SLIDES = [
       description:
         'Read diagnostics, test your assumptions and learn to find the cause instead of guessing a fix.',
     },
-    es: {
-      title: 'Convierte un error en comprensión.',
-      description:
-        'Lee los diagnósticos, pon a prueba tus suposiciones y aprende a encontrar la causa en lugar de adivinar la solución.',
-    },
   },
   {
     id: 'notes',
@@ -123,11 +103,6 @@ export const SHOWCASE_SLIDES = [
       description:
         'Revisit important ideas in Review and compare your answers with the explanations.',
     },
-    es: {
-      title: 'Guarda las ideas que te funcionan.',
-      description:
-        'Vuelve a las ideas importantes en Repaso y compara tus respuestas con las explicaciones.',
-    },
   },
   {
     id: 'review',
@@ -147,11 +122,6 @@ export const SHOWCASE_SLIDES = [
       title: 'Know the answer. Understand why.',
       description:
         'Check your understanding with questions and revisit the topics that need more attention.',
-    },
-    es: {
-      title: 'Conoce la respuesta. Entiende por qué.',
-      description:
-        'Comprueba lo que has entendido con preguntas y vuelve a los temas que necesitan más atención.',
     },
   },
   {
@@ -174,11 +144,6 @@ export const SHOWCASE_SLIDES = [
       description:
         'Explore design, English, business and digital skills. Find a direction that fits your goal.',
     },
-    es: {
-      title: 'Descubre habilidades más allá del código.',
-      description:
-        'Explora diseño, inglés, negocios y habilidades digitales. Encuentra una ruta que encaje con tu objetivo.',
-    },
   },
   {
     id: 'pace',
@@ -199,11 +164,6 @@ export const SHOWCASE_SLIDES = [
       title: 'Your pace. Your next breakthrough.',
       description:
         'Start with one lesson. Return to practice and gradually turn what you know into what you can do.',
-    },
-    es: {
-      title: 'Tu ritmo. Tu próximo gran avance.',
-      description:
-        'Empieza con una lección. Vuelve a la práctica y convierte poco a poco lo que sabes en lo que sabes hacer.',
     },
   },
 ] as const;
@@ -237,13 +197,5 @@ export const SHOWCASE_UI = {
     next: 'Next slide',
     recommended: 'Start with one lesson',
     detail: 'Lessons · Practice · Progress',
-  },
-  es: {
-    label: 'Conoce DevAtlas',
-    previous: 'Diapositiva anterior',
-    rotate: 'Girar el 3D 360°',
-    next: 'Diapositiva siguiente',
-    recommended: 'Te recomendamos empezar con una lección',
-    detail: 'Lecciones · Práctica · Progreso',
   },
 } as const;

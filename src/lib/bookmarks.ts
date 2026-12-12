@@ -82,16 +82,4 @@ export const BOOKMARKS_COPY: Record<
     failed: 'Нав кардани захира муяссар нашуд. Боз кӯшиш кунед.',
     empty: 'Ҳоло чизе захира нашудааст. Нишонаи захираро дар курс ё дарс пахш кунед.',
   },
-  es: {
-    title: 'Guardados',
-    subtitle: 'Cursos y lecciones a los que quieres volver.',
-    save: 'Guardar',
-    saved: 'Guardado',
-    remove: 'Quitar de guardados',
-    course: 'Curso',
-    saveCourse: (name) => 'Guardar curso · ' + name,
-    savedCourse: (name) => 'Curso guardado · ' + name,
-    failed: 'No se pudo actualizar el guardado. Inténtalo de nuevo.',
-    empty: 'Aún no hay guardados. Pulsa el icono de guardado en un curso o lección.',
-  },
 };

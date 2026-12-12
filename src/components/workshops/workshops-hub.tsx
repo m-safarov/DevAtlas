@@ -53,17 +53,6 @@ const HUB_COPY: Record<
     openSandbox: 'Open Code Sandbox',
     openPrograms: 'Bootcamps & B2B',
   },
-  es: {
-    title: 'Talleres',
-    subtitle:
-      '6 rutas prácticas listas para el mercado: Bots de Telegram, Freelance, IA para negocios, Sitios No-Code, Excel+IA y Niños.',
-    back: 'Todos los cursos',
-    lessonsCount: (n) => `${n} lecciones interactivas`,
-    startBtn: 'Empezar taller',
-    bannerText: 'Cada lección incluye plantillas copiables, test interactivo y reto práctico.',
-    openSandbox: 'Abrir Code Sandbox',
-    openPrograms: 'Bootcamps y B2B',
-  },
 };
 
 export type WorkshopSummary = Pick<WorkshopCourse, 'slug' | 'badge' | 'durationLabel' | 'title' | 'summary'> & {

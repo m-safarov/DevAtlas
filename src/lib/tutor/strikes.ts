@@ -341,9 +341,7 @@ function formatUnlockDate(blockedUntil: string | null, language: TutorLanguage):
       ? 'ru-RU'
       : language === 'ru'
         ? 'ru-RU'
-        : language === 'es'
-          ? 'es-ES'
-          : 'en-US';
+        : 'en-US';
   try {
     return (
       new Intl.DateTimeFormat(locale, {
@@ -369,7 +367,6 @@ export function tutorStrikeMessage(notice: TutorStrikeNotice, language: TutorLan
       tg: `⛔ Огоҳӣ 3/3 — дастрасӣ ба AI Tutor ва ёрдамчии овозӣ барои 3 рӯз баста шуд${suffix}. Шумо 3 маротиба берун аз мавзӯи курсҳои DevAtlas дархост фиристодед. Маводи дарсҳо, тестҳо ва ҷавобҳо дар сайт кушода мемонанд.`,
       ru: `⛔ Предупреждение 3/3 — доступ к AI Tutor и голосовому ассистенту заблокирован на 3 дня${suffix}. Вы 3 раза отправили запрос вне тем курсов DevAtlas. Уроки, тесты и ответы на сайте остаются доступны.`,
       en: `⛔ Warning 3/3 — AI Tutor and Voice Instructor access is blocked for 3 days${suffix}. You sent 3 requests outside DevAtlas course topics. Lessons, quizzes and answers on the site remain open.`,
-      es: `⛔ Aviso 3/3 — el acceso a AI Tutor y al asistente de voz está bloqueado durante 3 días${suffix}. Enviaste 3 solicitudes fuera de los temas de los cursos de DevAtlas. Las lecciones, pruebas y respuestas siguen disponibles.`,
     }[language];
   }
 
@@ -378,7 +375,6 @@ export function tutorStrikeMessage(notice: TutorStrikeNotice, language: TutorLan
       tg: '⚠️ Огоҳии 2/3 (охирин огоҳӣ): Ин мавзӯъ берун аз курсҳои DevAtlas аст. Як қоидавайронкунии дигар — ва AI Tutor барои 3 рӯз баста мешавад. Лутфан танҳо дар бораи курсҳо, дарсҳо ва код савол диҳед (масалан: «HTML чист?» ё «useState-ро фаҳмон»).',
       ru: '⚠️ Предупреждение 2/3 (последнее): эта тема выходит за рамки курсов DevAtlas. Ещё одно нарушение — и AI Tutor будет заблокирован на 3 дня. Спрашивайте только по курсам, урокам и коду (например: «что такое HTML?» или «объясни useState»).',
       en: '⚠️ Warning 2/3 (final warning): this request is outside DevAtlas course topics. One more violation will block AI Tutor for 3 days. Please ask only about DevAtlas courses, lessons and code (e.g. "what is HTML?" or "explain useState").',
-      es: '⚠️ Aviso 2/3 (último aviso): esta solicitud está fuera de los cursos de DevAtlas. Una infracción más bloqueará AI Tutor durante 3 días. Pregunta solo sobre cursos, lecciones y código.',
     }[language];
   }
 
@@ -386,6 +382,5 @@ export function tutorStrikeMessage(notice: TutorStrikeNotice, language: TutorLan
     tg: '⚠️ Огоҳӣ 1/3: Ин савол берун аз мавзӯи курсҳои DevAtlas аст. Маро барои омӯзиши курсҳо истифода баред — масалан пурсед: «useState чист?», «дарси CSS Flexbox-ро кушо» ё «коди маро фаҳмон». Боз 2 огоҳии дигар шавад, барои 3 рӯз гап зада наметавонед.',
     ru: '⚠️ Предупреждение 1/3: этот вопрос выходит за рамки курсов DevAtlas. Обращайтесь ко мне по темам курсов — например: «что такое useState?», «открой урок CSS Flexbox» или «объясни мой код». Ещё 2 предупреждения — и доступ закроется на 3 дня.',
     en: '⚠️ Warning 1/3: this question is outside DevAtlas courses. Ask me about any course topic — for example: "what is useState?", "open CSS Flexbox", or "explain my code". Two more warnings will block access for 3 days.',
-    es: '⚠️ Aviso 1/3: esta pregunta está fuera de los cursos de DevAtlas. Pregúntame sobre los cursos — por ejemplo: "¿qué es useState?" o "explica mi código". Dos avisos más bloquearán el acceso por 3 días.',
   }[language];
 }

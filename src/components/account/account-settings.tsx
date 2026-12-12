@@ -26,7 +26,6 @@ export function AccountSettings() {
     ru: ['Открыть админ-панель', 'Не удалось открыть панель. Проверьте вход с 2FA.'],
     tg: ['Кушодани админ-панел', 'Панел кушода нашуд. Воридшавиро бо 2FA санҷед.'],
     en: ['Open admin console', 'Could not open the console. Check your sign-in with 2FA.'],
-    es: ['Abrir la consola de administración', 'No se pudo abrir la consola. Comprueba tu acceso con 2FA.'],
   }[language];
   async function openAdmin() {
     setAdminState('loading');
@@ -102,10 +101,9 @@ export function AccountSettings() {
                         tg: 'Start (бе подписка)',
                         ru: 'Start (без подписки)',
                         en: 'Start (Free)',
-                        es: 'Start (Gratis)',
                       }[language]}
                 {membership.isPrivileged
-                  ? ` · ${{ tg: 'Соҳиб / Админ', ru: 'Владелец / Админ', en: 'Owner / Admin', es: 'Propietario / Admin' }[language]}`
+                  ? ` · ${{ tg: 'Соҳиб / Админ', ru: 'Владелец / Админ', en: 'Owner / Admin' }[language]}`
                   : ''}
               </strong>
               <span className="text-xs text-muted-foreground">
@@ -115,13 +113,12 @@ export function AccountSettings() {
                       tg: 'Тарифи асосии ройгон',
                       ru: 'Базовый бесплатный тариф',
                       en: 'Free starter plan',
-                      es: 'Plan gratuito básico',
                     }[language]}
               </span>
             </div>
           </div>
           <Link href="/plans" className="button subtle">
-            {{ tg: 'Тарифҳо', ru: 'Тарифы', en: 'Plans', es: 'Planes' }[language]}
+            {{ tg: 'Тарифҳо', ru: 'Тарифы', en: 'Plans' }[language]}
           </Link>
         </div>
         <Link className="button subtle" href="/profile/edit">{PROFILE_COPY[language].edit}</Link>

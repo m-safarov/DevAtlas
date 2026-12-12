@@ -26,13 +26,6 @@ const messages = {
     referral_reward: 'You earned an invite reward. Check your plan in DevAtlas.',
     product_update: 'A DevAtlas update is available.',
   },
-  es: {
-    learning_reminder: 'Sigue aprendiendo en DevAtlas cuando te venga bien.',
-    referral_milestone:
-      'Tu progreso de invitaciones ha cambiado. Consulta el resultado en DevAtlas.',
-    referral_reward: 'Has ganado una recompensa por invitar. Consulta tu plan en DevAtlas.',
-    product_update: 'Hay una actualización de DevAtlas disponible.',
-  },
 } satisfies Record<TelegramNotificationLanguage, Record<TelegramNotificationKind, string>>;
 
 const telegramResult = z.object({

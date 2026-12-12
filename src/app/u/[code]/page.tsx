@@ -52,17 +52,6 @@ const PUBLIC_PORTFOLIO_COPY: Record<
     cta: 'Build your portfolio on DevAtlas',
     careerQuiz: 'Free IT Career Finder',
   },
-  es: {
-    invalidTitle: 'Perfil de portafolio no encontrado',
-    invalidText: 'Este enlace está incompleto o es inválido. Pide un enlace actualizado.',
-    hours: 'Horas de práctica',
-    streak: 'Racha de días',
-    activeDays: 'Días activos',
-    courses: 'Cursos y progreso en DevAtlas',
-    projects: 'Proyectos destacados',
-    cta: 'Crea tu portafolio en DevAtlas',
-    careerQuiz: 'Test de carrera gratis',
-  },
 };
 
 export default async function PublicPortfolioPage({

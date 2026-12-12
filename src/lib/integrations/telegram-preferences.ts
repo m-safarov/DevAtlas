@@ -1,3 +1,4 @@
+import { LOCALES } from '@/lib/locale';
 export const TELEGRAM_NOTIFICATION_KINDS = [
   'learning_reminder',
   'referral_milestone',
@@ -7,5 +8,5 @@ export const TELEGRAM_NOTIFICATION_KINDS = [
 
 export type TelegramNotificationKind = (typeof TELEGRAM_NOTIFICATION_KINDS)[number];
 
-export const TELEGRAM_NOTIFICATION_LANGUAGES = ['ru', 'tg', 'en', 'es'] as const;
+export const TELEGRAM_NOTIFICATION_LANGUAGES = LOCALES;
 export type TelegramNotificationLanguage = (typeof TELEGRAM_NOTIFICATION_LANGUAGES)[number];

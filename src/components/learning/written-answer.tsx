@@ -9,7 +9,6 @@ const FEEDBACK = {
   ru: 'Ответ не совпал с ожидаемым. Сверьтесь с разбором и попробуйте ещё раз.',
   tg: 'Ҷавоб мувофиқ наомад. Намунаро бинед ва бори дигар кӯшиш кунед.',
   en: 'The answer did not match. Compare it with the reference and try again.',
-  es: 'La respuesta no coincide. Compárala con el ejemplo e inténtalo de nuevo.',
 };
 
 export function WrittenAnswer({

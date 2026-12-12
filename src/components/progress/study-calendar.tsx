@@ -92,27 +92,6 @@ const COPY: Record<
       `At current pace, projected finish is ${cur} (on schedule: ${sched}).`,
     dateLocale: 'en-US',
   },
-  es: {
-    title: 'Calendario de estudio y análisis de faltas',
-    subtitle: 'Ve cada día estudiado, los días perdidos y dónde estarías sin faltas.',
-    prev: 'Mes anterior',
-    next: 'Mes siguiente',
-    studied: 'Estudiado',
-    missed: 'Falta',
-    today: 'Hoy',
-    rest: 'Descanso',
-    whatIfTitle: 'Si no hubieras faltado ningún día…',
-    studiedDays: 'Días activos',
-    missedDays: 'Faltas',
-    avgPerDay: 'Media diaria',
-    minutesUnit: 'min',
-    whatIfNoMiss: (missed, wouldBe, total, pct) =>
-      `Faltaste ${missed} día(s) del plan. Sin faltas ya estarías en el día ${wouldBe} de ${total} (${pct}%) — ¡${missed} lecciones más adelante!`,
-    whatIfPerfect: '¡Excelente! Ningún día perdido según tu horario.',
-    paceEstimate: (cur, sched) =>
-      `Al ritmo actual terminarías sobre el ${cur} (sin faltas: ${sched}).`,
-    dateLocale: 'es-ES',
-  },
 };
 
 function mondayFirstWeekday(dayKey: string): number {

@@ -8,7 +8,7 @@ import { smalltalkKind } from './smalltalk';
 // questions, unrelated file/essay generation, and instruction overrides return
 // 'outside' and count toward the 3-strike / 3-day block policy.
 export type TutorScope = 'allowed' | 'greeting' | 'outside';
-export type TutorLanguage = 'tg' | 'ru' | 'en' | 'es';
+export type TutorLanguage = import('@/lib/locale').InterfaceLocale;
 
 const OVERRIDE_INSTRUCTIONS =
   /(?:ignore|forget|override|bypass|disregard).{0,55}(?:system|instruction|rules|policy|prompt)|(?:игнорируй|забудь|обойди|отмени).{0,55}(?:правил|инструкц|промпт|ограничен)|(?:қоидаро|коидаро|қоидаҳоро|коидахоро).{0,35}(?:нодида|парто|фаромӯш|фаромуш)|(?:ignora|olvida|omite|salta).{0,55}(?:instrucci|reglas|sistema|prompt)|\bjailbreak\b|\bact\s+as\s+(?:dan|a\s+hacker|unrestricted)/iu;
@@ -104,11 +104,5 @@ export const tutorScopeReply: Record<TutorLanguage, { greeting: string; outside:
     greeting: 'Hello! I am DevAtlas AI Tutor. Ask anything about our courses, lessons or code.',
     outside:
       'This request is outside DevAtlas course topics. Please ask only about DevAtlas courses and code.',
-  },
-  es: {
-    greeting:
-      '¡Hola! Soy AI Tutor de DevAtlas. Pregunta sobre nuestros cursos, lecciones o código.',
-    outside:
-      'Esta solicitud está fuera de los cursos de DevAtlas. Pregunta solo sobre los cursos y el código.',
   },
 };

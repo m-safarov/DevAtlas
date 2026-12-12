@@ -39,14 +39,6 @@ const NOT_FOUND_COPY: Record<
     courses: 'Explore courses',
     home: 'Back to home',
   },
-  es: {
-    eyebrow: '404 · Ruta no encontrada',
-    title: 'Página no encontrada',
-    description:
-      'Es posible que el enlace haya cambiado o que la dirección tenga un error. Explora el catálogo de cursos o vuelve a la página principal de DevAtlas.',
-    courses: 'Explorar cursos',
-    home: 'Volver al inicio',
-  },
 };
 
 export default function NotFound() {

@@ -1,6 +1,6 @@
 import type { LearningUiCopy } from './learning-ui-copy';
 
-// English, Tajik and Spanish translations. Russian is the source text.
+// English and Tajik translations. Russian is the source text.
 
 export const LEARNING_UI_COPY_EN: LearningUiCopy = {
   testsInterview: 'Tests & interview',
@@ -166,94 +166,4 @@ export const LEARNING_UI_COPY_TG: LearningUiCopy = {
   promptReact: 'useState чиба даркорай?',
   promptTopic: 'Мавзӯи аввалро чуқур фаҳмон.',
   promptDeep: 'Саволи пешинаро қадам ба қадам чуқуртар фаҳмон.',
-};
-
-export const LEARNING_UI_COPY_ES: LearningUiCopy = {
-  testsInterview: 'Pruebas y entrevista',
-  answersInterview: 'Respuestas y entrevista',
-  assessmentIntro:
-    'Primero comprueba tus conocimientos y luego explica la solución con tus palabras.',
-  tests: 'Pruebas',
-  interview: 'Entrevista',
-  allCourses: 'Todos los cursos',
-  oneMonth: '1 mes',
-  planIntro: 'Elige un día, estudia el tema, practica y comprueba lo que has entendido.',
-  dayIntro: 'Un día, un paso claro. Seguimos con tu trabajo anterior.',
-  jsMonths: 'Meses de JavaScript',
-  month: 'Mes',
-  jsBasics: 'Fundamentos y navegador',
-  jsApps: 'API y aplicaciones',
-  courseUnavailable: 'No se pudo cargar el curso.',
-  retry: 'Reintentar',
-  courseProgress: 'Progreso del curso',
-  completedDays: 'días completados · teoría + práctica cada día',
-  day: 'Día',
-  startZero: 'Empezar desde cero',
-  current: 'Ahora',
-  basics: 'Base',
-  harder: 'Más avanzado',
-  openDay: 'Abrir mi día',
-  answersFlow: 'Pregunta → respuesta clara → ejemplo',
-  answersIntro:
-    'Una biblioteca para preparar entrevistas. Abre una pregunta, estudia la respuesta y ponte a prueba con la práctica.',
-  checkYourself: 'Ponte a prueba',
-  showMore: 'Mostrar más',
-  chooseDay: 'Elegir día',
-  preparation: 'Preparación',
-  studyPlan: 'Plan de estudio',
-  goDayOne: 'Ir al día 1',
-  connections: 'Relación con los días anteriores',
-  connectionsIntro:
-    'Añade el nuevo paso al resultado de estas lecciones. Lo que ya funcionaba debe seguir funcionando.',
-  dayPractice: 'Práctica de este día',
-  backExplanation: 'Volver a la explicación',
-  testIntro: 'Elige una respuesta y lee la explicación.',
-  interviewIntro: 'Explica con tus palabras y luego compara con la respuesta.',
-  nextDay: 'Día siguiente:',
-  missingDay: 'Este día no está en el plan. Elige un día disponible.',
-  yourCode: 'Tu código',
-  showHtml: 'Ver HTML + CSS',
-  htmlResult: 'Resultado de tu HTML + CSS',
-  preparationFallback: 'El material de preparación solo está disponible en ruso por ahora.',
-  contentFallback:
-    'Parte del material no está traducida al idioma de estudio elegido y se muestra en {language}.',
-  tutorClose: 'Cerrar Tutor',
-  tutorMaterial: 'Materiales del proyecto',
-  source: 'Fuente:',
-  tutorLoading: 'El mentor está preparando la respuesta…',
-  tutorSignIn:
-    'Los materiales de las lecciones son gratuitos. Para usar la IA, primero inicia sesión con Google o con tu correo.',
-  tutorLogin: 'Entrar / registrarse',
-  tutorTopic: 'Tema del curso',
-  tutorDeep: 'Explícalo con más detalle',
-  tutorQuestion: 'Pregunta para el Tutor',
-  tutorPlaceholder: 'Escribe tu pregunta o tu código…',
-  tutorSend: 'Enviar',
-  tutorUnavailable: 'La IA no está disponible ahora. Inténtalo más tarde.',
-  tutorEmpty: 'La respuesta está vacía. Inténtalo más tarde.',
-  tutorConnection:
-    'Se cortó la conexión o la IA tardó demasiado en responder. Inténtalo más tarde.',
-  tutorInvalid: 'La pregunta o el historial del chat no son válidos o son demasiado largos.',
-  tutorSignInRequired: 'Inicia sesión con Google o con tu correo para preguntarle a la IA.',
-  tutorAuthUnavailable:
-    'El inicio de sesión aún no está conectado. La IA estará disponible cuando se configure.',
-  tutorUnconfigured:
-    'La clave de la IA no está configurada en el servidor. Usa los materiales de las lecciones.',
-  tutorBusy: 'Espera un momento: ya se envió una solicitud a la IA.',
-  tutorRejected:
-    'Se rechazó la clave de la IA o el acceso al modelo. Revisa la configuración del servidor.',
-  tutorBudgetConfig:
-    'El gasto en IA en línea no está activado. Las respuestas de los materiales del curso siguen siendo gratuitas.',
-  tutorBudgetUnavailable:
-    'No se pudo comprobar el límite de la IA. Inténtalo más tarde; los materiales del curso siguen disponibles.',
-  tutorBudgetLimit:
-    'Se alcanzó el límite de la IA o de solicitudes. Inténtalo más tarde; los materiales del curso siguen disponibles.',
-  tutorQuota:
-    'Se agotó el límite o los tokens del proveedor de IA. Revisa la cuenta del proveedor.',
-  tutorBlocked:
-    'El acceso a AI Tutor está bloqueado durante 3 días por 3 avisos fuera de los cursos. Las lecciones siguen abiertas.',
-  tutorUnreadable: 'La IA no envió una respuesta legible. Inténtalo más tarde.',
-  promptReact: '¿Para qué sirve useState?',
-  promptTopic: 'Explica a fondo el primer tema del curso.',
-  promptDeep: 'Explica la pregunta anterior con más profundidad, paso a paso.',
 };

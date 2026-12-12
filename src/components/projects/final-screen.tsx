@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@/lib/locale';
 import type { ReactNode } from 'react';
 import { PageHeading } from '@/components/learning/page-heading';
 import { useAccount } from '@/components/account/account-provider';
@@ -13,8 +14,8 @@ export function FinalScreen({
   children,
 }: {
   courseId: string;
-  title: Record<'en' | 'ru' | 'tg', string>;
-  brief: Record<'en' | 'ru' | 'tg', string>;
+  title: Record<Locale, string>;
+  brief: Record<Locale, string>;
   children: ReactNode;
 }) {
   const locale = useLearningStore((s) => s.language);

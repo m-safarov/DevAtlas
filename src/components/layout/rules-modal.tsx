@@ -175,58 +175,6 @@ export const RULES_COPY: Record<InterfaceLocale, RulesCopy> = {
       },
     ],
   },
-  es: {
-    buttonLabel: 'Reglas del sitio e IA',
-    title: 'Reglas de DevAtlas',
-    subtitle: 'Normas de la plataforma, AI Tutor, asistente de voz y comunidad.',
-    close: 'Cerrar',
-    sections: [
-      {
-        icon: 'platform',
-        title: '1. Plataforma y cursos',
-        items: [
-          'Las lecciones, pruebas y planes están pensados para practicar paso a paso.',
-          'El acceso Pro y Ultra se verifica en el servidor según tu suscripción activa.',
-          'Cuando vence una suscripción, la cuenta vuelve al plan gratuito Start.',
-        ],
-      },
-      {
-        icon: 'tutor',
-        title: '2. AI Tutor (Chat)',
-        items: [
-          'Pregunta solo sobre los 43 cursos de DevAtlas, sus lecciones y código.',
-          'Las solicitudes ajenas a los cursos no se responden.',
-          '3 avisos fuera de tema (1/3 → 3/3) bloquean el acceso a la IA durante 3 días.',
-        ],
-      },
-      {
-        icon: 'voice',
-        title: '3. Instructor de voz',
-        items: [
-          'Habla con el instructor para recibir explicaciones con ejemplos y abrir la lección.',
-          'Comandos rápidos: «abre los cursos», «mi día», «práctica», «progreso», «planes».',
-          'Aplica la misma regla de 3 avisos = bloqueo de 3 días.',
-        ],
-      },
-      {
-        icon: 'community',
-        title: '4. Comunidad y respeto',
-        items: [
-          'Los insultos y el lenguaje ofensivo están prohibidos en el chat, AI Tutor y voz.',
-          'Tras 5 avisos por insultos (1/5 → 5/5), el acceso se bloquea durante 3 días.',
-          'Mientras dure el bloqueo verás una cuenta regresiva en vivo con la fecha exacta de desbloqueo.',
-        ],
-      },
-      {
-        icon: 'safety',
-        title: '5. Seguridad',
-        items: [
-          'Todos los planes, roles y bloqueos se aplican en el servidor y la base de datos.',
-          'El spam o los intentos de eludir reglas conllevan la suspensión de la cuenta.',
-        ],
-      },
-    ],
-  },
 };
 
 function SectionIcon({ kind }: { kind: RuleSection['icon'] }) {

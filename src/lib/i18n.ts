@@ -1,4 +1,4 @@
-import { COPY_EN, COPY_ES, COPY_TG } from './i18n-translations';
+import { COPY_EN, COPY_TG } from './i18n-translations';
 
 export const COPY = {
   ru: {
@@ -125,5 +125,4 @@ export const COPY = {
   },
   en: COPY_EN,
   tg: COPY_TG,
-  es: COPY_ES,
 };
