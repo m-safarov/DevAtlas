@@ -7,9 +7,9 @@ import {reactMonthDays} from '@/lib/react-plan';
 import {questionsForTopic} from '@/content/course';
 import {exercisesForTopic} from '@/content/practice';
 import {tr} from '@/lib/translate';
+import {LOCALES, type Locale} from '@/lib/locale';
 import {buildStageCoverage} from './stage-coverage';
 
-type Locale = 'ru'|'tg'|'en';
 export interface AuditLesson {
   id:string;
   day:number|null;
@@ -28,7 +28,6 @@ export interface AuditLesson {
 }
 const words=(value:string)=>value.trim().split(/\s+/).filter(Boolean).length;
 const project=(title:string)=>/проект|project|кейс|case|анализатор|TODO API|планировщик|scheduler/i.test(title);
-const locales=['ru','en','tg'] as const;
 
 function localizedTexts(value:unknown,locale:Locale):string[]{
   if(Array.isArray(value))return value.flatMap(item=>localizedTexts(item,locale));
@@ -46,7 +45,7 @@ function importedLesson(lesson:CourseLesson):AuditLesson {
     practiceKind:lesson.practice?.kind??'unspecified',
     practiceWords:words(lesson.practice?.task.ru??''),hasReferenceAnswer:Boolean(lesson.practice?.referenceAnswer),
     sources:lesson.sourceIds.length,capstone:project(lesson.title.ru),
-    texts:Object.fromEntries(locales.map(locale=>[locale,localizedTexts(lesson,locale)])),
+    texts:Object.fromEntries(LOCALES.map(locale=>[locale,localizedTexts(lesson,locale)])),
   };
 }
 
@@ -81,7 +80,7 @@ export function summarizeCourse(courseId:string, lessons:AuditLesson[], sourceCo
   const published=lessons.filter(lesson=>lesson.day!==null);
   const uniqueQuestions=new Set(lessons.flatMap(lesson=>lesson.questionIds));
   const staleHits:{id:string;loc:string;sample:string}[]=[];
-  for(const lesson of lessons) for(const locale of locales){
+  for(const lesson of lessons) for(const locale of LOCALES){
     for(const text of lesson.texts[locale]??[]){
       for(const match of text.matchAll(/(?:День|Day|[Рр]ӯзи)\s+\d+\s+(?:из|of|аз)\s+(\d+)\b/g)){
         if(published.length>0&&Number(match[1])!==published.length)staleHits.push({id:lesson.id,loc:locale,sample:`claims ${match[1]} days, actually ${published.length}`});

@@ -1,4 +1,4 @@
-type ChapterLocale = "en" | "ru" | "tg";
+import type { Locale } from '@/lib/locale';
 
 type ChapterContent = {
   title: string;
@@ -12,7 +12,7 @@ type HelpdeskChapter = {
   id: string;
   plan: "start" | "ultra";
   minutes: number;
-  content: Record<ChapterLocale, ChapterContent>;
+  content: Record<Locale, ChapterContent>;
   example: { file: string; code: string };
 };
 
