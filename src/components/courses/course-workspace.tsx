@@ -22,6 +22,7 @@ import {
 import { PREMIUM_COPY } from '@/lib/premium-copy';
 import { useAppStore } from '@/stores/app-store';
 import { useLearningStore } from '@/stores/learning-store';
+import { subscribeHash } from './course-hash';
 import { CourseDay } from './course-day';
 import { DAY_COPY } from './course-day-copy';
 import { MATERIALS_TITLE } from './course-workspace-copy';
@@ -43,14 +44,6 @@ const SELECTED_DAY_KEY = 'selected-day-v3';
 const ACCESS_STATUSES = [401, 403, 503];
 
 // Old URLs may identify the lesson or an individual theory section by fragment.
-const subscribeHash = (notify: () => void) => {
-  window.addEventListener('hashchange', notify);
-  window.addEventListener('popstate', notify);
-  return () => {
-    window.removeEventListener('hashchange', notify);
-    window.removeEventListener('popstate', notify);
-  };
-};
 const readHash = () => {
   try {
     return decodeURIComponent(window.location.hash.slice(1));

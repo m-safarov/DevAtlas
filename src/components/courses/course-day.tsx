@@ -13,6 +13,7 @@ import { COPY } from '@/lib/i18n';
 import { LEARNING_UI_COPY } from '@/lib/learning-ui-copy';
 import { cn } from '@/lib/utils';
 import { useLearningStore } from '@/stores/learning-store';
+import { subscribeHash } from './course-hash';
 import { LearnStep } from './lesson-flow-steps';
 import { PRACTICE_LOCK_COPY } from './practice-lock';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
@@ -35,15 +36,6 @@ const PracticeStep = dynamic(() => import('./lesson-practice-step').then((module
 const DayExam = dynamic(() => import('./day-exam').then((module) => module.DayExam), {
   loading: DaySectionLoading,
 });
-
-function subscribeHash(notify: () => void) {
-  window.addEventListener('hashchange', notify);
-  window.addEventListener('popstate', notify);
-  return () => {
-    window.removeEventListener('hashchange', notify);
-    window.removeEventListener('popstate', notify);
-  };
-}
 
 function DayStrip({
   courseId,
